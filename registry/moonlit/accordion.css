@@ -1,0 +1,177 @@
+/* accordion: stacked proofs and the fold mark */
+
+/* Every sheet has its own full edge; closed sheets overlap by 1 px so the
+   stack reads as one block with hairline joins.
+
+   Corners and gaps move together, with one rule: a corner that is squaring
+   off (two sheets joining) is flat by about 130 ms, before the gap has closed,
+   so two rounded corners never touch and pinch a notch into the join. A corner
+   that is rounding (a sheet lifting away) follows the gap on the same spring,
+   so it is never rounder than the gap beside it. Each corner pair carries its
+   own duration in --r-top / --r-bottom, set by whichever rule rounds it.
+
+   Opening and closing ride the same soft spring (--moon-ease-glide), so when one
+   sheet opens as another closes the rest of the stack holds still. The gap
+   (margin) moves only with the measured-height disclosure, in the same layout
+   pass, never on its own. */
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"] {
+  --r-top: var(--moon-tempo-close);
+  --r-bottom: var(--moon-tempo-close);
+  --r-top-ease: var(--moon-ease-quiet);
+  --r-bottom-ease: var(--moon-ease-quiet);
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 0;
+  transition:
+    margin-top var(--moon-duration-glide) var(--moon-ease-glide),
+    border-top-left-radius var(--r-top) var(--r-top-ease),
+    border-top-right-radius var(--r-top) var(--r-top-ease),
+    border-bottom-left-radius var(--r-bottom) var(--r-bottom-ease),
+    border-bottom-right-radius var(--r-bottom) var(--r-bottom-ease),
+    background-color var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+/* the lift: a shadow on a pseudo-element that crossfades, never an
+   animated box-shadow */
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: var(--moon-elevation-lift);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"][data-open]::after {
+  opacity: 1;
+}
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"] + [data-slot="moon-accordion-item"] {
+  margin-top: -1px;
+}
+/* the outer corners of the stack never change */
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"]:first-child {
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"]:last-child {
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+/* the open sheet lifts off: 4 px either side, its own corners, a soft lift */
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"][data-open] {
+  --r-top: var(--moon-duration-glide);
+  --r-bottom: var(--moon-duration-glide);
+  --r-top-ease: var(--moon-ease-glide);
+  --r-bottom-ease: var(--moon-ease-glide);
+  z-index: 1;
+  border-radius: 10px;
+  background: var(--popover);
+}
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"] + [data-slot="moon-accordion-item"][data-open] {
+  margin-top: 4px;
+}
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"][data-open] + [data-slot="moon-accordion-item"] {
+  --r-top: var(--moon-duration-glide);
+  --r-top-ease: var(--moon-ease-glide);
+  margin-top: 4px;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+[data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"]:has(+ [data-open]) {
+  --r-bottom: var(--moon-duration-glide);
+  --r-bottom-ease: var(--moon-ease-glide);
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+/* the panel opens to its measured height, on the same spring as the lift,
+   so the sheets below travel as one */
+.moon-accordion-panel {
+  height: var(--accordion-panel-height);
+  overflow: hidden;
+  transition: height var(--moon-duration-glide) var(--moon-ease-glide);
+}
+.moon-accordion-panel[data-starting-style],
+.moon-accordion-panel[data-ending-style] {
+  height: 0;
+}
+/* the answer comes up a beat behind the opening, once there is room for it,
+   and lets go first on the way shut */
+.moon-accordion-panel > div {
+  transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet) 80ms;
+}
+.moon-accordion-panel[data-ending-style] > div {
+  transition-duration: var(--moon-tempo-close);
+  transition-delay: 0ms;
+}
+.moon-accordion-panel[data-starting-style] > div,
+.moon-accordion-panel[data-ending-style] > div {
+  opacity: 0;
+}
+
+/* fold mark: two strokes; the vertical folds flat when open */
+.moon-accordion-mark {
+  position: relative;
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+.moon-accordion-mark > span {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 1px;
+  background: currentColor;
+}
+.moon-accordion-mark > span:first-child {
+  width: 12px;
+  height: 1.5px;
+}
+.moon-accordion-mark > span:last-child {
+  width: 1.5px;
+  height: 12px;
+  transition: transform var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+[data-panel-open] > .moon-accordion-mark {
+  color: var(--foreground);
+}
+/* the mark answers hover with ink; a press sets it down in 160 ms and it eases back up */
+.moon-accordion-mark {
+  transition:
+    color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    scale var(--moon-tempo-release) var(--moon-ease-quiet);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="moon-accordion-trigger"]:hover > .moon-accordion-mark {
+    color: var(--foreground);
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-release);
+  }
+}
+[data-slot="moon-accordion-trigger"]:active > .moon-accordion-mark {
+  scale: 0.96;
+  transition:
+    color var(--moon-tempo-hover) var(--moon-ease-quiet),
+    scale 160ms var(--moon-ease-out);
+}
+[data-panel-open] > .moon-accordion-mark > span:last-child {
+  transform: scaleY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"],
+  .moon-accordion-panel,
+  .moon-accordion-panel > div,
+  .moon-accordion-panel[data-ending-style] > div,
+  [data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"]::after,
+  .moon-accordion-mark,
+  .moon-accordion-mark > span:last-child {
+    transition: none;
+  }
+  [data-slot="moon-accordion-trigger"]:active > .moon-accordion-mark {
+    scale: none;
+  }
+}

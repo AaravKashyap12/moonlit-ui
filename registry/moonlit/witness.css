@@ -1,0 +1,319 @@
+/* witness: a page of prose with its sources in the margin. The travelling line is drawn by the component on
+   a canvas; here are the page, the marks that wait on it, and the slip a source lies on where there's no margin. */
+
+/* The broken underline and the dot at its head, drawn once by hand. They're backgrounds, so they wrap with
+   the words and cost nothing: --witness-dash is a strip 11em long, --witness-ring marks a claim with no source. */
+:root,
+.light {
+  --witness-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1100 37' preserveAspectRatio='none'%3E%3Cg fill='%231c1917'%3E%3Cpath fill-opacity='0.3' d='M0 17.2Q18.9 13.9 42 17.7L40.5 21Q23.1 22.6 1.2 21.5ZM66.6 16.1Q79.9 11.8 96.1 15.8L94.6 19.9Q82.9 22.5 67.8 21.3ZM110.4 18.1Q122.3 15.5 136.7 17.3L135.2 20.5Q124.9 24 111.6 22.2ZM153.4 14.9Q176.1 11.8 203.8 15.9L202.3 19.9Q181.1 22.2 154.6 20ZM233.3 17.1Q260.8 14.1 294.4 16.7L292.9 20.2Q266.9 23.3 234.5 21.7ZM316.4 17.6Q327.7 13.6 341.5 16.8L340 20.5Q330.2 23.2 317.6 22.3ZM366.6 15.8Q378.1 12.2 392 16.5L390.5 20.3Q380.6 22.1 367.8 20.6ZM421.3 18.1Q435 14.9 451.7 16.8L450.2 20.1Q438 23.6 422.5 22.4ZM465.8 16.7Q477.3 13.9 491.3 18.4L489.8 22.6Q479.9 24.8 467 22ZM513.8 16.7Q532.7 13.4 555.9 16.1L554.4 20.2Q537 24.1 515 22ZM581.1 15.8Q603.9 13.4 631.8 16.5L630.3 19.9Q609 22.3 582.3 20.1ZM661.5 16.7Q681.9 14.2 706.8 18.2L705.3 22.3Q686.4 25 662.7 22ZM726.7 16.6Q750.1 13.2 778.6 15.4L777.1 19.3Q755.3 23.3 727.9 21.6ZM794.2 15.8Q811.1 13.8 831.6 18.4L830.1 22.2Q814.8 23.9 795.4 20.8ZM852.1 17.4Q868.5 13.6 888.4 16.1L886.9 19.3Q872.1 22.1 853.3 21.5ZM910.2 15.6Q928.6 13.2 951.1 17.7L949.6 21.1Q932.7 22.4 911.4 20.1ZM972 17.8Q986.6 13.6 1004.4 17L1002.9 20.8Q989.8 23.6 973.2 22.7ZM1031.7 16.7Q1046.4 14.5 1064.4 17.9L1062.9 21.5Q1049.7 23.8 1032.9 21.3Z'/%3E%3Cpath fill-opacity='0.3' d='M7.1 18.5Q14.3 16.9 23.2 18.6L21.7 20.5Q15.9 22 8.3 21ZM67.6 17.4Q74.8 15.5 83.5 16.7L82 18.9Q76.3 21.4 68.8 20.3ZM111.7 18.7Q118.6 16.9 127 17.8L125.5 19.5Q120.1 21.4 112.9 20.9ZM171.5 16.2Q180.5 15.1 191.5 16.5L190 18.3Q182.5 19.8 172.7 18.5ZM236.9 17.5Q250.3 16.1 266.6 17.5L265.1 19.5Q253.2 21.4 238.1 20.1ZM322.3 18.5Q326.8 15.6 332.3 17.3L330.8 19.4Q327.8 21.2 323.5 21.3ZM369.7 16.1Q374.4 14.1 380.2 16.8L378.7 19.4Q375.5 21 370.9 19.4ZM421.4 18.5Q429.2 16.6 438.7 18.6L437.2 20.3Q430.9 21.3 422.6 20.8ZM471.9 18.3Q474.9 16 478.5 19L477 21.5Q475.6 22.7 473.1 21.5ZM522.3 17.8Q528.1 14.9 535.2 16.9L533.7 19.7Q529.4 22.2 523.5 21.4ZM584.4 17.3Q595.7 15.5 609.5 16.9L608 18.6Q598.2 20 585.6 19.5ZM677.6 18.6Q685.7 16.5 695.5 19.1L694 21.6Q687.5 22.9 678.8 21.7ZM748.6 17.3Q761 14.4 776.1 16.1L774.6 18.6Q763.8 20.9 749.8 20.5ZM796.7 17Q804.6 15.5 814.2 18.5L812.7 20.6Q806.3 21 797.9 19.7ZM866.1 17.7Q874.2 15.5 884 17.6L882.5 19.3Q876 20.1 867.3 20ZM934.7 16.7Q941.5 15.3 949.6 18L948.1 19.9Q942.9 20.1 935.9 19ZM983.6 18.8Q989.6 16.8 996.9 17.6L995.4 19.7Q990.9 22.4 984.8 21.5ZM1048.1 18Q1055.2 17.1 1063.9 18.9L1062.4 20.8Q1056.8 22.1 1049.3 20.5Z'/%3E%3C/g%3E%3C/svg%3E");
+  --witness-dash-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1100 37' preserveAspectRatio='none'%3E%3Cg fill='%231c1917'%3E%3Cpath fill-opacity='0.62' d='M0 17.2Q18.9 13.9 42 17.7L40.5 21Q23.1 22.6 1.2 21.5ZM66.6 16.1Q79.9 11.8 96.1 15.8L94.6 19.9Q82.9 22.5 67.8 21.3ZM110.4 18.1Q122.3 15.5 136.7 17.3L135.2 20.5Q124.9 24 111.6 22.2ZM153.4 14.9Q176.1 11.8 203.8 15.9L202.3 19.9Q181.1 22.2 154.6 20ZM233.3 17.1Q260.8 14.1 294.4 16.7L292.9 20.2Q266.9 23.3 234.5 21.7ZM316.4 17.6Q327.7 13.6 341.5 16.8L340 20.5Q330.2 23.2 317.6 22.3ZM366.6 15.8Q378.1 12.2 392 16.5L390.5 20.3Q380.6 22.1 367.8 20.6ZM421.3 18.1Q435 14.9 451.7 16.8L450.2 20.1Q438 23.6 422.5 22.4ZM465.8 16.7Q477.3 13.9 491.3 18.4L489.8 22.6Q479.9 24.8 467 22ZM513.8 16.7Q532.7 13.4 555.9 16.1L554.4 20.2Q537 24.1 515 22ZM581.1 15.8Q603.9 13.4 631.8 16.5L630.3 19.9Q609 22.3 582.3 20.1ZM661.5 16.7Q681.9 14.2 706.8 18.2L705.3 22.3Q686.4 25 662.7 22ZM726.7 16.6Q750.1 13.2 778.6 15.4L777.1 19.3Q755.3 23.3 727.9 21.6ZM794.2 15.8Q811.1 13.8 831.6 18.4L830.1 22.2Q814.8 23.9 795.4 20.8ZM852.1 17.4Q868.5 13.6 888.4 16.1L886.9 19.3Q872.1 22.1 853.3 21.5ZM910.2 15.6Q928.6 13.2 951.1 17.7L949.6 21.1Q932.7 22.4 911.4 20.1ZM972 17.8Q986.6 13.6 1004.4 17L1002.9 20.8Q989.8 23.6 973.2 22.7ZM1031.7 16.7Q1046.4 14.5 1064.4 17.9L1062.9 21.5Q1049.7 23.8 1032.9 21.3Z'/%3E%3Cpath fill-opacity='0.62' d='M7.1 18.5Q14.3 16.9 23.2 18.6L21.7 20.5Q15.9 22 8.3 21ZM67.6 17.4Q74.8 15.5 83.5 16.7L82 18.9Q76.3 21.4 68.8 20.3ZM111.7 18.7Q118.6 16.9 127 17.8L125.5 19.5Q120.1 21.4 112.9 20.9ZM171.5 16.2Q180.5 15.1 191.5 16.5L190 18.3Q182.5 19.8 172.7 18.5ZM236.9 17.5Q250.3 16.1 266.6 17.5L265.1 19.5Q253.2 21.4 238.1 20.1ZM322.3 18.5Q326.8 15.6 332.3 17.3L330.8 19.4Q327.8 21.2 323.5 21.3ZM369.7 16.1Q374.4 14.1 380.2 16.8L378.7 19.4Q375.5 21 370.9 19.4ZM421.4 18.5Q429.2 16.6 438.7 18.6L437.2 20.3Q430.9 21.3 422.6 20.8ZM471.9 18.3Q474.9 16 478.5 19L477 21.5Q475.6 22.7 473.1 21.5ZM522.3 17.8Q528.1 14.9 535.2 16.9L533.7 19.7Q529.4 22.2 523.5 21.4ZM584.4 17.3Q595.7 15.5 609.5 16.9L608 18.6Q598.2 20 585.6 19.5ZM677.6 18.6Q685.7 16.5 695.5 19.1L694 21.6Q687.5 22.9 678.8 21.7ZM748.6 17.3Q761 14.4 776.1 16.1L774.6 18.6Q763.8 20.9 749.8 20.5ZM796.7 17Q804.6 15.5 814.2 18.5L812.7 20.6Q806.3 21 797.9 19.7ZM866.1 17.7Q874.2 15.5 884 17.6L882.5 19.3Q876 20.1 867.3 20ZM934.7 16.7Q941.5 15.3 949.6 18L948.1 19.9Q942.9 20.1 935.9 19ZM983.6 18.8Q989.6 16.8 996.9 17.6L995.4 19.7Q990.9 22.4 984.8 21.5ZM1048.1 18Q1055.2 17.1 1063.9 18.9L1062.4 20.8Q1056.8 22.1 1049.3 20.5Z'/%3E%3C/g%3E%3C/svg%3E");
+  --witness-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 37 37'%3E%3Cpath fill='%231c1917' fill-opacity='0.8' d='M18 4.5C26 3.5 33.5 10 33 18.5S26.5 33 18.5 32.5 4 26.500 4.200 18.200 10 5.500 18 4.500Z'/%3E%3C/svg%3E");
+  --witness-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 37 37'%3E%3Cpath fill='none' stroke='%231c1917' stroke-opacity='0.8' stroke-width='5' stroke-linecap='round' d='M23 6.500C14 3.500 6 9 6 18S12 31.500 19 31 31.500 25 31 17.500 26 8 20.500 6.500'/%3E%3C/svg%3E");
+  --witness-tuck: rgb(28 25 23 / 0.1); /* the shade a page casts on a slip coming out from under it */
+}
+.dark {
+  --witness-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1100 37' preserveAspectRatio='none'%3E%3Cg fill='%23ecebe8'%3E%3Cpath fill-opacity='0.3' d='M0 17.2Q18.9 13.9 42 17.7L40.5 21Q23.1 22.6 1.2 21.5ZM66.6 16.1Q79.9 11.8 96.1 15.8L94.6 19.9Q82.9 22.5 67.8 21.3ZM110.4 18.1Q122.3 15.5 136.7 17.3L135.2 20.5Q124.9 24 111.6 22.2ZM153.4 14.9Q176.1 11.8 203.8 15.9L202.3 19.9Q181.1 22.2 154.6 20ZM233.3 17.1Q260.8 14.1 294.4 16.7L292.9 20.2Q266.9 23.3 234.5 21.7ZM316.4 17.6Q327.7 13.6 341.5 16.8L340 20.5Q330.2 23.2 317.6 22.3ZM366.6 15.8Q378.1 12.2 392 16.5L390.5 20.3Q380.6 22.1 367.8 20.6ZM421.3 18.1Q435 14.9 451.7 16.8L450.2 20.1Q438 23.6 422.5 22.4ZM465.8 16.7Q477.3 13.9 491.3 18.4L489.8 22.6Q479.9 24.8 467 22ZM513.8 16.7Q532.7 13.4 555.9 16.1L554.4 20.2Q537 24.1 515 22ZM581.1 15.8Q603.9 13.4 631.8 16.5L630.3 19.9Q609 22.3 582.3 20.1ZM661.5 16.7Q681.9 14.2 706.8 18.2L705.3 22.3Q686.4 25 662.7 22ZM726.7 16.6Q750.1 13.2 778.6 15.4L777.1 19.3Q755.3 23.3 727.9 21.6ZM794.2 15.8Q811.1 13.8 831.6 18.4L830.1 22.2Q814.8 23.9 795.4 20.8ZM852.1 17.4Q868.5 13.6 888.4 16.1L886.9 19.3Q872.1 22.1 853.3 21.5ZM910.2 15.6Q928.6 13.2 951.1 17.7L949.6 21.1Q932.7 22.4 911.4 20.1ZM972 17.8Q986.6 13.6 1004.4 17L1002.9 20.8Q989.8 23.6 973.2 22.7ZM1031.7 16.7Q1046.4 14.5 1064.4 17.9L1062.9 21.5Q1049.7 23.8 1032.9 21.3Z'/%3E%3Cpath fill-opacity='0.3' d='M7.1 18.5Q14.3 16.9 23.2 18.6L21.7 20.5Q15.9 22 8.3 21ZM67.6 17.4Q74.8 15.5 83.5 16.7L82 18.9Q76.3 21.4 68.8 20.3ZM111.7 18.7Q118.6 16.9 127 17.8L125.5 19.5Q120.1 21.4 112.9 20.9ZM171.5 16.2Q180.5 15.1 191.5 16.5L190 18.3Q182.5 19.8 172.7 18.5ZM236.9 17.5Q250.3 16.1 266.6 17.5L265.1 19.5Q253.2 21.4 238.1 20.1ZM322.3 18.5Q326.8 15.6 332.3 17.3L330.8 19.4Q327.8 21.2 323.5 21.3ZM369.7 16.1Q374.4 14.1 380.2 16.8L378.7 19.4Q375.5 21 370.9 19.4ZM421.4 18.5Q429.2 16.6 438.7 18.6L437.2 20.3Q430.9 21.3 422.6 20.8ZM471.9 18.3Q474.9 16 478.5 19L477 21.5Q475.6 22.7 473.1 21.5ZM522.3 17.8Q528.1 14.9 535.2 16.9L533.7 19.7Q529.4 22.2 523.5 21.4ZM584.4 17.3Q595.7 15.5 609.5 16.9L608 18.6Q598.2 20 585.6 19.5ZM677.6 18.6Q685.7 16.5 695.5 19.1L694 21.6Q687.5 22.9 678.8 21.7ZM748.6 17.3Q761 14.4 776.1 16.1L774.6 18.6Q763.8 20.9 749.8 20.5ZM796.7 17Q804.6 15.5 814.2 18.5L812.7 20.6Q806.3 21 797.9 19.7ZM866.1 17.7Q874.2 15.5 884 17.6L882.5 19.3Q876 20.1 867.3 20ZM934.7 16.7Q941.5 15.3 949.6 18L948.1 19.9Q942.9 20.1 935.9 19ZM983.6 18.8Q989.6 16.8 996.9 17.6L995.4 19.7Q990.9 22.4 984.8 21.5ZM1048.1 18Q1055.2 17.1 1063.9 18.9L1062.4 20.8Q1056.8 22.1 1049.3 20.5Z'/%3E%3C/g%3E%3C/svg%3E");
+  --witness-dash-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1100 37' preserveAspectRatio='none'%3E%3Cg fill='%23ecebe8'%3E%3Cpath fill-opacity='0.62' d='M0 17.2Q18.9 13.9 42 17.7L40.5 21Q23.1 22.6 1.2 21.5ZM66.6 16.1Q79.9 11.8 96.1 15.8L94.6 19.9Q82.9 22.5 67.8 21.3ZM110.4 18.1Q122.3 15.5 136.7 17.3L135.2 20.5Q124.9 24 111.6 22.2ZM153.4 14.9Q176.1 11.8 203.8 15.9L202.3 19.9Q181.1 22.2 154.6 20ZM233.3 17.1Q260.8 14.1 294.4 16.7L292.9 20.2Q266.9 23.3 234.5 21.7ZM316.4 17.6Q327.7 13.6 341.5 16.8L340 20.5Q330.2 23.2 317.6 22.3ZM366.6 15.8Q378.1 12.2 392 16.5L390.5 20.3Q380.6 22.1 367.8 20.6ZM421.3 18.1Q435 14.9 451.7 16.8L450.2 20.1Q438 23.6 422.5 22.4ZM465.8 16.7Q477.3 13.9 491.3 18.4L489.8 22.6Q479.9 24.8 467 22ZM513.8 16.7Q532.7 13.4 555.9 16.1L554.4 20.2Q537 24.1 515 22ZM581.1 15.8Q603.9 13.4 631.8 16.5L630.3 19.9Q609 22.3 582.3 20.1ZM661.5 16.7Q681.9 14.2 706.8 18.2L705.3 22.3Q686.4 25 662.7 22ZM726.7 16.6Q750.1 13.2 778.6 15.4L777.1 19.3Q755.3 23.3 727.9 21.6ZM794.2 15.8Q811.1 13.8 831.6 18.4L830.1 22.2Q814.8 23.9 795.4 20.8ZM852.1 17.4Q868.5 13.6 888.4 16.1L886.9 19.3Q872.1 22.1 853.3 21.5ZM910.2 15.6Q928.6 13.2 951.1 17.7L949.6 21.1Q932.7 22.4 911.4 20.1ZM972 17.8Q986.6 13.6 1004.4 17L1002.9 20.8Q989.8 23.6 973.2 22.7ZM1031.7 16.7Q1046.4 14.5 1064.4 17.9L1062.9 21.5Q1049.7 23.8 1032.9 21.3Z'/%3E%3Cpath fill-opacity='0.62' d='M7.1 18.5Q14.3 16.9 23.2 18.6L21.7 20.5Q15.9 22 8.3 21ZM67.6 17.4Q74.8 15.5 83.5 16.7L82 18.9Q76.3 21.4 68.8 20.3ZM111.7 18.7Q118.6 16.9 127 17.8L125.5 19.5Q120.1 21.4 112.9 20.9ZM171.5 16.2Q180.5 15.1 191.5 16.5L190 18.3Q182.5 19.8 172.7 18.5ZM236.9 17.5Q250.3 16.1 266.6 17.5L265.1 19.5Q253.2 21.4 238.1 20.1ZM322.3 18.5Q326.8 15.6 332.3 17.3L330.8 19.4Q327.8 21.2 323.5 21.3ZM369.7 16.1Q374.4 14.1 380.2 16.8L378.7 19.4Q375.5 21 370.9 19.4ZM421.4 18.5Q429.2 16.6 438.7 18.6L437.2 20.3Q430.9 21.3 422.6 20.8ZM471.9 18.3Q474.9 16 478.5 19L477 21.5Q475.6 22.7 473.1 21.5ZM522.3 17.8Q528.1 14.9 535.2 16.9L533.7 19.7Q529.4 22.2 523.5 21.4ZM584.4 17.3Q595.7 15.5 609.5 16.9L608 18.6Q598.2 20 585.6 19.5ZM677.6 18.6Q685.7 16.5 695.5 19.1L694 21.6Q687.5 22.9 678.8 21.7ZM748.6 17.3Q761 14.4 776.1 16.1L774.6 18.6Q763.8 20.9 749.8 20.5ZM796.7 17Q804.6 15.5 814.2 18.5L812.7 20.6Q806.3 21 797.9 19.7ZM866.1 17.7Q874.2 15.5 884 17.6L882.5 19.3Q876 20.1 867.3 20ZM934.7 16.7Q941.5 15.3 949.6 18L948.1 19.9Q942.9 20.1 935.9 19ZM983.6 18.8Q989.6 16.8 996.9 17.6L995.4 19.7Q990.9 22.4 984.8 21.5ZM1048.1 18Q1055.2 17.1 1063.9 18.9L1062.4 20.8Q1056.8 22.1 1049.3 20.5Z'/%3E%3C/g%3E%3C/svg%3E");
+  --witness-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 37 37'%3E%3Cpath fill='%23ecebe8' fill-opacity='0.82' d='M18 4.5C26 3.5 33.5 10 33 18.5S26.5 33 18.5 32.5 4 26.500 4.200 18.200 10 5.500 18 4.500Z'/%3E%3C/svg%3E");
+  --witness-ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 37 37'%3E%3Cpath fill='none' stroke='%23ecebe8' stroke-opacity='0.82' stroke-width='5' stroke-linecap='round' d='M23 6.500C14 3.500 6 9 6 18S12 31.500 19 31 31.500 25 31 17.500 26 8 20.500 6.500'/%3E%3C/svg%3E");
+  --witness-tuck: rgb(0 0 0 / 0.42);
+}
+
+.moon-witness {
+  --witness-ink: var(--foreground);
+  --witness-graphite: color-mix(in oklab, var(--foreground) 88%, var(--card));
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+.moon-witness-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.moon-witness-prose {
+  align-self: start;
+  min-width: 0;
+  padding-right: 14px;
+  font-size: var(--witness-size, 16px);
+  line-height: var(--witness-leading, 28px);
+  text-wrap: pretty;
+}
+.moon-witness-prose > p + p {
+  margin-top: calc(var(--witness-leading, 28px) * 0.5);
+}
+.moon-witness-margin {
+  min-width: 0;
+  margin-top: 32px;
+  font-size: var(--witness-small, 13px);
+}
+.moon-witness-margin > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@container (width >= 540px) {
+  .moon-witness:not([data-layout="inset"]) .moon-witness-page {
+    grid-template-columns: minmax(0, 1fr) var(--witness-margin, clamp(196px, 31cqi, 248px));
+    column-gap: var(--witness-gutter, clamp(52px, 9cqi, 72px));
+  }
+  .moon-witness:not([data-layout="inset"]) .moon-witness-prose {
+    padding-right: 0;
+  }
+  .moon-witness:not([data-layout="inset"]) .moon-witness-margin {
+    margin-top: 0;
+  }
+}
+.moon-witness[data-layout="margin"] .moon-witness-page {
+  grid-template-columns: minmax(0, 1fr) var(--witness-margin, clamp(196px, 31cqi, 248px));
+  column-gap: var(--witness-gutter, clamp(52px, 9cqi, 72px));
+}
+.moon-witness[data-layout="margin"] .moon-witness-prose {
+  padding-right: 0;
+}
+.moon-witness[data-layout="margin"] .moon-witness-margin {
+  margin-top: 0;
+}
+/* on a long page the sources stay beside what's being read */
+.moon-witness:not([data-narrow]) .moon-witness-margin > ol {
+  position: sticky;
+  top: min(var(--witness-top, 24px), calc(100vh - var(--witness-tall, 0px) - 24px));
+}
+
+/* a claim: words like any others, with a mark under them */
+.moon-witness-claim {
+  padding-bottom: 0.305em;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  background-image: var(--witness-dot), var(--witness-dash);
+  background-repeat: no-repeat, repeat-x;
+  background-position: 0 100%;
+  background-size:
+    0.37em 0.37em,
+    11em 0.37em;
+  border-radius: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-witness-claim[data-bare] {
+  background-image: var(--witness-ring), var(--witness-dash);
+}
+@media (hover: hover) {
+  .moon-witness-claim:hover {
+    background-image: var(--witness-dot), var(--witness-dash-near);
+  }
+  .moon-witness-claim[data-bare]:hover {
+    background-image: var(--witness-ring), var(--witness-dash-near);
+  }
+}
+.moon-witness-claim[data-near] {
+  background-image: var(--witness-dot), var(--witness-dash-near);
+}
+.moon-witness-claim:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* a source: a line of the list, until it's asked to speak */
+.moon-witness-source + .moon-witness-source {
+  margin-top: 14px;
+}
+.moon-witness-name {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  width: 100%;
+  text-align: left;
+  font-size: inherit;
+  line-height: 1.385;
+  cursor: pointer;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-witness-name::before {
+  content: "";
+  position: absolute;
+  inset: -7px -8px;
+}
+.moon-witness-name:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.moon-witness-number {
+  min-width: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+}
+.moon-witness-title {
+  min-width: 0;
+  font-weight: 500;
+  color: var(--foreground);
+  justify-self: start;
+}
+.moon-witness-detail {
+  grid-column: 2;
+  text-wrap: balance;
+  color: var(--muted-foreground);
+}
+.moon-witness-fold {
+  height: 0;
+  overflow: clip;
+  visibility: hidden;
+}
+.moon-witness-fold[data-open] {
+  height: auto;
+  overflow: visible;
+  visibility: visible;
+}
+.moon-witness-fold > div {
+  padding: 0.75em 1.1em 0.75em 1.25em;
+}
+
+/* what it says. It can be read the moment it opens; when the line lands, the sentence comes up and the rest steps back */
+.moon-witness-words {
+  font-size: inherit;
+  line-height: 1.54;
+}
+.moon-witness-around {
+  text-wrap: pretty;
+  color: color-mix(in oklab, var(--foreground) 74%, var(--card));
+  transition: color var(--moon-tempo-drift) var(--moon-ease-quiet);
+}
+.moon-witness[data-landed] .moon-witness-around {
+  color: var(--muted-foreground);
+}
+.moon-witness-line {
+  margin: 0.42em 0;
+  text-wrap: balance;
+}
+.moon-witness-words > :first-child {
+  margin-top: 0;
+}
+.moon-witness-words > :last-child {
+  margin-bottom: 0;
+}
+.moon-witness-sentence,
+.moon-witness-cited {
+  background: none;
+  color: color-mix(in oklab, var(--foreground) 82%, var(--card));
+  transition: color var(--moon-tempo-drift) var(--moon-ease-quiet);
+}
+.moon-witness-cited,
+.moon-witness[data-landed] .moon-witness-sentence {
+  color: var(--foreground);
+}
+.moon-witness-missing,
+.moon-witness-foot {
+  margin-top: 8px;
+  line-height: 1.385;
+  color: var(--muted-foreground);
+}
+.moon-witness-missing {
+  color: var(--foreground);
+}
+.moon-witness-action {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(from currentColor r g b / 0.45);
+  cursor: pointer;
+}
+.moon-witness-action + .moon-witness-action {
+  margin-left: 14px;
+}
+@media (pointer: coarse) {
+  .moon-witness-action {
+    position: relative;
+  }
+  .moon-witness-action::after {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
+}
+.moon-witness-action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-witness-action:hover {
+  text-decoration-color: currentColor;
+}
+
+/* where nothing was cited, the margin says so beside the question mark */
+.moon-witness-note {
+  position: absolute;
+  font-family: var(--moon-font-editorial);
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 16px;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--muted-foreground);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+}
+.moon-witness[data-landed] .moon-witness-note[data-open] {
+  opacity: 1;
+  transition-duration: var(--moon-tempo-swap);
+}
+
+/* no margin: the source is a slip, drawn out from under the line of type and laid over the lines below */
+.moon-witness-slip {
+  position: absolute;
+  z-index: 1;
+  left: -4px;
+  right: -4px;
+  padding: 14px 30px 12px 18px;
+  font-size: var(--witness-small, 13px);
+  background: var(--popover);
+  border-radius: 0 0 8px 8px;
+  box-shadow: var(--moon-elevation-float);
+}
+.moon-witness-slip::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 9px;
+  background: linear-gradient(var(--witness-tuck), transparent);
+  pointer-events: none;
+}
+.moon-witness-slip-name {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.moon-witness-shut {
+  color: var(--muted-foreground);
+}
+
+/* the line itself, over everything and in the way of nothing */
+.moon-witness-pencil {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  color: var(--witness-graphite);
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .moon-witness-claim {
+    text-decoration: underline dashed;
+  }
+  .moon-witness-pencil {
+    color: CanvasText;
+  }
+}
+@media print {
+  .moon-witness-slip {
+    display: none;
+  }
+}

@@ -1,0 +1,365 @@
+/* lightbox: a contact sheet of whole frames, and a plain sheet to inspect one print on */
+
+@layer components {
+  /* ---- the contact sheet ---- */
+  .moon-lightbox-sheet {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    /* every frame stands on its own caption, and the captions of a row share a line */
+    align-items: end;
+    gap: 18px 16px;
+  }
+  .moon-lightbox-thumb {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+    border-radius: 6px;
+    text-align: left;
+    outline: none;
+    cursor: zoom-in;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-lightbox-thumb:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  .moon-lightbox-cell {
+    display: flex;
+    align-items: flex-end;
+  }
+  .moon-lightbox-print {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    border-radius: 2px;
+    background: var(--muted);
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  /* a hairline edge, and a lift shadow that fades in on hover (opacity only) */
+  .moon-lightbox-print::before,
+  .moon-lightbox-print::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .moon-lightbox-print::before {
+    z-index: -1;
+    box-shadow: var(--moon-elevation-lift);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-lightbox-print::after {
+    box-shadow: inset 0 0 0 1px rgb(from var(--foreground) r g b / 0.08);
+  }
+  .moon-lightbox-print img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  @media (hover: hover) {
+    .moon-lightbox-thumb:hover .moon-lightbox-print::before {
+      opacity: 1;
+      transition-duration: var(--moon-tempo-hover);
+    }
+    .moon-lightbox-thumb:hover .moon-lightbox-no {
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  /* pressed on pointerdown over 160 ms; the release settles */
+  .moon-lightbox-thumb:active .moon-lightbox-print {
+    scale: 0.97;
+    transition-duration: 160ms;
+  }
+  /* while its print is up on the inspection sheet, the frame on the page is empty */
+  .moon-lightbox-print[data-lifted] {
+    opacity: 0;
+  }
+  .moon-lightbox-no {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 8px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-lightbox-no > :first-child {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- the inspection sheet ---- */
+  .moon-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) 72px;
+    grid-template-rows: 60px minmax(0, 1fr) 76px;
+    grid-template-areas:
+      "bar bar bar"
+      "prev stage next"
+      ". cap .";
+    outline: none;
+    overscroll-behavior: contain;
+  }
+  /* the sheet is laid down as the print is carried over it, and the controls come up last */
+  .moon-lightbox-ground {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--background);
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-lightbox[data-starting-style] .moon-lightbox-ground,
+  .moon-lightbox[data-closing] .moon-lightbox-ground {
+    opacity: 0;
+  }
+  .moon-lightbox[data-closing] .moon-lightbox-ground {
+    transition-duration: 320ms;
+  }
+  .moon-lightbox-chrome {
+    transition: opacity var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-lightbox[data-starting-style] .moon-lightbox-chrome,
+  .moon-lightbox[data-closing] .moon-lightbox-chrome {
+    opacity: 0;
+  }
+  .moon-lightbox[data-closing] .moon-lightbox-chrome {
+    transition-duration: var(--moon-tempo-close);
+  }
+  .moon-lightbox[data-closing] {
+    pointer-events: none;
+  }
+
+  .moon-lightbox-bar {
+    grid-area: bar;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 12px 0 20px;
+  }
+  .moon-lightbox-prev {
+    grid-area: prev;
+    place-self: center;
+  }
+  .moon-lightbox-next {
+    grid-area: next;
+    place-self: center;
+  }
+  .moon-lightbox-caption {
+    grid-area: cap;
+    justify-self: center;
+    align-self: start;
+    display: -webkit-box;
+    max-width: 64ch;
+    overflow: hidden;
+    padding: 12px 20px 0;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 20px;
+    text-align: center;
+    text-wrap: pretty;
+  }
+
+  .moon-lightbox-button {
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--muted-foreground);
+    outline: none;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-lightbox-button:hover:not([aria-disabled]) {
+      background-color: rgb(from var(--foreground) r g b / 0.06);
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-lightbox-button:active:not([aria-disabled]) {
+    scale: 0.97;
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-hover), 160ms;
+  }
+  .moon-lightbox-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-lightbox-button[aria-disabled] {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  /* zoom: two settings with one marker that slides between them */
+  .moon-lightbox-zoom {
+    position: relative;
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 10px;
+    background: rgb(from var(--foreground) r g b / 0.045);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-lightbox-zoom-marker {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 38px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow:
+      inset 0 0 0 1px var(--moon-border-strong),
+      var(--moon-elevation-control);
+    transition: translate var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-lightbox-zoom[data-zoom="2"] .moon-lightbox-zoom-marker {
+    translate: 38px 0;
+  }
+  .moon-lightbox-zoom-option {
+    position: relative;
+    z-index: 1;
+    width: 38px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: color var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-lightbox-zoom-option[aria-pressed="true"] {
+    color: var(--foreground);
+  }
+  @media (hover: hover) {
+    .moon-lightbox-zoom-option:hover {
+      color: var(--foreground);
+    }
+  }
+  .moon-lightbox-zoom-option:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  /* the stage: clips a zoomed print, but not one in flight between the page and the sheet */
+  .moon-lightbox-stage {
+    position: relative;
+    grid-area: stage;
+    overflow: clip;
+    touch-action: manipulation;
+  }
+  .moon-lightbox-stage[data-flying] {
+    z-index: 2;
+    overflow: visible;
+  }
+  .moon-lightbox-stage[data-zoomed] {
+    touch-action: none;
+  }
+  .moon-lightbox-slide {
+    position: absolute;
+  }
+  .moon-lightbox-flip {
+    position: absolute;
+    inset: 0;
+  }
+  .moon-lightbox-zoom-surface {
+    position: absolute;
+    inset: 0;
+    border-radius: 2px;
+    background: var(--card);
+    box-shadow: var(--moon-elevation-sheet);
+    outline: none;
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-lightbox-zoom-surface[data-zoom="2"] {
+    cursor: grab;
+  }
+  .moon-lightbox-zoom-surface[data-zoom="2"]:active {
+    cursor: grabbing;
+  }
+  .moon-lightbox-zoom-surface:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .moon-lightbox[data-closing] .moon-lightbox-zoom-surface {
+    outline: none;
+  }
+  .moon-lightbox-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  @media (max-width: 639px) {
+    .moon-lightbox {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 56px minmax(0, 1fr) 64px 64px;
+      grid-template-areas:
+        "bar bar"
+        "stage stage"
+        "cap cap"
+        "prev next";
+    }
+    .moon-lightbox-bar {
+      padding-left: 16px;
+    }
+    .moon-lightbox-prev {
+      justify-self: start;
+      margin-left: 12px;
+    }
+    .moon-lightbox-next {
+      justify-self: end;
+      margin-right: 12px;
+    }
+    .moon-lightbox-caption {
+      padding-inline: 16px;
+    }
+    .moon-lightbox-sheet {
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 14px 12px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-lightbox-print,
+  .moon-lightbox-thumb:active .moon-lightbox-print,
+  .moon-lightbox-button:active:not([aria-disabled]) {
+    scale: 1;
+  }
+  .moon-lightbox-ground,
+  .moon-lightbox-chrome,
+  .moon-lightbox[data-closing] .moon-lightbox-ground,
+  .moon-lightbox[data-closing] .moon-lightbox-chrome {
+    transition: opacity 120ms var(--moon-ease-out);
+  }
+  .moon-lightbox-zoom-marker {
+    transition: none;
+  }
+}
+
+/* catalogue tile only */

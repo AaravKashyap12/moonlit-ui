@@ -1,0 +1,242 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import "./moonlit.css";
+import "./pagination.css";
+
+/*
+ * Pagination, numbered like folios on a counter.
+ *
+ * The row has a fixed number of slots, so nothing you might click next ever
+ * moves. One marker glides to the current page on a spring (no bounce,
+ * 420 ms). When the visible range shifts, the slots stay put and their
+ * numbers roll like a counter: up when you go forward, down when you go
+ * back, each slot by its own change (the old number rolls off over 300 ms as the new
+ * one rises under it on the same spring, with a 2 px blur clearing). In the middle of a
+ * long range the marker stays still and only the numbers roll.
+ *
+ * Previous and Next, and the page numbers, press on pointerdown (scale .97,
+ * 160 ms) and ease back up in 260 ms: the library's one press. Keyboard paging
+ * moves the marker at once and the numbers only crossfade (100 ms); reduced
+ * motion does the same for every input.
+ */
+
+type Slot = number | "gap";
+
+/** The visible slots: always the same count once there are more pages than fit. */
+export function paginationSlots(page: number, total: number, siblings = 1, boundaries = 1): Slot[] {
+  const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+  const count = boundaries * 2 + siblings * 2 + 3;
+  if (total <= count) return range(1, total);
+  const leftGap = page - siblings > boundaries + 2;
+  const rightGap = page + siblings < total - boundaries - 1;
+  if (!leftGap) return [...range(1, count - boundaries - 1), "gap", ...range(total - boundaries + 1, total)];
+  if (!rightGap) return [...range(1, boundaries), "gap", ...range(total - (count - boundaries - 1) + 1, total)];
+  return [...range(1, boundaries), "gap", ...range(page - siblings, page + siblings), "gap", ...range(total - boundaries + 1, total)];
+}
+
+const GLIDE = { type: "spring", visualDuration: 0.42, bounce: 0 } as const;
+const QUIET = [0.2, 0.8, 0.12, 1] as const; // --moon-ease-quiet
+const TURN = [0.5, 0, 0.12, 1] as const; // --moon-ease-turn: the old number is still there as it sets off
+
+export type PaginationProps = {
+  /** Number of pages. */
+  total: number;
+  page?: number;
+  defaultPage?: number;
+  onPageChange?: (page: number) => void;
+  /** Pages shown either side of the current one. */
+  siblings?: number;
+  /** Pages always shown at each end. */
+  boundaries?: number;
+  /** Render links instead of buttons. Clicks still call onPageChange. */
+  getHref?: (page: number) => string;
+  /** Visible labels for the step buttons; they collapse to icons below 640 px. */
+  labels?: { previous?: string; next?: string };
+  /** Makes the control inert, for previews. */
+  inert?: boolean;
+  className?: string;
+  "aria-label"?: string;
+};
+
+/**
+ * Page navigation: a nav landmark with numbered pages, aria-current on the current one, and
+ * Previous/Next. A single marker glides to the current page; when the range shifts, the numbers
+ * roll in place like a counter.
+ */
+export function Pagination({
+  total,
+  page: pageProp,
+  defaultPage = 1,
+  onPageChange,
+  siblings = 1,
+  boundaries = 1,
+  getHref,
+  labels,
+  inert,
+  className,
+  "aria-label": ariaLabel = "Pagination",
+}: PaginationProps) {
+  const [own, setOwn] = useState(defaultPage);
+  const page = Math.min(Math.max(1, pageProp ?? own), Math.max(1, total));
+  const reduce = useReducedMotion();
+  const via = useRef<"pointer" | "keyboard">("pointer");
+  const [instant, setInstant] = useState(false);
+
+  const slots = paginationSlots(page, total, siblings, boundaries);
+  const current = slots.indexOf(page);
+
+  // Roll direction per slot, fixed when that slot's content changes (so re-renders mid-roll
+  // never turn it around): a number rolls by its own change; a gap by the page's direction.
+  const signature = slots.join(",");
+  const last = useRef<{ page: number; signature: string; slots: Slot[]; dirs: number[] }>({ page, signature, slots, dirs: [] });
+  if (last.current.signature !== signature) {
+    const prev = last.current;
+    const pageDir = Math.sign(page - prev.page) || 1;
+    const dirs = slots.map((s, i) => {
+      const o = prev.slots[i];
+      if (o === s) return prev.dirs[i] ?? 1;
+      if (typeof s === "number" && typeof o === "number") return Math.sign(s - o);
+      return pageDir;
+    });
+    last.current = { page, signature, slots, dirs };
+  }
+  const dirs = last.current.dirs;
+
+  const go = (p: number) => {
+    const next = Math.min(Math.max(1, p), total);
+    if (next === page) return;
+    setInstant(via.current === "keyboard");
+    if (pageProp === undefined) setOwn(next);
+    onPageChange?.(next);
+  };
+
+  // marker position, measured in layout units so a scaled preview does not throw it off
+  const listRef = useRef<HTMLUListElement>(null);
+  const [marker, setMarker] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const li = listRef.current?.children[current] as HTMLElement | undefined;
+    if (!li) return setMarker(null);
+    const next = { x: li.offsetLeft, w: li.offsetWidth };
+    setMarker((m) => (m && m.x === next.x && m.w === next.w ? m : next));
+  }, [current, signature]);
+
+  // keyboard users stay on the page they chose, even when its number rolls to another slot
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    listRef.current?.querySelector<HTMLElement>("[aria-current='page']")?.focus();
+  }, [page]);
+
+  const still = instant || !!reduce;
+  const digits = String(total).length;
+  const Step = getHref ? "a" : "button";
+  const Page = getHref ? "a" : "button";
+
+  // aria-disabled rather than disabled, so a keyboard user paging to the end keeps focus here
+  const stepProps = (to: number, disabled: boolean) => ({
+    ...(getHref ? { href: disabled ? undefined : getHref(to) } : { type: "button" as const }),
+    "aria-disabled": disabled || undefined,
+    onClick: (e: React.MouseEvent) => {
+      if (disabled) return e.preventDefault();
+      go(to);
+    },
+  });
+
+  return (
+    <nav
+      aria-label={ariaLabel}
+      data-slot="moon-pagination"
+      inert={inert || undefined}
+      className={cn("moon-pagination", className)}
+      style={{ "--pg-digits": digits } as React.CSSProperties}
+      onKeyDownCapture={(e) => {
+        if (e.key === "Enter" || e.key === " ") via.current = "keyboard";
+      }}
+      onPointerDownCapture={() => (via.current = "pointer")}
+    >
+      <Step data-slot="moon-pagination-previous" className="moon-pg-step" aria-label={labels?.previous ?? "Previous page"} {...stepProps(page - 1, page <= 1)}>
+        <ChevronLeft aria-hidden className="moon-pg-chevron" />
+        <span aria-hidden className="moon-pg-step-label">
+          {labels?.previous ?? "Previous"}
+        </span>
+      </Step>
+
+      <ul ref={listRef} className="moon-pg-list" data-instant={instant ? "" : undefined}>
+        {slots.map((s, i) => {
+          const isCurrent = s === page;
+          return (
+            <li key={i} className="moon-pg-slot" data-current={isCurrent ? "" : undefined} aria-hidden={s === "gap" || undefined}>
+              <span aria-hidden className="moon-pg-roll">
+                <AnimatePresence initial={false} custom={dirs[i]}>
+                  <motion.span
+                    key={String(s)}
+                    custom={dirs[i]}
+                    className="moon-pg-num"
+                    variants={still ? fade : roll}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                  >
+                    {s === "gap" ? "…" : s}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+              {s !== "gap" && (
+                <Page
+                  data-slot="moon-pagination-page"
+                  className="moon-pg-hit"
+                  aria-label={`Page ${s}`}
+                  aria-current={isCurrent ? "page" : undefined}
+                  {...(getHref ? { href: getHref(s) } : { type: "button" as const })}
+                  onClick={() => {
+                    if (via.current === "keyboard") refocus.current = true;
+                    go(s);
+                  }}
+                />
+              )}
+            </li>
+          );
+        })}
+        {marker && (
+          <motion.li
+            aria-hidden
+            className="moon-pg-marker"
+            initial={false}
+            style={{ width: marker.w }}
+            animate={{ x: marker.x }}
+            transition={still ? { duration: 0 } : GLIDE}
+          />
+        )}
+      </ul>
+
+      <Step data-slot="moon-pagination-next" className="moon-pg-step" aria-label={labels?.next ?? "Next page"} {...stepProps(page + 1, page >= total)}>
+        <span aria-hidden className="moon-pg-step-label">
+          {labels?.next ?? "Next"}
+        </span>
+        <ChevronRight aria-hidden className="moon-pg-chevron" />
+      </Step>
+    </nav>
+  );
+}
+
+const roll: Variants = {
+  enter: (dir: number) => ({ y: dir < 0 ? "-75%" : "75%", opacity: 0, filter: "blur(2px)" }),
+  center: { y: "0%", opacity: 1, filter: "blur(0px)", transition: { y: GLIDE, opacity: { duration: 0.4, ease: QUIET }, filter: { duration: 0.4, ease: QUIET } } },
+  exit: (dir: number) => ({
+    y: dir < 0 ? "75%" : "-75%",
+    opacity: 0,
+    filter: "blur(2px)",
+    transition: { y: GLIDE, opacity: { duration: 0.3, ease: TURN }, filter: { duration: 0.3, ease: TURN } },
+  }),
+};
+
+const fade: Variants = {
+  enter: { y: "0%", opacity: 0, filter: "blur(0px)" },
+  center: { y: "0%", opacity: 1, filter: "blur(0px)", transition: { duration: 0.1 } },
+  exit: { y: "0%", opacity: 0, filter: "blur(0px)", transition: { duration: 0.08 } },
+};

@@ -1,0 +1,158 @@
+/* tabs: the ink block, its label copy, the underline, and the panel crossfade */
+
+/* the track: a hairline, half a CSS pixel (one device pixel at 2x) */
+[data-slot="moon-tabs-list"][data-variant="block"] {
+  box-shadow: inset 0 0 0 0.5px var(--moon-border-strong);
+}
+
+/* more tabs than fit: the row scrolls, and fades where it goes on */
+[data-slot="moon-tabs-list"][data-more] {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+}
+[data-slot="moon-tabs-list"]:is([data-more="start"], [data-more="both"]) {
+  --fade-start: 36px;
+}
+[data-slot="moon-tabs-list"]:is([data-more="end"], [data-more="both"]) {
+  --fade-end: 36px;
+}
+[dir="rtl"] [data-slot="moon-tabs-list"][data-more] {
+  mask-image: linear-gradient(to left, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+}
+
+/*
+ * The ink layer covers the whole row and never moves. A clip-path cut to the
+ * active tab's box (Base UI's --active-tab-* values) reveals it as a block;
+ * only the clip travels, so the paper-coloured label copy inside the layer is
+ * always exactly over the real labels. Until Base UI has measured, the clip
+ * has no width and nothing shows.
+ */
+[data-slot="moon-tabs-list"] > .moon-tabs-ink-block {
+  --l: var(--active-tab-left, 0px);
+  --t: var(--active-tab-top, 0px);
+  --w: var(--active-tab-width, 0px);
+  --h: var(--active-tab-height, 0px);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: var(--tabs-scroll-width, 100%);
+  height: 100%;
+  /* ink, let down a touch with paper so the block reads as a mark, not a hole */
+  background: color-mix(in oklab, var(--foreground) 90%, var(--background));
+  clip-path: inset(var(--t) calc(100% - var(--l) - var(--w)) calc(100% - var(--t) - var(--h)) var(--l) round 7px);
+  pointer-events: none;
+  /* Its own compositor layer. Painted in place, the layer's text snaps to a
+     different pixel grid from the labels whenever the row sits on a half
+     pixel, and the inverted letters land a device pixel high. */
+  will-change: transform;
+}
+
+.moon-tabs-ink-copy {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* the underline: a full-width 1.5 px rule, clipped to the active tab */
+[data-slot="moon-tabs-list"] > .moon-tabs-underline {
+  --l: var(--active-tab-left, 0px);
+  --w: var(--active-tab-width, 0px);
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: var(--tabs-scroll-width, 100%);
+  height: 1.5px;
+  background: var(--foreground);
+  clip-path: inset(0 calc(100% - var(--l) - var(--w)) 0 var(--l) round 1px);
+  pointer-events: none;
+}
+
+/* Travel: the clip glides on the soft spring, off at once and a long time
+   settling. A transition, so a second press mid-way retargets smoothly from
+   wherever the block is. */
+[data-slot="moon-tabs-list"][data-ready] > .moon-tabs-ink-block,
+[data-slot="moon-tabs-list"][data-ready] > .moon-tabs-underline {
+  transition: clip-path var(--moon-duration-glide) var(--moon-ease-glide);
+}
+
+/* keyboard: immediate */
+[data-slot="moon-tabs-list"][data-instant] > .moon-tabs-ink-block,
+[data-slot="moon-tabs-list"][data-instant] > .moon-tabs-underline {
+  transition: none;
+}
+[data-slot="moon-tabs-list"][data-instant] > [data-slot="moon-tabs-tab"] {
+  transition-duration: 150ms;
+}
+
+/*
+ * Panels crossfade in place. The root is a one-column grid, so the leaving
+ * panel can step out of flow into the same cell as the arriving one: the
+ * old content lets go while the new is already coming up under it, and the
+ * 4 px rise rides the block's spring, so the two come to rest together.
+ */
+[data-slot="moon-tabs"][data-orientation="horizontal"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+}
+[data-slot="moon-tabs-panel"] {
+  transition:
+    opacity var(--moon-tempo-swap) var(--moon-ease-quiet),
+    translate var(--moon-duration-glide) var(--moon-ease-glide),
+    filter var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+[data-slot="moon-tabs-panel"][data-starting-style] {
+  opacity: 0;
+  translate: 0 4px;
+  filter: blur(2px);
+}
+[data-slot="moon-tabs"][data-orientation="horizontal"] > [data-slot="moon-tabs-panel"][data-ending-style] {
+  position: absolute;
+  grid-row: 2;
+  grid-column: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+[data-slot="moon-tabs-panel"][data-ending-style] {
+  opacity: 0;
+  scale: 0.985;
+  filter: blur(2px);
+  pointer-events: none;
+  transition:
+    opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+    scale var(--moon-tempo-close) var(--moon-ease-quiet),
+    filter var(--moon-tempo-close) var(--moon-ease-quiet);
+}
+
+/* keyboard: a short fade only, no travel or blur */
+[data-slot="moon-tabs"][data-instant] > [data-slot="moon-tabs-panel"],
+[data-slot="moon-tabs"][data-instant] > [data-slot="moon-tabs-panel"][data-ending-style] {
+  translate: none;
+  scale: none;
+  filter: none;
+  transition: opacity 100ms var(--moon-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="moon-tabs-list"] > .moon-tabs-ink-block,
+  [data-slot="moon-tabs-list"] > .moon-tabs-underline {
+    transition: none !important;
+  }
+  /* panels: opacity only */
+  [data-slot="moon-tabs-panel"] {
+    transition: opacity 120ms var(--moon-ease-out);
+  }
+  [data-slot="moon-tabs-panel"][data-starting-style],
+  [data-slot="moon-tabs-panel"][data-ending-style] {
+    translate: none;
+    scale: none;
+    filter: none;
+  }
+  [data-slot="moon-tabs-panel"][data-ending-style] {
+    transition: opacity 80ms var(--moon-ease-out);
+  }
+}

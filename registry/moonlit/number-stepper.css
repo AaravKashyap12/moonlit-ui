@@ -1,0 +1,199 @@
+/* number stepper: two keys and a rolling counter (a roll takes --moon-tempo-mark; a carry's next column follows 40 ms behind) */
+
+.moon-stepper-key {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    0 1px 0 0 var(--moon-border-strong);
+  outline: none;
+  user-select: none;
+  transition:
+    scale var(--moon-tempo-release) var(--moon-ease-quiet),
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-stepper-key svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.25;
+}
+@media (hover: hover) {
+  .moon-stepper-key:hover:not([data-disabled]) {
+    background: var(--accent);
+    transition-duration: var(--moon-tempo-release), var(--moon-tempo-hover);
+  }
+}
+/* press on pointerdown (and arrow keys): a deliberate 160 ms in; the release settles */
+.moon-stepper-key:active:not([data-disabled]),
+.moon-stepper-key[data-pressed]:not([data-disabled]) {
+  scale: 0.96;
+  transition-duration: 160ms, var(--moon-tempo-hover);
+}
+.moon-stepper-key:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-stepper-key[data-disabled] {
+  opacity: 0.4;
+  transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+
+/* the counter window: the real input */
+.moon-stepper-window {
+  display: block;
+  width: 4.5rem;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--muted);
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    inset 0 1px 2px var(--border);
+  color: var(--foreground);
+  caret-color: var(--foreground);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-kerning: none;
+  outline: none;
+}
+/* touch: full-size keys, and 16 px text so iOS doesn't zoom the page */
+@media (pointer: coarse) {
+  .moon-stepper-key {
+    width: 44px;
+  }
+  .moon-stepper-key,
+  .moon-stepper-window {
+    height: 44px;
+  }
+  .moon-stepper-window {
+    font-size: 16px;
+  }
+}
+/* pressing a key hands it the focus too: no ring and no caret until someone types or arrows */
+.moon-stepper-window[data-quiet] {
+  caret-color: transparent;
+}
+.moon-stepper-window:focus-visible:not([data-quiet]) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-stepper-window[data-disabled] {
+  opacity: 0.5;
+}
+/* while the counter shows, the input's own glyphs are clear (caret stays) */
+.moon-stepper-window[data-counter]:not([data-typing]) {
+  color: transparent;
+}
+
+.moon-stepper-counter {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  font-kerning: none;
+  white-space: pre;
+  pointer-events: none;
+}
+@media (pointer: coarse) {
+  .moon-stepper-counter {
+    font-size: 16px;
+  }
+}
+.moon-stepper-window[data-typing] + .moon-stepper-counter,
+.moon-stepper-window:not([data-counter]) + .moon-stepper-counter {
+  visibility: hidden;
+}
+.moon-stepper-window[data-disabled] + .moon-stepper-counter {
+  opacity: 0.5;
+}
+
+.moon-stepper-cell {
+  position: relative;
+  display: inline-block;
+  height: 20px;
+  overflow: hidden;
+}
+.moon-stepper-digit {
+  display: block;
+}
+.moon-stepper-digit-out {
+  position: absolute;
+  inset: 0;
+}
+
+.moon-stepper-cell[data-dir="up"] > .moon-stepper-digit-in {
+  animation: moon-stepper-in-up var(--moon-tempo-mark) var(--moon-ease-quiet) var(--carry, 0ms) both;
+}
+.moon-stepper-cell[data-dir="up"] > .moon-stepper-digit-out {
+  animation: moon-stepper-out-up var(--moon-tempo-mark) var(--moon-ease-quiet) var(--carry, 0ms) both;
+}
+.moon-stepper-cell[data-dir="down"] > .moon-stepper-digit-in {
+  animation: moon-stepper-in-down var(--moon-tempo-mark) var(--moon-ease-quiet) var(--carry, 0ms) both;
+}
+.moon-stepper-cell[data-dir="down"] > .moon-stepper-digit-out {
+  animation: moon-stepper-out-down var(--moon-tempo-mark) var(--moon-ease-quiet) var(--carry, 0ms) both;
+}
+
+@keyframes moon-stepper-in-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes moon-stepper-out-up {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes moon-stepper-in-down {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes moon-stepper-out-down {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-stepper-cell[data-dir] > .moon-stepper-digit-in,
+  .moon-stepper-cell[data-dir] > .moon-stepper-digit-out {
+    animation: none;
+  }
+  .moon-stepper-cell > .moon-stepper-digit-out {
+    visibility: hidden;
+  }
+  .moon-stepper-key,
+  .moon-stepper-key:active:not([data-disabled]),
+  .moon-stepper-key[data-pressed]:not([data-disabled]) {
+    scale: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,103 @@
+/* slider: a composing rule with a paper thumb. The value follows the
+   pointer and keys at once; the press on the thumb and the ticks' wake move. */
+
+.moon-slider-rule {
+  position: absolute;
+  inset: 0;
+  border-bottom: 1px solid var(--moon-border-strong);
+  pointer-events: none;
+}
+
+.moon-slider-tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 6px;
+  background: var(--moon-plate-m);
+  /* the wake (slider.tsx) lifts a tick by scaling it up from the rule */
+  transform-origin: 50% 100%;
+}
+.moon-slider-tick[data-kind="half"] {
+  height: 9px;
+}
+.moon-slider-tick[data-kind="major"] {
+  height: 13px;
+  background: var(--moon-plate-c);
+}
+/* up to the value: a little more ink */
+.moon-slider-tick[data-inked] {
+  background: var(--moon-plate-c);
+}
+.moon-slider-tick[data-kind="major"][data-inked] {
+  background: rgb(from var(--foreground) r g b / 0.72);
+}
+
+.moon-slider-numeral {
+  position: absolute;
+  top: calc(100% + 5px);
+  /* centred on its 1 px tick */
+  translate: calc(-50% + 0.5px) 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.moon-slider-inked-rule {
+  z-index: 1;
+  border-bottom: 1px solid var(--moon-plate-c);
+  pointer-events: none;
+}
+
+/* the paper thumb: a light slip, a small edge, a fine index line */
+.moon-slider-thumb {
+  width: 12px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    0 1px 2px var(--moon-border-strong),
+    0 0 0 0.5px var(--border);
+  cursor: grab;
+}
+.moon-slider-thumb::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 1px;
+  translate: -0.5px 0;
+  background: var(--foreground);
+}
+/* press on pointerdown: the slip gives a little (160 ms) and settles back on release */
+.moon-slider-thumb {
+  transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+}
+.moon-slider-thumb:active,
+.moon-slider-thumb[data-dragging] {
+  cursor: grabbing;
+  scale: 0.95;
+  transition-duration: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-slider-thumb,
+  .moon-slider-thumb:active,
+  .moon-slider-thumb[data-dragging] {
+    scale: none;
+    transition: none;
+  }
+}
+.moon-slider-thumb:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-slider-thumb[data-disabled] {
+  cursor: default;
+  opacity: 0.5;
+}
+[data-slot="moon-slider"][data-disabled] .moon-slider-rule {
+  opacity: 0.6;
+}

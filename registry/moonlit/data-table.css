@@ -1,0 +1,146 @@
+/* table: the gliding sort chevron, opaque rows for the FLIP, the crosshair and the ledger rule */
+
+.moon-data-table {
+  --table-surface: var(--card);
+  --table-row-hover: color-mix(in oklab, var(--foreground) 3.5%, var(--table-surface));
+  --table-col-hover: color-mix(in oklab, var(--foreground) 3%, transparent);
+  --table-rule: color-mix(in oklab, var(--foreground) 62%, var(--table-surface));
+}
+
+/* Cells are opaque so a row sliding past another covers it cleanly instead of mixing letters. */
+.moon-data-table tbody td {
+  background-color: var(--table-surface);
+  transition:
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-data-table tbody td[data-moving] {
+  position: relative;
+  z-index: 1;
+}
+
+/* Header buttons: colour on hover, a press on pointerdown, a soft release. */
+.moon-data-table [data-slot="moon-data-table-sort"] {
+  color: var(--muted-foreground);
+  transform-origin: left center;
+  transition:
+    color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    scale var(--moon-tempo-release) var(--moon-ease-quiet);
+}
+.moon-data-table [data-numeric] > [data-slot="moon-data-table-sort"] {
+  transform-origin: right center;
+}
+.moon-data-table [data-slot="moon-data-table-sort"][data-active],
+.moon-data-table th[data-col-hover] > [data-slot="moon-data-table-sort"] {
+  color: var(--foreground);
+}
+.moon-data-table [data-slot="moon-data-table-sort"]:active {
+  scale: 0.975;
+  transition:
+    color var(--moon-tempo-hover) var(--moon-ease-quiet),
+    background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+    scale 120ms var(--moon-ease-out);
+}
+.moon-data-table [data-slot="moon-data-table-sort"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* Crosshair: only where hover exists. The row lifts a shade; the column's cells take a
+   translucent tint over it, so the crossing reads a touch deeper. */
+@media (hover: hover) and (pointer: fine) {
+  .moon-data-table [data-slot="moon-data-table-sort"]:hover {
+    color: var(--foreground);
+    background-color: color-mix(in oklab, var(--foreground) 4%, transparent);
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+  }
+  .moon-data-table tbody tr:hover > td {
+    background-color: var(--table-row-hover);
+    transition-duration: var(--moon-tempo-hover);
+  }
+  /* words start on the table's edge, so the tint runs a little past it */
+  .moon-data-table tbody tr:hover > td:first-child {
+    box-shadow: -8px 0 0 var(--table-row-hover);
+  }
+  .moon-data-table tbody tr:hover > td:last-child {
+    box-shadow: 8px 0 0 var(--table-row-hover);
+  }
+}
+
+/* The column half of the crosshair: one translucent band, over the cells, under nothing
+   that can be clicked. Fades in where it is, then glides between columns. */
+.moon-data-table-column {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100px;
+  height: 100px;
+  transform-origin: 0 0;
+  background: var(--table-col-hover);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-data-table-column[data-on] {
+  opacity: 1;
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-data-table-column[data-glide] {
+  transition:
+    opacity var(--moon-tempo-hover) var(--moon-ease-quiet),
+    transform var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+
+/* Totals under a double ledger rule: two hairlines with a two-pixel gap. */
+.moon-data-table tfoot td {
+  border-top: 4px double var(--table-rule);
+}
+
+/* The one sort marker. It glides header to header and turns over for the direction. */
+.moon-data-table-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: block;
+  width: 8px;
+  height: 8px;
+  color: var(--foreground);
+  pointer-events: none;
+  rotate: 0deg;
+  opacity: 1;
+}
+.moon-data-table-marker > svg {
+  display: block;
+}
+.moon-data-table-marker[data-direction="descending"] {
+  rotate: 180deg;
+}
+/* hidden until it has been seated, so server HTML never shows it in the corner */
+.moon-data-table-marker:not([data-placed]),
+.moon-data-table-marker[data-hidden] {
+  opacity: 0;
+}
+.moon-data-table-marker[data-ready] {
+  transition:
+    translate var(--moon-duration-glide) var(--moon-ease-glide),
+    rotate var(--moon-duration-glide) var(--moon-ease-glide),
+    opacity var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-data-table-marker[data-ready] {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  /* the band appears in each column rather than travelling between them */
+  .moon-data-table-column[data-glide] {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-data-table [data-slot="moon-data-table-sort"],
+  .moon-data-table [data-slot="moon-data-table-sort"]:active {
+    scale: none;
+    transition: color 100ms var(--moon-ease-out);
+  }
+}

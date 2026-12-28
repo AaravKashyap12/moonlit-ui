@@ -1,0 +1,213 @@
+/* peel
+ *
+ * The seal is drawn on a canvas by the component. Here are its inks (the
+ * canvas reads them), the security tint underneath, and where things sit.
+ */
+
+[data-slot="moon-peel"] {
+  --peel-stock: #f3efe6; /* the seal's own paper: a little warmer than the sheet it lies on */
+  --peel-ink: #46413a; /* one stone-grey ink */
+  --peel-gum: rgb(230 224 212 / 0.5); /* dried gum on the back */
+  --peel-edge: #fffdf8; /* the cut edge */
+  --peel-shade: #2a2119;
+  --peel-depth: 0.62;
+  --peel-trace: 0.1; /* the line of gum left where the seal has been */
+  --peel-roll: 40px; /* room the finished roll takes at the edge it rests against */
+  --peel-sans: var(--moon-font-sans, ui-sans-serif, system-ui, sans-serif);
+  --peel-serif: var(--font-newsreader, Georgia), Georgia, serif;
+}
+.dark [data-slot="moon-peel"]:not(.light [data-slot="moon-peel"]) {
+  /* black paper and the same grey ink, under the same light */
+  --peel-stock: #33302c;
+  --peel-ink: #cdc6b9;
+  --peel-gum: rgb(124 117 105 / 0.5);
+  --peel-edge: #6a645b;
+  --peel-shade: #000000;
+  --peel-depth: 0.88;
+  --peel-trace: 0.13;
+}
+.dark .light [data-slot="moon-peel"] {
+  --peel-stock: #f3efe6;
+  --peel-ink: #46413a;
+  --peel-gum: rgb(230 224 212 / 0.5);
+  --peel-edge: #fffdf8;
+  --peel-shade: #2a2119;
+  --peel-depth: 0.62;
+  --peel-trace: 0.1; /* the line of gum left where the seal has been */
+}
+
+.moon-peel {
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  min-height: 56px;
+  min-width: 0;
+}
+/* paper in the air passes over its neighbours */
+.moon-peel:where([data-moving]) {
+  z-index: 20;
+}
+
+.moon-peel-paper {
+  position: absolute;
+  z-index: 3;
+  max-width: none;
+  pointer-events: none;
+  /* the component listens for this to know the theme changed */
+  color: var(--peel-ink);
+  transition: color 1ms;
+}
+
+.moon-peel-seal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: grab;
+  border-radius: 2px;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: inset 800ms var(--moon-ease-quiet);
+}
+.moon-peel[data-held] :is(.moon-peel-seal, .moon-peel-catch) {
+  cursor: grabbing;
+}
+.moon-peel-seal:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 5px;
+}
+.moon-peel-seal:disabled {
+  cursor: default;
+}
+/* open: the control is the roll itself; its box (and focus ring) follows the paper there */
+.moon-peel[data-open] .moon-peel-seal {
+  touch-action: none;
+}
+.moon-peel[data-open][data-hinge="left"] .moon-peel-seal {
+  inset: -4px calc(100% - var(--peel-roll) - 2px) -4px -4px;
+}
+.moon-peel[data-open][data-hinge="right"] .moon-peel-seal {
+  inset: -4px -4px -4px calc(100% - var(--peel-roll) - 2px);
+}
+.moon-peel[data-open][data-hinge="top"] .moon-peel-seal {
+  inset: -6px -4px calc(100% - var(--peel-roll) - 2px) -4px;
+}
+.moon-peel[data-open][data-hinge="bottom"] .moon-peel-seal {
+  inset: calc(100% - var(--peel-roll) - 2px) -4px -6px -4px;
+}
+/* while the paper is moving all of it can be caught, wherever the control has got to */
+.moon-peel-catch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  cursor: grab;
+  touch-action: none;
+}
+.moon-peel[data-moving][data-open] .moon-peel-catch {
+  display: block;
+}
+
+.moon-peel-corner {
+  position: absolute;
+  width: min(52px, 30%);
+  height: min(56px, 50%);
+  touch-action: none;
+}
+.moon-peel-corner[data-corner^="t"] {
+  top: 0;
+}
+.moon-peel-corner[data-corner^="b"] {
+  bottom: 0;
+}
+.moon-peel-corner[data-corner$="l"] {
+  left: 0;
+}
+.moon-peel-corner[data-corner$="r"] {
+  right: 0;
+}
+
+.moon-peel-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  padding-inline: 14px;
+}
+.moon-peel[data-hinge="right"] .moon-peel-content {
+  padding-inline: 16px calc(var(--peel-roll) + 14px);
+}
+.moon-peel[data-hinge="left"] .moon-peel-content {
+  padding-inline: calc(var(--peel-roll) + 14px) 16px;
+}
+.moon-peel[data-hinge="top"] .moon-peel-content {
+  padding-top: var(--peel-roll);
+}
+.moon-peel[data-hinge="bottom"] .moon-peel-content {
+  padding-bottom: var(--peel-roll);
+}
+
+/* the ink arrives once the gum has given: at once, then drying */
+.moon-peel-ink {
+  min-width: 0;
+  animation: moon-peel-ink var(--moon-tempo-drift) var(--moon-ease-quiet) both;
+}
+@keyframes moon-peel-ink {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the security tint: all a peek will show. Type struck over type, as inside a PIN mailer. */
+.moon-peel-tint {
+  position: absolute;
+  inset: 5px;
+  z-index: 0;
+  opacity: 0;
+  background: rgb(from var(--foreground) r g b / 0.27);
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='138' height='46' font-family='ui-monospace,Menlo,Consolas,monospace' font-size='8.5' fill='black' fill-opacity='.5'><text x='-8.5' y='5.7'>88BFWRB9QRM82NKEHQ58QRQABKHHWXQA</text><text x='-10.4' y='6.5'>FWBX29AK8Z7EKZ3XB2AKFM5M25KAAWWH</text><text x='-5.2' y='5.7'>57KFWZ3K23A7MNXMAH89REW8BWN75M57</text><text x='-13.0' y='13.6'>F2AWR5QFMHNW8ZAQ325KKKWFXAQ44Q8N</text><text x='-9.1' y='13.6'>FN5RN2XQXWREW59QK7HMMHBZX5Z7Q92B</text><text x='-7.2' y='11.5'>KNX9EQQKZWWAKZ78XHHR24BFNK4N83BF</text><text x='-8.3' y='20.1'>A942HAQK9K23NKK8E4HN34K9K7A9FAQ5</text><text x='-12.9' y='18.6'>KKKMZ735F888EKBBA2QK9AXM9Q9ZA42N</text><text x='-11.4' y='19.4'>R389X35ZW7WW5XF3WNN94HKZRM89ZW75</text><text x='-9.0' y='25.8'>3Q83KHZQHZF42FAN58WAZXNHM8ME4KWW</text><text x='-11.0' y='26.4'>A9EHRXZ4EBBQR5XK75N88WA5EFB383WM</text><text x='-6.5' y='26.1'>MWX5K2E3ZA4BKH83E7Z9AWK7HRE3N9NB</text><text x='-8.9' y='33.1'>89FKX8BE2ERBBEZ25QW2NEBZF9W7EMBA</text><text x='-12.8' y='32.4'>HB5EFM9KRKE875ZX99N379B3MW7QAZNA</text><text x='-11.8' y='30.9'>A234XQ9M9FMBQZWB7A57BQREWEWBWEQF</text><text x='-11.1' y='39.6'>4R3Q3WWWMNXNKZ5M77ENW5AMWF44MB3B</text><text x='-6.3' y='40.0'>K9MAHEQBF9NWRMWRR2MFHN8KM3587B47</text><text x='-10.0' y='37.9'>HWR78445WQRMBA3K5FQWBF3ZZMR5N3E4</text><text x='-6.9' y='45.9'>5WRK329MA4QHXZ23W5FREK5B9WM5FAMQ</text><text x='-11.1' y='44.2'>85BHW5AMZZZ3EEB7BFM8KEQH5R59R9EQ</text><text x='-9.6' y='45.5'>972B5Q24B29ZE22AAXFHR75H35HF3KX7</text></svg>");
+  transition: opacity var(--moon-tempo-drift) var(--moon-ease-quiet);
+}
+.moon-peel-tint[data-show] {
+  opacity: 1;
+}
+
+/* before the seal is printed: its paper, so nothing underneath is ever bare */
+.moon-peel:not([data-ready], [data-open])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(var(--peel-ink), var(--peel-ink)) center / calc(100% - 14px) calc(100% - 14px) no-repeat var(--peel-stock);
+  pointer-events: none;
+}
+/* no WebGL: the seal goes, and a gummed stub stays to press it back with */
+.moon-peel[data-flat][data-open] .moon-peel-seal {
+  background: var(--peel-stock);
+  box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-peel-ink {
+    animation-duration: 100ms !important;
+  }
+  .moon-peel-seal {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .moon-peel-paper {
+    display: none;
+  }
+  .moon-peel-seal {
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+  .moon-peel:not([data-open]) .moon-peel-seal::after {
+    content: attr(aria-label);
+  }
+}

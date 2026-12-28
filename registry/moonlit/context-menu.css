@@ -1,0 +1,126 @@
+/* context-menu: the dropdown's paper card, grown from the pointer; the margin guide; Kbd keycaps */
+
+/* Grows from the point that opened it (Base UI's --transform-origin) exactly as the dropdown
+   does: scale .97 and a fade over --moon-tempo-open; leaves over --moon-tempo-close. Transitions, so a
+   fresh right-click while it is leaving reverses from where it is. */
+.moon-ctx-popup {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+    scale var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-ctx-popup[data-starting-style] {
+  opacity: 0;
+  scale: 0.97;
+}
+.moon-ctx-popup[data-ending-style] {
+  opacity: 0;
+  scale: 0.985;
+  transition-duration: var(--moon-tempo-close);
+}
+
+/* the margin guide: a 2 px ink rule in the left margin, as in the dropdown menu */
+.moon-ctx-guide {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  z-index: 1;
+  width: 2px;
+  height: 0;
+  border-radius: 1px;
+  background: var(--foreground);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate var(--moon-tempo-mark) var(--moon-ease-quiet),
+    opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-ctx-guide[data-tone="destructive"] {
+  background: var(--destructive);
+}
+
+/* a check or a radio dot inks in when chosen, and lifts off quicker; opacity only */
+.moon-ctx-mark {
+  transition: opacity var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+.moon-ctx-mark[data-starting-style],
+.moon-ctx-mark[data-ending-style] {
+  opacity: 0;
+}
+.moon-ctx-mark[data-ending-style] {
+  transition-duration: var(--moon-tempo-close);
+}
+
+/* keycaps sit a touch quieter in a menu row */
+[data-slot="moon-context-menu-item"] [data-slot="moon-context-menu-shortcut"] {
+  gap: 2px;
+}
+[data-variant="destructive"] [data-slot="moon-context-menu-shortcut"] .moon-kbd {
+  color: var(--destructive);
+}
+
+@layer components {
+  /* the trigger area: no browser callout or text selection on long press */
+  .moon-ctx-trigger {
+    -webkit-touch-callout: none;
+  }
+  .moon-ctx-trigger[data-popup-open] {
+    outline: none;
+  }
+
+  /* the visible overflow button: a quiet 32 px square */
+  .moon-ctx-overflow {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: default;
+    transition:
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-ctx-overflow:hover {
+      color: var(--foreground);
+      background-color: rgb(from var(--foreground) r g b / 0.05);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-ctx-overflow[data-popup-open] {
+    color: var(--foreground);
+    background-color: rgb(from var(--foreground) r g b / 0.06);
+  }
+  /* pressed on pointerdown in 160 ms; the release settles */
+  .moon-ctx-overflow:active {
+    scale: 0.97;
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), 160ms;
+  }
+  .moon-ctx-overflow:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-ctx-popup,
+  .moon-ctx-popup[data-ending-style] {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-ctx-popup[data-starting-style],
+  .moon-ctx-popup[data-ending-style] {
+    scale: none;
+  }
+  .moon-ctx-guide {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-ctx-overflow,
+  .moon-ctx-overflow:active {
+    scale: none;
+  }
+}

@@ -1,0 +1,109 @@
+/* checkbox: a ledger tick, and a pen line for finished tasks */
+
+@layer components {
+  /* the box: a 1 px ring whose ink is set by opacity */
+  .moon-ledger-check::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--foreground);
+    opacity: 0.48;
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-ledger-check:hover::before {
+      opacity: 0.7;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-ledger-check[data-checked]::before,
+  .moon-ledger-check[data-indeterminate]::before {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-ledger-check[data-invalid]::before {
+    box-shadow: inset 0 0 0 1px var(--destructive);
+    opacity: 1;
+  }
+
+  /* press on pointerdown: a deliberate 160 ms in; the release settles */
+  .moon-ledger-check {
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-ledger-check:active:not([data-disabled]),
+  [data-slot="moon-checkbox-item"]:active .moon-ledger-check:not([data-disabled]) {
+    scale: 0.95;
+    transition-duration: 160ms;
+  }
+
+  /* the pen: a mask stroke that uncovers the tapered ink shape as it travels */
+  .moon-ledger-check .moon-ledger-pen {
+    fill: none;
+    stroke: white; /* mask luminance, not a colour */
+    stroke-width: 3.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0s linear var(--moon-tempo-close);
+  }
+  .moon-ledger-check .moon-ledger-ink {
+    fill: currentColor;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+
+  /* checked: the short stroke is down within 80 ms, then the long stroke runs out, slowing as the pen lifts */
+  .moon-ledger-check[data-checked]:not([data-indeterminate]) [data-mark="tick"] {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--moon-tempo-mark) var(--moon-ease-pen);
+  }
+  .moon-ledger-check[data-indeterminate] [data-mark="dash"] {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-ledger-check[data-checked]:not([data-indeterminate]) [data-glyph="tick"],
+  .moon-ledger-check[data-indeterminate] [data-glyph="dash"] {
+    opacity: 1;
+    /* unseen on a fresh tick, which starts from nothing; ticked again while fading, the ink comes back up */
+    transition-duration: 80ms;
+  }
+
+  /* task: a hand pen line through the label, one line after another, --moon-tempo-drift in all: each line takes
+     its share (--strike-share) from where the last one ended (--strike-from). It outlasts the tick. */
+  [data-slot="moon-checkbox-strike"] path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.35;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      stroke-dashoffset 0s linear var(--moon-tempo-close);
+  }
+  [data-slot="moon-checkbox-strike"][data-done] path {
+    opacity: 0.7;
+    stroke-dashoffset: 0;
+    transition:
+      stroke-dashoffset calc(var(--moon-tempo-drift) * var(--strike-share, 1)) var(--moon-ease-turn) calc(var(--moon-tempo-drift) * var(--strike-from, 0)),
+      opacity 0s linear calc(var(--moon-tempo-drift) * var(--strike-from, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-ledger-check,
+  .moon-ledger-check:active:not([data-disabled]),
+  [data-slot="moon-checkbox-item"]:active .moon-ledger-check:not([data-disabled]) {
+    scale: none;
+    transition: none;
+  }
+  .moon-ledger-check[data-checked]:not([data-indeterminate]) [data-mark="tick"],
+  .moon-ledger-check[data-indeterminate] [data-mark="dash"],
+  [data-slot="moon-checkbox-strike"][data-done] path {
+    transition: none;
+  }
+}

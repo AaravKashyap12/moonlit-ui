@@ -1,0 +1,103 @@
+"use client";
+
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { PartMeta } from "@/site/parts/types";
+import type { Demo } from "./types";
+
+/*
+ * Demos whose code arrives only when it is needed.
+ *
+ * The server renders every demo a page shows, so its place and its look are in
+ * the first paint. The browser leaves that markup exactly as it is, fetches the
+ * part's code as the reader comes within a screen of it, and puts the live one
+ * in its place. A page pays for the parts it shows, however many there are.
+ *
+ * This is done by hand rather than with Suspense: React sends large Suspense
+ * content after the page and reveals it a second later, which moves everything
+ * below it.
+ */
+
+const server: Record<string, Demo> | null =
+  typeof window === "undefined"
+    ? { ...(require("./all") as typeof import("./all")).all, "small-things": (require("@/site/home/small-things") as typeof import("@/site/home/small-things")).demo }
+    : null;
+const loaded = new Map<string, Demo>();
+
+/** On a page that shows only a few parts, true: each comes to life in a quiet moment soon after the page has loaded, one at a time, so none has to while the reader is scrolling. */
+export const WhenIdle = createContext(false);
+let queue: Promise<unknown> = Promise.resolve();
+const quiet = () => (queue = queue.then(() => new Promise((r) => ("requestIdleCallback" in window ? requestIdleCallback(r, { timeout: 2500 }) : setTimeout(r, 200)))));
+
+const never = () => () => {};
+
+function useDemo(id: string, load: () => Promise<{ demo: Demo }>) {
+  // true only while React is taking over markup the server sent
+  const hydrating = !useSyncExternalStore(never, () => true, () => false);
+  const [still] = useState(hydrating);
+  const [demo, setDemo] = useState<Demo | null>(() => server?.[id] ?? (hydrating ? null : (loaded.get(id) ?? null)));
+  const host = useRef<HTMLDivElement>(null);
+  const whenIdle = useContext(WhenIdle);
+
+  useEffect(() => {
+    if (demo) return;
+    let here = true;
+    const wake = () =>
+      void load().then((m) => {
+        loaded.set(id, m.demo);
+        if (here) setDemo(m.demo);
+      });
+    // the host is display: contents, so watch what it holds; with nothing to watch, it was just asked for
+    const seen = still ? host.current?.firstElementChild : null;
+    if (!seen) {
+      wake();
+      return () => void (here = false);
+    }
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        wake();
+      },
+      { rootMargin: "900px 0px" },
+    );
+    io.observe(seen);
+    if (whenIdle) void quiet().then(() => here && wake());
+    return () => {
+      here = false;
+      io.disconnect();
+    };
+  }, [demo, id, load, still, whenIdle]);
+
+  return { demo, host, still };
+}
+
+/** The server's markup, left alone until the live part replaces it. */
+function Still({ host }: { host: React.Ref<HTMLDivElement> }) {
+  return <div key="still" ref={host} className="contents" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />;
+}
+
+export function lazyDemo(part: Pick<PartMeta, "id">, load: () => Promise<{ demo: Demo }>): Demo {
+  return {
+    part: part as PartMeta,
+    Proof: function Proof(props) {
+      const { demo, host } = useDemo(part.id, load);
+      return demo ? (
+        <div key="live" className="contents">
+          <demo.Proof {...props} />
+        </div>
+      ) : (
+        <Still host={host} />
+      );
+    },
+    Tile: function Tile(props) {
+      const { demo, host } = useDemo(part.id, load);
+      return demo ? (
+        <div key="live" className="contents">
+          <demo.Tile {...props} />
+        </div>
+      ) : (
+        <Still host={host} />
+      );
+    },
+  };
+}

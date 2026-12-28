@@ -1,0 +1,35 @@
+/* reink: the page changes theme under a roller. There is one moving edge: reink.ts animates --moon-reink-x on
+   ::view-transition, and the new sheet's clip and the drum both read it, so they move in the same frame. */
+@property --moon-reink-x {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: -12px;
+}
+html.moon-reinking::view-transition-old(root),
+html.moon-reinking::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+/* the new sheet runs 2px under the drum */
+html.moon-reinking::view-transition-new(root) {
+  clip-path: inset(0 max(0px, calc(100% - var(--moon-reink-x) - 2px)) 0 0);
+}
+html.moon-reinking::view-transition-group(moon-reink-roller),
+html.moon-reinking::view-transition-new(moon-reink-roller),
+html.moon-reinking::view-transition-old(moon-reink-roller) {
+  animation: none;
+}
+html.moon-reinking::view-transition-group(moon-reink-roller) {
+  z-index: 2;
+}
+html.moon-reinking::view-transition-new(moon-reink-roller) {
+  translate: var(--moon-reink-x) 0;
+}
+/* browsers without view transitions: a short fade of the colours */
+html.moon-theme-fade,
+html.moon-theme-fade * {
+  transition:
+    background-color 160ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 160ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 160ms cubic-bezier(0.4, 0, 0.2, 1) !important;
+}

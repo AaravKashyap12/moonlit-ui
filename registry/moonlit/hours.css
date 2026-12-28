@@ -1,0 +1,507 @@
+/* hours: strips of one marbled sheet with each person's working hours cut out of them. The component makes the
+   print and moves the papers; here are the stocks, the light, the shadows and the type. */
+
+.moon-hours,
+.moon-hours-only {
+  --hours-light: #fffefc;
+  --hours-stock: #f5f2ec;
+  --hours-tooth: 0.6;
+  --hours-ink: #37322d;
+  --hours-ink-strength: 0.86;
+  /* the papers underneath: each one between you and the light takes a little of it */
+  --hours-veil: rgb(171 154 128 / 0.15);
+  --hours-veil-ink: rgb(62 50 34 / 0.17);
+  --hours-lit: rgb(255 253 248 / 0.8);
+  --hours-shade-1: rgb(48 38 26 / 0.42);
+  --hours-shade-2: rgb(48 38 26 / 0.2);
+  --hours-shade-3: rgb(48 38 26 / 0.1);
+  --hours-ribbon: #26221f;
+  --hours-ribbon-seam: rgb(255 252 246 / 0.42);
+  --hours-ribbon-rib: rgb(255 252 246 / 0.13);
+  --hours-under-lit: rgb(255 254 250 / 0.85);
+  --hours-under-shade: rgb(30 25 20 / 0.5);
+  --hours-under-fill: rgb(255 253 248 / 0.14);
+  --hours-moon-lit: #fffefc;
+  --hours-moon-dark: #8d867d;
+  --hours-moon-rim: rgb(55 50 45 / 0.5);
+  --hours-margin: 176px;
+  --hours-end: 12px;
+  width: 100%;
+  min-width: 0;
+}
+.dark :is(.moon-hours, .moon-hours-only):not(:where(.dark .light, .dark .light *)) {
+  --hours-light: #ebe6dc;
+  --hours-stock: #221f1d;
+  --hours-tooth: 0.2;
+  --hours-ink: #cdc6bc;
+  --hours-ink-strength: 0.7;
+  --hours-veil: rgb(34 29 25 / 0.5);
+  --hours-veil-ink: rgb(18 14 10 / 0.3);
+  --hours-lit: rgb(255 246 230 / 0.13);
+  --hours-shade-1: rgb(0 0 0 / 0.6);
+  --hours-shade-2: rgb(0 0 0 / 0.42);
+  --hours-shade-3: rgb(0 0 0 / 0.24);
+  --hours-ribbon: #8d8477;
+  --hours-ribbon-seam: rgb(24 20 16 / 0.62);
+  --hours-ribbon-rib: rgb(24 20 16 / 0.2);
+  --hours-under-lit: rgb(255 246 230 / 0.26);
+  --hours-under-shade: rgb(0 0 0 / 0.8);
+  --hours-under-fill: rgb(0 0 0 / 0.2);
+  --hours-moon-lit: #e4dfd3;
+  --hours-moon-dark: #3a3631;
+  --hours-moon-rim: rgb(0 0 0 / 0.5);
+}
+.moon-hours {
+  container-type: inline-size;
+}
+.moon-hours[data-clock="12"] {
+  --hours-margin: 200px;
+}
+.moon-hours-only {
+  --hours-margin: 6px;
+  --hours-end: 6px;
+}
+
+/* the day */
+.moon-hours-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.moon-hours-date {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted-foreground);
+}
+.moon-hours-turn {
+  display: flex;
+  gap: 2px;
+  margin-right: -7px;
+}
+.moon-hours-page {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition:
+    color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-hours-page:focus-visible,
+.moon-hours-go:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-hours-page:hover {
+  color: var(--foreground);
+  background: var(--accent);
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-hours-page svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the papers */
+.moon-hours-paper {
+  position: relative;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.moon-hours-over {
+  position: relative;
+  height: 20px;
+  margin: 8px var(--hours-end) 17px var(--hours-margin);
+}
+.moon-hours-flag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--foreground);
+}
+.moon-hours-stack {
+  position: relative;
+  forced-color-adjust: none;
+}
+.moon-hours-light {
+  position: absolute;
+  inset: 3px calc(var(--hours-end) + 3px) 3px calc(var(--hours-margin) + 1px);
+  background: var(--hours-light);
+}
+.moon-hours-veil,
+.moon-hours-strips {
+  position: absolute;
+  inset: 0;
+}
+/* the papers further down lie inside the ends of the top ones */
+.moon-hours-veil {
+  inset: 2px 0;
+  filter: drop-shadow(-0.4px -0.4px 0 var(--hours-lit)) drop-shadow(0.5px 0.8px 0.5px var(--hours-shade-1)) drop-shadow(2px 3px 3px var(--hours-shade-3));
+}
+
+.moon-hours-cut {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.moon-hours-veil .moon-hours-cut {
+  background: var(--hours-veil);
+  opacity: var(--hours-share); /* the more papers, the thinner each is */
+}
+.moon-hours-ink {
+  position: absolute;
+  top: 0;
+  left: calc(var(--hours-margin) - 10px);
+  width: calc(100% - var(--hours-margin) - var(--hours-end) + 20px);
+  height: var(--hours-h);
+  background: var(--hours-ink);
+  opacity: 0;
+  -webkit-mask: var(--hours-print) 0 0 / 100% 100% no-repeat;
+  mask: var(--hours-print) 0 0 / 100% 100% no-repeat;
+  transition: opacity var(--moon-tempo-drift) var(--moon-ease-quiet);
+}
+.moon-hours-paper[data-printed] .moon-hours-ink {
+  opacity: var(--hours-ink-strength);
+}
+/* where nothing can draw the marbling, an even wash */
+.moon-hours-paper[data-printed="plain"] .moon-hours-ink {
+  opacity: 0.4;
+}
+.moon-hours-veil .moon-hours-ink {
+  top: -2px;
+  background: var(--hours-veil-ink);
+}
+.moon-hours-paper[data-printed] .moon-hours-veil .moon-hours-ink {
+  opacity: 1;
+}
+.moon-hours-strips {
+  isolation: isolate;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.moon-hours-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.moon-hours-lift {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(-0.5px -0.5px 0 var(--hours-lit)) drop-shadow(0.5px 0.8px 0.4px var(--hours-shade-1)) drop-shadow(1.5px 2.5px 3px var(--hours-shade-2));
+}
+/* uncoated stock: a tooth you can only just see */
+.moon-hours-lift > .moon-hours-cut {
+  background: var(--hours-stock);
+}
+.moon-hours-more-stock {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--hours-stock);
+}
+.moon-hours-lift > .moon-hours-cut::before,
+.moon-hours-more-stock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--hours-tooth);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8 .95' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .41 0 0 0 .5 -.14'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+}
+
+/* the ribbon, and its shape through the paper */
+.moon-hours-bed {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--hours-margin);
+  right: var(--hours-end);
+  pointer-events: none;
+}
+.moon-hours-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.moon-hours-ribbon {
+  fill: var(--hours-ribbon);
+}
+.moon-hours-ribbon-shade {
+  fill: var(--hours-shade-2);
+}
+.moon-hours-rib {
+  fill: none;
+  stroke: var(--hours-ribbon-rib);
+  stroke-width: 0.9;
+}
+.moon-hours-seam {
+  fill: none;
+  stroke: var(--hours-ribbon-seam);
+  stroke-width: 0.8;
+  stroke-dasharray: 1.7 1.1;
+}
+/* paper drawn over a ribbon: it swells towards the light and falls away on the far side */
+.moon-hours-under {
+  filter: blur(0.9px);
+}
+.moon-hours-under > :first-child {
+  fill: var(--hours-under-fill);
+}
+.moon-hours-under > :nth-child(2) {
+  fill: none;
+  stroke: var(--hours-under-lit);
+  stroke-width: 2;
+}
+.moon-hours-under > :nth-child(3) {
+  fill: none;
+  stroke: var(--hours-under-shade);
+  stroke-width: 2.6;
+}
+
+/* focus is drawn round the ribbon */
+.moon-hours-ring {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.moon-hours-stack:has(.moon-hours-slider:focus-visible) .moon-hours-ring {
+  opacity: 1;
+}
+
+/* a moon in the middle of each night */
+.moon-hours-night {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.moon-hours-moon {
+  position: absolute;
+  translate: -50% -50%;
+  max-width: none;
+  opacity: 0;
+  transition: opacity var(--moon-tempo-drift) var(--moon-ease-quiet);
+}
+.moon-hours-paper[data-printed] .moon-hours-moon {
+  opacity: 1;
+}
+.moon-hours-moon-dark {
+  fill: var(--hours-moon-dark);
+}
+.moon-hours-moon-lit {
+  fill: var(--hours-moon-lit);
+}
+.moon-hours-moon-rim {
+  fill: none;
+  stroke: var(--hours-moon-rim);
+  stroke-width: 0.7;
+}
+
+/* sideways moves the meeting; up and down is still the page's */
+.moon-hours-slider {
+  position: absolute;
+  inset: -34px var(--hours-end) -24px var(--hours-margin);
+  padding: 34px 0 24px;
+  z-index: 20;
+  cursor: grab;
+  touch-action: pan-y;
+  outline: none;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-hours-slider[data-held] {
+  cursor: grabbing;
+}
+
+/* what is written on the bare end of each strip */
+.moon-hours-end {
+  position: absolute;
+  left: 0;
+  width: calc(var(--hours-margin) - 12px);
+  padding: 0 10px 0 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: 8px;
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted-foreground);
+}
+.moon-hours-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--foreground);
+}
+.moon-hours-time {
+  grid-area: 1 / 2;
+  text-align: right;
+  font-size: 14px;
+  color: var(--foreground);
+  transition: color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-hours-time[data-away] {
+  color: var(--muted-foreground);
+}
+.moon-hours-place {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-hours-when {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* the hours */
+.moon-hours-marks {
+  position: relative;
+  height: 16px;
+  margin: 28px var(--hours-end) 0 var(--hours-margin);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.moon-hours-marks > span {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.moon-hours-marks > span:last-child:not(:empty) {
+  translate: -100% 0;
+}
+.moon-hours-marks > span:empty {
+  top: 6px;
+  width: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--moon-subtle-foreground);
+  opacity: 0.7;
+}
+.moon-hours-marks > [data-word] {
+  font-family: var(--moon-font-editorial);
+  font-style: italic;
+  font-size: 14px;
+}
+
+/* the answer */
+.moon-hours-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 22px;
+}
+.moon-hours-answer {
+  min-width: 0;
+}
+.moon-hours-head {
+  font-family: var(--moon-font-editorial);
+  font-style: italic;
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.012em;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+.moon-hours-head > span {
+  display: inline-block;
+  animation: moon-hours-say var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+@keyframes moon-hours-say {
+  from {
+    opacity: 0;
+  }
+}
+.moon-hours-more {
+  margin-top: 4px;
+  max-width: 60ch;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+.moon-hours-go {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(from currentColor r g b / 0.45);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.moon-hours-go:hover {
+  text-decoration-color: currentColor;
+}
+.moon-hours-action {
+  flex-shrink: 0;
+}
+
+/* on a phone: the clock under the name, everything a size closer */
+@container (width < 520px) {
+  .moon-hours .moon-hours-paper[data-size="md"],
+  .moon-hours .moon-hours-marks {
+    --hours-margin: 112px;
+    --hours-end: 8px;
+  }
+  .moon-hours-end {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 5px;
+    width: calc(var(--hours-margin) - 6px);
+    padding: 0 0 0 9px;
+    font-size: 12px;
+    line-height: 17px;
+  }
+  .moon-hours-name,
+  .moon-hours-place {
+    grid-column: 1 / -1;
+  }
+  .moon-hours-name {
+    font-size: 13px;
+  }
+  .moon-hours-time {
+    grid-area: 3 / 1;
+    text-align: left;
+    font-size: 13px;
+  }
+  .moon-hours-when {
+    text-align: left;
+  }
+  .moon-hours-foot {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 18px;
+  }
+  .moon-hours-head {
+    font-size: 25px;
+    line-height: 30px;
+  }
+  .moon-hours-marks > span:is(:last-child, :empty) {
+    display: none;
+  }
+}

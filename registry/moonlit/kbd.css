@@ -1,0 +1,121 @@
+/* kbd: a keycap is a face standing on a 1.5 px base. Pressed, the face sinks onto it. */
+
+@layer components {
+  .moon-kbd-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    vertical-align: middle;
+    font: inherit;
+  }
+
+  .moon-kbd {
+    --kbd-h: 22px;
+    --kbd-depth: 1.5px;
+    --kbd-face: var(--card);
+    --kbd-lip: rgb(from var(--foreground) r g b / 0.17);
+    --kbd-ring: rgb(from var(--foreground) r g b / 0.13);
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    height: var(--kbd-h);
+    min-width: var(--kbd-h);
+    flex: none;
+    padding-bottom: var(--kbd-depth);
+    border-radius: 6px;
+    vertical-align: middle;
+    color: var(--muted-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .moon-kbd[data-size="sm"] {
+    --kbd-h: 19px;
+    border-radius: 5px;
+    font-size: 11px;
+  }
+  .dark .moon-kbd,
+  .moon-kbd:where(.dark *) {
+    --kbd-face: var(--secondary);
+    --kbd-lip: var(--background);
+    --kbd-ring: rgb(from var(--foreground) r g b / 0.1);
+  }
+
+  /* the base: shows as a 1.5 px lip under the face, and is covered when the face sinks */
+  .moon-kbd::before {
+    content: "";
+    position: absolute;
+    inset: var(--kbd-depth) 0 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--kbd-lip);
+    box-shadow: 0 0 0 0.5px var(--kbd-ring);
+  }
+  /* the cap's soft shadow on the page: collapses by opacity when pressed */
+  .moon-kbd::after {
+    content: "";
+    position: absolute;
+    inset: var(--kbd-depth) 0 0;
+    z-index: -2;
+    border-radius: inherit;
+    box-shadow:
+      0 1px 1.5px rgb(from var(--foreground) r g b / 0.07),
+      0 2px 5px -1px rgb(from var(--foreground) r g b / 0.07);
+    transition: opacity var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+
+  .moon-kbd-face {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border-radius: inherit;
+    background: var(--kbd-face);
+    box-shadow:
+      inset 0 0 0 0.5px var(--kbd-ring),
+      var(--moon-highlight);
+    translate: 0 0;
+    /* release: back up on the thud spring */
+    transition:
+      translate var(--moon-duration-thud) var(--moon-ease-thud),
+      color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-kbd[data-size="sm"] .moon-kbd-face {
+    padding: 0 4px;
+  }
+
+  /* pressed: down in 60 ms, the face covers its lip and the shadow collapses */
+  .moon-kbd[data-pressed] .moon-kbd-face,
+  :where([data-pressing], [data-pressed]) > .moon-kbd-shortcut .moon-kbd-face {
+    translate: 0 var(--kbd-depth);
+    color: var(--foreground);
+    transition:
+      translate 60ms var(--moon-ease-out),
+      color 60ms var(--moon-ease-out);
+  }
+  .moon-kbd[data-pressed]::after,
+  :where([data-pressing], [data-pressed]) > .moon-kbd-shortcut .moon-kbd::after {
+    opacity: 0;
+    transition: opacity 60ms var(--moon-ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-kbd .moon-kbd-face,
+  .moon-kbd[data-pressed] .moon-kbd-face,
+  :where([data-pressing], [data-pressed]) > .moon-kbd-shortcut .moon-kbd-face {
+    translate: none;
+    transition: color 100ms var(--moon-ease-out);
+  }
+  .moon-kbd::after,
+  .moon-kbd[data-pressed]::after {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+}

@@ -1,0 +1,194 @@
+/* field: a line on a printed form. Only transform and opacity move. */
+
+@layer components {
+  .moon-proof-field {
+    /* placeholder: quieter than the value, still 4.5:1 on the field in both themes */
+    --placeholder: color-mix(in srgb, var(--muted-foreground) 85%, var(--moon-subtle-foreground));
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    border-radius: 6px 6px 0 0;
+    background-color: rgb(from var(--foreground) r g b / 0.035);
+    color: var(--foreground);
+    caret-color: var(--foreground);
+    font-size: 14px;
+    line-height: 20px;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* touch: 16 px text, so iOS doesn't zoom the page when the field is tapped */
+  @media (pointer: coarse) {
+    .moon-proof-field {
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+  .moon-proof-field ::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+  .moon-proof-field:focus-within {
+    background-color: rgb(from var(--foreground) r g b / 0.025);
+  }
+
+  /* the resting rule: a 1 px hairline whose ink is set by opacity */
+  .moon-proof-field::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    background: var(--foreground);
+    opacity: 0.5;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-proof-field:hover::before {
+      opacity: 0.72;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-proof-field:has([aria-invalid="true"])::before {
+    background: var(--destructive);
+    opacity: 1;
+  }
+
+  /* disabled: the sheet and the rule both go quiet */
+  .moon-proof-field:has(input:disabled, textarea:disabled) {
+    background-color: rgb(from var(--foreground) r g b / 0.02);
+    color: var(--muted-foreground);
+  }
+  .moon-proof-field:has(input:disabled, textarea:disabled)::before {
+    opacity: 0.16;
+  }
+  .moon-proof-field:has(input:disabled, textarea:disabled) > [data-slot="moon-input-rule"] {
+    display: none;
+  }
+
+  /* the focus rule: 2 px of ink, spreading from --rule-origin (set on pointerdown; start edge for keys).
+     It is dark at once and drawn most of the way in 160 ms, then runs out to the edges; leaving, it dries
+     off by opacity, so moving to the next field overlaps the two. */
+  .moon-proof-field > [data-slot="moon-input-rule"] {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    pointer-events: none;
+    background: var(--foreground);
+    transform-origin: var(--rule-origin, 0%) 50%;
+    transform: scaleX(0);
+    opacity: 0;
+    transition:
+      opacity var(--moon-tempo-leave) var(--moon-ease-quiet),
+      transform 0s linear var(--moon-tempo-leave);
+  }
+  .moon-proof-field:focus-within > [data-slot="moon-input-rule"],
+  [data-proof-focus] .moon-proof-field > [data-slot="moon-input-rule"] {
+    transform: scaleX(1);
+    opacity: 1;
+    transition:
+      transform var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity 60ms var(--moon-ease-quiet);
+  }
+  /* a field with a mistake keeps its red rule while you fix it */
+  .moon-proof-field:has([aria-invalid="true"]) > [data-slot="moon-input-rule"] {
+    background: var(--destructive);
+  }
+
+  /* browser autofill keeps the paper, not a blue wash */
+  .moon-proof-field input:autofill {
+    -webkit-text-fill-color: var(--foreground);
+    transition: background-color 600000s 0s;
+  }
+
+  /* the red-pencil wave under the typed text: drawn once each time the field turns invalid,
+     then it simply follows the text; fixing the mistake fades it out */
+  [data-slot="moon-input-proof-mark"] {
+    opacity: 0;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  [data-slot="moon-input-proof-mark"][data-shown] {
+    opacity: 1;
+    transition: none;
+  }
+  [data-slot="moon-input-proof-mark"] path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.15;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    opacity: 0.88;
+    animation: moon-proof-wave var(--moon-tempo-drift) var(--moon-ease-turn) both;
+  }
+
+  /* hint and error share one cell and crossfade: the hint leaves over --moon-tempo-close while the note settles in
+     over --moon-tempo-swap */
+  [data-slot="moon-field"] > [data-slot="moon-field-description"],
+  [data-slot="moon-field"] > [data-slot="moon-field-error"] {
+    grid-row: var(--field-help-row, 3);
+    grid-column: 1;
+  }
+  [data-slot="moon-field"]:not(:has(> [data-slot="moon-field-label"])) {
+    --field-help-row: 2;
+  }
+  [data-slot="moon-field-description"] {
+    transition:
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet),
+      visibility 0s;
+  }
+  [data-slot="moon-field"]:has(> [data-slot="moon-field-error"]:not([data-ending-style])) > [data-slot="moon-field-description"] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      visibility 0s linear var(--moon-tempo-close);
+  }
+  .moon-proof-note {
+    transition:
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet),
+      translate var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-proof-note[data-starting-style] {
+    opacity: 0;
+    translate: 0 -3px;
+  }
+  .moon-proof-note[data-ending-style] {
+    opacity: 0;
+    transition-duration: var(--moon-tempo-close);
+  }
+}
+
+/* unlayered so it wins over the input's own padding utility: text sits close to an addon */
+[data-slot="moon-input-addon"] ~ [data-slot="moon-input"] > input {
+  padding-inline-start: 6px;
+}
+[data-slot="moon-input"]:has(~ [data-slot="moon-input-addon"]) > input {
+  padding-inline-end: 6px;
+}
+
+@keyframes moon-proof-wave {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-proof-field > [data-slot="moon-input-rule"],
+  .moon-proof-field:focus-within > [data-slot="moon-input-rule"],
+  [data-proof-focus] .moon-proof-field > [data-slot="moon-input-rule"] {
+    transform: scaleX(1);
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-proof-note,
+  .moon-proof-note[data-starting-style] {
+    translate: none;
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  [data-slot="moon-input-proof-mark"] path {
+    animation: none;
+  }
+}

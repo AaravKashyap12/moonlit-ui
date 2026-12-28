@@ -1,0 +1,171 @@
+/* copy: the carbon copy mark */
+
+/* The surface that holds a copyable value (data-copy-surface): its edge inks once on a successful
+   copy, then dries slowly. The layer sits exactly on the border box and only its opacity moves (WAAPI in copy-button.tsx).
+   Zero specificity for position, so an absolute or fixed surface keeps its own. */
+:where([data-copy-surface]) {
+  position: relative;
+}
+[data-copy-surface]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--copy-surface-border, 1px));
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(from var(--foreground) r g b / 0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Turn: words turning over, like type on a drum ----
+   Two faces share one cell. --turned (0 or 1) moves every letter; each waits --i steps for its
+   turn. Transitions only, so it turns back from wherever it is. It is unhurried on purpose:
+   change --moon-tempo-turn, not these rules. */
+.moon-turn {
+  --turned: 0;
+  display: inline-grid;
+  grid-template-columns: minmax(0, max-content);
+  min-width: 0;
+  /* letters fade into the paper at the drum's edge instead of being cut; the padding keeps resting
+     descenders clear of the fade and takes no room */
+  padding-block: 0.16em;
+  margin-block: -0.16em;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 0.3em, #000 calc(100% - 0.3em), transparent);
+  white-space: pre;
+  text-align: start;
+  vertical-align: top;
+}
+.moon-turn[data-turned] {
+  --turned: 1;
+}
+.moon-turn-face {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.moon-turn-piece {
+  display: inline-block;
+  transition:
+    translate var(--moon-tempo-turn) var(--moon-ease-turn),
+    opacity var(--moon-tempo-turn) var(--moon-ease-turn);
+  transition-delay: calc(var(--turn-wait, 0ms) + var(--i, 0) * var(--turn-step, 0ms));
+}
+.moon-turn-piece.block {
+  display: block;
+}
+/* a long line comes back whole, so it waits for the word's letters to clear */
+.moon-turn:not([data-turned]) .moon-turn-front .moon-turn-piece.block {
+  transition-delay: 260ms;
+}
+.moon-turn-front .moon-turn-piece {
+  translate: 0 calc(var(--turned) * -104%);
+  opacity: calc(1 - var(--turned));
+}
+.moon-turn-back .moon-turn-piece {
+  translate: 0 calc((1 - var(--turned)) * 104%);
+  opacity: var(--turned);
+}
+/* a label that turns into itself while a mouse rests on its link or button. The soft start and the
+   short wait mean a pointer passing over barely stirs it. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .moon-turn-host:hover .moon-turn {
+    --turned: 1;
+    --turn-wait: 50ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-turn-piece {
+    translate: none !important;
+    transition: opacity 100ms linear;
+  }
+}
+
+/* the icon button's "Copied": it turns in on a strip of the surface's own colour, which fades out
+   toward whatever it covers */
+.moon-copy-tag {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  z-index: 1;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  padding-inline: 22px 7px;
+  background: linear-gradient(to right, transparent, var(--copy-tag-surface, var(--card)) 18px);
+  color: var(--foreground);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--moon-tempo-mark) var(--moon-ease-quiet) 160ms;
+}
+[dir="rtl"] .moon-copy-tag {
+  background: linear-gradient(to left, transparent, var(--copy-tag-surface, var(--card)) 18px);
+}
+.moon-copy-tag[data-shown] {
+  opacity: 1;
+  transition-delay: 0ms;
+}
+[data-state="failed"] > .moon-copy-tag {
+  color: var(--destructive);
+}
+
+/* ---- The mark: two sheets ---- */
+.moon-copy-mark .moon-copy-mark-top {
+  transform: translate(0, 0);
+  transition: transform 520ms var(--moon-ease-quiet);
+}
+.moon-copy-mark .moon-copy-mark-impression {
+  opacity: 0;
+  transition: opacity 520ms var(--moon-ease-quiet);
+}
+.moon-copy-mark .moon-copy-mark-tick,
+.moon-copy-mark .moon-copy-mark-cross {
+  fill: none;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  /* leaving: fade first, then reset the stroke unseen */
+  transition:
+    opacity 280ms var(--moon-ease-quiet),
+    stroke-dashoffset 0s linear 280ms;
+}
+.moon-copy-mark .moon-copy-mark-tick {
+  stroke: var(--moon-success);
+}
+.moon-copy-mark .moon-copy-mark-cross {
+  stroke: var(--destructive);
+}
+
+/* copied: the top sheet slides off ~3 px (2.25, -2.25), the impression stays, then the tick is drawn */
+.moon-copy-mark[data-state="copied"] .moon-copy-mark-top {
+  transform: translate(2.25px, -2.25px);
+  transition-duration: 440ms;
+}
+.moon-copy-mark[data-state="copied"] .moon-copy-mark-impression {
+  opacity: 0.38;
+}
+.moon-copy-mark[data-state="copied"] .moon-copy-mark-tick,
+.moon-copy-mark[data-state="failed"] .moon-copy-mark-cross {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    opacity 0s linear 140ms,
+    stroke-dashoffset 380ms var(--moon-ease-turn) 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-copy-mark[data-state] .moon-copy-mark-top,
+  .moon-copy-mark[data-state] .moon-copy-mark-impression,
+  .moon-copy-mark[data-state] .moon-copy-mark-tick,
+  .moon-copy-mark[data-state] .moon-copy-mark-cross {
+    transition: opacity 80ms linear;
+  }
+  .moon-copy-mark[data-state] .moon-copy-mark-top {
+    transform: none;
+  }
+  .moon-copy-tag,
+  .moon-copy-tag[data-shown] {
+    transition: opacity 100ms linear;
+  }
+}

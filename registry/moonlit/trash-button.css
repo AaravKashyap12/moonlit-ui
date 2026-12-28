@@ -1,0 +1,63 @@
+/* bin
+ *
+ * The throw itself runs on the Web Animations API (trash-button.tsx),
+ * because it is choreographed across the row, the lid and a paper slip.
+ * Here: the lid's hinge and the small peek it gives on hover or focus.
+ */
+
+/* Hinge at the right end: the slip arrives from the row on the left. */
+[data-slot="moon-bin-lid"] {
+  transform-origin: 20.25px 6px;
+}
+/* A labelled button throws from its label on the right, so it hinges on the left. */
+[data-slot="moon-trash-button"][data-from="right"] [data-slot="moon-bin-lid"] {
+  transform-origin: 3.75px 6px;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-slot="moon-trash-button"] [data-slot="moon-bin-lid"] {
+    transition: rotate var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* the lid lifts a little and rests: a hint. It settles shut more slowly than it opens */
+  [data-slot="moon-trash-button"]:not([data-tossing]):hover [data-slot="moon-bin-lid"],
+  [data-slot="moon-trash-button"]:not([data-tossing]):focus-visible [data-slot="moon-bin-lid"] {
+    rotate: 7deg;
+    transition-duration: var(--moon-tempo-mark);
+  }
+  [data-slot="moon-trash-button"][data-from="right"]:not([data-tossing]):hover [data-slot="moon-bin-lid"],
+  [data-slot="moon-trash-button"][data-from="right"]:not([data-tossing]):focus-visible [data-slot="moon-bin-lid"] {
+    rotate: -7deg;
+  }
+}
+
+/* The paper slip: a small proxy of the row, with three faint lines. */
+[data-slot="moon-bin-slip"] {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.5px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--moon-border-strong),
+    0 1px 2px color-mix(in oklab, var(--moon-scrim) 60%, transparent);
+  transform-origin: 50% 100%;
+}
+[data-slot="moon-bin-slip"] > i {
+  position: absolute;
+  left: 18%;
+  height: 1px;
+  border-radius: 1px;
+  background: var(--muted-foreground);
+  opacity: 0.45;
+}
+[data-slot="moon-bin-slip"] > i:nth-child(1) {
+  top: 24%;
+  width: 62%;
+}
+[data-slot="moon-bin-slip"] > i:nth-child(2) {
+  top: 44%;
+  width: 50%;
+}
+[data-slot="moon-bin-slip"] > i:nth-child(3) {
+  top: 64%;
+  width: 36%;
+}

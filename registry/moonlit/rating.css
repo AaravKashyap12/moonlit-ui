@@ -1,0 +1,137 @@
+/* rating: hairline marks, and a still row of ink over them revealed by a travelling clip edge */
+
+@layer components {
+  .moon-rating {
+    --rating-gap: var(--rating-gap-fine, 6px);
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+    color: var(--foreground);
+  }
+  /* 44 px targets on touch without overlapping: the gap opens up, the marks stay their size */
+  @media (pointer: coarse) {
+    .moon-rating:not(.moon-rating-display) {
+      --rating-gap: max(var(--rating-gap-fine, 6px), calc(44px - var(--rating-size)));
+    }
+  }
+
+  .moon-rating-stage {
+    position: relative;
+    display: inline-flex;
+  }
+  .moon-rating-row {
+    display: flex;
+    gap: var(--rating-gap);
+  }
+
+  .moon-rating-mark {
+    display: block;
+    width: var(--rating-size);
+    height: var(--rating-size);
+    flex: none;
+    overflow: visible;
+    /* the house press: an unhurried release */
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-rating-mark path {
+    stroke-width: 1.35;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  /* a glyph-sized mark goes deeper than a control (.9, not .97) so the press is visible at all */
+  .moon-rating-mark[data-pressed] {
+    scale: 0.9;
+    transition: scale 160ms var(--moon-ease-out);
+  }
+
+  .moon-rating-outline .moon-rating-mark path {
+    fill: transparent;
+    stroke: currentColor;
+    stroke-opacity: 0.42;
+    transition: stroke-opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-rating:not([data-disabled]):hover .moon-rating-outline .moon-rating-mark path {
+      stroke-opacity: 0.6;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+
+  /* The ink: a still copy of the marks. Only the clip edge moves, toward the pointer and back.
+     A transition, so a reversed hover turns around from where the edge is. */
+  .moon-rating-ink {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: inset(
+      -4px
+        calc(
+          100% -
+            (
+              var(--ink-w) * (var(--rating-size) + var(--rating-gap)) + var(--ink-f) * var(--rating-size) - var(--ink-t) *
+                var(--rating-gap)
+            )
+        )
+        -4px -4px
+    );
+    transition: clip-path var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* following the pointer: most of the way in 80 ms, then the ink soaks up to the edge */
+  @media (hover: hover) {
+    .moon-rating:hover .moon-rating-ink:not([data-instant]) {
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-rating-ink[data-instant] {
+    transition: none;
+  }
+  .moon-rating-ink .moon-rating-mark path {
+    fill: currentColor;
+    stroke: currentColor;
+  }
+
+  /* hit areas: each covers its mark and half of each neighbouring gap, so there are no dead zones */
+  .moon-rating-hits {
+    position: absolute;
+    inset: 0;
+  }
+  .moon-rating-item {
+    position: relative;
+    width: var(--rating-size);
+    height: var(--rating-size);
+    flex: none;
+    border-radius: 5px;
+  }
+  .moon-rating-hit {
+    position: absolute;
+    inset: -6px calc(var(--rating-gap) / -2);
+    cursor: pointer;
+  }
+  /* touch: 44 px tall as well as wide */
+  @media (pointer: coarse) {
+    .moon-rating-hit {
+      inset-block: min(-6px, calc((var(--rating-size) - 44px) / 2));
+    }
+  }
+  .moon-rating[data-disabled] {
+    opacity: 0.45;
+  }
+  .moon-rating[data-disabled] .moon-rating-hit {
+    cursor: not-allowed;
+  }
+  .moon-rating-item:has(input:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-rating-ink {
+    transition: none;
+  }
+  .moon-rating-mark,
+  .moon-rating-mark[data-pressed] {
+    scale: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,426 @@
+/* date: a calendar printed on leaves, with a rule drawn through a range */
+
+@layer components {
+  [data-slot="moon-calendar"] {
+    --cal-cell-w: 36px;
+    --cal-cell-h: 40px;
+    --cal-num: 13px;
+    --cal-rule-y: 30px;
+    --cal-mark-r: 8px;
+    --cal-pad: 12px;
+    color: var(--foreground);
+    font-size: var(--cal-num);
+    line-height: 18px;
+  }
+  /* touch: a day is as wide as a fingertip needs */
+  @media (pointer: coarse) {
+    [data-slot="moon-calendar"] {
+      --cal-cell-w: 42px;
+      --cal-num: 14px;
+    }
+  }
+  [data-slot="moon-calendar"][data-size="sm"] {
+    --cal-cell-w: 30px;
+    --cal-cell-h: 17px;
+    --cal-num: 10px;
+    --cal-rule-y: 15px;
+    --cal-mark-r: 4px;
+    --cal-pad: 0px;
+    line-height: 12px;
+  }
+
+  /* only a range prints words under its numbers; a single day needs no room for them */
+  [data-slot="moon-calendar"]:not([data-mode="range"]):not([data-size="sm"]) {
+    --cal-cell-h: 36px;
+  }
+  @media (pointer: coarse) {
+    [data-slot="moon-calendar"]:not([data-mode="range"]):not([data-size="sm"]) {
+      --cal-cell-h: 42px;
+    }
+  }
+
+  .moon-calendar {
+    position: relative;
+    padding: var(--cal-pad);
+    width: max-content;
+  }
+
+  /* caption left, paging right, then the leaf: nothing in this box changes size */
+  .moon-calendar-month {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .moon-calendar-month > [data-slot="moon-calendar-sheet"] {
+    grid-column: 1 / -1;
+  }
+  .moon-calendar-caption {
+    display: flex;
+    height: 32px;
+    align-items: center;
+    padding-inline-start: 8px;
+    margin-bottom: 4px;
+  }
+  .moon-calendar-caption-label {
+    font-family: var(--moon-font-sans);
+    font-size: 14px;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-size="sm"] .moon-calendar-caption {
+    height: 18px;
+    padding-inline-start: 4px;
+    margin-bottom: 2px;
+  }
+  [data-size="sm"] .moon-calendar-caption-label {
+    font-size: 11px;
+  }
+
+  .moon-calendar-nav {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 4px;
+  }
+  [data-size="sm"] .moon-calendar-nav {
+    display: none;
+  }
+  .moon-calendar-nav-button {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    color: var(--muted-foreground);
+    outline: none;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-calendar-nav-button:hover {
+      background-color: rgb(from var(--foreground) r g b / 0.055);
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-calendar-nav-button:active {
+    scale: 0.96;
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), 100ms;
+  }
+  .moon-calendar-nav-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-calendar-nav-button[aria-disabled="true"] {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .moon-calendar-chevron {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* the leaf: a fixed six-week grid */
+  [data-slot="moon-calendar-leaf"] {
+    position: relative;
+  }
+  .moon-calendar-grid {
+    border-collapse: collapse;
+    table-layout: fixed;
+    width: calc(var(--cal-cell-w) * 7);
+  }
+  .moon-calendar-weekday {
+    height: 24px;
+    padding: 0;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  [data-size="sm"] .moon-calendar-weekday {
+    height: 14px;
+    font-size: 8px;
+  }
+
+  .moon-calendar-day {
+    position: relative;
+    width: var(--cal-cell-w);
+    height: var(--cal-cell-h);
+    padding: 0;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-calendar-day-button {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: calc(var(--cal-cell-w) - 2px);
+    height: calc(var(--cal-cell-h) - 2px);
+    margin: 1px auto;
+    padding-top: 6px;
+    border-radius: var(--cal-mark-r);
+    color: inherit;
+    outline: none;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  :not([data-mode="range"]) > .moon-calendar .moon-calendar-day-button {
+    justify-content: center;
+    padding-top: 0;
+  }
+  [data-size="sm"] .moon-calendar-day-button {
+    padding-top: 1px;
+  }
+  @media (hover: hover) {
+    .moon-calendar-day-button:not([data-mark]):hover {
+      background-color: rgb(from var(--foreground) r g b / 0.055);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  /* the press shows on pointerdown and lets go softer than it went in */
+  .moon-calendar-day-button:active {
+    scale: 0.96;
+    transition-duration: var(--moon-tempo-hover), 100ms;
+  }
+  .moon-calendar-day-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  [data-slot="moon-calendar-num"] {
+    position: relative;
+    transition: color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+
+  .moon-calendar-outside {
+    color: var(--moon-subtle-foreground);
+  }
+  .moon-calendar-disabled .moon-calendar-day-button {
+    opacity: 0.42;
+    pointer-events: none;
+  }
+  .moon-calendar-hidden {
+    visibility: hidden;
+  }
+
+  /* today: a short hairline under the numeral */
+  .moon-calendar-today [data-slot="moon-calendar-num"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 1px;
+    bottom: -3px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  /* the chosen-day mark: one ink slip that glides between days */
+  [data-slot="moon-calendar-mark"] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--foreground);
+  }
+  .moon-calendar-day-button[data-mark] {
+    color: var(--background);
+  }
+  /* the numeral waits for the slip to reach it, so it is never paper on paper; from the keyboard both are there at once */
+  .moon-calendar-day-button[data-mark] [data-slot="moon-calendar-num"] {
+    font-weight: 560;
+    transition-delay: 110ms;
+  }
+  .moon-calendar-day-button[data-still] [data-slot="moon-calendar-num"] {
+    transition: none;
+  }
+
+  /* Start / End, set small at the foot of the endpoint slips */
+  [data-slot="moon-calendar-slip"] {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--cal-rule-y) - 6px);
+    font-size: 9.5px;
+    line-height: 10px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+  [data-size="sm"] [data-slot="moon-calendar-slip"] {
+    display: none;
+  }
+
+  /* the range rule: one hairline across the chosen days, at the slips' height */
+  [data-slot="moon-calendar-rule"] {
+    position: absolute;
+    top: var(--cal-rule-y);
+    inset-inline: 0;
+    height: 1px;
+    z-index: 0;
+    pointer-events: none;
+    background: rgb(from var(--foreground) r g b / 0.62);
+    transform-origin: 0 50%;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  [dir="rtl"] [data-slot="moon-calendar-rule"] {
+    transform-origin: 100% 50%;
+  }
+  [data-slot="moon-calendar-rule"][data-kind="start"] {
+    inset-inline-start: 50%;
+  }
+  [data-slot="moon-calendar-rule"][data-kind="end"] {
+    inset-inline-end: 50%;
+  }
+  /* while the end is open the rule follows the pointer, faint and instant */
+  [data-slot="moon-calendar-rule"][data-preview] {
+    opacity: 0.4;
+    transition: none;
+  }
+  [data-slot="moon-calendar-rule"][data-leaving] {
+    opacity: 0;
+  }
+  /* on commit it is drawn once, start to end, cell by cell */
+  [data-slot="moon-calendar-rule"][data-draw] {
+    animation: moon-calendar-rule-draw var(--rule-step) linear var(--rule-delay) both;
+  }
+  /* the today hairline steps aside where the rule passes */
+  .moon-calendar-day:has([data-slot="moon-calendar-rule"]) [data-slot="moon-calendar-num"]::after {
+    display: none;
+  }
+
+  .moon-calendar-footer {
+    margin: 8px calc(var(--cal-pad) * -1) calc(var(--cal-pad) * -1);
+    padding: 9px calc(var(--cal-pad) + 8px) 10px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- the field and its popover ---- */
+  .moon-date-field {
+    gap: 0;
+    padding-inline-end: 4px;
+  }
+  .moon-date-field[data-open] > [data-slot="moon-input-rule"] {
+    transform: scaleX(1);
+    opacity: 1;
+    transition:
+      transform var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity 0s;
+  }
+  .moon-date-field [data-slot="moon-date-entry"]::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+  .moon-date-field:has([aria-invalid="true"]) {
+    --field-rule: var(--destructive);
+  }
+  .moon-date-field:has([aria-invalid="true"]) > [data-slot="moon-input-rule"] {
+    background: var(--destructive);
+  }
+
+  .moon-date-trigger {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: var(--muted-foreground);
+    outline: none;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-date-trigger:hover {
+      background-color: rgb(from var(--foreground) r g b / 0.06);
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-date-trigger:active {
+    scale: 0.96;
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), 100ms;
+  }
+  .moon-date-trigger[data-popup-open] {
+    color: var(--foreground);
+  }
+  .moon-date-trigger:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-date-trigger:disabled {
+    opacity: 0.45;
+  }
+
+  /* the popover grows from the field it belongs to */
+  .moon-date-popup {
+    border-radius: 12px;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--moon-elevation-overlay);
+    transform-origin: var(--transform-origin);
+    outline: none;
+    transition-property: opacity, scale, translate;
+    transition-duration: var(--moon-tempo-open);
+    transition-timing-function: var(--moon-ease-quiet);
+  }
+  .moon-date-popup[data-starting-style] {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -4px;
+  }
+  .moon-date-popup[data-side="top"][data-starting-style] {
+    translate: 0 4px;
+  }
+  .moon-date-popup[data-ending-style] {
+    opacity: 0;
+    scale: 0.985;
+    transition-duration: var(--moon-tempo-close);
+  }
+  .moon-date-popup [data-slot="moon-calendar"] {
+    --cal-pad: 12px;
+  }
+}
+
+@keyframes moon-calendar-rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-date-popup,
+  .moon-date-popup[data-ending-style] {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-date-popup[data-starting-style],
+  .moon-date-popup[data-ending-style] {
+    scale: 1;
+    translate: 0 0;
+  }
+  .moon-calendar-day-button,
+  .moon-calendar-nav-button,
+  .moon-date-trigger {
+    transition: background-color 120ms var(--moon-ease-out), color 120ms var(--moon-ease-out);
+  }
+  .moon-calendar-day-button:active,
+  .moon-calendar-nav-button:active,
+  .moon-date-trigger:active {
+    scale: 1;
+  }
+  [data-slot="moon-calendar-rule"][data-draw] {
+    animation: none;
+  }
+}

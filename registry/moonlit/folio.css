@@ -1,0 +1,307 @@
+/* folio: a stitched pamphlet. The bend, the light and the shadow in flight are drawn by folio.tsx;
+   this is the paper at rest. */
+
+@layer components {
+  .moon-folio {
+    --folio-stock: #f8f5ee;
+    --folio-stock-back: #f4f0e8;
+    --folio-ink: #292421;
+    --folio-shade: 44 36 28;
+    --folio-edge: rgb(44 36 28 / 0.13);
+    --folio-thread: #d8cfbf;
+    --folio-depth: 1;
+    --folio-night: 0;
+    position: relative;
+    container: folio / inline-size;
+    width: 100%;
+    color: var(--folio-ink);
+  }
+  .dark .moon-folio:not(.light *) {
+    --folio-stock: #1e1c1a;
+    --folio-stock-back: #1a1917;
+    --folio-ink: #e4e0d8;
+    --folio-shade: 0 0 0;
+    --folio-edge: rgb(255 244 228 / 0.085);
+    --folio-thread: #a59d90;
+    --folio-depth: 1.7;
+    --folio-night: 1;
+  }
+
+  .moon-folio-stage {
+    /* folio.tsx measures and sets both in whole pixels; this is for the first paint */
+    --folio-w: min(var(--folio-max, 380px), 46cqw);
+    --folio-h: calc(var(--folio-w) / var(--folio-ratio, 0.72));
+    position: relative;
+    isolation: isolate;
+    padding-block: calc(var(--folio-h) * 0.075);
+    outline: none;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-folio-stage:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
+  @container folio (width < 540px) {
+    .moon-folio-stage {
+      --folio-w: min(var(--folio-max, 380px), calc(100cqw - 16px));
+    }
+  }
+  /* one page in view: the facing one runs out softly at the edges */
+  .moon-folio-stage[data-single] {
+    margin-block: calc(var(--folio-h) * -0.045);
+    padding-block: calc(var(--folio-h) * 0.12);
+    overflow-x: clip;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 9px, #000 calc(100% - 9px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 9px, #000 calc(100% - 9px), transparent);
+  }
+  .moon-folio-table {
+    position: relative;
+    left: 50%;
+    width: 0;
+    height: var(--folio-h);
+  }
+  .moon-folio-light {
+    position: absolute;
+    display: none;
+    z-index: 30;
+    left: 0;
+    pointer-events: none;
+    margin-top: calc(var(--folio-h) * 0.075);
+  }
+  .moon-folio-stage[data-single] > .moon-folio-light {
+    margin-top: calc(var(--folio-h) * 0.12);
+  }
+
+  /* ---- a page ---- */
+  .moon-folio-page,
+  .moon-folio-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--folio-w);
+    height: var(--folio-h);
+    container-type: size;
+  }
+  .moon-folio-page {
+    visibility: hidden;
+  }
+  .moon-folio-page[data-side="left"] {
+    left: calc(var(--folio-w) * -1);
+  }
+  .moon-folio-page[data-at="top"] {
+    visibility: visible;
+    z-index: 2;
+  }
+  .moon-folio-page[data-at="under"] {
+    visibility: visible;
+    z-index: 1;
+  }
+  /* on its way down: read out and focusable, but what you see is the leaf in the air */
+  .moon-folio-page[data-at="air"] {
+    visibility: visible;
+    opacity: 0;
+    z-index: 4;
+  }
+  .moon-folio-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .moon-folio-face[data-cut] {
+    -webkit-mask-image: radial-gradient(circle at var(--cut-x) var(--cut-y), transparent calc(var(--cut-r) - 0.3px), #000 calc(var(--cut-r) + 0.3px));
+    mask-image: radial-gradient(circle at var(--cut-x) var(--cut-y), transparent calc(var(--cut-r) - 0.3px), #000 calc(var(--cut-r) + 0.3px));
+  }
+  .moon-folio-paper,
+  .moon-folio-content,
+  .moon-folio-gutter {
+    position: absolute;
+    inset: 0;
+  }
+  .moon-folio-content {
+    overflow: hidden;
+  }
+  .moon-folio-paper {
+    background-color: var(--folio-stock);
+  }
+  /* the paper goes down into the fold: the left page turns from the light, the right one towards it */
+  .moon-folio-gutter {
+    pointer-events: none;
+    box-shadow: inset 0 0 0 0.5px var(--folio-edge);
+    background-size:
+      192px 192px,
+      auto;
+    background-image: var(--folio-tooth, none), linear-gradient(
+      to right,
+      rgb(var(--folio-shade) / calc(0.3 * var(--folio-depth))) 0,
+      rgb(var(--folio-shade) / calc(0.1 * var(--folio-depth))) 1.1%,
+      rgb(var(--folio-shade) / calc(0.035 * var(--folio-depth))) 3.6%,
+      rgb(var(--folio-shade) / 0) 9%
+    );
+  }
+  [data-side="left"] .moon-folio-gutter {
+    background-image: var(--folio-tooth, none), linear-gradient(
+      to left,
+      rgb(var(--folio-shade) / calc(0.34 * var(--folio-depth))) 0,
+      rgb(var(--folio-shade) / calc(0.17 * var(--folio-depth))) 1.2%,
+      rgb(var(--folio-shade) / calc(0.1 * var(--folio-depth))) 3.6%,
+      rgb(var(--folio-shade) / calc(0.062 * var(--folio-depth))) 8%,
+      rgb(var(--folio-shade) / calc(0.036 * var(--folio-depth))) 14%,
+      rgb(var(--folio-shade) / calc(0.018 * var(--folio-depth))) 21%,
+      rgb(var(--folio-shade) / calc(0.006 * var(--folio-depth))) 30%,
+      rgb(var(--folio-shade) / 0) 40%
+    );
+  }
+
+  /* a window: the leaf has thickness, so its upper left edge shades what is under it */
+  .moon-folio-window {
+    position: absolute;
+    left: calc(var(--cut-x) - var(--cut-r));
+    top: calc(var(--cut-y) - var(--cut-r));
+    width: calc(var(--cut-r) * 2);
+    height: calc(var(--cut-r) * 2);
+    border-radius: 50%;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 0.5px rgb(var(--folio-shade) / 0.35),
+      inset 1px 1.5px 2px rgb(var(--folio-shade) / calc(0.3 * var(--folio-depth))),
+      inset 4px 6px 12px -2px rgb(var(--folio-shade) / calc(0.2 * var(--folio-depth)));
+  }
+
+  /* ---- the sheets underneath, and what they throw on the table ---- */
+  .moon-folio-pile {
+    --n: 0;
+    position: absolute;
+    top: 0;
+    z-index: 0;
+    width: calc(var(--folio-w) + var(--n) * 1px);
+    height: 100%;
+    opacity: 0;
+    transition: opacity 260ms var(--moon-ease-quiet);
+    /* only the fore-edges are drawn, so a window in the last leaf shows the table */
+    background: repeating-linear-gradient(to right, var(--folio-stock-back) 0 0.5px, rgb(var(--folio-shade) / 0.32) 0.5px 1px) right / calc(var(--n) * 1px) 100% no-repeat;
+    box-shadow:
+      0 0 0 0.5px rgb(var(--folio-shade) / 0.16),
+      1px 1.5px 2px rgb(var(--folio-shade) / calc(0.08 * var(--folio-depth))),
+      3px 7px 12px -2px rgb(var(--folio-shade) / calc(0.1 * var(--folio-depth))),
+      12px 26px 38px -12px rgb(var(--folio-shade) / calc(0.17 * var(--folio-depth)));
+  }
+  .moon-folio-pile[data-side="right"] {
+    left: 0;
+  }
+  .moon-folio-pile[data-side="left"] {
+    right: 0;
+    background-position: left;
+  }
+  .moon-folio-table:not([data-left="0"]) > .moon-folio-pile[data-side="left"],
+  .moon-folio-table:not([data-right="0"]) > .moon-folio-pile[data-side="right"] {
+    opacity: 1;
+  }
+  .moon-folio-table[data-left="2"] > [data-side="left"],
+  .moon-folio-table[data-right="2"] > [data-side="right"] {
+    --n: 1;
+  }
+  .moon-folio-table[data-left="3"] > [data-side="left"],
+  .moon-folio-table[data-right="3"] > [data-side="right"] {
+    --n: 2;
+  }
+  .moon-folio-table[data-left="4"] > [data-side="left"],
+  .moon-folio-table[data-right="4"] > [data-side="right"] {
+    --n: 3;
+  }
+
+  /* the stitch, seen only where the middle sheet lies open; from outside, one long stay along the fold */
+  .moon-folio-thread {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    width: 0;
+    height: 100%;
+    pointer-events: none;
+    color: var(--folio-ink);
+    opacity: 0;
+  }
+  .moon-folio-table[data-middle] > .moon-folio-thread {
+    opacity: 1;
+    transition: opacity var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  .moon-folio-thread svg {
+    position: absolute;
+    top: 0;
+    left: -20px;
+    width: 40px;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* ---- a leaf in the air ---- */
+  .moon-folio-leaf {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  .moon-folio-side {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: var(--folio-h);
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+  }
+  /* the far face: no paper, only its ink, faint */
+  .moon-folio-side[data-through] :is(.moon-folio-paper, .moon-folio-gutter) {
+    visibility: hidden;
+  }
+
+  /* ---- where you take hold ---- */
+  .moon-folio-edge {
+    position: absolute;
+    top: 0;
+    z-index: 40;
+    width: 44px;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .moon-folio-edge[data-edge="right"] {
+    left: calc(var(--folio-w) - 32px);
+  }
+  .moon-folio-edge[data-edge="left"] {
+    right: calc(var(--folio-w) - 32px);
+  }
+  /* nothing to turn on this side */
+  .moon-folio-table[data-first] > .moon-folio-edge[data-edge="left"],
+  .moon-folio-table[data-last] > .moon-folio-edge[data-edge="right"] {
+    display: none;
+  }
+  /* one page in view: its own two edges */
+  .moon-folio-stage[data-single] .moon-folio-table[data-view="right"] > .moon-folio-edge[data-edge="left"] {
+    right: -32px;
+  }
+  .moon-folio-stage[data-single] .moon-folio-table[data-view="left"] > .moon-folio-edge[data-edge="right"] {
+    left: -32px;
+  }
+  .moon-folio-edge:active {
+    cursor: grabbing;
+  }
+
+  .moon-folio-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--foreground);
+  }
+  .moon-folio-position {
+    min-width: 88px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 20px;
+  }
+}

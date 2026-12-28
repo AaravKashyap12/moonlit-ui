@@ -1,0 +1,118 @@
+/* alert: a message in the page, its mark hanging in the margin beside a printed rule */
+
+@layer components {
+  .moon-alert {
+    --alert-ink: var(--foreground);
+    container-type: inline-size;
+    min-width: 0;
+  }
+  .moon-alert[data-variant="success"] {
+    --alert-ink: var(--moon-success);
+  }
+  .moon-alert[data-variant="warning"] {
+    --alert-ink: var(--moon-warning);
+  }
+  .moon-alert[data-variant="error"] {
+    --alert-ink: var(--destructive);
+  }
+
+  .moon-alert-grid {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 10px;
+    align-items: start;
+  }
+
+  /* the mark: in the margin, level with the label */
+  .moon-alert-mark {
+    display: flex;
+    height: 24px;
+    align-items: center;
+    color: var(--alert-ink);
+  }
+  .moon-alert-mark > svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* the rule the message is set against: one hairline, whatever the kind */
+  .moon-alert-body {
+    position: relative;
+    min-width: 0;
+    padding-inline-start: 14px;
+    padding-block: 2px;
+  }
+  .moon-alert-body::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 1px;
+    background: var(--moon-border-strong);
+  }
+  .moon-alert-label {
+    display: block;
+    color: var(--alert-ink);
+    font-size: 13px;
+    line-height: 18px;
+    padding-bottom: 1px;
+  }
+  .moon-alert-title {
+    color: var(--foreground);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+  }
+  .moon-alert-description {
+    margin-top: 2px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 19px;
+    text-wrap: pretty;
+  }
+  .moon-alert-description a {
+    color: var(--foreground);
+    text-decoration: underline;
+    text-decoration-color: var(--moon-border-strong);
+    text-underline-offset: 3px;
+  }
+
+  /* the next action, beside the message and level with the title */
+  .moon-alert-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-top: 18px;
+  }
+  .moon-alert-dismiss {
+    color: var(--muted-foreground);
+  }
+  .moon-alert-actions > .moon-alert-dismiss:first-child {
+    margin-inline-start: -4px;
+  }
+
+  /* narrow: the action drops under the message, still on the rule's line */
+  @container (max-width: 440px) {
+    .moon-alert-grid {
+      grid-template-columns: 16px minmax(0, 1fr) auto;
+    }
+    .moon-alert-actions {
+      display: contents;
+    }
+    .moon-alert-actions > :not(.moon-alert-dismiss) {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+      margin-inline-start: 16px;
+    }
+    .moon-alert-actions > .moon-alert-dismiss {
+      grid-column: 3;
+      grid-row: 1;
+      margin-top: -6px;
+      margin-inline-end: -6px;
+    }
+  }
+}

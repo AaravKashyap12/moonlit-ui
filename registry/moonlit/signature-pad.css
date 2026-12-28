@@ -1,0 +1,151 @@
+/* signature: one ruled line with an ×, a nib that responds a little, and the consequence in print under it */
+
+@layer components {
+  .moon-signature-sheet {
+    box-shadow:
+      inset 0 0 0 1px var(--moon-border-strong),
+      var(--moon-elevation-control);
+  }
+  .moon-signature-sheet:has([data-slot="moon-signature-name"]:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [data-disabled] > .moon-signature-sheet {
+    opacity: 0.55;
+  }
+
+  /* only the drawing surface takes over touch, so the page still scrolls everywhere else */
+  .moon-signature-surface {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: crosshair;
+  }
+  [data-disabled] .moon-signature-surface {
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  [data-slot="moon-signature-stroke"] {
+    fill: currentColor;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* undo and clear lift the ink off: opacity only (LIFT_MS in signature-pad.tsx waits for this) */
+  [data-slot="moon-signature-stroke"][data-leaving] {
+    opacity: 0;
+  }
+
+  /* the line, the ×, and the print under them */
+  .moon-signature-field {
+    position: relative;
+    height: 120px;
+    pointer-events: none;
+  }
+  .moon-signature-rule {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 0;
+    height: 1px;
+    background: rgb(from var(--foreground) r g b / 0.42);
+    pointer-events: none;
+  }
+  .moon-signature-x {
+    position: absolute;
+    left: 18px;
+    bottom: 5px;
+    font-size: 20px;
+    line-height: 20px;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  /*
+   * What signing does: in the flow of the sheet, under the line. It wraps onto
+   * as many lines as it needs (room for two from the start, so the sheet does
+   * not grow as the width changes) and is never cut off.
+   */
+  .moon-signature-consequence {
+    position: relative;
+    min-height: calc(2 * 20px + 12px + 16px);
+    margin: 0;
+    padding: 12px 16px 16px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    pointer-events: none;
+  }
+  .moon-signature-hint {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 50px;
+    text-align: center;
+    color: var(--moon-subtle-foreground);
+    font-size: 13px;
+    line-height: 18px;
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-signature-hint[data-hidden] {
+    opacity: 0;
+    transition-duration: var(--moon-tempo-close);
+  }
+
+  /* the typed signature sits on the same line */
+  .moon-signature-name {
+    font-family: var(--moon-font-editorial);
+    /* --fit: 1 down to 0.52 for a long name; the drop keeps its feet on the line */
+    font-size: calc(31px * var(--fit, 1));
+    translate: 0 calc((1 - var(--fit, 1)) * 10.5px);
+    font-style: italic;
+    letter-spacing: -0.01em;
+    line-height: 44px;
+  }
+  .moon-signature-name::placeholder {
+    color: var(--moon-subtle-foreground);
+    opacity: 1;
+  }
+
+  .moon-signature-switch {
+    position: relative;
+    border-radius: 4px;
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 18px;
+    text-decoration-line: underline;
+    text-decoration-color: var(--moon-border-strong);
+    text-underline-offset: 4px;
+    outline: none;
+    transition: text-decoration-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-signature-switch:hover {
+      text-decoration-color: currentColor;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-signature-switch:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .moon-signature-switch:disabled {
+    opacity: 0.45;
+  }
+  @media (pointer: coarse) {
+    .moon-signature-switch::after {
+      content: "";
+      position: absolute;
+      inset: -13px -4px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-signature-hint,
+  .moon-signature-hint[data-hidden] {
+    transition-duration: 100ms;
+  }
+}
+
+/* the catalogue tile writes its signature along the line once per run (a one-shot) */

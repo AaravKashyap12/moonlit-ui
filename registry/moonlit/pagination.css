@@ -1,0 +1,215 @@
+/* pagination: fixed slots, one gliding marker, numbers that roll in place. Only transform, opacity and colour move. */
+
+@layer components {
+  .moon-pagination {
+    --pg-h: 36px;
+    /* every slot the same width, wide enough for the longest page number */
+    --pg-slot: max(var(--pg-h), calc(var(--pg-digits, 2) * 9px + 16px));
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .moon-pg-list {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .moon-pg-slot {
+    position: relative;
+    width: var(--pg-slot);
+    height: var(--pg-h);
+    flex: none;
+    border-radius: 9px;
+    color: var(--muted-foreground);
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* keyboard paging: the marker has already jumped, so the ink does not linger behind it */
+  .moon-pg-list[data-instant] .moon-pg-slot {
+    transition-duration: 140ms;
+  }
+  .moon-pg-slot[data-current] {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .moon-pg-slot[aria-hidden] {
+    color: var(--moon-subtle-foreground);
+  }
+  /* hover: a faint tint, by opacity */
+  .moon-pg-slot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: rgb(from var(--foreground) r g b / 0.045);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-pg-slot:not([data-current]):has(.moon-pg-hit:hover)::before {
+      opacity: 1;
+      transition-duration: var(--moon-tempo-hover);
+    }
+    .moon-pg-slot:has(.moon-pg-hit:hover) {
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+
+  /* the number window: clips the roll to the slot */
+  .moon-pg-roll {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    /* the house press: down in 160 ms on pointerdown, then an unhurried release */
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-pg-slot:has(.moon-pg-hit:active) .moon-pg-roll {
+    scale: 0.97;
+    transition: scale 160ms var(--moon-ease-out);
+  }
+  .moon-pg-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .moon-pg-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+  }
+  .moon-pg-hit[aria-current="page"] {
+    cursor: default;
+  }
+  .moon-pg-hit:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* the marker: one plate that glides under the current page */
+  .moon-pg-marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    height: var(--pg-h);
+    border-radius: 9px;
+    background: rgb(from var(--foreground) r g b / 0.065);
+    box-shadow: inset 0 0 0 0.5px rgb(from var(--foreground) r g b / 0.16);
+    pointer-events: none;
+  }
+
+  /* Previous / Next: the same press */
+  .moon-pg-step {
+    display: inline-flex;
+    height: var(--pg-h);
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 0 12px;
+    border-radius: 9px;
+    color: var(--foreground);
+    font-weight: 500;
+    background-color: transparent;
+    outline: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-pg-step:first-child {
+    padding-left: 8px;
+  }
+  .moon-pg-step:last-child {
+    padding-right: 8px;
+  }
+  @media (hover: hover) {
+    .moon-pg-step:not([aria-disabled]):hover {
+      background-color: rgb(from var(--foreground) r g b / 0.045);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-pg-step:not([aria-disabled]):active {
+    scale: 0.97;
+    transition:
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+      color var(--moon-tempo-hover) var(--moon-ease-quiet),
+      scale 160ms var(--moon-ease-out);
+  }
+  .moon-pg-step[aria-disabled] {
+    color: var(--moon-subtle-foreground);
+    cursor: default;
+  }
+  .moon-pg-step:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-pg-chevron {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    stroke-width: 1.75;
+  }
+
+  /* touch: hit areas grow to 44 px tall and take in the gaps, without overlapping a neighbour */
+  @media (pointer: coarse) {
+    .moon-pg-hit {
+      inset: calc((var(--pg-h) - 44px) / 2) -1px;
+    }
+    .moon-pg-step {
+      position: relative;
+    }
+    .moon-pg-step::after {
+      content: "";
+      position: absolute;
+      inset: calc((var(--pg-h) - 44px) / 2) -3px;
+    }
+  }
+
+  /* narrow screens: the step buttons become 36 px icons; their aria-label carries the name */
+  @media (max-width: 639.98px) {
+    .moon-pg-step,
+    .moon-pg-step:first-child,
+    .moon-pg-step:last-child {
+      width: var(--pg-h);
+      justify-content: center;
+      padding: 0;
+    }
+    .moon-pg-step-label {
+      display: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-pg-roll,
+  .moon-pg-slot:has(.moon-pg-hit:active) .moon-pg-roll,
+  .moon-pg-step,
+  .moon-pg-step:not([aria-disabled]):active {
+    scale: none;
+  }
+}

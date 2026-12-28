@@ -1,0 +1,39 @@
+/* sortable: slips and the lift */
+
+/* A slip: card paper on a hairline. */
+.moon-sortable-slip {
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    var(--moon-elevation-control);
+}
+
+/* The lift's shadow is a separate layer whose opacity fades (280 ms in,
+   440 ms out, as the slip settles); box-shadow itself never animates. */
+.moon-sortable-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--moon-elevation-float);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+[data-lifted] > .moon-sortable-shadow {
+  opacity: 1;
+  transition-duration: var(--moon-tempo-hover);
+}
+
+.moon-sortable-handle {
+  transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-sortable-handle:hover,
+.moon-sortable-handle[data-lifted] {
+  transition-duration: var(--moon-tempo-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-sortable-shadow,
+  [data-lifted] > .moon-sortable-shadow {
+    transition-duration: 100ms;
+  }
+}

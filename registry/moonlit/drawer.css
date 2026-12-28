@@ -1,0 +1,242 @@
+/* drawer: a physical sheet. Position, dim and the page's step back are driven by one motion value in drawer.tsx. */
+
+@layer components {
+  .moon-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: var(--moon-scrim);
+  }
+  .moon-drawer-backdrop[data-contained] {
+    position: absolute;
+    z-index: 1;
+  }
+  /* While it leaves, a click on the page goes through (and can reopen it from where it is). */
+  .moon-drawer-backdrop[data-ending-style],
+  .moon-drawer-panel[data-ending-style] {
+    pointer-events: none;
+  }
+
+  .moon-drawer-panel {
+    position: fixed;
+    z-index: 51;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--moon-elevation-overlay);
+    outline: none;
+  }
+  .moon-drawer-panel[data-contained] {
+    position: absolute;
+    z-index: 2;
+  }
+
+  /* Side sheets float 8 px off the edge, so a pull past the rest has nothing to reveal. */
+  .moon-drawer-panel[data-side="right"],
+  .moon-drawer-panel[data-side="left"] {
+    top: 8px;
+    bottom: 8px;
+    width: min(400px, calc(100% - 16px));
+    border-radius: 16px;
+    /* Horizontal pulls move the sheet; vertical ones scroll its content. */
+    touch-action: pan-y;
+  }
+  .moon-drawer-panel[data-side="right"] {
+    right: 8px;
+  }
+  .moon-drawer-panel[data-side="left"] {
+    left: 8px;
+  }
+  .moon-drawer-panel[data-contained][data-side="right"],
+  .moon-drawer-panel[data-contained][data-side="left"] {
+    width: min(340px, calc(100% - 16px));
+    border-radius: 12px;
+  }
+
+  /* The bottom sheet is as tall as its top rest plus a hidden extension below the fold; rests are offsets from there. */
+  .moon-drawer-panel[data-side="bottom"] {
+    left: 0;
+    right: 0;
+    bottom: calc(var(--drawer-extension) * -1);
+    height: calc(var(--drawer-max) * 100dvh + var(--drawer-extension));
+    padding-bottom: calc(var(--drawer-extension) + env(safe-area-inset-bottom, 0px));
+    border-radius: 18px 18px 0 0;
+  }
+  .moon-drawer-panel[data-contained][data-side="bottom"] {
+    height: calc(var(--drawer-max) * 100% + var(--drawer-extension));
+  }
+
+  /* A short grip on the leading edge says the side sheet can be pulled. */
+  .moon-drawer-grip {
+    position: absolute;
+    top: 50%;
+    width: 3px;
+    height: 32px;
+    margin-top: -16px;
+    border-radius: 9999px;
+    background: var(--moon-border-strong);
+    opacity: 0.9;
+    pointer-events: none;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  [data-side="right"] > .moon-drawer-grip {
+    left: 6px;
+  }
+  [data-side="left"] > .moon-drawer-grip {
+    right: 6px;
+  }
+  .moon-drawer-panel[data-pressed] > .moon-drawer-grip,
+  .moon-drawer-panel[data-dragging] > .moon-drawer-grip {
+    background: var(--muted-foreground);
+    transition-duration: 60ms;
+  }
+  .moon-drawer-panel[data-dragging] {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .moon-drawer-header {
+    position: relative;
+    flex: none;
+    padding: 20px 20px 14px 24px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  [data-side="bottom"] .moon-drawer-header {
+    padding: 6px 16px 12px 20px;
+    cursor: grab;
+    touch-action: none;
+  }
+  /* A hairline appears only once the content scrolls under the header. */
+  .moon-drawer-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--border);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-drawer-panel[data-scrolled] .moon-drawer-header::after {
+    opacity: 1;
+  }
+
+  .moon-drawer-grabber {
+    display: flex;
+    width: 56px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 2px;
+    border-radius: 9999px;
+    cursor: inherit;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-drawer-grabber:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-drawer-grabber-bar {
+    width: 36px;
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--moon-border-strong);
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .moon-drawer-grabber:hover .moon-drawer-grabber-bar {
+      background: var(--moon-subtle-foreground);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-drawer-panel[data-pressed] .moon-drawer-grabber-bar,
+  .moon-drawer-panel[data-dragging] .moon-drawer-grabber-bar {
+    background: var(--muted-foreground);
+    transition-duration: 60ms;
+  }
+
+  /* Close: quiet icon button. Presses on pointerdown in 160 ms; the release settles. */
+  .moon-drawer-close {
+    display: flex;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    margin: -4px -6px 0 0;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    outline: none;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .moon-drawer-close:hover {
+      background: var(--accent);
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-drawer-close:active {
+    scale: 0.96;
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), 160ms;
+  }
+  .moon-drawer-close:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  .moon-drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 2px 24px 24px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .moon-drawer-body:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  [data-side="bottom"] .moon-drawer-body {
+    padding: 2px 20px 20px;
+  }
+  /* Below the top rest the content does not scroll; a drag or a scroll opens the sheet first. */
+  .moon-drawer-panel[data-side="bottom"]:not([data-expanded]) .moon-drawer-body {
+    overflow: hidden;
+    touch-action: none;
+  }
+  .moon-drawer-panel[data-side="bottom"][data-expanded] .moon-drawer-body {
+    touch-action: pan-y;
+  }
+
+  .moon-drawer-footer {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--popover);
+  }
+
+  /* The page behind: it steps back with the sheet. */
+  .moon-drawer-stage {
+    position: relative;
+    backface-visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-drawer-close,
+  .moon-drawer-close:active {
+    scale: none;
+    transition: background-color 120ms var(--moon-ease-out), color 120ms var(--moon-ease-out);
+  }
+}

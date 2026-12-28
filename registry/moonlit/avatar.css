@@ -1,0 +1,98 @@
+/* avatar: contact sheet and roster dot */
+
+.moon-avatar {
+  --avatar-halo-ring: 0 0 0 2px var(--avatar-halo, var(--background));
+}
+
+/* Presence: the dot sits in a hole cut out of the portrait, so whatever paper
+   is behind shows as its halo. */
+.moon-avatar-face[data-cut] {
+  --cut: calc(var(--dot) / 2 + var(--dot-gap));
+  -webkit-mask: radial-gradient(circle at var(--dot-at) var(--dot-at), transparent var(--cut), black calc(var(--cut) + 0.5px));
+  mask: radial-gradient(circle at var(--dot-at) var(--dot-at), transparent var(--cut), black calc(var(--cut) + 0.5px));
+}
+.moon-avatar-dot {
+  position: absolute;
+  left: calc(var(--dot-at) - var(--dot) / 2);
+  top: calc(var(--dot-at) - var(--dot) / 2);
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 9999px;
+  color: var(--moon-ink-green);
+  background-color: currentColor;
+  /* the halo is paper: it also covers a neighbour that sits beneath in a group */
+  box-shadow:
+    inset 0 0 0 1.5px currentColor,
+    0 0 0 var(--dot-gap) var(--avatar-halo, var(--background));
+  transition:
+    background-color var(--moon-tempo-mark) var(--moon-ease-quiet),
+    color var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+/* solid: online. hollow: away. */
+.moon-avatar[data-presence="away"] .moon-avatar-dot,
+.moon-avatar[data-presence="offline"] .moon-avatar-dot {
+  background-color: var(--avatar-halo, var(--background));
+}
+.moon-avatar[data-presence="busy"] .moon-avatar-dot {
+  color: var(--moon-ink-oxblood);
+}
+.moon-avatar[data-presence="offline"] .moon-avatar-dot {
+  color: var(--muted-foreground);
+}
+.moon-avatar[data-presence="offline"] .moon-avatar-face {
+  opacity: 0.6;
+}
+
+/* ---- group: a contact sheet ---- */
+
+.moon-avatar-group .moon-avatar-sheet {
+  box-shadow: var(--avatar-halo-ring);
+  /* up under the pointer, and back down more slowly than it came; the ink is for the +N button */
+  transition:
+    translate var(--moon-tempo-leave) var(--moon-ease-quiet),
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-avatar-group .moon-avatar-sheet[data-active] {
+  translate: 0 -2px;
+  transition-duration: var(--moon-tempo-mark), var(--moon-tempo-hover);
+}
+
+/* one shared name label; it glides between portraits instead of each having its own */
+.moon-avatar-tag {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 3px 7px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+}
+.moon-avatar-tag[data-visible] {
+  opacity: 1;
+  transition-duration: var(--moon-tempo-open);
+}
+.moon-avatar-tag[data-glide] {
+  transition:
+    opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+    translate var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-avatar-group .moon-avatar-sheet,
+  .moon-avatar-group .moon-avatar-sheet[data-active] {
+    translate: none;
+    transition: none;
+  }
+  .moon-avatar-tag[data-glide] {
+    transition: opacity 80ms linear;
+  }
+}

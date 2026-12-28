@@ -1,0 +1,161 @@
+/* confirm: a decision slip, held to confirm */
+
+/* The slip is a modal, so it opens centred: it settles up from 97% as it
+   fades in over --moon-tempo-sheet, and leaves in 320 ms. */
+.moon-confirm-backdrop {
+  transition: opacity var(--moon-tempo-sheet) var(--moon-ease-quiet);
+}
+.moon-confirm-backdrop[data-starting-style],
+.moon-confirm-backdrop[data-ending-style] {
+  opacity: 0;
+}
+/* leaving, neither holds the pointer: the page is free as soon as you decide */
+.moon-confirm-backdrop[data-ending-style] {
+  pointer-events: none;
+  transition-duration: 320ms;
+}
+
+.moon-confirm-slip {
+  transition:
+    opacity var(--moon-tempo-sheet) var(--moon-ease-quiet),
+    transform var(--moon-tempo-sheet) var(--moon-ease-quiet);
+}
+.moon-confirm-slip[data-starting-style] {
+  opacity: 0;
+  transform: scale(0.97);
+}
+.moon-confirm-slip[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+  pointer-events: none;
+  transition-duration: 320ms;
+}
+
+/* ------------------------------------------------------------------ */
+/* The filling bin: 1 px strokes on half pixels, one ink.              */
+
+[data-slot="moon-filling-bin"] {
+  stroke: currentColor;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-slot="moon-filling-bin-sheet"] {
+  fill: currentColor;
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* The lid hinges on its left end, so it opens toward the label. It opens on
+   a quick spring and comes down on a firm one, settling on the rim. Both are
+   transitions, so a press let go mid-way reverses from where the lid is. */
+[data-slot="moon-filling-bin-lid"] {
+  transform-box: view-box;
+  transform-origin: 2.5px 4.5px;
+  transition: rotate var(--moon-duration-thud) var(--moon-ease-thud);
+}
+[data-slot="moon-filling-bin"][data-open] [data-slot="moon-filling-bin-lid"] {
+  rotate: -20deg;
+  transition: rotate var(--moon-duration-snap) var(--moon-ease-snap);
+}
+
+/* ------------------------------------------------------------------ */
+/* The hold button                                                     */
+
+.moon-hold-button {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-hold-button[aria-disabled="true"] {
+  cursor: default;
+}
+/* Pressed from pointerdown or keydown, both through data-held, so pointer
+   and keyboard look the same. It adds a slight give to Button's own depth
+   (this sheet is unlayered, so its transition wins and must list that too).
+   Press 140 ms; the release settles. */
+.moon-hold-button [data-slot="moon-button-face"] {
+  scale: 1;
+  transition:
+    scale var(--moon-tempo-release) var(--moon-ease-quiet),
+    translate var(--moon-tempo-release) var(--moon-ease-quiet),
+    filter var(--moon-tempo-release) var(--moon-ease-quiet),
+    background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+    opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-hold-button[data-held] [data-slot="moon-button-face"] {
+  scale: 0.98;
+  filter: brightness(0.92);
+  transition-duration: 140ms, 70ms, 140ms, var(--moon-tempo-hover), var(--moon-tempo-hover);
+}
+.moon-hold-button[data-held] [data-slot="moon-button-plate"] {
+  translate: 0 0;
+}
+
+/* a peek on hover or focus, and while armed for a second press */
+@media (hover: hover) {
+  .moon-hold-button[data-phase="idle"]:not([aria-disabled="true"]):hover [data-slot="moon-filling-bin-lid"] {
+    rotate: -7deg;
+    transition: rotate var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+}
+.moon-hold-button[data-phase="idle"]:focus-visible [data-slot="moon-filling-bin-lid"],
+.moon-hold-button[data-phase="idle"][data-armed] [data-slot="moon-filling-bin-lid"] {
+  rotate: -7deg;
+  transition: rotate var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+
+/* Labels share one cell, so the button never changes width. They crossfade:
+   the old one leaves over --moon-tempo-close while the new one settles in over
+   --moon-tempo-swap, no gap. */
+[data-slot="moon-hold-label"] {
+  opacity: 0;
+  transform: scale(0.985);
+  transform-origin: 0 50%;
+  filter: blur(2px);
+  transition:
+    opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+    transform var(--moon-tempo-close) var(--moon-ease-quiet),
+    filter var(--moon-tempo-close) var(--moon-ease-quiet);
+}
+[data-slot="moon-hold-label"][data-on] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-duration: var(--moon-tempo-swap);
+}
+
+/* Reduced motion: no travel, no scale, no blur. Opacity only, 100 ms. */
+@media (prefers-reduced-motion: reduce) {
+  .moon-confirm-slip,
+  .moon-confirm-slip[data-ending-style],
+  .moon-confirm-backdrop,
+  .moon-confirm-backdrop[data-ending-style] {
+    transition: opacity 100ms linear;
+  }
+  .moon-confirm-slip[data-starting-style],
+  .moon-confirm-slip[data-ending-style] {
+    transform: none;
+  }
+  [data-slot="moon-filling-bin"] [data-slot="moon-filling-bin-lid"] {
+    rotate: none !important;
+    transition: none !important;
+  }
+  .moon-hold-button [data-slot="moon-button-face"],
+  .moon-hold-button[data-held] [data-slot="moon-button-face"] {
+    scale: 1;
+    transition:
+      filter 100ms linear,
+      opacity 100ms linear;
+  }
+  [data-slot="moon-filling-bin-sheet"] {
+    transition: opacity 100ms linear;
+  }
+  [data-slot="moon-hold-label"],
+  [data-slot="moon-hold-label"][data-on] {
+    transform: none;
+    filter: none;
+    transition: opacity 100ms linear;
+  }
+}

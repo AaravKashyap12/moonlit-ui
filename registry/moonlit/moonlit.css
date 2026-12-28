@@ -1,0 +1,168 @@
+/*
+ * Moonlit UI: what the parts share.
+ *
+ * Every name here starts with moon-, so nothing in your project is renamed, restyled or overwritten.
+ * Colours come from your own shadcn theme (--foreground, --card, --border and so on): change the theme
+ * and the parts change with it. To adjust one thing, set its variable in your own stylesheet, for
+ * example  :root { --moon-tempo-open: 300ms; }. Yours always wins, because these sit in a lower layer.
+ */
+
+@layer theme, base, components, utilities;
+
+@layer theme {
+  :root {
+    /* Type. The serif and the stamp's face are optional: load them and they are used. */
+    --moon-font-sans: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    --moon-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+    --moon-font-editorial: var(--font-newsreader, "Newsreader"), "Iowan Old Style", Georgia, serif;
+    --moon-font-stamp: var(--font-big-shoulders, "Big Shoulders"), "Arial Narrow", sans-serif;
+
+    /*
+     * Tempo: answer at once, finish slowly. --moon-ease-quiet covers most of the distance early, so it
+     * feels immediate, and spends the rest of its time settling.
+     */
+    --moon-tempo-hover: 280ms; /* colour and hairlines arriving under a pointer */
+    --moon-tempo-leave: 440ms; /* and letting go */
+    --moon-tempo-release: 260ms; /* a press coming back up; pressing in stays at 70 to 160 ms */
+    --moon-tempo-open: 340ms; /* menus, popovers, tooltips, listboxes */
+    --moon-tempo-close: 220ms;
+    --moon-tempo-sheet: 520ms; /* dialogs, drawers, lightbox */
+    --moon-tempo-mark: 360ms; /* ticks, checks, a marker moving, an icon changing */
+    --moon-tempo-swap: 400ms; /* one piece of content replacing another */
+    --moon-tempo-drift: 640ms; /* decoration: arrows, sheens, underlines being drawn */
+    --moon-tempo-turn: 760ms; /* letters turning over */
+
+    --moon-ease-quiet: cubic-bezier(0.2, 0.8, 0.12, 1);
+    --moon-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --moon-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* things moving across the screen */
+    --moon-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --moon-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --moon-ease-turn: cubic-bezier(0.42, 0, 0.1, 1); /* type turning over, things drifting: a soft start as well */
+    --moon-ease-pen: cubic-bezier(0.4, 0.1, 0.12, 1); /* a line drawn by hand: ticks and checks */
+
+    /* Springs, solved from mass, spring and damper and written out as curves. Each has its own duration. */
+    --moon-ease-snap: linear(0, 0.0355, 0.1011, 0.1852, 0.2939, 0.3883, 0.4791, 0.5768, 0.6516, 0.7176, 0.7833, 0.8304, 0.8697, 0.9068, 0.932, 0.9521, 0.9699, 0.9814, 0.99, 0.997, 1.0011, 1.0039, 1.0057, 1.0065, 1.0067, 1.0065, 1.0061, 1.0056, 1.0048, 1.0042, 1.0036, 1.0029, 1.0024, 1.002, 1.0015, 1.0012, 1.0009, 1.0007, 1.0005, 1.0003, 1);
+    --moon-duration-snap: 420ms;
+    --moon-ease-glide: linear(0, 0.0275, 0.085, 0.1695, 0.256, 0.3542, 0.4415, 0.5319, 0.6069, 0.6806, 0.7391, 0.7946, 0.8372, 0.8763, 0.9055, 0.9314, 0.9503, 0.9665, 0.9779, 0.9874, 0.9937, 0.9983, 1.0018, 1.0039, 1.0053, 1.0059, 1.0061, 1.0059, 1.0056, 1.0051, 1.0045, 1.004, 1.0034, 1.0029, 1.0024, 1.002, 1.0016, 1.0013, 1.001, 1.0008, 1);
+    --moon-duration-glide: 700ms;
+    --moon-ease-thud: linear(0, 0.0466, 0.1496, 0.2821, 0.424, 0.5392, 0.6659, 0.775, 0.8641, 0.9333, 0.9768, 1.014, 1.0376, 1.0503, 1.0549, 1.0543, 1.05, 1.0434, 1.0357, 1.0279, 1.0218, 1.0153, 1.0098, 1.0055, 1.0022, 1.0002, 0.9985, 0.9975, 0.9971, 0.997, 0.9971, 0.9974, 0.9978, 0.9982, 0.9987, 0.999, 0.9993, 0.9996, 0.9998, 1, 1);
+    --moon-duration-thud: 390ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --moon-tempo-hover: 100ms;
+      --moon-tempo-leave: 100ms;
+      --moon-tempo-release: 0ms;
+      --moon-tempo-open: 100ms;
+      --moon-tempo-close: 100ms;
+      --moon-tempo-sheet: 120ms;
+      --moon-tempo-mark: 100ms;
+      --moon-tempo-swap: 100ms;
+      --moon-tempo-drift: 0ms;
+      --moon-tempo-turn: 0ms;
+      --moon-duration-snap: 0ms;
+      --moon-duration-glide: 0ms;
+      --moon-duration-thud: 0ms;
+    }
+  }
+
+  /* Mixed from your theme, on every element that can carry one, so a light panel in a dark page is right too. */
+  :root,
+  .light,
+  .dark {
+    --moon-subtle-foreground: var(--muted-foreground); /* the quietest text there is; still dark enough to read */
+    --moon-border-strong: rgb(from var(--foreground) r g b / 0.15);
+    --moon-brand: var(--primary);
+    --moon-brand-foreground: var(--primary-foreground);
+    --moon-brand-soft: rgb(from var(--primary) r g b / 0.06);
+    --moon-destructive-foreground: var(--background);
+    --moon-destructive-soft: rgb(from var(--destructive) r g b / 0.08);
+    --moon-plate-c: rgb(from var(--foreground) r g b / 0.42);
+    --moon-plate-m: rgb(from var(--foreground) r g b / 0.24);
+  }
+
+  :root,
+  .light {
+    --moon-success: #2f6a4c;
+    --moon-success-foreground: #fdfcfa;
+    --moon-success-soft: rgb(47 106 76 / 0.08);
+    --moon-warning: #85601a;
+    --moon-warning-foreground: #fdfcfa;
+    --moon-warning-soft: rgb(133 96 26 / 0.09);
+
+    --moon-scrim: rgb(28 25 23 / 0.22);
+    --moon-halftone: rgb(28 25 23 / 0.16);
+
+    /* stamp-pad inks: matte, multiplied into the paper */
+    --moon-ink-oxblood: #9a2f24;
+    --moon-ink-green: #2d5f45;
+    --moon-ink-blue: #2b4a7e;
+    --moon-ink-graphite: #3d3934;
+    --moon-ink-blend: multiply;
+
+    --moon-elevation-control: 0 1px 1px rgb(28 25 23 / 0.04);
+    --moon-elevation-float: 0 0 0 1px rgb(28 25 23 / 0.06), 0 1px 1px rgb(28 25 23 / 0.04),
+      0 4px 9px rgb(28 25 23 / 0.05), 0 17px 17px rgb(28 25 23 / 0.04), 0 38px 23px rgb(28 25 23 / 0.02);
+    --moon-elevation-overlay: 0 0 0 1px rgb(28 25 23 / 0.06), 0 2px 4px rgb(28 25 23 / 0.04),
+      0 12px 24px rgb(28 25 23 / 0.06), 0 40px 60px -10px rgb(28 25 23 / 0.1);
+    --moon-elevation-sheet: 0 0 0 1px rgb(28 25 23 / 0.05), 0 1px 2px rgb(28 25 23 / 0.04),
+      0 14px 30px -10px rgb(28 25 23 / 0.08), 0 50px 80px -40px rgb(28 25 23 / 0.14);
+    --moon-elevation-lift: 0 0 0 1px rgb(28 25 23 / 0.06), 0 20px 40px -20px rgb(28 25 23 / 0.16);
+    --moon-highlight: inset 0 1px 0 rgb(255 255 255 / 0.8);
+  }
+
+  .dark {
+    --moon-success: #86bb9c;
+    --moon-success-foreground: #100f0e;
+    --moon-success-soft: rgb(134 187 156 / 0.1);
+    --moon-warning: #d8b16c;
+    --moon-warning-foreground: #100f0e;
+    --moon-warning-soft: rgb(216 177 108 / 0.1);
+
+    --moon-scrim: rgb(0 0 0 / 0.55);
+    --moon-halftone: rgb(255 255 255 / 0.08);
+
+    /* on dark paper the inks lift so they still read, and screen instead of multiply */
+    --moon-ink-oxblood: #e0806f;
+    --moon-ink-green: #85b89a;
+    --moon-ink-blue: #8eaadb;
+    --moon-ink-graphite: #c9c4bc;
+    --moon-ink-blend: screen;
+
+    --moon-elevation-control: 0 0 0 0 transparent;
+    --moon-elevation-float: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px rgb(0 0 0 / 0.4);
+    --moon-elevation-overlay: 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 64px rgb(0 0 0 / 0.55);
+    --moon-elevation-sheet: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 60px -20px rgb(0 0 0 / 0.65);
+    --moon-elevation-lift: 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 40px -20px rgb(0 0 0 / 0.7);
+    --moon-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+}
+
+@layer components {
+  /* A 44px target under a finger. It has no weight of its own, so `absolute` still wins. */
+  :where(.moon-target) {
+    position: relative;
+  }
+  @media (pointer: coarse) {
+    .moon-target::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+  /* A small heading over a group or a figure. */
+  .moon-label {
+    font-size: 12.5px;
+    line-height: 16px;
+  }
+  /* Halftone, for dialog backdrops and avatars. */
+  .moon-halftone {
+    background-image: radial-gradient(circle, var(--moon-halftone) 0.9px, transparent 1.3px);
+    background-size: 5px 5px;
+  }
+}

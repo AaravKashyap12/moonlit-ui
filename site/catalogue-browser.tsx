@@ -1,0 +1,489 @@
+"use client";
+
+import { SEARCH_WORDS } from "@/site/search-words";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { LayoutGrid, List, Search, X } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import { cn } from "@/lib/utils";
+import { demoList, groups, newParts } from "@/site/demos";
+import type { Demo } from "@/site/demos/types";
+
+type View = "grid" | "list";
+export type CatalogueState = { q: string; group: string; view: View };
+
+/** Where the nav capsule ends; the sticky controls start here. */
+const NAV_BOTTOM = 64;
+
+/** Remembered on the way into a docs page, so Back can return to the same card at the same height. */
+type Departure = { id: string; top: number };
+
+/**
+ * The catalogue: find a part by task. Search and one filter row sit above the
+ * entries; a grid of live tiles or a compact name list below. The state lives
+ * in the URL (?q=&group=&view=) so a filtered view can be shared and Back works;
+ * the server reads it too, so the first frame already has the right layout.
+ * Filtering is instant: people do it many times in a row. Changing the
+ * question keeps the answer in sight: the first match lands just under the
+ * controls, never under them or below the fold.
+ */
+export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
+  const [q, setQ] = useState(initial.q);
+  const [group, setGroup] = useState(initial.group);
+  const [view, setView] = useState<View>(initial.view);
+  const input = useRef<HTMLInputElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+
+  // write the state back to the URL on every change, without a history entry
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if (group !== "all") p.set("group", group);
+    if (view !== "grid") p.set("view", view);
+    const s = p.toString();
+    history.replaceState(history.state, "", s ? `?${s}` : location.pathname);
+  }, [q, group, view]);
+
+  // "/" belongs to this search on this page. The listener runs in the capture
+  // phase and stops the event, so the global command menu never sees it;
+  // ⌘K / Ctrl+K stays global.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.isComposing || e.defaultPrevented) return;
+      if (e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable], [role=dialog]")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      input.current?.focus({ preventScroll: true });
+      input.current?.select();
+    };
+    window.addEventListener("keydown", onKey, { capture: true });
+    return () => window.removeEventListener("keydown", onKey, { capture: true });
+  }, []);
+
+  // pinned: the controls have reached the nav and stick there
+  const [pinned, setPinned] = useState(false);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setPinned(!e.isIntersecting && e.boundingClientRect.top < NAV_BOTTOM + 1), {
+      rootMargin: `-${NAV_BOTTOM + 1}px 0px 0px 0px`,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // safe insets for keyboard focus. The page itself keeps only the nav clear
+  // (64 px), so focusing the pinned search never scrolls the page; each card
+  // and row carries a scroll margin of the controls' measured height, so a
+  // card tabbed to under them lands clear. Measured, so zoom and wrapping count.
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    const host = section.current;
+    if (!el || !host) return;
+    const root = document.documentElement;
+    root.style.scrollPaddingBlockStart = `${NAV_BOTTOM}px`;
+    const ro = new ResizeObserver(() => host.style.setProperty("--controls-inset", `${el.offsetHeight + 8}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.scrollPaddingBlockStart = "";
+    };
+  }, []);
+
+  // Back from a docs page: focus the card the visitor came from, if it is still
+  // in the results; otherwise the search field. The layout is already right
+  // (server-rendered from the URL) and the browser restores the scroll; if the
+  // card still ends up more than 2 px from where it was, correct that once,
+  // unless the visitor has already moved.
+  useEffect(() => {
+    let saved: Departure | null = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem("catalogue-from") ?? "null");
+    } catch {}
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (!saved?.id || nav?.type !== "back_forward") {
+      sessionStorage.removeItem("catalogue-from");
+      return;
+    }
+    let moved = false;
+    const move = () => (moved = true);
+    const events = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    for (const ev of events) window.addEventListener(ev, move, { passive: true, once: true });
+    let raf = 0;
+    const settle = () => {
+      raf = requestAnimationFrame(() => {
+        // consumed only once it has been used, so a re-run effect still finds it
+        sessionStorage.removeItem("catalogue-from");
+        const card = document.querySelector<HTMLElement>(`[data-part-link="${CSS.escape(saved.id)}"]`);
+        (card ?? input.current)?.focus({ preventScroll: true });
+        if (!card || moved) return;
+        const off = card.getBoundingClientRect().top - saved.top;
+        if (Math.abs(off) > 2) window.scrollBy(0, off);
+      });
+    };
+    if (document.readyState === "complete") settle();
+    else window.addEventListener("load", settle, { once: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("load", settle);
+      for (const ev of events) window.removeEventListener(ev, move);
+    };
+  }, []);
+  const remember = (id: string, el: HTMLElement) =>
+    sessionStorage.setItem("catalogue-from", JSON.stringify({ id, top: Math.round(el.getBoundingClientRect().top) } satisfies Departure));
+
+  // A changed question is recorded here and settled after the new results are
+  // laid out, in the same frame, before paint.
+  const pending = useRef<null | { kind: "query" } | { kind: "view"; id: string; top: number }>(null);
+  const ask = (fn: () => void) => {
+    pending.current = { kind: "query" };
+    fn();
+  };
+  const switchView = (next: View) => {
+    if (next === view) return;
+    // keep the first part you could read in view, by identity, across layouts
+    const edge = bar.current?.getBoundingClientRect().bottom ?? 0;
+    const links = [...document.querySelectorAll<HTMLElement>("[data-part-link]")];
+    const firstReadable = links.find((el) => el.getBoundingClientRect().top >= edge - 8) ?? links.find((el) => el.getBoundingClientRect().bottom > edge + 1);
+    pending.current = firstReadable
+      ? { kind: "view", id: firstReadable.dataset.partLink ?? "", top: firstReadable.getBoundingClientRect().top }
+      : null;
+    setView(next);
+  };
+
+  const needle = q.trim().toLowerCase();
+  const matching = useMemo(() => {
+    const match = (d: Demo) =>
+      !needle ||
+      [d.part.name, d.part.id, d.part.purpose, SEARCH_WORDS[d.part.id] ?? ""].some((s) => s.toLowerCase().includes(needle));
+    return groups.map((g) => ({ ...g, demos: g.demos.filter(match) }));
+  }, [needle]);
+  const sections = matching.filter((g) => (group === "all" || g.id === group) && g.demos.length > 0);
+  const count = sections.reduce((n, s) => n + s.demos.length, 0);
+  // each chip says what choosing it would show for the current search
+  const counts = Object.fromEntries(matching.map((g) => [g.id, g.demos.length]));
+  const everywhere = matching.reduce((n, g) => n + g.demos.length, 0);
+  const groupTitle = groups.find((g) => g.id === group)?.title;
+
+  useLayoutEffect(() => {
+    const p = pending.current;
+    pending.current = null;
+    const b = bar.current?.getBoundingClientRect();
+    if (!p || !b || b.top > NAV_BOTTOM + 1 || window.scrollY === 0) return;
+    if (p.kind === "view") {
+      const el = document.querySelector<HTMLElement>(`[data-part-link="${CSS.escape(p.id)}"]`);
+      const off = el ? el.getBoundingClientRect().top - p.top : 0;
+      if (Math.abs(off) > 1) window.scrollBy(0, off);
+      return;
+    }
+    // the results heading (or the empty message) belongs 16 px under the controls
+    const top = results.current?.getBoundingClientRect().top;
+    if (top === undefined) return;
+    if (top < b.bottom || top > window.innerHeight - 120) window.scrollBy(0, top - (b.bottom + 16));
+  }, [needle, group, view]);
+
+  // the polite announcement waits for typing to pause; the visible count does not
+  const [spoken, setSpoken] = useState("");
+  useEffect(() => {
+    const t = window.setTimeout(() => setSpoken(count === 1 ? "1 component" : `${count} components`), 250);
+    return () => window.clearTimeout(t);
+  }, [count]);
+
+  return (
+    <section ref={section} aria-labelledby="catalogue-title" className="mx-auto w-full max-w-[1320px] px-6 pt-16 pb-32 sm:px-10 sm:pt-20">
+      <header className="flex flex-col gap-3">
+        <h1 id="catalogue-title" className="text-[40px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[48px]">
+          Components
+        </h1>
+        <p className="max-w-[520px] text-[15px] leading-[24px] text-pretty text-muted-foreground">
+          Every part is live. Find one by name or by what it does, try it, then copy it into your app.
+        </p>
+      </header>
+
+      <div ref={sentinel} aria-hidden className="mt-8 h-px sm:mt-10" />
+      {/* the controls. Phone: two 44 px rows (search and view, then the group
+          rail), 108 px in all. Wider: search, count and view, then the groups. */}
+      <div
+        ref={bar}
+        data-pinned={pinned || undefined}
+        className="sticky top-16 z-10 -mx-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5 bg-background/94 px-2 py-[7px] backdrop-blur-[8px] transition-shadow duration-(--tempo-hover) supports-[not(backdrop-filter:blur(1px))]:bg-background data-pinned:shadow-[0_0.5px_0_var(--border-strong)] md:flex md:flex-wrap md:items-center md:gap-3 md:py-3 dark:bg-background/92"
+      >
+        <label className="relative flex h-11 w-full min-w-0 items-center rounded-full bg-card shadow-[inset_0_0_0_0.5px_var(--border-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--foreground)] md:h-10 md:w-[260px] md:shrink-0">
+          <Search aria-hidden className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" />
+          <span className="sr-only">Search components</span>
+          <input
+            ref={input}
+            type="search"
+            value={q}
+            onChange={(e) => ask(() => setQ(e.target.value))}
+            onKeyDown={(e) => e.key === "Escape" && q && (e.preventDefault(), ask(() => setQ("")))}
+            placeholder="Search components"
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            className="h-full w-full rounded-full bg-transparent pr-10 pl-10 text-[14px] caret-foreground outline-none placeholder:text-muted-foreground pointer-coarse:text-[16px] [&::-webkit-search-cancel-button]:hidden"
+          />
+          {q ? (
+            <button
+              type="button"
+              onClick={() => (ask(() => setQ("")), input.current?.focus())}
+              aria-label="Clear search"
+              className="absolute right-1.5 grid size-8 place-items-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <X className="size-3.5" />
+            </button>
+          ) : (
+            <kbd aria-hidden className="pointer-events-none absolute right-3 hidden h-5 min-w-5 place-items-center rounded-[5px] px-1 font-mono text-[11px] text-muted-foreground shadow-[inset_0_0_0_0.5px_var(--border-strong)] pointer-fine:grid">
+              /
+            </kbd>
+          )}
+        </label>
+
+        {/* what is showing: the count, and the active group as a token you can remove.
+            On a phone the selected chip and its number already say both. */}
+        <div className="hidden min-h-8 items-center gap-2 text-[13px] text-muted-foreground md:flex">
+          <span aria-hidden className="tabular">
+            {count === demoList.length ? `${count} components` : `${count} of ${demoList.length}`}
+          </span>
+          {groupTitle && (
+            <button
+              type="button"
+              onClick={() => ask(() => setGroup("all"))}
+              aria-label={`Remove the ${groupTitle} filter`}
+              className="flex h-7 items-center gap-1 rounded-full pr-1.5 pl-2.5 text-foreground shadow-[inset_0_0_0_0.5px_var(--border-strong)] outline-none quiet hover:shadow-[inset_0_0_0_0.5px_var(--foreground)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.97]"
+            >
+              {groupTitle}
+              <X aria-hidden className="size-3 text-muted-foreground" />
+            </button>
+          )}
+        </div>
+
+        <div role="group" aria-label="View" className="col-start-2 row-start-1 flex shrink-0 gap-0.5 self-center rounded-full bg-card p-0.5 shadow-[inset_0_0_0_0.5px_var(--border-strong)] md:ml-auto">
+          <ViewButton on={view === "grid"} onPick={() => switchView("grid")} label="Previews">
+            <LayoutGrid className="size-3.5" />
+          </ViewButton>
+          <ViewButton on={view === "list"} onPick={() => switchView("list")} label="Names">
+            <List className="size-3.5" />
+          </ViewButton>
+        </div>
+
+        <ChipRail selected={group}>
+          <Chip on={group === "all"} onPick={() => ask(() => setGroup("all"))} label="All" n={everywhere} />
+          {groups.map((g) => (
+            <Chip key={g.id} on={group === g.id} onPick={() => ask(() => setGroup(g.id))} label={g.title} n={counts[g.id]} />
+          ))}
+        </ChipRail>
+
+        {/* a short lip of paper under the pinned controls, over the results only */}
+        <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-full h-3 bg-gradient-to-b from-background/65 to-transparent", pinned ? "block" : "hidden")} />
+      </div>
+
+      <p role="status" className="sr-only">
+        {spoken}
+      </p>
+
+      {count === 0 ? (
+        <div ref={results} data-results className="mt-2 flex flex-col items-start gap-3 py-16 sm:py-24">
+          <p className="text-[15px] text-foreground">
+            {needle ? <>Nothing matches “{q.trim()}”</> : "Nothing here"}
+            {groupTitle && <> in {groupTitle}</>}.
+          </p>
+          <p className="text-[14px] text-muted-foreground">Try what the part does, like “date”, “upload” or “menu”.</p>
+          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
+            {groupTitle && needle && (
+              <button type="button" onClick={() => (ask(() => setGroup("all")), input.current?.focus())} className={"text-[14px] font-medium underline decoration-foreground/30 underline-offset-4 outline-none hover:decoration-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"}>
+                Search every group
+              </button>
+            )}
+            {needle && (
+              <button type="button" onClick={() => (ask(() => setQ("")), input.current?.focus())} className={"text-[14px] font-medium underline decoration-foreground/30 underline-offset-4 outline-none hover:decoration-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"}>
+                Clear the search
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div ref={results} data-results className="mt-6 flex flex-col gap-16 sm:mt-8">
+          {sections.map((s) => (
+            <div key={s.id} className="flex flex-col gap-5">
+              <h2 className="flex items-baseline gap-2 border-b-[0.5px] border-foreground/15 pb-3 text-[13px] font-medium text-muted-foreground">
+                {s.title}
+                <span className="text-subtle-foreground tabular">{s.demos.length}</span>
+              </h2>
+              {view === "grid" ? (
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {s.demos.map((d) => (
+                    <li key={d.part.id}>
+                      <TileCard demo={d} onOpen={(el) => remember(d.part.id, el)} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ul className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
+                  {s.demos.map((d) => (
+                    <li key={d.part.id}>
+                      <a
+                        href={`/components/${d.part.id}`}
+                        data-part-link={d.part.id}
+                        style={{ scrollMarginTop: "var(--controls-inset, 120px)" }}
+                        onClick={(e) => remember(d.part.id, e.currentTarget)}
+                        className="group/row flex items-baseline gap-4 rounded-md border-b-[0.5px] border-foreground/10 py-3 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
+                      >
+                        <span className="flex w-[160px] shrink-0 items-center gap-2 text-[14.5px] font-medium text-foreground">
+                          {d.part.name}
+                          {newParts.has(d.part.id) && <NewTag />}
+                        </span>
+                        <span className="min-w-0 truncate text-[13.5px] text-muted-foreground quiet group-hover/row:text-foreground">
+                          {d.part.purpose}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** One live tile. Pointing at it plays the part's moment once; the whole card opens the part. */
+function TileCard({ demo, onOpen }: { demo: Demo; onOpen: (el: HTMLElement) => void }) {
+  const [run, setRun] = useState(0);
+  const { Tile, part } = demo;
+  return (
+    <a
+      href={`/components/${part.id}`}
+      data-part-link={part.id}
+      style={{ scrollMarginTop: "var(--controls-inset, 120px)" }}
+      onClick={(e) => onOpen(e.currentTarget)}
+      onPointerEnter={(e) => e.pointerType === "mouse" && setRun((r) => r + 1)}
+      onFocus={() => setRun((r) => r + 1)}
+      className="group/card flex h-full flex-col overflow-hidden rounded-[20px] bg-card shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.12)] outline-none quiet hover:shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.3)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <div aria-hidden inert className="pointer-events-none relative grid h-[200px] place-items-center overflow-hidden">
+        <div className="dot-ground absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
+        <div className="relative">
+          <Tile run={run} />
+        </div>
+      </div>
+      <div className="flex flex-col gap-0.5 border-t-[0.5px] border-foreground/10 px-5 py-4">
+        <span className="flex items-center gap-2 text-[14px] font-medium text-foreground">
+          {part.name}
+          {newParts.has(part.id) && <NewTag />}
+        </span>
+        <span className="line-clamp-2 text-[13px] leading-[19px] text-muted-foreground">{part.purpose}</span>
+      </div>
+    </a>
+  );
+}
+
+function Chip({ on, onPick, label, n }: { on: boolean; onPick: () => void; label: string; n: number }) {
+  const reduce = useReducedMotion();
+  return (
+    // 44 px tall to the finger on a phone, a 36 px pill to the eye
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onPick}
+      className={cn(
+        "group/chip relative flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] whitespace-nowrap outline-none transition-colors duration-240 ease-(--ease-quiet) focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:h-9 md:focus-visible:outline-offset-0",
+        on ? "text-background" : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {on && (
+        <motion.span
+          aria-hidden
+          layoutId="catalogue-chip"
+          // measure only when the selection moves, not when a count changes under a keystroke
+          layoutDependency={label}
+          transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, visualDuration: 0.44 }}
+          className="absolute inset-x-0 inset-y-1 rounded-full bg-foreground md:inset-y-0"
+        />
+      )}
+      <span className="relative">{label}</span>
+      <span className={cn("relative text-[11.5px] tabular", on ? "text-background/70" : "text-muted-foreground")}>{n}</span>
+    </button>
+  );
+}
+
+/**
+ * The group chips. On a phone they run off the edge as one 44 px rail you can
+ * swipe or Tab along; a 20 px fade at an edge says there is more past it (and
+ * lifts while a chip there has focus). The chosen group is scrolled into the
+ * rail, never the page. Wider screens wrap the chips instead.
+ */
+function ChipRail({ selected, children }: { selected: string; children: React.ReactNode }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = rail.current;
+    if (!el) return;
+    const read = () => setEdge({ start: el.scrollLeft > 1, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 });
+    read();
+    el.addEventListener("scroll", read, { passive: true });
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", read);
+      ro.disconnect();
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const el = rail.current;
+    const chip = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!el || !chip || el.scrollWidth <= el.clientWidth) return;
+    const c = chip.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    if (c.left < r.left + 24) el.scrollLeft -= r.left + 24 - c.left;
+    else if (c.right > r.right - 24) el.scrollLeft += c.right - (r.right - 24);
+  }, [selected]);
+  const mask = `linear-gradient(to right, ${edge.start ? "transparent, black 20px" : "black, black"}, ${edge.end ? "black calc(100% - 20px), transparent" : "black"})`;
+  return (
+    <div
+      ref={rail}
+      role="group"
+      aria-label="Filter by group"
+      style={{ maskImage: mask }}
+      className="col-span-2 row-start-2 -mx-2 flex min-w-0 scroll-px-6 gap-1 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none] has-[:focus-visible]:[mask-image:none]! forced-colors:[mask-image:none]! md:mx-0 md:basis-full md:flex-wrap md:overflow-visible md:px-0 md:[mask-image:none]!"
+    >
+      {children}
+    </div>
+  );
+}
+
+function ViewButton({ on, onPick, label, children }: { on: boolean; onPick: () => void; label: string; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label={label}
+      title={label}
+      onClick={onPick}
+      className={cn(
+        "grid size-10 place-items-center rounded-full outline-none quiet focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring md:size-8",
+        on ? "bg-foreground/[0.08] text-foreground" : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** A quiet "New" mark: small caps in ink, not a coloured badge. */
+function NewTag() {
+  return (
+    <span className="rounded-full px-1.5 py-px text-[10.5px] font-medium tracking-[0.02em] text-muted-foreground shadow-[inset_0_0_0_0.5px_var(--border-strong)]">
+      New
+    </span>
+  );
+}

@@ -1,0 +1,720 @@
+/* folder
+ *
+ * Every length is in --u, 1/400 of the folder's width, so the object keeps its
+ * proportions at any size. Transforms are written by the component, one frame
+ * at a time; here are the materials: board, paper, print and shadow.
+ * Where a colour differs by theme both are written side by side, var(--day, …) var(--night, …), and only one
+ * of the two is ever let through: the nearest `.light` or `.dark` decides which.
+ */
+
+@layer components {
+  .moon-folder,
+  .moon-loose-paper {
+    --day: initial;
+    --night: ;
+  }
+  :is(.moon-folder, .moon-loose-paper):where(.dark *):not(:where(.dark .light *)) {
+    --day: ;
+    --night: initial;
+  }
+  .moon-folder {
+    --folder-board: var(--day, #d9d5cd) var(--night, #35322f);
+    --folder-inside: var(--day, #e4e1da) var(--night, #282623);
+    --folder-cut: var(--day, #f5f3ee) var(--night, #6a655f);
+    --folder-ink: var(--day, #1c1917) var(--night, #ecebe8);
+    --folder-fibre: var(--day, #1c1917) var(--night, #f4efe6);
+    --folder-fibre-pale: var(--day, #ffffff) var(--night, #000000);
+    --folder-tooth: 0.32;
+    --folder-glow: 0.2;
+    --folder-fall: 0.08;
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    container-type: inline-size;
+    color: var(--foreground);
+  }
+  .moon-folder:where(.dark *) {
+    --folder-glow: 0.06;
+    --folder-fall: 0.3;
+  }
+  .moon-folder[data-size="sm"] {
+    max-width: 176px;
+  }
+  .moon-folder[data-stock="chalk"] {
+    --folder-board: var(--day, #efece6) var(--night, #4a4642);
+    --folder-inside: var(--day, #f4f2ed) var(--night, #393632);
+    --folder-cut: var(--day, #ffffff) var(--night, #827c74);
+  }
+  .moon-folder[data-stock="ink"] {
+    --folder-board: var(--day, #363330) var(--night, #211f1d);
+    --folder-inside: var(--day, #2b2826) var(--night, #181716);
+    --folder-cut: var(--day, #77716a) var(--night, #55504a);
+    --folder-ink: var(--day, #f1eee8) var(--night, #dcd8d1);
+    --folder-fibre: #f4efe6;
+    --folder-fibre-pale: #000000;
+    --folder-glow: 0.07;
+  }
+  .moon-folder[data-out] {
+    z-index: 30;
+  }
+
+  .moon-folder-box {
+    --u: calc(100cqw / 400);
+    position: relative;
+    width: 100%;
+  }
+  .moon-folder-stage {
+    position: absolute;
+    inset: 0;
+    cursor: default;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  .moon-folder-stage[data-over="paper"] {
+    cursor: grab;
+  }
+  .moon-folder:not([data-open]) .moon-folder-stage,
+  .moon-folder-stage[data-over="cover"] {
+    cursor: pointer;
+  }
+  .moon-folder-stage[data-hand] {
+    cursor: grabbing;
+  }
+  .moon-folder-scene,
+  .moon-folder-papers,
+  .moon-folder-cover,
+  .moon-folder-sheet,
+  .moon-folder-strip {
+    transform-style: preserve-3d;
+  }
+  .moon-folder-scene {
+    position: absolute;
+    inset: 0;
+    transform-style: flat;
+  }
+
+  /* ---- the board ---- */
+  .moon-folder-back {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+  }
+  .moon-folder-board,
+  .moon-folder-core,
+  .moon-folder-lip {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .moon-folder-stock {
+    fill: var(--folder-board);
+  }
+  .moon-folder-board[data-inside] .moon-folder-stock {
+    fill: var(--folder-inside);
+  }
+  .moon-folder-fold {
+    fill: color-mix(in oklab, var(--folder-board), #1c1917 9%);
+  }
+  .moon-folder-tooth {
+    opacity: var(--folder-tooth);
+  }
+  .moon-folder-fibre {
+    fill: none;
+    stroke: var(--folder-fibre);
+    stroke-width: 0.45;
+    stroke-linecap: round;
+    opacity: 0.2;
+  }
+  .moon-folder-fibre[data-fine] {
+    stroke-width: 0.3;
+    opacity: 0.34;
+  }
+  .moon-folder-fibre[data-pale] {
+    stroke: var(--folder-fibre-pale);
+    stroke-width: 0.5;
+    opacity: 0.42;
+  }
+  .moon-folder-score path {
+    fill: none;
+    stroke: var(--day, rgb(28 25 23 / 0.14)) var(--night, rgb(0 0 0 / 0.5));
+    stroke-width: 0.8;
+  }
+  .moon-folder-score path[data-lit] {
+    stroke: var(--day, rgb(255 255 255 / 0.4)) var(--night, rgb(255 255 255 / 0.06));
+  }
+  .moon-folder-core path {
+    fill: var(--folder-cut);
+  }
+  .moon-folder-core[data-inner] path {
+    fill: var(--folder-inside);
+  }
+  .moon-folder-lip path {
+    fill: none;
+    stroke: var(--folder-cut);
+    stroke-width: 1;
+  }
+
+  .moon-folder-cover {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    transform-origin: 50% 100%;
+  }
+  .moon-folder-front {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+  /* drawn at twice its size and set at half: a large layer in perspective is otherwise rastered soft */
+  .moon-folder-front > .moon-folder-board,
+  .moon-folder-front > .moon-folder-lip {
+    right: auto;
+    bottom: auto;
+    width: 200%;
+    height: 200%;
+    transform: scale(0.5);
+    transform-origin: 0 0;
+  }
+  .moon-folder-cover-shade {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+    fill: var(--day, #2a211a) var(--night, #000000);
+  }
+  .moon-folder-toggle {
+    position: absolute;
+    inset: 0;
+    border-radius: calc(var(--u) * 7);
+    outline: none;
+    cursor: inherit;
+  }
+  .moon-folder-toggle:focus-visible:not([data-quiet]) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* ---- what is printed on it ---- */
+  .moon-folder-print {
+    position: absolute;
+    inset: auto calc(var(--u) * 20) calc(var(--u) * 34) calc(var(--u) * 20);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--u) * 7);
+    color: var(--folder-ink);
+    pointer-events: none;
+    transform: translateZ(0.1px);
+  }
+  .moon-folder-print > * {
+    pointer-events: auto;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .moon-folder-title {
+    font-family: var(--moon-font-editorial);
+    font-style: italic;
+    font-size: calc(var(--u) * 37);
+    line-height: 1;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+  .moon-folder-note {
+    font-size: max(11px, calc(var(--u) * 12.5));
+    line-height: 1.35;
+    opacity: 0.72;
+  }
+  .moon-folder[data-size="sm"] .moon-folder-print {
+    bottom: calc(var(--u) * 36);
+  }
+  .moon-folder[data-size="sm"] .moon-folder-title {
+    font-size: calc(var(--u) * 44);
+  }
+  .moon-folder[data-size="sm"] .moon-folder-note {
+    display: none;
+  }
+  .moon-folder-tab {
+    position: absolute;
+    top: 0;
+    display: flex;
+    width: calc(var(--u) * 146);
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(var(--u) * 5) calc(var(--u) * 6) 0 calc(var(--u) * 14);
+    color: var(--folder-ink);
+    font-size: max(11px, calc(var(--u) * 12));
+    line-height: 1;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .moon-folder-tab[data-at="left"] {
+    left: 0;
+  }
+  .moon-folder-tab[data-at="middle"] {
+    left: 50%;
+    translate: -50% 0;
+  }
+  .moon-folder-tab[data-at="right"] {
+    right: 0;
+  }
+  .moon-folder[data-size="sm"] .moon-folder-tab {
+    width: calc(var(--u) * 196);
+    padding-right: calc(var(--u) * 16);
+    padding-left: calc(var(--u) * 20);
+  }
+  .moon-folder-tab-label {
+    letter-spacing: -0.005em;
+  }
+  .moon-folder-count {
+    display: inline-flex;
+    gap: 0.3em;
+    margin-left: auto;
+  }
+  .moon-folder-digits {
+    position: relative;
+    display: inline-block;
+  }
+  .moon-folder-digit {
+    display: inline-block;
+  }
+  .moon-folder-digit[data-was] {
+    position: absolute;
+    right: 0;
+    animation: moon-folder-was var(--moon-tempo-swap) var(--moon-ease-quiet) both;
+  }
+  .moon-folder-digit[data-now] {
+    animation: moon-folder-now var(--moon-tempo-turn) var(--moon-ease-quiet) both;
+  }
+
+  /* ---- the shadow it leaves on the page ---- */
+  .moon-folder-cast {
+    position: absolute;
+    inset: auto calc(var(--u) * 5) 0 calc(var(--u) * 5);
+    border-radius: calc(var(--u) * 8);
+    background: var(--day, rgb(28 25 23 / 0.3)) var(--night, rgb(0 0 0 / 0.75));
+    filter: blur(calc(var(--u) * 13));
+    pointer-events: none;
+  }
+  /* the fold itself, a shade darker, and the line of dark where it meets the page */
+  .moon-folder-back::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--u) * 60) calc(var(--u) * 1) calc(var(--u) * -1.5);
+    border-radius: calc(var(--u) * 5);
+    background: color-mix(in oklab, var(--folder-board), #1c1917 16%);
+    box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 3) var(--day, rgb(28 25 23 / 0.32)) var(--night, rgb(0 0 0 / 0.9));
+  }
+
+  /* ---- the papers ---- */
+  .moon-folder-papers {
+    position: absolute;
+    inset: 0;
+    list-style: none;
+  }
+  .moon-folder-sheet {
+    position: absolute;
+    bottom: calc(var(--u) * 3);
+    left: calc(var(--u) * 12);
+    width: calc(var(--u) * 376);
+    height: calc(var(--u) * 282);
+    transform-origin: 50% 100%;
+  }
+  .moon-folder-strip {
+    position: absolute;
+    left: 0;
+    display: block;
+    width: 100%;
+    transform-origin: 50% 100%;
+  }
+  .moon-folder-slice,
+  .moon-folder-shade {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  /* each strip laps a pixel over the one below it, so no seam opens as the sheet bends */
+  .moon-folder-shade:not([data-foot]) {
+    bottom: -1px;
+  }
+  /* drawn at twice its size, like the cover, so small print stays sharp in perspective */
+  .moon-folder-slice {
+    --u: calc(200cqw / 400);
+    inset: auto auto 0 0;
+    width: 200%;
+    height: 200%;
+    transform: scale(0.5);
+    transform-origin: 0 100%;
+  }
+  .moon-folder-slice:not([data-foot]) {
+    bottom: -1px;
+    height: calc(200% + 2px);
+  }
+  .moon-folder-strip:not(:has(> .moon-folder-strip)) > .moon-folder-slice,
+  .moon-folder-strip:not(:has(> .moon-folder-strip)) > .moon-folder-shade {
+    border-radius: calc(var(--u) * 2) calc(var(--u) * 2) 0 0;
+  }
+  .moon-folder-shade {
+    background: linear-gradient(
+      to top,
+      var(--day, rgb(42 33 26 / var(--foot, 0))) var(--night, rgb(0 0 0 / calc(var(--foot, 0) * 1.5))),
+      var(--day, rgb(42 33 26 / var(--head, 0))) var(--night, rgb(0 0 0 / calc(var(--head, 0) * 1.5)))
+    );
+    will-change: transform;
+  }
+  .moon-folder-under {
+    position: absolute;
+    inset: calc(var(--u) * 1) calc(var(--u) * 0.5) 0;
+    display: block;
+    border-radius: calc(var(--u) * 2);
+    clip-path: inset(calc(var(--u) * -20) calc(var(--u) * -20) calc(var(--u) * 3));
+    box-shadow:
+      calc(var(--u) * 1) 0 calc(var(--u) * 6) var(--day, rgb(28 25 23 / 0.3)) var(--night, rgb(0 0 0 / 0.75)),
+      0 0 calc(var(--u) * 1.4) var(--day, rgb(28 25 23 / 0.38)) var(--night, rgb(0 0 0 / 0.9));
+  }
+
+  /* one printed sheet, wherever it is: in the pocket, on the desk or in the hand */
+  .moon-folder-face,
+  .moon-folder-out {
+    --paper: var(--day, #fdfcfa) var(--night, #1e1c1b);
+    --paper-ink: var(--day, #1c1917) var(--night, #ecebe8);
+    background:
+      linear-gradient(105deg, var(--day, rgb(255 255 255 / 0.6)) var(--night, rgb(255 255 255 / 0.035)), transparent 60%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' seed='8' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .22 0 0 0 0 .2 0 0 0 0 .18 0 0 0 .25 -.094'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>"),
+      var(--paper);
+    background-size:
+      auto,
+      calc(var(--u) * 100) calc(var(--u) * 100);
+    color: var(--paper-ink);
+    font-size: calc(var(--u) * 12);
+    /* one cut of the type at every scale, so lines break in the same places in the folder and in the hand */
+    font-optical-sizing: none;
+    line-height: 1.4;
+    text-align: left;
+  }
+  .moon-folder-face {
+    position: absolute;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: calc(var(--u) * 282);
+    border-radius: calc(var(--u) * 2) calc(var(--u) * 2) 0 0;
+    box-shadow:
+      inset 0 calc(var(--u) * 0.8) 0 var(--day, #ffffff) var(--night, #57534e),
+      inset 0 0 0 max(0.5px, calc(var(--u) * 0.5)) var(--day, rgb(28 25 23 / 0.12)) var(--night, rgb(0 0 0 / 0.5));
+  }
+  .moon-folder-head,
+  .moon-folder-out-head {
+    display: flex;
+    height: 2.17em;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.48em 1.1em 0;
+    font-size: 1em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .moon-folder-head-name {
+    overflow: hidden;
+    min-width: 0;
+    font-size: 1em;
+    font-weight: 560;
+    letter-spacing: -0.005em;
+    text-overflow: ellipsis;
+  }
+  .moon-folder-head-detail {
+    position: relative;
+    color: rgb(from var(--paper-ink) r g b / 0.62);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-folder-head-hint {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--paper-ink);
+    opacity: 0;
+  }
+  .moon-folder-head-detail > span {
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-folder-sheet[data-current] .moon-folder-head-detail > span:first-child {
+    opacity: 0;
+  }
+  .moon-folder-sheet[data-current] .moon-folder-head-hint {
+    opacity: 1;
+  }
+  .moon-folder-face-body {
+    position: absolute;
+    inset: 2.17em 0 0;
+    display: block;
+    overflow: hidden;
+  }
+  .moon-folder-ruled {
+    position: absolute;
+    inset: 1.6em 1.1em;
+    opacity: 0.14;
+    background: repeating-linear-gradient(to bottom, currentColor 0 0.06em, transparent 0.06em 1.7em);
+  }
+  .moon-folder-pick {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(var(--u) * 26);
+    border-radius: calc(var(--u) * 2);
+    outline: none;
+    cursor: inherit;
+  }
+  .moon-folder-pick:focus-visible:not([data-quiet]) {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  /* ---- a paper taken out to be read ---- */
+  .moon-folder-out {
+    position: absolute;
+    z-index: 2;
+    width: calc(var(--u) * 376);
+    height: calc(var(--u) * 282);
+    border-radius: calc(var(--u) * 2);
+    outline: none;
+    cursor: auto;
+    user-select: text;
+    -webkit-user-select: text;
+    box-shadow:
+      inset 0 0.8px 0 var(--day, #ffffff) var(--night, #57534e),
+      0 0 0 0.5px var(--day, rgb(28 25 23 / 0.14)) var(--night, rgb(0 0 0 / 0.8));
+  }
+  /* its shadow gathers as it comes away from the folder, and goes before it does */
+  .moon-folder-out::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      0 1px 2px var(--day, rgb(28 25 23 / 0.1)) var(--night, rgb(0 0 0 / 0.5)),
+      0 10px 18px -6px var(--day, rgb(28 25 23 / 0.16)) var(--night, rgb(0 0 0 / 0.55)),
+      0 34px 48px -18px var(--day, rgb(28 25 23 / 0.24)) var(--night, rgb(0 0 0 / 0.7));
+    animation: moon-folder-line var(--moon-tempo-hover) var(--moon-ease-quiet);
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-folder-out[data-back]::before {
+    opacity: 0;
+  }
+  .moon-folder-out:focus-visible:not([data-quiet]) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .moon-folder-out[data-moving] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-folder-out-head {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-folder-out-detail {
+    margin-left: auto;
+    color: rgb(from var(--paper-ink) r g b / 0.62);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-folder-return,
+  .moon-folder-add {
+    border-radius: 3px;
+    color: inherit;
+    font-weight: 500;
+    outline: none;
+    text-decoration: underline;
+    text-decoration-color: rgb(from currentColor r g b / 0.35);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-folder-return:focus-visible,
+  .moon-folder-add:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (hover: hover) {
+    .moon-folder-return:hover,
+    .moon-folder-add:hover {
+      text-decoration-color: currentColor;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+
+  /* ---- the line under it ---- */
+  .moon-folder-line {
+    display: flex;
+    min-height: 20px;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.4em;
+    margin-top: 20px;
+    translate: 0 -22px;
+    transition: translate var(--moon-tempo-sheet) var(--moon-ease-quiet);
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  /* it makes way as the folder settles down */
+  .moon-folder:is([data-open], [data-out]) > .moon-folder-line {
+    translate: 0 0;
+  }
+  .moon-folder-line[data-refused] .moon-folder-line-text {
+    color: var(--destructive);
+  }
+  .moon-folder[data-size="sm"] .moon-folder-line {
+    margin-top: 12px;
+    translate: 0 -9px;
+    font-size: 12px;
+    line-height: 16px;
+    min-height: 16px;
+  }
+  .moon-folder-line-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    animation: moon-folder-line var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-folder-add {
+    flex-shrink: 0;
+    color: var(--foreground);
+  }
+
+  /* ---- a paper lying loose ---- */
+  .moon-loose {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    container-type: inline-size;
+  }
+  .moon-loose:has([data-up]) {
+    z-index: 40;
+  }
+  .moon-loose-paper {
+    --u: calc(100cqw / 376);
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: 2px;
+    outline: none;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-loose-paper::before,
+  .moon-loose-paper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-loose-paper::before {
+    box-shadow:
+      0 0 0 0.5px var(--day, rgb(28 25 23 / 0.12)) var(--night, rgb(0 0 0 / 0.8)),
+      0 1px 2px var(--day, rgb(28 25 23 / 0.13)) var(--night, rgb(0 0 0 / 0.6)),
+      1px 4px 8px -3px var(--day, rgb(28 25 23 / 0.16)) var(--night, rgb(0 0 0 / 0.5));
+  }
+  .moon-loose-paper::after {
+    z-index: -1;
+    opacity: 0;
+    box-shadow:
+      0 12px 20px -6px var(--day, rgb(28 25 23 / 0.18)) var(--night, rgb(0 0 0 / 0.6)),
+      0 34px 46px -16px var(--day, rgb(28 25 23 / 0.26)) var(--night, rgb(0 0 0 / 0.7));
+  }
+  .moon-loose-paper[data-up]::after,
+  .moon-loose-paper[data-press]::after {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-hover);
+  }
+  @media (hover: hover) {
+    .moon-loose-paper:hover::after {
+      opacity: 0.55;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-loose-paper[data-up] {
+    cursor: grabbing;
+  }
+  .moon-loose-paper:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  .moon-loose-paper .moon-folder-face {
+    bottom: 0;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  @media (forced-colors: active) {
+    .moon-folder-stock,
+    .moon-folder-core path {
+      fill: Canvas;
+      stroke: CanvasText;
+      stroke-width: 1;
+    }
+    .moon-folder-tooth,
+    .moon-folder-shade,
+    .moon-folder-cover-shade {
+      display: none;
+    }
+    .moon-folder-face,
+    .moon-folder-out {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@keyframes moon-folder-was {
+  to {
+    opacity: 0;
+    translate: 0 -0.7em;
+    filter: blur(1px);
+  }
+}
+@keyframes moon-folder-now {
+  from {
+    opacity: 0;
+    translate: 0 0.7em;
+    filter: blur(1.5px);
+  }
+}
+@keyframes moon-folder-line {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-folder-digit[data-was] {
+    display: none;
+  }
+  .moon-folder-digit[data-now] {
+    animation: none;
+  }
+  .moon-folder-out,
+  .moon-folder-papers {
+    animation: moon-folder-line 120ms var(--moon-ease-out);
+  }
+}

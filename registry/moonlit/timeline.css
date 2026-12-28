@@ -1,0 +1,150 @@
+/* timeline: the spine, the markers, the pinned day labels */
+
+/*
+ * Geometry. The marker column is 20px wide; each row's first text line is 20px tall
+ * and starts 10px down, so its centre sits 20px from the row's top. The spine runs
+ * from 7px below one marker to 7px above the next, including across a day label
+ * (the list's 6px bottom margin plus the label's 32px).
+ */
+.moon-timeline {
+  --timeline-surface: var(--card);
+  --timeline-col: 20px;
+  --timeline-mid: 20px;
+  --timeline-gap: 7px;
+  --timeline-day: 32px;
+  --timeline-list-end: 6px;
+  --timeline-spine: color-mix(in oklab, var(--foreground) 30%, var(--timeline-surface));
+}
+
+.moon-timeline-scroller {
+  min-width: 0;
+  /* new rows open at the top and push the rest down, instead of the browser pinning the view */
+  overflow-anchor: none;
+}
+.moon-timeline-scroller[data-scrolls] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--moon-border-strong) transparent;
+  border-radius: 6px;
+}
+.moon-timeline-scroller[data-more] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
+}
+.moon-timeline-scroller:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+
+.moon-timeline-group {
+  position: relative;
+}
+.moon-timeline-group[data-entering] {
+  overflow: clip;
+}
+
+/* Pinned while its events scroll under it. It starts after the marker column, so the
+   spine keeps running past it. */
+.moon-timeline-day {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  height: var(--timeline-day);
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 0 calc(var(--timeline-col) + 12px);
+  background: var(--timeline-surface);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+/* rows sliding under a pinned label soften into it instead of being sliced */
+.moon-timeline-day::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(var(--timeline-surface), transparent);
+  pointer-events: none;
+}
+
+.moon-timeline-list {
+  margin: 0 0 var(--timeline-list-end);
+  padding: 0;
+  list-style: none;
+}
+
+.moon-timeline-item {
+  position: relative;
+  padding-left: calc(var(--timeline-col) + 12px);
+}
+.moon-timeline-item[data-entering] {
+  overflow: clip;
+  overflow-clip-margin: 0;
+}
+
+.moon-timeline-marker {
+  position: absolute;
+  top: calc(var(--timeline-mid) - 6px);
+  left: calc(var(--timeline-col) / 2 - 6px);
+  z-index: 1;
+  display: grid;
+  width: 12px;
+  height: 12px;
+  place-items: center;
+  color: var(--foreground);
+}
+
+/* The spine, in two pieces per row so each stays inside its own row (a row that is
+   opening clips): a stub from the row's top down to its marker, and a segment from
+   its marker down to the row's end. Solid behind what happened, dashed toward what is
+   still to come. A new segment grows up from the older event to meet the new dot. */
+.moon-timeline-item:not([data-first])::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--timeline-col) / 2 - 0.5px);
+  width: 1px;
+  height: calc(var(--timeline-mid) - var(--timeline-gap));
+  background: var(--timeline-spine);
+}
+.moon-timeline-item[data-after-upcoming]::before {
+  background: repeating-linear-gradient(to bottom, var(--timeline-spine) 0 3px, transparent 3px 6px);
+}
+.moon-timeline-segment {
+  position: absolute;
+  top: calc(var(--timeline-mid) + var(--timeline-gap));
+  bottom: 0;
+  left: calc(var(--timeline-col) / 2 - 0.5px);
+  width: 1px;
+  background: var(--timeline-spine);
+}
+.moon-timeline-item[data-last-in-group] > .moon-timeline-segment {
+  bottom: calc(-1 * (var(--timeline-list-end) + var(--timeline-day)));
+}
+.moon-timeline-segment[data-dashed] {
+  background: repeating-linear-gradient(to bottom, var(--timeline-spine) 0 3px, transparent 3px 6px);
+}
+
+.moon-timeline-body {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  line-height: 20px;
+}
+.moon-timeline-body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.moon-timeline-item[data-state="upcoming"] .moon-timeline-body time {
+  color: var(--muted-foreground);
+}

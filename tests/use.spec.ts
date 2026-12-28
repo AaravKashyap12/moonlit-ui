@@ -1,0 +1,107 @@
+import { expect, test } from "./watch";
+
+/* Parts used the way people use them. The first group keep their own value, as in each part's example. */
+
+test.describe("the small parts on the home page", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("heading", { name: "Start small." }).scrollIntoViewIfNeeded();
+    // the page sends them as markup and wakes them in a quiet moment
+    await expect(page.locator("[data-slot=moon-tabs-list][aria-label=Period][data-ready]")).toBeVisible();
+  });
+
+  test("the stepper prints the number it holds", async ({ page }) => {
+    const seats = page.getByRole("textbox", { name: "Seats" });
+    const printed = page.locator("[data-slot=moon-number-stepper-counter]").first();
+    await page.getByRole("button", { name: "Increase" }).first().click();
+    await expect(seats).toHaveValue("13");
+    await expect(printed).toContainText("3");
+    await seats.focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(seats).toHaveValue("11");
+    await expect(printed).toHaveText(/^\D*1\D*1\D*$/);
+  });
+
+  test("a switch, a tab, a star and a tag", async ({ page }) => {
+    const remind = page.getByRole("switch", { name: "Payment reminders" });
+    await remind.click();
+    await expect(remind).not.toBeChecked();
+    await page.getByRole("tab", { name: "Year" }).click();
+    await expect(page.getByRole("tab", { name: "Year" })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("button", { name: "Remove Paper" }).click();
+    await expect(page.getByRole("button", { name: "Remove Paper" })).toHaveCount(0);
+  });
+
+  test("a select, by keyboard", async ({ page }) => {
+    const terms = page.getByRole("combobox", { name: "Payment terms" });
+    await terms.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("option", { name: "Net 60" })).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(terms).toContainText("Net 60");
+  });
+});
+
+test("typed dates obey the calendar", async ({ page }) => {
+  await page.goto("/preview/date?state=single");
+  const field = page.locator("[data-slot=moon-date-entry]");
+  // again if the page was not awake yet
+  await expect(async () => {
+    await field.fill("14/12/2026");
+    await field.press("Enter");
+    await expect(page.locator("[data-slot=moon-date-picker-note]")).toContainText("isn’t available", { timeout: 800 });
+  }).toPass();
+  await field.fill("16/12/2026");
+  await field.press("Enter");
+  await expect(page.locator("[data-slot=moon-date-picker-note]")).toContainText("Wednesday");
+});
+
+test("a menu opens, moves and closes by keyboard, and gives focus back", async ({ page }) => {
+  await page.goto("/preview/dropdown?state=default");
+  const trigger = page.getByRole("button", { name: "Invoice actions" });
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+});
+
+test("a drawer opens on a record and closes with Escape", async ({ page }) => {
+  await page.goto("/preview/drawer?state=side");
+  await page.getByText("Halden Press").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("search finds a part by another name", async ({ page }) => {
+  await page.goto("/components");
+  await page.getByRole("button", { name: "Search components and pages" }).click();
+  await page.keyboard.type("autocomplete");
+  await expect(page.getByRole("option").first()).toContainText("Combobox");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/components\/combobox/);
+});
+
+test("the theme changes and is remembered", async ({ page }) => {
+  await page.goto("/components");
+  await page.locator("[data-slot=moon-theme-toggle]").first().click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("night falls on the home page, and lifts again", async ({ page }) => {
+  await page.goto("/");
+  const night = page.getByText("Drawn again for the dark.");
+  const top = await page.locator("#everyday").evaluate((e) => e.getBoundingClientRect().top + scrollY);
+  const covered = () => night.evaluate((e) => getComputedStyle(e.closest(".dark")!).clipPath);
+  await page.evaluate((y) => scrollTo(0, y), top + 10);
+  await expect.poll(covered).not.toMatch(/^inset\(0(px|svh|%)/);
+  await page.evaluate((y) => scrollTo(0, y + innerHeight * 0.85), top);
+  await expect.poll(covered).toMatch(/^inset\(0(px|svh|%)/);
+});

@@ -1,0 +1,386 @@
+/* measure: a page ruled by hand, and the words on it */
+
+.moon-measure {
+  --measure-paper: var(--card);
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+}
+.moon-measure-bench {
+  display: grid;
+  grid-template: "field field" auto "foot aside" auto / minmax(0, 1fr) auto;
+  column-gap: 16px;
+}
+.moon-measure-field {
+  grid-area: field;
+}
+.moon-measure-aside {
+  grid-area: aside;
+}
+.moon-measure-foot {
+  grid-area: foot;
+}
+.moon-measure-field {
+  --measure-spare: 16;
+  --step: 1.5em;
+  --rise: 0px;
+  --h: 0px;
+  position: relative;
+  min-width: 0;
+  height: calc(var(--deepest) + 24px);
+}
+
+/* ink, then pencil: read by the drawing */
+.moon-measure-ruling {
+  position: absolute;
+  top: -30px;
+  left: -30px;
+  max-width: none;
+  color: var(--foreground);
+  border: 0 solid var(--measure-pencil);
+  pointer-events: none;
+  --measure-pencil: #7d766d;
+}
+.dark .moon-measure-ruling {
+  --measure-pencil: #989189;
+}
+.light .moon-measure-ruling {
+  --measure-pencil: #7d766d;
+}
+
+.moon-measure-text {
+  position: absolute;
+  top: var(--rise);
+  left: 0;
+  width: var(--w);
+  height: calc(var(--step) * var(--lines));
+  overflow-x: visible;
+  overflow-y: clip;
+  line-height: var(--step);
+  color: var(--foreground);
+  hanging-punctuation: first last;
+}
+.moon-measure-run p {
+  margin: 0;
+}
+.moon-measure-run p + p {
+  text-indent: 1.5em;
+}
+
+.moon-measure-catchword {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  padding-right: 22px;
+  transform: translateY(calc(var(--h) + 0.94em));
+  line-height: 1.25;
+  text-align: right;
+  color: var(--moon-subtle-foreground);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.moon-measure-easy {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--moon-font-editorial);
+  font-size: 15px;
+  font-style: italic;
+  line-height: 18px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform-origin: 0 100%;
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-measure[data-near] .moon-measure-easy:not([data-covered]),
+.moon-measure[data-held] .moon-measure-easy:not([data-covered]) {
+  opacity: 1;
+  transition-duration: var(--moon-tempo-hover);
+}
+
+/* the corner, and the two lines that meet there */
+.moon-measure-corner {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  transform: translate(var(--w), var(--h));
+  cursor: nwse-resize;
+  touch-action: none;
+  outline: none;
+}
+.moon-measure-corner input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.moon-measure-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  user-select: none;
+}
+.moon-measure-edge[data-edge="right"] {
+  width: 14px;
+  height: calc(var(--h) - 20px);
+  transform: translateX(calc(var(--w) - 5px));
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.moon-measure-edge[data-edge="foot"] {
+  width: calc(var(--w) - 20px);
+  height: 12px;
+  transform: translateY(calc(var(--h) + 5px));
+  cursor: ns-resize;
+}
+@media (pointer: coarse) {
+  .moon-measure-edge[data-edge="foot"] {
+    display: none;
+  }
+}
+.moon-measure[data-held] {
+  user-select: none;
+}
+
+/* the small page, lying where it was put down */
+.moon-measure-aside {
+  --page: 124;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.moon-measure-page {
+  position: relative;
+  width: calc(var(--page) * 1px);
+  height: calc(var(--page) * 1px * 1070 / 760);
+  border-radius: 1.5px;
+  background: var(--measure-paper);
+  rotate: 1.3deg;
+  box-shadow:
+    0 0 0 0.5px rgb(28 25 23 / 0.14),
+    0.5px 1px 1px rgb(28 25 23 / 0.1),
+    2px 5px 9px -2px rgb(28 25 23 / 0.12),
+    7px 18px 26px -12px rgb(28 25 23 / 0.2);
+}
+.dark .moon-measure-page {
+  --measure-paper: #22201e;
+  box-shadow:
+    0 0 0 0.5px rgb(255 255 255 / 0.1),
+    1px 2px 3px rgb(0 0 0 / 0.4),
+    7px 18px 26px -10px rgb(0 0 0 / 0.6);
+}
+.moon-measure-page-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.moon-measure-page-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--true) * 1px);
+  height: calc(var(--true) * 1px * 1070 / 760);
+  color: var(--foreground);
+  transform: scale(calc(var(--page) / var(--true)));
+  --true: 760;
+  transform-origin: 0 0;
+}
+.moon-measure-page-title {
+  margin: 0 0 40px;
+  padding-left: var(--in, 60px);
+  font-family: var(--moon-font-editorial);
+  font-size: 54px;
+  font-style: italic;
+  line-height: 60px;
+  letter-spacing: -0.02em;
+  text-indent: 0;
+  white-space: nowrap;
+}
+.moon-measure-page-text {
+  width: var(--w);
+  height: var(--depth);
+  margin-left: var(--in, 60px);
+  overflow-y: clip;
+  line-height: var(--step);
+}
+.moon-measure-page-folio {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  width: 100%;
+  font-size: 26px;
+  line-height: 32px;
+  text-align: center;
+}
+/* a wren on the top edge of the page; it hops along as the lines change length */
+.moon-measure-wren {
+  position: absolute;
+  top: 0;
+  left: var(--x, 78%);
+  width: 0;
+  color: var(--foreground);
+  pointer-events: none;
+}
+.moon-measure-wren-ink {
+  position: absolute;
+  bottom: -1px;
+  left: -8px;
+  width: 17px;
+  height: auto;
+  overflow: visible;
+  transform: translateY(var(--up, 0px)) scaleX(var(--faces, 1));
+}
+.moon-measure-wren-wing {
+  transform-origin: 15px 9.5px;
+  transform: scaleY(0);
+  transition: transform 160ms var(--moon-ease-quiet);
+}
+.moon-measure-wren[data-hop] .moon-measure-wren-wing {
+  transform: scaleY(1);
+  transition-duration: 60ms;
+}
+
+.moon-measure-note {
+  margin: 16px 0 0;
+  font-family: var(--moon-font-editorial);
+  font-size: 16px;
+  font-style: italic;
+  line-height: 22px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  animation: moon-measure-note var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+@keyframes moon-measure-note {
+  from {
+    opacity: 0;
+  }
+}
+
+.moon-measure-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: end;
+  min-width: 0;
+  gap: 14px;
+}
+.moon-measure-figures {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+.moon-measure-suggest {
+  margin-left: -12px;
+}
+.moon-measure-figure {
+  min-width: 66px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.moon-measure-figure label {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted-foreground);
+}
+.moon-measure-figure-input {
+  /* as wide as its label, whatever it holds */
+  width: 0;
+  min-width: 100%;
+  background: none;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+  outline: none;
+  box-shadow: 0 1px 0 var(--moon-border-strong);
+  transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-measure-figure-input:hover {
+  box-shadow: 0 1px 0 var(--muted-foreground);
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-measure-figure-input:focus {
+  box-shadow: 0 2px 0 var(--foreground);
+}
+.moon-measure-by {
+  padding-bottom: 26px;
+  font-size: 18px;
+  line-height: 22px;
+  color: var(--muted-foreground);
+}
+
+/* what went wrong, in the empty space beside the numbers */
+.moon-measure-message {
+  order: -1;
+  margin: 0 0 6px;
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.moon-measure-message:empty {
+  display: block;
+  height: 0;
+  margin: 0;
+}
+
+@container (max-width: 300px) {
+  .moon-measure-aside {
+    --page: 96;
+  }
+  .moon-measure-figures {
+    gap: 6px;
+  }
+  .moon-measure-figure {
+    min-width: 50px;
+  }
+  .moon-measure-figures .moon-measure-figure-input {
+    font-size: 22px;
+  }
+}
+@container (min-width: 480px) {
+  .moon-measure-aside {
+    --page: 148;
+  }
+}
+@container (min-width: 720px) {
+  .moon-measure-bench {
+    grid-template: "field aside" auto "foot foot" auto / minmax(0, 1fr) auto;
+    column-gap: 44px;
+  }
+  .moon-measure-aside {
+    margin-top: 0;
+  }
+  .moon-measure-foot {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+  .moon-measure-message {
+    order: 0;
+    flex: 1;
+    margin: 0 0 0 26px;
+  }
+  .moon-measure-suggest {
+    margin: 0 -12px 0 0;
+  }
+}

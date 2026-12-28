@@ -1,0 +1,183 @@
+/* file: a target that breathes in when it can take what you hold over it */
+
+@layer components {
+  .moon-file-zone {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 152px;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 20px;
+    border-radius: 12px;
+    cursor: default;
+  }
+  .moon-file-zone[data-disabled] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* the surface: a tinted sheet with a quiet hairline. It inhales, the text does not. */
+  [data-slot="moon-file-drop-surface"] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgb(from var(--foreground) r g b / 0.028);
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+    transition: scale var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* the deeper tint fades in on a pseudo-element: opacity only */
+  [data-slot="moon-file-drop-surface"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgb(from var(--foreground) r g b / 0.035);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-file-zone[data-state="over"] [data-slot="moon-file-drop-surface"] {
+    scale: 1.012;
+    transition-duration: var(--moon-tempo-sheet);
+  }
+  .moon-file-zone[data-state="over"] [data-slot="moon-file-drop-surface"]::after {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-sheet);
+  }
+
+  /* the ink hairline draws itself around the edge as the surface breathes in, and is the last to finish */
+  [data-slot="moon-file-drop-edge"] {
+    transition: scale var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-file-zone[data-state="over"] [data-slot="moon-file-drop-edge"] {
+    scale: 1.012;
+    transition-duration: var(--moon-tempo-sheet);
+  }
+  [data-slot="moon-file-drop-edge"] rect {
+    width: calc(100% - 1px);
+    height: calc(100% - 1px);
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset var(--moon-tempo-leave) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-file-zone[data-state="over"] [data-slot="moon-file-drop-edge"] rect {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity 60ms var(--moon-ease-out);
+  }
+  /* a file it can't take: the edge goes brick, no draw */
+  .moon-file-zone[data-state="reject"] [data-slot="moon-file-drop-surface"] {
+    box-shadow: inset 0 0 0 1px rgb(from var(--destructive) r g b / 0.55);
+  }
+
+  /* accepted files: thin cards, stacked with a hairline between */
+  [data-slot="moon-file-list"] {
+    margin-top: 2px;
+  }
+  .moon-file-card {
+    display: flex;
+    height: 40px;
+    align-items: center;
+    gap: 10px;
+    padding-inline: 12px 6px;
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow:
+      inset 0 0 0 1px var(--moon-border-strong),
+      var(--moon-elevation-control);
+  }
+  .moon-file-thumb {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    place-items: center;
+  }
+  .moon-file-thumb img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  /* a picture gets a taller card, so it can be recognised */
+  .moon-file-card:has([data-slot="moon-file-thumb"][data-ready]) {
+    height: 52px;
+    padding-inline-start: 6px;
+  }
+  .moon-file-thumb[data-ready] {
+    width: 40px;
+    height: 40px;
+  }
+  .moon-file-thumb[data-ready] svg {
+    visibility: hidden;
+  }
+  .moon-file-thumb[data-ready] img {
+    opacity: 1;
+    box-shadow: 0 0 0 0.5px var(--moon-border-strong);
+  }
+  .moon-file-remove {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: var(--muted-foreground);
+    outline: none;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-file-remove:hover {
+      background-color: rgb(from var(--foreground) r g b / 0.06);
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-file-remove:active {
+    scale: 0.96;
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), 100ms;
+  }
+  .moon-file-remove:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="moon-file-drop-surface"],
+  [data-slot="moon-file-drop-edge"],
+  .moon-file-zone[data-state="over"] [data-slot="moon-file-drop-surface"],
+  .moon-file-zone[data-state="over"] [data-slot="moon-file-drop-edge"] {
+    scale: 1;
+    transition: none;
+  }
+  [data-slot="moon-file-drop-edge"] rect,
+  .moon-file-zone[data-state="over"] [data-slot="moon-file-drop-edge"] rect {
+    stroke-dashoffset: 0;
+    transition: opacity 120ms var(--moon-ease-out);
+  }
+  .moon-file-remove,
+  .moon-file-remove:active {
+    scale: 1;
+  }
+}
+
+/* catalogue tile only: the card's one-shot slip */

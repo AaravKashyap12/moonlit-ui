@@ -1,0 +1,280 @@
+/* otp: one real input over a row of cells. Only transform, opacity and colour move. */
+
+@layer components {
+  .moon-otp {
+    --otp-cell-w: 44px;
+    --otp-cell-h: 52px;
+    --otp-gap: 8px;
+    position: relative;
+    display: inline-flex;
+    /* in a line of text it would sit on a baseline that moves as the cells fill */
+    vertical-align: top;
+    max-width: 100%;
+  }
+
+  .moon-otp-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--otp-gap);
+  }
+
+  /* a cell: a faint sheet on a baseline rule, like a box on a printed form */
+  .moon-otp-cell {
+    position: relative;
+    display: flex;
+    width: var(--otp-cell-w);
+    height: var(--otp-cell-h);
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px 7px 2px 2px;
+    background-color: rgb(from var(--foreground) r g b / 0.035);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 24px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  /* the resting rule: 1 px of ink set by opacity */
+  .moon-otp-cell::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--foreground);
+    opacity: 0.42;
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* the active rule: 2 px, spreading from the centre */
+  .moon-otp-cell::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--foreground);
+    opacity: 0;
+    transform: scaleX(0.6);
+    pointer-events: none;
+    transition:
+      opacity 100ms var(--moon-ease-out),
+      transform 160ms var(--moon-ease-out);
+  }
+  .moon-otp-cell[data-filled]::before {
+    opacity: 0.7;
+  }
+  .moon-otp-cell[data-active] {
+    background-color: rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-otp-cell[data-active]::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  @media (hover: hover) {
+    .moon-otp:hover:not([data-disabled]) .moon-otp-cell::before {
+      opacity: 0.7;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+
+  /* group rule between cell groups */
+  .moon-otp-separator {
+    width: 8px;
+    height: 1.5px;
+    flex: none;
+    border-radius: 1px;
+    background: var(--foreground);
+    opacity: 0.3;
+  }
+
+  /* a character appears: typing is the most frequent thing here, so no travel,
+     only an 80 ms fade-in. A pasted code is one event, so its characters ink in softer, one after
+     another (the delay is inline). */
+  .moon-otp-char {
+    display: block;
+    opacity: 1;
+    transition:
+      opacity 80ms var(--moon-ease-quiet),
+      color var(--moon-tempo-swap) var(--moon-ease-quiet);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  .moon-otp-char[data-ripple] {
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-swap);
+  }
+  .moon-otp[data-pending] .moon-otp-char {
+    color: var(--muted-foreground);
+  }
+
+  /* the caret: one element, placed by transform; glides 140 ms between cells */
+  .moon-otp-caret {
+    position: absolute;
+    top: calc(50% - 11px);
+    left: 0;
+    width: 2px;
+    height: 22px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--foreground);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 140ms var(--moon-ease-out),
+      opacity 100ms var(--moon-ease-out);
+  }
+  .moon-otp-caret[data-visible] {
+    opacity: 1;
+    animation: moon-otp-blink 1.1s var(--moon-ease-out) 600ms infinite;
+  }
+
+  /* a rejected code: one damped shake, and its characters fade out of the empty cells */
+  .moon-otp-row[data-shake="a"] {
+    animation: moon-otp-shake-a 520ms var(--moon-ease-standard);
+  }
+  .moon-otp-row[data-shake="b"] {
+    animation: moon-otp-shake-b 520ms var(--moon-ease-standard);
+  }
+  .moon-otp-ghost {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--destructive);
+    pointer-events: none;
+    animation: moon-otp-ghost 600ms var(--moon-ease-out) both;
+  }
+  .moon-otp[data-invalid] .moon-otp-cell::before {
+    background: var(--destructive);
+    opacity: 0.9;
+  }
+  .moon-otp[data-invalid] .moon-otp-cell::after {
+    background: var(--destructive);
+  }
+
+  .moon-otp[data-disabled] {
+    opacity: 0.45;
+  }
+
+  /* the real input covers the row, invisible but fully live: paste, autofill, selection, IME */
+  .moon-otp-input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: transparent;
+    font-size: 16px; /* no zoom on focus in iOS */
+    letter-spacing: -1em;
+    cursor: text;
+  }
+  .moon-otp-input::selection {
+    background: transparent;
+  }
+  .moon-otp-input:-webkit-autofill {
+    -webkit-text-fill-color: transparent;
+    transition: background-color 600000s 0s;
+  }
+  .moon-otp-input:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@keyframes moon-otp-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  65%,
+  90% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes moon-otp-shake-a {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  14% {
+    translate: -6px 0;
+  }
+  34% {
+    translate: 5px 0;
+  }
+  54% {
+    translate: -3px 0;
+  }
+  74% {
+    translate: 1.5px 0;
+  }
+}
+@keyframes moon-otp-shake-b {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  14% {
+    translate: -6px 0;
+  }
+  34% {
+    translate: 5px 0;
+  }
+  54% {
+    translate: -3px 0;
+  }
+  74% {
+    translate: 1.5px 0;
+  }
+}
+@keyframes moon-otp-ghost {
+  0%,
+  50% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-otp-char {
+    translate: none;
+    transition: opacity 100ms var(--moon-ease-out);
+    @starting-style {
+      translate: none;
+      opacity: 0;
+    }
+  }
+  .moon-otp-caret {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-otp-cell::after {
+    transition: opacity 100ms var(--moon-ease-out);
+    transform: none;
+  }
+  .moon-otp-caret[data-visible] {
+    animation: none;
+  }
+  .moon-otp-row[data-shake] {
+    animation: none;
+  }
+}

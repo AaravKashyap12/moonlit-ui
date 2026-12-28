@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><title>Night at Ferrow, the plate for the foot of the home page</title>
+<!-- Draws the plate and leaves it on a canvas. tools/art/README.md says how it is filed. Same hand as site/demos/folio-art.ts: rules laid across a field of light, swelling where it is lit. -->
+<style>body{margin:0;background:#100f0e}canvas{display:block;width:100%}</style><canvas id="c" width="3200" height="1640"></canvas>
+<script>
+const c = document.getElementById("c"), g = c.getContext("2d"), W = c.width, H = c.height, INK = "#e4e0d8";
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v), smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+const wander = (t, seed) => { const i = Math.floor(t), f = t - i, k = f * f * (3 - 2 * f); return (hash(i + seed * 57) * (1 - k) + hash(i + 1 + seed * 57) * k) * 2 - 1; };
+g.fillStyle = INK;
+// one rule along a path; light(i) is how lit the picture is there
+function rule(pts, pitch, light, seed, full = 0.92, least = 0.36) {
+  let up = [], lo = []; const n = pts.length;
+  const flush = () => { if (up.length > 1) { g.beginPath(); up.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); for (let i = lo.length - 1; i >= 0; i--) g.lineTo(lo[i][0], lo[i][1]); g.closePath(); g.fill(); } up = []; lo = []; };
+  for (let i = 0; i < n; i++) {
+    const w = pitch * clamp(light(pts[i][0], pts[i][1], i)) * full * (1 + 0.08 * wander(i * 0.23, seed)); if (w < least) { flush(); continue; }
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, off = 0.6 * wander(i * 0.09 + 9, seed + 3), [x, y] = pts[i];
+    up.push([x + nx * (off - w / 2), y + ny * (off - w / 2)]); lo.push([x + nx * (off + w / 2), y + ny * (off + w / 2)]);
+  } flush();
+}
+const lit = (path) => { g.beginPath(); path(); g.fill(); };
+const cut = (path) => { g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath(); path(); g.fill(); g.restore(); };
+const M = { x: 2290, y: 720, r: 330 };
+const ridge = (x) => 1050 - 40 * Math.sin(x / 520 + 0.7) - 18 * Math.sin(x / 190 + 2);          // far land
+const crest = (x) => 1235 - 235 * Math.exp(-(((x - 2330) / 620) ** 2)) + 34 * Math.sin(x / 610 + 2.2) + 9 * Math.sin(x / 170); // the near hill, up to the hare
+// ---- sky: nothing but the light round the moon, and stars
+for (let k = 0; k < 125; k++) {
+  const y0 = 24 + k * 9.6, pts = []; for (let x = -10; x <= W + 10; x += 5) pts.push([x, y0 + 2.4 * Math.sin(x / 300 + k * 0.05)]);
+  rule(pts, 9.6, (x, y) => { const d = Math.hypot(x - M.x, y - M.y) - M.r; if (d < -30 || y > ridge(x)) return 0; const v = 0.5 * Math.exp(-Math.max(0, d) / 95) + 0.25 * Math.exp(-Math.max(0, d) / 300) + 0.09 * smooth(420, 0, ridge(x) - y); return v - 0.018 - 0.075 * hash(k * 5.7 + (x < M.x ? 1 : 2)) * smooth(0.2, 0.03, v) - 0.02 * (1 + wander(x / 70 + k * 3.1, 8)); }, 40 + k, 0.92, 0.3);
+}
+for (let i = 0; i < 230; i++) { const x = hash(i + 3) * W, y = hash(i * 3.1 + 7) ** 1.25 * 960; if (Math.hypot(x - M.x, y - M.y) < M.r + 60 || y > ridge(x) - 40) continue; const r = 0.9 + 2.9 * hash(i * 7.7) ** 4; lit(() => g.arc(x, y, r, 0, 7)); }
+cut(() => g.arc(M.x, M.y, M.r + 7, 0, 7));
+// ---- the moon: rules that swell to meet, with its seas left thinner
+g.save(); g.beginPath(); g.arc(M.x, M.y, M.r, 0, 7); g.clip();
+for (let k = -36; k <= 36; k++) {
+  const y0 = M.y + k * 9.6, pts = []; for (let x = M.x - M.r - 8; x <= M.x + M.r + 8; x += 6) pts.push([x, y0 + 5 * Math.sin((x - M.x) / 210) * (k / 36)]);
+  rule(pts, 9.6, (x, y) => { const u = (x - M.x) / M.r, v = (y - M.y) / M.r; const sea = (cx, cy, rx, ry, s) => s * Math.exp(-(((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2)); return 1.06 - sea(-0.3, -0.36, 0.3, 0.2, 0.26) - sea(0.22, -0.42, 0.2, 0.16, 0.2) - sea(-0.5, 0.06, 0.2, 0.28, 0.2) - sea(0.42, -0.02, 0.18, 0.2, 0.16) - sea(0.1, 0.12, 0.26, 0.12, 0.1) - 0.05 * wander(x / 60 + k * 1.7, 5); }, 300 + k, 0.86);
+}
+g.restore();
+// ---- far land
+cut(() => { g.moveTo(-10, H); for (let x = -10; x <= W + 10; x += 8) g.lineTo(x, ridge(x)); g.lineTo(W + 10, H); });
+for (let i = 0; i < 230; i++) { const x = -20 + (i / 229) * (W + 40), th = smooth(-0.35, 0.8, Math.sin(x / 330 + 1.6)) * (1 - smooth(300, 0, Math.abs(x - 860)) * 0.75); if (th < 0.08) continue; const h = (34 + 58 * hash(i * 5.3)) * th, y = ridge(x) + 8;
+  cut(() => { g.moveTo(x - h * 0.17, y); for (let k = 0; k <= 5; k++) { const t = k / 5; g.lineTo(x - h * 0.18 * (1 - t) - (k < 5 ? h * 0.05 * (k % 2) : 0), y - h * t); } for (let k = 5; k >= 0; k--) g.lineTo(x + h * 0.18 * (1 - k / 5) + (k < 5 ? h * 0.05 * (k % 2) : 0), y - h * (k / 5)); }); }
+for (let k = 0; k < 34; k++) { const pts = []; for (let x = -10; x <= W + 10; x += 9) pts.push([x, ridge(x) + 6 + k * 9 + k * k * 0.07]);
+  rule(pts, 9, (x, y) => { if (y > crest(x)) return 0; const slope = (ridge(x + 12) - ridge(x - 12)) / 24, toMoon = Math.exp(-(((x - M.x) / 900) ** 2)); return 0.3 + 0.34 * toMoon + slope * (x < M.x ? -1.4 : 1.4) * 1.3 + 0.07 * wander(x / 260 + k * 0.16, 11) - k * 0.0065 - 0.05 * hash(k * 9.1 + Math.floor(x / 700)) + (k < 1 ? 0.3 : 0); }, 500 + k, 0.92, 0.3); }
+// ---- the house, a lamp on in it
+{ const x = 905, y = ridge(905) + 34, s = 1.7;
+  cut(() => { g.moveTo(x - 64 * s, y); g.lineTo(x - 64 * s, y - 50 * s); g.lineTo(x - 20 * s, y - 96 * s); g.lineTo(x + 70 * s, y - 96 * s); g.lineTo(x + 84 * s, y - 52 * s); g.lineTo(x + 84 * s, y); });
+  lit(() => { g.moveTo(x - 74 * s, y - 44 * s); g.quadraticCurveTo(x - 40 * s, y - 84 * s, x - 21 * s, y - 104 * s); g.quadraticCurveTo(x + 26 * s, y - 108 * s, x + 72 * s, y - 103 * s); g.quadraticCurveTo(x + 86 * s, y - 72 * s, x + 95 * s, y - 45 * s); g.quadraticCurveTo(x + 60 * s, y - 52 * s, x + 26 * s, y - 49 * s); g.quadraticCurveTo(x + 2 * s, y - 72 * s, x - 20 * s, y - 91 * s); g.quadraticCurveTo(x - 44 * s, y - 66 * s, x - 68 * s, y - 38 * s); });
+  for (let k = 0; k < 5; k++) lit(() => g.rect(x + 36 * s, y - (106 + k * 5.4) * s, (k % 2 ? 15 : 16) * s, 2.4 * s)); lit(() => { g.moveTo(x + 32 * s, y - 130 * s); g.quadraticCurveTo(x + 44 * s, y - 140 * s, x + 56 * s, y - 130 * s); });
+  for (let k = 0; k < 6; k++) { const pts = []; for (let xx = x + 26 * s; xx <= x + 82 * s; xx += 5) pts.push([xx, y - 43 * s + k * 7.6 * s]); rule(pts, 8, () => 0.16, 700 + k); }
+  for (const [a, b] of [[-34, -34], [-20, -34], [-34, -19], [-20, -19]]) lit(() => g.rect(x + a * s, y + b * s, 12 * s, 13 * s));
+  for (let k = 0; k < 9; k++) { const pts = []; for (let xx = x - (52 + k * 13) * 1; xx <= x + (14 + k * 7); xx += 6) pts.push([xx, y + 9 + k * 9]); rule(pts, 9, (_, __, i) => (0.9 - k * 0.085) * Math.sin((Math.PI * i) / (pts.length - 1)) ** 0.6, 720 + k); }
+  // smoke, going straight up: no wind
+  for (const o of [-1, 0, 1]) { const pts = []; for (let t = 0; t <= 1; t += 0.02) pts.push([x + 45 * s + o * (3 + 16 * t) + 13 * Math.sin(t * 7 + o * 0.5) * t, y - 146 * s - 260 * t]); rule(pts, 7, (_, __, i) => 0.62 * (1 - i / pts.length) ** 1.5, 760 + o); } }
+// ---- bare trees: branches cut dark against the light, picked out pale where they are off it
+function tree(x, y, h, lean, seed, over = 0) {
+  let q = 0; const rnd = () => hash(seed * 13.7 + ++q * 1.93);
+  const limb = (x0, y0, a, len, w, d) => { const n = 12; let X = x0, Y = y0, A = a; const bend = (rnd() - 0.5) * 0.05; const L = [], R = [], at = []; for (let i = 0; i <= n; i++) { const t = i / n, ww = Math.max(0.5, w * (1 - t) ** 0.8); L.push([X - Math.sin(A) * ww / 2, Y + Math.cos(A) * ww / 2]); R.push([X + Math.sin(A) * ww / 2, Y - Math.cos(A) * ww / 2]); at.push([X, Y, A, ww, t]); X += Math.cos(A) * (len / n); Y += Math.sin(A) * (len / n); A += bend + (rnd() - 0.5) * 0.13; A += (-Math.PI / 2 - A) * 0.035; }
+    const put = (X) => (over && X > M.x - M.r && X < M.x + M.r ? cut : lit); put(x0)(() => { L.forEach(([p, o], i) => (i ? g.lineTo(p, o) : g.moveTo(p, o))); R.reverse().forEach(([p, o]) => g.lineTo(p, o)); });
+    if (d > 0) { let side = rnd() > 0.5 ? 1 : -1; for (let i = d > 3 ? 4 : 2; i < n; i++) { if (rnd() < 0.12) continue; const [bx, by, ba, bw, t] = at[i]; limb(bx, by, ba + side * (0.5 + 0.34 * rnd()), len * (0.56 - 0.3 * t) * (0.75 + 0.5 * rnd()), bw * 0.62, d - 1); side *= -1; } } };
+  limb(x, y, -Math.PI / 2 + lean, h, h * 0.042, 3); }
+tree(1200, ridge(1200) + 22, 340, 0.03, 4); tree(640, ridge(640) + 20, 210, -0.04, 9); tree(2795, crest(2795) + 16, 560, 0.05, 27);
+// ---- the near hill, lit from behind
+cut(() => { g.moveTo(-10, H); for (let x = -10; x <= W + 10; x += 8) g.lineTo(x, crest(x)); g.lineTo(W + 10, H); });
+for (let k = 0; k < 58; k++) { const pts = []; for (let x = -10; x <= W + 10; x += 9) pts.push([x, crest(x) + 2 + k * 8.2 + k * k * 0.085 + 6 * wander(x / 260, 60) * smooth(0, 10, k)]);
+  rule(pts, 9.4, (x, y) => { const d = y - crest(x), rim = Math.exp(-d / 13) * (0.4 + 0.75 * Math.exp(-(((x - M.x) / 760) ** 2))), fold = 0.5 * wander(x / 230 + k * 0.17, 31) + 0.5 * wander(x / 90 - k * 0.11, 37); const v = (0.2 + 0.07 * fold) * Math.exp(-d / 190) * (0.65 + 0.6 * Math.exp(-(((x - M.x) / 1100) ** 2))); return rim + v - 0.012 - 0.07 * hash(k * 7.3 + Math.floor((x + k * 137) / 900)) * smooth(0.12, 0.02, v); }, 900 + k, 0.92, 0.3); }
+// ---- her tracks, from the near corner up to where she is sitting
+const way = (t) => { const x = 150 + 1990 * t + 90 * Math.sin(t * 5.2), y = H - 60 - (H - 60 - crest(2150) - 16) * Math.pow(t, 1.25) - 46 * Math.sin(t * Math.PI); return [x, Math.max(y, crest(x) + 12)]; };
+for (let i = 0, t = 0; t < 0.985; i++) { const [x, y] = way(t), [x2, y2] = way(t + 0.004), a = Math.atan2(y2 - y, x2 - x), s = 1.7 * (1.12 - t * 0.74); const put = (f, side, l, w) => cut(() => g.ellipse(x + (f * Math.cos(a) - side * Math.sin(a)) * s, y + (f * Math.sin(a) * 0.7 + side * Math.cos(a) * 0.55) * s, l * s, w * s, a * 0.8, 0, 7)); const edge = (f, side, l, w) => lit(() => { g.ellipse(x + (f * Math.cos(a) - side * Math.sin(a)) * s + 1.2, y + (f * Math.sin(a) * 0.7 + side * Math.cos(a) * 0.55) * s + 1.6 * s, l * s, w * s, a * 0.8, 0.2, 2.9); });
+  for (const [f, sd, l, w] of [[-15, -2, 3.2, 2], [-7, 2, 3.2, 2], [8, -6, 6.6, 2.7], [9.6, 6, 6.6, 2.7]]) { edge(f, sd, l + 1.4, w + 1.1); put(f, sd, l, w); } t += (0.031 + 0.006 * hash(i)) * (1.1 - t * 0.45); }
+// ---- the hare, sitting up on the crest with the moon behind her
+{ const x = 2232, y = crest(2232) + 7, s = 208; g.save(); g.globalCompositeOperation = "destination-out"; g.translate(x, y); g.scale(s, s);
+  const body = new Path2D("M-.46 .02C-.55 -.02 -.565 -.15 -.5 -.27C-.44 -.4 -.33 -.5 -.2 -.585C-.12 -.64 -.075 -.7 -.055 -.77C-.04 -.85 .01 -.905 .085 -.925C.16 -.945 .235 -.915 .29 -.87C.335 -.835 .375 -.795 .385 -.755C.39 -.72 .355 -.7 .31 -.69C.25 -.675 .2 -.655 .185 -.61C.17 -.56 .2 -.5 .2 -.42C.2 -.33 .175 -.24 .165 -.16C.16 -.1 .17 -.06 .2 -.04C.235 -.02 .24 .02 .21 .025L.07 .03C.06 -.02 .06 -.09 .045 -.15C.02 -.08 .03 -.035 .08 -.015C.12 .005 .11 .03 .07 .03L-.3 .035C-.37 .035 -.42 .03 -.46 .02Z");
+  const near = new Path2D("M.045 -.9C-.02 -.98 -.105 -1.12 -.15 -1.27C-.175 -1.37 -.165 -1.455 -.125 -1.47C-.075 -1.475 -.015 -1.38 .03 -1.27C.075 -1.15 .115 -1.02 .125 -.915Z");
+  const far = new Path2D("M.085 -.915C.07 -1.02 .055 -1.17 .075 -1.31C.09 -1.41 .125 -1.485 .165 -1.48C.205 -1.465 .21 -1.36 .2 -1.24C.19 -1.12 .175 -1 .16 -.915Z");
+  const scut = new Path2D("M-.47 -.11C-.54 -.15 -.615 -.12 -.615 -.055C-.615 0 -.55 .025 -.48 .015Z");
+  for (const q of [far, near, body, scut]) g.fill(q); g.restore();
+  // light catches the edge of her: ear, back, haunch, and one eye
+  g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = "round"; g.strokeStyle = INK; const stroke = (d, w, a = 1) => { g.globalAlpha = a; g.lineWidth = w; g.stroke(new Path2D(d)); };
+  stroke("M-.07 -1.37C-.02 -1.26 .04 -1.12 .075 -.99", .012, .75); stroke("M-.34 -.05C-.4 -.16 -.36 -.29 -.25 -.34C-.15 -.38 -.06 -.32 -.035 -.22", .012, .55); stroke("M-.3 -.06C-.335 -.15 -.305 -.24 -.225 -.275", .009, .4); stroke("M-.2 -.47C-.13 -.52 -.075 -.57 -.045 -.63", .009, .45); stroke("M.09 -.55C.11 -.47 .11 -.39 .095 -.31", .009, .4); stroke("M.335 -.735C.3 -.725 .275 -.72 .25 -.722", .008, .55);
+  g.globalAlpha = 1; g.beginPath(); g.arc(.205, -.815, .017, 0, 7); g.fill(); g.restore(); }
+// ---- a few stems through the snow
+for (const [x, h, l] of [[2540, 120, 0.1], [2556, 86, 0.22], [2524, 70, -0.12], [402, 150, 0.12], [424, 104, 0.26], [386, 90, -0.1]]) { const y = crest(x) + (x < 1000 ? 210 : 24), pts = []; for (let t = 0; t <= 1; t += 0.05) pts.push([x + l * h * t * t, y - h * t]); rule(pts, 4, (_, __, i) => 0.95 - i / pts.length * 0.5, 40 + x); for (let k = 0; k < 7; k++) lit(() => g.ellipse(x + l * h + (k % 2 ? 4.5 : -4.5), y - h + k * 7, 3.4, 1.7, k % 2 ? -0.7 : 0.7, 0, 7)); }
+document.title = "drawn";
+</script>

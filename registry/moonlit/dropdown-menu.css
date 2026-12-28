@@ -1,0 +1,71 @@
+/* dropdown: an unhurried open from the trigger's side, the margin guide, keycaps */
+
+/* Opens from its trigger: scale .97 about Base UI's --transform-origin and a
+   fade, over --moon-tempo-open. Closes over --moon-tempo-close. --moon-ease-quiet does most of
+   the work in the first 100 ms and spends the rest settling. Every menu, list,
+   popover and tooltip in the library shares this pair. Transitions, so
+   reopening mid-close reverses from where it is. */
+.moon-dropdown-popup {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+    scale var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-dropdown-popup[data-starting-style] {
+  opacity: 0;
+  scale: 0.97;
+}
+.moon-dropdown-popup[data-ending-style] {
+  opacity: 0;
+  scale: 0.985;
+  transition-duration: var(--moon-tempo-close);
+}
+
+/* the margin guide: a 2 px ink rule in the left margin */
+.moon-dropdown-guide {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  z-index: 1;
+  width: 2px;
+  height: 0;
+  border-radius: 1px;
+  background: var(--foreground);
+  opacity: 0;
+  pointer-events: none;
+  /* one marker that glides; only its position animates (rows share a height) */
+  transition:
+    translate var(--moon-tempo-mark) var(--moon-ease-quiet),
+    opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-dropdown-guide[data-tone="destructive"] {
+  background: var(--destructive);
+}
+
+/* a check or a radio dot inks in when chosen, and lifts off quicker; opacity only */
+.moon-dropdown-mark {
+  transition: opacity var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+.moon-dropdown-mark[data-starting-style],
+.moon-dropdown-mark[data-ending-style] {
+  opacity: 0;
+}
+.moon-dropdown-mark[data-ending-style] {
+  transition-duration: var(--moon-tempo-close);
+}
+
+/* the item's keycaps go down as it is chosen; a destructive item prints its own in the same ink */
+[data-variant="destructive"] > .moon-kbd-shortcut .moon-kbd,
+[data-variant="destructive"] > .moon-kbd-shortcut .moon-kbd-face {
+  color: var(--destructive);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-dropdown-popup[data-starting-style],
+  .moon-dropdown-popup[data-ending-style] {
+    scale: none !important;
+  }
+  .moon-dropdown-guide {
+    transition: opacity 100ms linear;
+  }
+}

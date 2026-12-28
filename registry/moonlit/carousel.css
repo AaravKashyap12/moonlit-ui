@@ -1,0 +1,28 @@
+/* carousel: the strip claims horizontal pans only, so pages still scroll on touch. */
+
+@layer components {
+  .moon-carousel-viewport {
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  @media (pointer: fine) {
+    .moon-carousel-viewport {
+      cursor: grab;
+    }
+    .moon-carousel-viewport[data-dragging] {
+      cursor: grabbing;
+    }
+  }
+  .moon-carousel-viewport img {
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+  .moon-carousel-slide:not([data-current]) {
+    cursor: pointer;
+  }
+  .moon-carousel-viewport[data-dragging] .moon-carousel-slide {
+    cursor: grabbing;
+  }
+}

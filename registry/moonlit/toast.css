@@ -1,0 +1,146 @@
+/* toast: slips that settle onto a stack, step back as paper edges, and tear away */
+
+/* The paper itself, shared by the toast and any static specimen: a plain sheet
+   with a half-pixel edge and a soft lift. No ornament; the motion carries it. */
+.moon-receipt-paper {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background-color: var(--popover);
+  box-shadow:
+    0 0 0 0.5px var(--moon-border-strong),
+    var(--moon-elevation-float);
+}
+
+/* ---- the live toast: Base UI's stacking variables, our paper physics ---- */
+
+.moon-toast-slip {
+  --gap: 10px;
+  --peek: 8px;
+  --scale: calc(max(0, 1 - (var(--toast-index) * 0.04)));
+  --shrink: calc(1 - var(--scale));
+  --height: var(--toast-frontmost-height, var(--toast-height));
+  --offset-y: calc(
+    var(--toast-offset-y) * -1 + (var(--toast-index) * var(--gap) * -1) + var(--toast-swipe-movement-y)
+  );
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: var(--height);
+  z-index: calc(1000 - var(--toast-index));
+  transform-origin: bottom center;
+  user-select: none;
+  outline: none;
+  border-radius: 10px;
+  /* behind the front slip only the top edge shows: index × peek above it, a little smaller */
+  transform: translateX(var(--toast-swipe-movement-x))
+    translateY(
+      calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height)))
+    )
+    scale(var(--scale));
+  /* Every state change is a transition, so it reverses from wherever it is:
+     stepping back and fanning out ride the soft spring, and fades settle with it. */
+  transition:
+    transform var(--moon-duration-glide) var(--moon-ease-glide),
+    opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+    height var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+/* Entering: it arrives on top of its stack from just below, 8 px and a touch small.
+   Paper is opaque: it is there early and only the travel takes its time. */
+.moon-toast-slip[data-starting-style] {
+  opacity: 0;
+  transform: translateY(calc(var(--toast-swipe-movement-y) + 8px)) scale(0.98);
+}
+.moon-toast-slip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+/* a bridge under each slip so the pointer doesn't fall through the gaps when fanned out */
+.moon-toast-slip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: calc(var(--gap) + 1px);
+}
+.moon-toast-slip[data-expanded] {
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(var(--offset-y));
+  height: var(--toast-height);
+}
+.moon-toast-slip[data-swiping] {
+  transition-duration: 0ms, var(--moon-tempo-close), var(--moon-tempo-swap);
+}
+.moon-toast-slip[data-limited] {
+  opacity: 0;
+}
+
+.moon-toast-tear {
+  position: relative;
+  border-radius: inherit;
+  height: 100%;
+  transform-origin: bottom left;
+  transition:
+    rotate var(--moon-tempo-mark) var(--moon-ease-quiet),
+    translate var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+
+/* Dismissed (close, timeout): torn away from the corner. It pivots on the
+   bottom-left corner and drops a little at once, and fades a beat behind, so the
+   tear is seen. It stays above the slip that replaces it. */
+.moon-toast-slip[data-ending-style] {
+  z-index: 1001;
+  opacity: 0;
+  transition:
+    transform var(--moon-tempo-mark) var(--moon-ease-quiet),
+    opacity var(--moon-tempo-mark) var(--moon-ease-turn);
+}
+/* thrown: it leaves at the speed of the hand, so no slower than this */
+.moon-toast-slip[data-ending-style]:is([data-swipe-direction], [data-flung]) {
+  transition:
+    transform 260ms var(--moon-ease-out),
+    opacity 180ms var(--moon-ease-out);
+}
+.moon-toast-slip[data-ending-style]:not([data-limited]):not([data-swipe-direction]):not([data-flung]) .moon-toast-tear {
+  rotate: 3.5deg;
+  translate: 0 10px;
+}
+
+/* Swiped: carried off the way it was thrown. */
+.moon-toast-slip[data-ending-style][data-swipe-direction="down"] {
+  transform: translateY(calc(var(--toast-swipe-movement-y) + 150%));
+}
+.moon-toast-slip[data-ending-style][data-swipe-direction="right"] {
+  transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--offset-y));
+}
+.moon-toast-slip[data-ending-style][data-swipe-direction="left"] {
+  transform: translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(var(--offset-y));
+}
+.moon-toast-slip[data-ending-style][data-swipe-direction="up"] {
+  transform: translateY(calc(var(--toast-swipe-movement-y) - 150%));
+}
+/* Flicked: a short, fast throw is carried off the same way as a long swipe. */
+.moon-toast-slip[data-ending-style][data-flung="down"] {
+  transform: translateY(calc(var(--toast-swipe-movement-y) + 150%));
+}
+.moon-toast-slip[data-ending-style][data-flung="right"] {
+  transform: translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--offset-y));
+}
+
+/* The entrance on its own, for static specimens that mount a new slip. */
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-toast-slip,
+  .moon-toast-slip[data-ending-style],
+  .moon-toast-slip[data-ending-style]:is([data-swipe-direction], [data-flung]) {
+    transition: opacity 120ms linear;
+  }
+  .moon-toast-slip[data-starting-style] {
+    transform: none;
+  }
+  .moon-toast-slip[data-ending-style]:not([data-limited]):not([data-swipe-direction]):not([data-flung]) .moon-toast-tear {
+    rotate: none;
+    translate: none;
+  }
+}

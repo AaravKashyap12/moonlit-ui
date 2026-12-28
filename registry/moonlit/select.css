@@ -1,0 +1,255 @@
+/* select: a ruled card, with the chosen value filed into the trigger */
+
+@layer components {
+  /* trigger: the same form line as the text field */
+  .moon-index-trigger {
+    --placeholder: color-mix(in srgb, var(--muted-foreground) 85%, var(--moon-subtle-foreground));
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-inline: 12px 10px;
+    border-radius: 6px 6px 0 0;
+    background-color: rgb(from var(--foreground) r g b / 0.035);
+    color: var(--foreground);
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    outline: none;
+    cursor: default;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* touch: the same size as the text fields beside it */
+  @media (pointer: coarse) {
+    .moon-index-trigger {
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+  /* the resting rule: a hairline whose ink is set by opacity */
+  .moon-index-trigger::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    background: var(--foreground);
+    opacity: 0.5;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-index-trigger:hover::before {
+      opacity: 0.72;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-index-trigger [data-placeholder] {
+    color: var(--placeholder);
+  }
+  .moon-index-trigger[data-popup-open] {
+    background-color: rgb(from var(--foreground) r g b / 0.025);
+  }
+  .moon-index-trigger[data-invalid]::before {
+    background: var(--destructive);
+    opacity: 1;
+  }
+  .moon-index-trigger[data-disabled] {
+    cursor: not-allowed;
+    color: var(--muted-foreground);
+    background-color: rgb(from var(--foreground) r g b / 0.02);
+  }
+  .moon-index-trigger[data-disabled]::before {
+    opacity: 0.16;
+  }
+  /* focus or open: 2 px of ink from the start edge. It is dark at once and drawn most of the way in
+     160 ms, then runs out to the end; leaving, it dries off by opacity. */
+  .moon-index-trigger > [data-slot="moon-select-rule"] {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    pointer-events: none;
+    background: var(--foreground);
+    transform-origin: 0% 50%;
+    transform: scaleX(0);
+    opacity: 0;
+    transition:
+      opacity var(--moon-tempo-leave) var(--moon-ease-quiet),
+      transform 0s linear var(--moon-tempo-leave);
+  }
+  .moon-index-trigger:dir(rtl) > [data-slot="moon-select-rule"] {
+    transform-origin: 100% 50%;
+  }
+  .moon-index-trigger:focus-visible > [data-slot="moon-select-rule"],
+  .moon-index-trigger[data-popup-open] > [data-slot="moon-select-rule"] {
+    transform: scaleX(1);
+    opacity: 1;
+    transition:
+      transform var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity 60ms var(--moon-ease-quiet);
+  }
+
+  /* the list opens over the trigger; the ink goes once it is covered, so none shows past the edge */
+  .moon-index-trigger[data-popup-open] > [data-slot="moon-select-rule"] {
+    opacity: 0;
+    transition:
+      transform var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity 60ms linear 200ms;
+  }
+
+  /* the row text in flight is the only copy: its source row goes blank */
+  [data-slot="moon-select-item-text"][data-filing] {
+    visibility: hidden;
+  }
+
+  /* the card: grows from the trigger (Base UI's --transform-origin); leaves faster than it came */
+  .moon-index-card {
+    position: relative;
+    min-width: var(--anchor-width);
+    overflow: hidden;
+    border-radius: 6px;
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--moon-elevation-float);
+    transform-origin: var(--transform-origin);
+    outline: none;
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet),
+      translate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-index-card[data-side="none"] {
+    /* the margin column hangs left of the trigger so the row text lines up with the value */
+    min-width: calc(var(--anchor-width) + 26px);
+  }
+  .moon-index-card[data-starting-style] {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -4px;
+  }
+  .moon-index-card[data-side="none"][data-starting-style] {
+    scale: 0.985;
+    translate: 0 0;
+  }
+  .moon-index-card[data-side="top"][data-starting-style] {
+    translate: 0 4px;
+  }
+  .moon-index-card[data-ending-style] {
+    opacity: 0;
+    scale: 0.985;
+    transition-duration: var(--moon-tempo-close);
+  }
+
+  .moon-index-list {
+    position: relative;
+    max-height: var(--available-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: 3px;
+    scroll-padding-block: 20px;
+  }
+
+  .moon-index-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    min-height: 36px;
+    padding-inline-end: 14px;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: default;
+    outline: none;
+    user-select: none;
+  }
+  @media (pointer: coarse) {
+    .moon-index-row {
+      min-height: 44px;
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+  .moon-index-row > :last-child {
+    padding-inline-start: 10px;
+  }
+  /* hairline rules between rows, full card width */
+  .moon-index-row + .moon-index-row {
+    box-shadow: inset 0 1px 0 var(--border);
+  }
+  /* one highlight that glides between rows: a 1 px fill, moved and scaled to the row */
+  .moon-index-marker {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    pointer-events: none;
+    background-color: rgb(from var(--foreground) r g b / 0.055);
+    transform-origin: 0 0;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-index-marker[data-shown] {
+    opacity: 1;
+  }
+  /* the highlight glides after the pointer and settles; for the keys it is simply there */
+  .moon-index-marker[data-glide="pointer"] {
+    transition:
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet),
+      transform var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-index-row[data-disabled] {
+    opacity: 0.45;
+  }
+
+  .moon-index-tick {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    justify-content: center;
+    color: var(--foreground);
+  }
+
+  .moon-index-label {
+    display: block;
+    padding: 10px 14px 4px 38px;
+    color: var(--muted-foreground);
+  }
+
+  /* a hairline between sections */
+  .moon-index-separator {
+    height: 1px;
+    margin-block: 4px;
+    background: var(--moon-border-strong);
+  }
+
+  .moon-index-scroll {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 2;
+    display: flex;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--popover);
+    color: var(--muted-foreground);
+    cursor: default;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-index-card,
+  .moon-index-card[data-ending-style],
+  .moon-index-marker[data-glide],
+  .moon-index-trigger > [data-slot="moon-select-rule"],
+  .moon-index-trigger:focus-visible > [data-slot="moon-select-rule"],
+  .moon-index-trigger[data-popup-open] > [data-slot="moon-select-rule"] {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-index-card[data-starting-style],
+  .moon-index-card[data-ending-style] {
+    scale: none;
+    translate: none;
+  }
+}

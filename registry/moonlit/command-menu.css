@@ -1,0 +1,29 @@
+/* command menu: the fixed marker and the keycaps */
+
+/* No entrance or exit. A command menu is opened and closed many times a day
+   from the keyboard; like Raycast, it is simply there, and simply gone. */
+
+/* the marker: a fixed 2 px rule in the list's margin */
+.moon-command-marker {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  z-index: 1;
+  width: 2px;
+  height: 0;
+  border-radius: 1px;
+  background: var(--foreground);
+  opacity: 0;
+  pointer-events: none;
+  /* pointer moves glide, as the menus' guide does; key moves are set to none in JS */
+  transition: translate var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+[data-density="compact"] .moon-command-marker {
+  left: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-command-marker {
+    transition: none;
+  }
+}

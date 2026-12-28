@@ -1,0 +1,111 @@
+/* popover: a panel that grows out of its trigger, with an arrow that stays aimed at it. */
+
+@layer components {
+  .moon-popover-positioner {
+    z-index: 50;
+    outline: none;
+  }
+  .moon-popover-positioner[data-anchor-hidden] {
+    visibility: hidden;
+  }
+
+  .moon-popover-popup {
+    position: relative;
+    max-width: min(360px, var(--available-width));
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    outline: none;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 2px 4px rgb(0 0 0 / 0.03),
+      0 12px 24px -4px rgb(0 0 0 / 0.07),
+      0 32px 56px -16px rgb(0 0 0 / 0.1);
+    /* Grows from the arrow's tip, which Base UI keeps aimed at the trigger. */
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .dark .moon-popover-popup {
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 2px 4px rgb(0 0 0 / 0.3),
+      0 24px 56px -12px rgb(0 0 0 / 0.6);
+  }
+  .moon-popover-popup[data-starting-style] {
+    opacity: 0;
+    scale: 0.97;
+  }
+  /* Leaves a little sooner than it came, shrinking a touch toward the trigger. */
+  .moon-popover-popup[data-ending-style] {
+    opacity: 0;
+    scale: 0.985;
+    transition-duration: var(--moon-tempo-close);
+  }
+  /* Opened from the keyboard: just there. Escape: gone at once. */
+  .moon-popover-popup[data-instant] {
+    transition: opacity 80ms var(--moon-ease-out);
+  }
+  .moon-popover-popup[data-instant][data-starting-style],
+  .moon-popover-popup[data-instant][data-ending-style] {
+    scale: 1;
+  }
+  .moon-popover-popup[data-instant="dismiss"][data-ending-style] {
+    transition: none;
+  }
+
+  /* The arrow. Base UI writes its offset along the edge every time the panel is
+     placed, so it follows the trigger frame for frame and never lags. */
+  .moon-popover-arrow {
+    display: flex;
+    width: 20px;
+    height: 10px;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-popover-arrow svg {
+    display: block;
+    overflow: visible;
+  }
+  .moon-popover-arrow-fill {
+    fill: var(--popover);
+  }
+  .moon-popover-arrow-rule {
+    fill: none;
+    stroke: var(--moon-border-strong);
+    stroke-width: 1px;
+  }
+  .moon-popover-arrow[data-side="bottom"] {
+    top: -10px;
+  }
+  .moon-popover-arrow[data-side="top"] {
+    bottom: -10px;
+    rotate: 180deg;
+  }
+  .moon-popover-arrow[data-side="left"],
+  .moon-popover-arrow[data-side="inline-start"] {
+    right: -15px;
+    rotate: 90deg;
+  }
+  .moon-popover-arrow[data-side="right"],
+  .moon-popover-arrow[data-side="inline-end"] {
+    left: -15px;
+    rotate: -90deg;
+  }
+  /* Past the panel's rounded corner it could only point at nothing: it fades instead. */
+  .moon-popover-arrow[data-uncentered] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-popover-popup,
+  .moon-popover-popup[data-ending-style] {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-popover-popup[data-starting-style],
+  .moon-popover-popup[data-ending-style] {
+    scale: 1;
+  }
+}

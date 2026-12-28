@@ -1,0 +1,28 @@
+/* breadcrumb: quiet links, a hairline underline, and the folded path's elbows */
+
+/* Colour and the underline come up together on hover and let go slowly. Nothing
+   moves, and nothing shifts: the underline is always there, transparent. */
+.moon-breadcrumb-link {
+  --breadcrumb-rule: rgb(from var(--foreground) r g b / 0.32);
+  transition:
+    color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    text-decoration-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-breadcrumb-link:hover,
+.moon-breadcrumb-link:focus-visible {
+  transition-duration: var(--moon-tempo-hover);
+}
+
+/* In the "…" menu each hidden level hangs from the one above it on a
+   hairline elbow that runs from just under the level above to its own middle. */
+.moon-breadcrumb-elbow {
+  position: absolute;
+  top: 3px;
+  left: var(--elbow-x);
+  width: 6px;
+  height: 13px;
+  border-bottom-left-radius: 3px;
+  border-left: 1px solid var(--moon-border-strong);
+  border-bottom: 1px solid var(--moon-border-strong);
+  pointer-events: none;
+}

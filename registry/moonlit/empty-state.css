@@ -1,0 +1,57 @@
+/* empty: one-ink hairline drawing. Geometry is written by the frame loop in empty-state.tsx. */
+
+@layer components {
+  .moon-empty-art {
+    /* the paper the drawing sits on; set it if the state is not on a card */
+    --empty-paper: var(--card);
+  }
+  .moon-empty-shape {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 1.25px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    transition: stroke var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-empty-shape[data-kind="shape"] {
+    fill: var(--empty-paper);
+  }
+  .moon-empty-shape[data-tone="muted"] {
+    stroke: var(--muted-foreground);
+  }
+  .moon-empty-shape[data-tone="faint"] {
+    stroke: var(--moon-subtle-foreground);
+  }
+
+  /* first appearance: copy and action rise in close to where they rest, after the pen has started */
+  .moon-empty-enter {
+    opacity: 0;
+    translate: 0 6px;
+    filter: blur(2px);
+  }
+  .moon-empty-enter.moon-empty-entered {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+    transition:
+      opacity var(--moon-tempo-drift) var(--moon-ease-quiet),
+      translate var(--moon-tempo-drift) var(--moon-ease-quiet),
+      filter var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  .moon-empty-enter-late.moon-empty-entered {
+    transition-delay: 100ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-empty-enter,
+  .moon-empty-enter.moon-empty-entered {
+    translate: none;
+    filter: none;
+    transition: opacity 120ms var(--moon-ease-out);
+  }
+  .moon-empty-shape {
+    transition: none;
+  }
+}

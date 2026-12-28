@@ -1,0 +1,419 @@
+/* prints
+ *
+ * Every length on a print is in --u, a hundredth of its width on the table, so
+ * a print held up is the same object, only nearer. The component writes the
+ * transforms; here are the table, the paper, the pencil and the shadows.
+ * Where a colour differs by theme both are written side by side, var(--day, …) var(--night, …), and only one
+ * of the two is ever let through: the nearest `.light` or `.dark` decides which.
+ */
+
+@layer components {
+  .moon-prints {
+    --day: initial;
+    --night: ;
+  }
+  .moon-prints:where(.dark *):not(:where(.dark .light *)) {
+    --day: ;
+    --night: initial;
+  }
+  .moon-prints {
+    --prints-paper: var(--day, #fefdfb) var(--night, #2b2825);
+    --prints-foot: var(--day, #f8f6f1) var(--night, #24211e);
+    --prints-back: var(--day, #f6f3ec) var(--night, #2f2c28);
+    --prints-cut: var(--day, rgb(28 25 23 / 0.13)) var(--night, rgb(0 0 0 / 0.7));
+    --prints-lit: var(--day, #fff) var(--night, rgb(255 247 235 / 0.17));
+    --prints-pencil: var(--day, #4a453f) var(--night, #b9b3a9);
+    --prints-shade: var(--day, 28 25 23) var(--night, 0 0 0);
+    /* what the table is made of, laid thinly over it while one print is held up */
+    --prints-veil: color-mix(in oklab, var(--prints-ground, var(--card)) 74%, transparent);
+    container-type: inline-size;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .moon-prints-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* ---- the table: its size comes from how many prints there are and how they would be laid out */
+  .moon-prints-table {
+    --cols: var(--cols-narrow);
+    --rows: var(--rows-narrow);
+    --side: 8px;
+    --pw: min(var(--max), (100cqw - 2 * var(--side)) / (var(--cols) * 1.03));
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: max(var(--prints-least, 340px), var(--rows) * var(--pw) * (var(--tall) + 0.03) + 44px);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-prints-ruler {
+    position: absolute;
+    left: 0;
+    width: var(--pw);
+    height: 0;
+    visibility: hidden;
+  }
+  @container (min-width: 520px) {
+    .moon-prints-table {
+      --cols: var(--cols-wide);
+      --rows: var(--rows-wide);
+    }
+    .moon-prints-ruler {
+      left: 1px;
+    }
+  }
+  .moon-prints-table[data-over] {
+    cursor: grab;
+  }
+  .moon-prints-table[data-holding] {
+    cursor: grabbing;
+  }
+  .moon-prints-table[data-up] {
+    cursor: default;
+  }
+
+  /* ---- a print */
+  .moon-prints-item {
+    --u: calc(var(--pw) * var(--base, 1) / 100);
+    --X: var(--xn);
+    --Y: var(--yn);
+    --T: var(--tn);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--u) * 100);
+    height: calc(var(--u) * 100 * var(--tall));
+    /* where it lies before any script has run */
+    transform: translate(calc(50cqw + (var(--X) - 0.5) * var(--pw)), calc(var(--rows) * var(--pw) * (var(--tall) + 0.03) / 2 + 22px + (var(--Y) - var(--tall) / 2) * var(--pw)));
+    pointer-events: none;
+  }
+  @container (min-width: 520px) {
+    .moon-prints-item {
+      --X: var(--xw);
+      --Y: var(--yw);
+      --T: var(--tw);
+    }
+  }
+  .moon-prints-table:not([data-ready]) .moon-prints-item {
+    visibility: hidden;
+  }
+  .moon-prints-table[data-moving] .moon-prints-item,
+  .moon-prints-table[data-moving] :is(.moon-prints-cast, .moon-prints-contact, .moon-prints-paper) {
+    will-change: transform;
+  }
+  .moon-prints-cast,
+  .moon-prints-contact,
+  .moon-prints-paper {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--T));
+    border-radius: calc(var(--u) * 0.55);
+  }
+
+  /* two shadows: the seam where paper touches paper, and what it throws once it is off the table */
+  .moon-prints-contact {
+    box-shadow:
+      0 0 calc(var(--u) * 0.5) rgb(var(--prints-shade) / 0.13),
+      calc(var(--u) * 0.4) calc(var(--u) * 0.7) calc(var(--u) * 1.3) rgb(var(--prints-shade) / 0.11),
+      calc(var(--u) * 0.9) calc(var(--u) * 1.6) calc(var(--u) * 3.6) rgb(var(--prints-shade) / 0.09);
+  }
+  .moon-prints-cast {
+    opacity: 0;
+    clip-path: inset(calc(var(--u) * -26));
+  }
+  /* a box throws no shadow inside its own outline, so the box stands out of sight to the left of its shadow */
+  .moon-prints-cast::before {
+    --off: calc(var(--u) * 240);
+    content: "";
+    position: absolute;
+    inset: 4%;
+    translate: calc(var(--off) * -1) 0;
+    box-shadow:
+      var(--off) 0 calc(var(--u) * 6) rgb(var(--prints-shade) / 0.17),
+      var(--off) 0 calc(var(--u) * 17) calc(var(--u) * 1.5) rgb(var(--prints-shade) / 0.15);
+  }
+  .moon-prints-paper {
+    overflow: hidden;
+    pointer-events: auto;
+    touch-action: pan-y;
+    background: linear-gradient(158deg, var(--prints-paper) 35%, var(--prints-foot));
+    box-shadow:
+      inset 0 0 0 0.5px var(--prints-cut),
+      inset 0.75px 0.75px 0 var(--prints-lit);
+    color: var(--prints-pencil);
+    outline: none;
+  }
+  .moon-prints-paper:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  .moon-prints-front,
+  .moon-prints-back {
+    position: absolute;
+    inset: 0;
+  }
+  .moon-prints-paper[data-over] .moon-prints-front,
+  .moon-prints-paper:not([data-over]) .moon-prints-back {
+    visibility: hidden;
+  }
+  /* turning over, it leaves the light and comes back into it */
+  .moon-prints-paper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(var(--prints-shade));
+    opacity: calc(var(--dim, 0) * 0.16);
+    pointer-events: none;
+  }
+
+  /* the picture sits a hair below the paper: the mark the plate leaves */
+  .moon-prints-picture {
+    position: absolute;
+    top: calc(var(--u) * 4.5);
+    left: calc(var(--u) * 4.5);
+    width: calc(var(--u) * 91);
+    height: calc(var(--u) * 91 / var(--ratio));
+    overflow: hidden;
+    background: var(--day, #f2eee6) var(--night, #1b1917);
+  }
+  .moon-prints-picture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow:
+      inset 0 0 0 0.5px var(--day, rgb(28 25 23 / 0.2)) var(--night, rgb(0 0 0 / 0.6)),
+      inset 0.5px 1px 1.5px var(--day, rgb(28 25 23 / 0.16)) var(--night, rgb(0 0 0 / 0.5));
+    /* under a lamp, white is not quite white */
+    background: var(--day, transparent) var(--night, rgb(16 15 14 / 0.12));
+  }
+  .moon-prints-picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 700ms var(--moon-ease-quiet);
+  }
+  .moon-prints-picture img[data-here] {
+    opacity: 1;
+  }
+  .moon-prints-lost {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: calc(var(--u) * 8);
+    font-family: var(--moon-font-editorial);
+    font-style: italic;
+    font-size: max(calc(var(--u) * 6.4), 12px * var(--base, 1));
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* pencilled at the foot; the lead skips over the tooth of the paper */
+  .moon-prints-caption {
+    position: absolute;
+    left: calc(var(--u) * 6);
+    right: calc(var(--u) * 5);
+    bottom: 0;
+    height: calc(var(--u) * 16.5);
+    transform-origin: 0 50%;
+    font-family: var(--moon-font-editorial);
+    font-style: italic;
+    /* readable on a small print, but never too long for it */
+    font-size: max(calc(var(--u) * 7.1), min(calc(var(--u) * 9.4), 12.5px * var(--base, 1)));
+    line-height: calc(var(--u) * 16.2);
+    letter-spacing: 0.002em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--prints-pencil);
+    filter: var(--prints-lead);
+  }
+
+  /* the back: the same paper, unprinted, with the picture just showing through */
+  .moon-prints-back {
+    transform: scaleX(-1);
+    background: var(--prints-back);
+    box-shadow:
+      inset 0 0 0 0.5px var(--prints-cut),
+      inset 0.75px 0.75px 0 var(--prints-lit);
+  }
+  .moon-prints-ghost {
+    position: absolute;
+    top: calc(var(--u) * 4.5);
+    left: calc(var(--u) * 4.5);
+    width: calc(var(--u) * 91);
+    height: calc(var(--u) * 91 / var(--ratio));
+    object-fit: cover;
+    transform: scaleX(-1);
+    opacity: 0.045;
+    filter: blur(1px);
+  }
+  .moon-prints-note {
+    position: absolute;
+    inset: calc(var(--u) * 8);
+    display: block;
+    font-family: var(--moon-font-editorial);
+    font-style: italic;
+    font-size: calc(var(--u) * 5.4);
+    line-height: 1.36;
+    color: var(--prints-pencil);
+    text-wrap: pretty;
+    filter: var(--prints-lead);
+  }
+  .moon-prints-item[data-up] :is(.moon-prints-caption, .moon-prints-note) {
+    user-select: text;
+    -webkit-user-select: text;
+    cursor: text;
+  }
+
+  /* the rest of the table steps back while one is held up */
+  .moon-prints-veil {
+    position: absolute;
+    inset: -12px;
+    z-index: 550;
+    background: var(--prints-veil);
+    opacity: 0;
+    pointer-events: none;
+    mask-image: linear-gradient(transparent, #000 24px, #000 calc(100% - 24px), transparent), linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+    mask-composite: intersect;
+    transition: opacity 520ms var(--moon-ease-quiet);
+  }
+  .moon-prints-table[data-up] .moon-prints-veil {
+    opacity: 1;
+  }
+
+  /* ---- the controls */
+  .moon-prints-controls {
+    display: grid;
+    justify-items: center;
+    margin-top: 8px;
+  }
+  .moon-prints-row {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    transition: opacity var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-prints-row[data-off] {
+    opacity: 0;
+    transition-duration: var(--moon-tempo-close);
+  }
+  .moon-prints-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    transition:
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      transform var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-prints-tool:active {
+    transform: scale(0.97);
+    transition-duration: 80ms;
+  }
+  .moon-prints-tool:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  @media (hover: hover) {
+    .moon-prints-tool:hover {
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-prints-tool[aria-pressed="true"] {
+    color: var(--foreground);
+  }
+  .moon-prints-tool[aria-disabled] {
+    color: var(--moon-subtle-foreground);
+    opacity: 0.55;
+  }
+  .moon-prints-arrow {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .moon-prints-count {
+    min-width: 46px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  .moon-prints-glyph {
+    width: 22px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.15;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .moon-prints-name {
+    position: relative;
+  }
+  /* underlined by hand */
+  .moon-prints-mark {
+    position: absolute;
+    left: -1px;
+    right: -2px;
+    bottom: -5px;
+    width: calc(100% + 3px);
+    height: 5px;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+  }
+  .moon-prints-mark path {
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1 1.2;
+    stroke-dashoffset: 1.1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0s 200ms,
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-prints-tool[aria-pressed="true"] .moon-prints-mark path {
+    stroke-dashoffset: 0;
+    opacity: 0.8;
+    transition:
+      stroke-dashoffset var(--moon-tempo-drift) var(--moon-ease-pen),
+      opacity 60ms;
+  }
+  @container (max-width: 379px) {
+    .moon-prints-tool {
+      padding: 0 7px;
+      gap: 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .moon-prints-picture img,
+    .moon-prints-veil {
+      transition-duration: 120ms;
+    }
+    .moon-prints-tool:active {
+      transform: none;
+    }
+  }
+}

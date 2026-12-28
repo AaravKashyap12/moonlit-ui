@@ -1,0 +1,153 @@
+/* progress: a counted print run. The fill is a scaled rule; ticks take ink as it passes. */
+
+@layer components {
+  /* readout swaps (count <-> pending text) crossfade: one lets go as the other comes up */
+  .moon-progress-swap {
+    transition:
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet),
+      filter var(--moon-tempo-swap) var(--moon-ease-quiet),
+      scale var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-progress-swap-out {
+    opacity: 0;
+    scale: 0.985;
+    filter: blur(2px);
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      filter var(--moon-tempo-close) var(--moon-ease-quiet),
+      scale var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+
+  /* the completion tick: drawn once (a one-shot), let go if the job restarts */
+  .moon-progress-tick {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-progress-tick path {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+  .moon-progress-tick[data-drawn] {
+    opacity: 1;
+    transition: none;
+  }
+  /* the pen touches down as the fill lands (~300 ms) and takes its time over the stroke */
+  .moon-progress-tick[data-fresh] path {
+    animation: moon-progress-tick-draw var(--moon-tempo-drift) var(--moon-ease-turn) 200ms both;
+  }
+
+  /* no endpoint yet: a 22% ink segment glides along at a walking pace, faded at the edges */
+  .moon-progress-sweep {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-progress-sweep > span {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 22%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--foreground);
+    animation: moon-progress-sweep 2200ms linear infinite;
+  }
+  .moon-progress-sweep-off {
+    opacity: 0;
+  }
+  .moon-progress-sweep-off > span,
+  .moon-progress-sweep-off circle {
+    animation-play-state: paused;
+  }
+
+  /* ring */
+  [data-slot="moon-progress-ring"] circle {
+    fill: none;
+    stroke-width: var(--ring-stroke, 1.25);
+  }
+  .moon-progress-ring-track {
+    stroke: var(--moon-border-strong);
+  }
+  .moon-progress-ring-arc circle {
+    stroke: var(--foreground);
+  }
+  /* done: the arc steps back to a quiet ring so the tick leads */
+  .moon-progress-ring-arc-done {
+    opacity: 0.32;
+    transition: opacity var(--moon-tempo-drift) var(--moon-ease-turn) 200ms;
+  }
+  .moon-progress-ring-spin {
+    transform-origin: 8px 8px;
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-progress-ring-spin circle {
+    stroke: var(--foreground);
+    stroke-linecap: round;
+    transform-origin: 8px 8px;
+    animation: moon-progress-ring-spin 1500ms linear infinite;
+  }
+}
+
+@keyframes moon-progress-tick-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes moon-progress-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(455%);
+  }
+}
+@keyframes moon-progress-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion: no travel. The waiting state is a still dotted rule (or ring); fades only, 120 ms. */
+@media (prefers-reduced-motion: reduce) {
+  .moon-progress-swap,
+  .moon-progress-swap-out {
+    scale: none;
+    filter: none;
+    transition: opacity 120ms var(--moon-ease-out);
+  }
+  .moon-progress-tick[data-fresh] path {
+    animation: none;
+  }
+  .moon-progress-tick[data-drawn] {
+    transition: opacity 120ms var(--moon-ease-out);
+  }
+  .moon-progress-sweep {
+    mask-image: none;
+  }
+  .moon-progress-sweep > span {
+    animation: none;
+    inset: 50% 0 auto;
+    width: auto;
+    height: 1px;
+    margin-top: -0.5px;
+    background: repeating-linear-gradient(to right, var(--foreground) 0 2px, transparent 2px 5px);
+  }
+  .moon-progress-ring-spin circle {
+    animation: none;
+    stroke-dasharray: 0.02 0.04;
+  }
+  .moon-progress-ring-arc-done {
+    transition: opacity 120ms var(--moon-ease-out);
+  }
+}

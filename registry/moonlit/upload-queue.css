@@ -1,0 +1,68 @@
+/* upload queue: each row's rule is its track; the ink is its progress. */
+
+@layer components {
+  .moon-upload-ink {
+    background: var(--foreground);
+    transition:
+      background-color var(--moon-tempo-mark) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-upload-item[data-status="queued"] .moon-upload-ink {
+    opacity: 0;
+  }
+  /* failed: the ink stays where it stopped and turns brick */
+  .moon-upload-item[data-status="error"] .moon-upload-ink {
+    background: var(--destructive);
+  }
+  /* done: once the ink has landed it sets back into the rule */
+  .moon-upload-item[data-landed] .moon-upload-ink {
+    opacity: 0;
+    transition:
+      background-color var(--moon-tempo-mark) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-turn) var(--moon-ease-turn) 120ms;
+  }
+
+  /* the tick: drawn once by the pen when the server confirms */
+  .moon-upload-tick {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* undrawn until the ink lands, then the pen draws it */
+  .moon-upload-tick path {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  .moon-upload-tick[data-landed] path {
+    stroke-dashoffset: 0;
+  }
+  .moon-upload-tick[data-landed][data-fresh] path {
+    animation: moon-upload-tick-draw var(--moon-tempo-drift) var(--moon-ease-turn) both;
+  }
+}
+
+@keyframes moon-upload-tick-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes moon-upload-tick-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-upload-tick[data-landed][data-fresh] path {
+    animation: moon-upload-tick-fade 120ms var(--moon-ease-out) both;
+  }
+  .moon-upload-item[data-landed] .moon-upload-ink {
+    transition: opacity 120ms var(--moon-ease-out);
+  }
+}

@@ -1,0 +1,282 @@
+/* combobox: a form line with an anchored index card, and one hairline marker beside the active match */
+
+@layer components {
+  /* the field: the same paper line as Input */
+  .moon-combo-field {
+    --placeholder: color-mix(in srgb, var(--muted-foreground) 85%, var(--moon-subtle-foreground));
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    border-radius: 6px 6px 0 0;
+    background-color: rgb(from var(--foreground) r g b / 0.035);
+    color: var(--foreground);
+    caret-color: var(--foreground);
+    font-size: 14px;
+    line-height: 20px;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* touch: 16 px text, so iOS doesn't zoom the page when the field is tapped */
+  @media (pointer: coarse) {
+    .moon-combo-field {
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+  .moon-combo-field ::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+  .moon-combo-field:focus-within {
+    background-color: rgb(from var(--foreground) r g b / 0.025);
+  }
+  /* the resting rule: a hairline whose ink is set by opacity */
+  .moon-combo-field::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    background: var(--foreground);
+    opacity: 0.5;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-combo-field:hover::before {
+      opacity: 0.72;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-combo-field[data-invalid]::before {
+    background: var(--destructive);
+    opacity: 1;
+  }
+  .moon-combo-field[data-disabled] {
+    color: var(--muted-foreground);
+    background-color: rgb(from var(--foreground) r g b / 0.02);
+  }
+  .moon-combo-field[data-disabled]::before {
+    opacity: 0.16;
+  }
+  /* focus or open: 2 px of ink from the start edge. It is dark at once and drawn most of the way in
+     160 ms, then runs out to the end; leaving, it dries off by opacity. */
+  .moon-combo-field > [data-slot="moon-combobox-rule"] {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    pointer-events: none;
+    background: var(--foreground);
+    transform-origin: 0% 50%;
+    transform: scaleX(0);
+    opacity: 0;
+    transition:
+      opacity var(--moon-tempo-leave) var(--moon-ease-quiet),
+      transform 0s linear var(--moon-tempo-leave);
+  }
+  .moon-combo-field:dir(rtl) > [data-slot="moon-combobox-rule"] {
+    transform-origin: 100% 50%;
+  }
+  .moon-combo-field:focus-within > [data-slot="moon-combobox-rule"],
+  .moon-combo-field[data-popup-open] > [data-slot="moon-combobox-rule"] {
+    transform: scaleX(1);
+    opacity: 1;
+    transition:
+      transform var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity 60ms var(--moon-ease-quiet);
+  }
+  .moon-combo-field[data-invalid] > [data-slot="moon-combobox-rule"] {
+    background: var(--destructive);
+  }
+
+  /* clear and chevron: quiet 28 px buttons inside the line */
+  .moon-combo-icon-button {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: default;
+    transition:
+      color var(--tint, var(--moon-tempo-leave)) var(--moon-ease-quiet),
+      background-color var(--tint, var(--moon-tempo-leave)) var(--moon-ease-quiet),
+      scale var(--give, var(--moon-tempo-release)) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-combo-icon-button:hover {
+      --tint: var(--moon-tempo-hover);
+      color: var(--foreground);
+      background-color: rgb(from var(--foreground) r g b / 0.05);
+    }
+  }
+  /* pressed on pointerdown in 160 ms; the release settles */
+  .moon-combo-icon-button:active {
+    --give: 160ms;
+    scale: 0.97;
+  }
+  .moon-combo-icon-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-combo-icon-button[data-disabled] {
+    opacity: 0.45;
+  }
+  /* the clear button fades in and out with the text; it never shifts the chevron while fading */
+  [data-slot="moon-combobox-clear"][data-starting-style],
+  [data-slot="moon-combobox-clear"][data-ending-style] {
+    opacity: 0;
+  }
+
+  /* the card: grows from the field (Base UI's --transform-origin); leaves faster than it came */
+  .moon-combo-card {
+    position: relative;
+    min-width: var(--anchor-width);
+    max-width: var(--available-width);
+    overflow: hidden;
+    border-radius: 6px;
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--moon-elevation-float);
+    transform-origin: var(--transform-origin);
+    outline: none;
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet),
+      translate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-combo-card[data-starting-style] {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -4px;
+  }
+  .moon-combo-card[data-side="top"][data-starting-style] {
+    translate: 0 4px;
+  }
+  .moon-combo-card[data-ending-style] {
+    opacity: 0;
+    scale: 0.985;
+    transition-duration: var(--moon-tempo-close);
+  }
+
+  /* the scrolling sheet holds the marker and the rows, so the marker scrolls with them */
+  .moon-combo-sheet {
+    position: relative;
+    max-height: min(288px, var(--available-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: 3px;
+    scroll-padding-block: 6px;
+  }
+
+  .moon-combo-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-items: center;
+    min-height: 36px;
+    padding-inline-end: 14px;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: default;
+    outline: none;
+    user-select: none;
+  }
+  @media (pointer: coarse) {
+    .moon-combo-row {
+      min-height: 44px;
+      font-size: 16px;
+    }
+  }
+  .moon-combo-row > :last-child {
+    padding-inline-start: 4px;
+  }
+  /* hairline rules between rows, full card width */
+  .moon-combo-row + .moon-combo-row {
+    box-shadow: inset 0 1px 0 var(--border);
+  }
+  /* the row under the marker takes the faintest tint, at once */
+  .moon-combo-row[data-highlighted] {
+    background-color: rgb(from var(--foreground) r g b / 0.035);
+  }
+  .moon-combo-row[data-disabled] {
+    opacity: 0.45;
+  }
+
+  /* one hairline rule in the margin beside the active match: a 1 px line, moved and scaled to the row */
+  .moon-combo-marker {
+    position: absolute;
+    inset-inline-start: 6px;
+    top: 0;
+    z-index: 1;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+    background-color: var(--foreground);
+    transform-origin: 0 0;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-combo-marker[data-shown] {
+    opacity: 1;
+  }
+  /* the pointer glides it; keys and typing move it at once */
+  .moon-combo-marker[data-glide] {
+    transition:
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet),
+      transform var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+
+  .moon-combo-tick {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    justify-content: center;
+    padding-inline-start: 4px;
+    color: var(--foreground);
+  }
+
+  /* the empty state: a quiet sentence in the card; the list collapses under it */
+  .moon-combo-empty {
+    padding: 10px 14px 10px 32px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  /* with nothing to list, the card is no wider than its field and the sentence wraps */
+  .moon-combo-card:has(.moon-combo-empty:not(:empty)) {
+    width: var(--anchor-width);
+  }
+  /* kept in the tree (it is a live region), but takes no room while the list has rows */
+  .moon-combo-empty:empty {
+    padding: 0;
+  }
+  .moon-combo-list:empty {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-combo-card,
+  .moon-combo-card[data-ending-style],
+  .moon-combo-marker[data-glide],
+  .moon-combo-field > [data-slot="moon-combobox-rule"],
+  .moon-combo-field:focus-within > [data-slot="moon-combobox-rule"],
+  .moon-combo-field[data-popup-open] > [data-slot="moon-combobox-rule"] {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-combo-card[data-starting-style],
+  .moon-combo-card[data-ending-style] {
+    scale: none;
+    translate: none;
+  }
+  .moon-combo-icon-button,
+  .moon-combo-icon-button:active {
+    scale: none;
+  }
+}

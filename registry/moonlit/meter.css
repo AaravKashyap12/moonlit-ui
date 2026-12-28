@@ -1,0 +1,93 @@
+/* meter: one ink bar in solid, dashed and hatched shares, bare paper for what is left */
+
+@layer components {
+  [data-slot="moon-meter"] {
+    --meter-surface: var(--card);
+  }
+
+  /* the bar: bare paper inside a hairline; the lane sits 2 px in, so every texture has a paper margin */
+  .moon-meter-track {
+    position: relative;
+    height: 14px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+  }
+  .moon-meter-lane {
+    position: absolute;
+    inset: 2px;
+  }
+
+  /* textures, shared by the bar and the legend swatches */
+  .moon-meter-segment[data-pattern="solid"],
+  .moon-meter-swatch[data-pattern="solid"] {
+    background: var(--foreground);
+  }
+  .moon-meter-segment[data-pattern="dashed"],
+  .moon-meter-swatch[data-pattern="dashed"] {
+    background: repeating-linear-gradient(90deg, var(--foreground) 0 2px, transparent 2px 4px);
+  }
+  .moon-meter-segment[data-pattern="hatched"],
+  .moon-meter-swatch[data-pattern="hatched"] {
+    background:
+      linear-gradient(var(--foreground), var(--foreground)) top / 100% 1px no-repeat,
+      linear-gradient(var(--foreground), var(--foreground)) bottom / 100% 1px no-repeat,
+      repeating-linear-gradient(-45deg, var(--foreground) 0 1px, transparent 1px 3.5px);
+  }
+
+  /* a segment fills the lane and is clipped to its share, so its texture never stretches.
+     Each keeps 2 px of paper before the next. */
+  .moon-meter-segment {
+    position: absolute;
+    inset: 0;
+    border-radius: 2px;
+    clip-path: inset(0 calc(100% - max(var(--end) - var(--gap), var(--start))) 0 var(--start) round 1.5px);
+    /* a new value moves the boundaries: off at once, then a long settle that never overshoots the figure */
+    transition: clip-path var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  /* before it is first seen: every segment closed at its own start edge */
+  [data-phase="idle"] .moon-meter-segment {
+    clip-path: inset(0 calc(100% - var(--start)) 0 var(--start) round 1.5px);
+    transition: none;
+  }
+  /* the entrance: laid down left to right, 70 ms apart, one unhurried pull each */
+  [data-phase="growing"] .moon-meter-segment {
+    transition: clip-path var(--moon-tempo-drift) var(--moon-ease-turn) var(--delay, 0ms);
+  }
+
+  /* the threshold: a fine rule through the bar, with a paper halo so it reads over solid ink */
+  .moon-meter-threshold {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    width: 1px;
+    background: var(--foreground);
+    box-shadow:
+      1px 0 0 0 var(--meter-surface),
+      -1px 0 0 0 var(--meter-surface);
+  }
+  .moon-meter-threshold-key {
+    display: inline-block;
+    width: 1px;
+    height: 10px;
+    background: currentColor;
+  }
+
+  .moon-meter-swatch {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 16px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  .moon-meter-swatch[data-pattern="remaining"] {
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+  }
+}
+
+/* reduced motion: the meter is still. Figures change in place. */
+@media (prefers-reduced-motion: reduce) {
+  .moon-meter-segment,
+  [data-phase="growing"] .moon-meter-segment {
+    transition: none;
+  }
+}

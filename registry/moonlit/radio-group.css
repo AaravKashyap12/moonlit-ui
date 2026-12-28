@@ -1,0 +1,94 @@
+/* radio: a punched hole. Rings and cards ink by opacity; the dot seats over --moon-tempo-mark. */
+
+@layer components {
+  /* the ring and the card edge: 1 px of ink, set by opacity */
+  .moon-punch-ring::before,
+  .moon-punch-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--foreground);
+    opacity: 0.48;
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-punch-card::before {
+    opacity: 0.15;
+  }
+  @media (hover: hover) {
+    .moon-punch-ring:hover::before,
+    .moon-punch-card:hover .moon-punch-ring::before {
+      opacity: 0.7;
+      transition-duration: var(--moon-tempo-hover);
+    }
+    .moon-punch-card:hover::before {
+      opacity: 0.3;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-punch-ring[data-checked]::before,
+  .moon-punch-card[data-checked]::before,
+  .moon-punch-card[data-checked] .moon-punch-ring::before {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-punch-ring[data-invalid]::before {
+    box-shadow: inset 0 0 0 1px var(--destructive);
+    opacity: 1;
+  }
+
+  /* press on pointerdown: a deliberate 160 ms in; the release settles */
+  .moon-punch-ring,
+  .moon-punch-card {
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-punch-ring:active:not([data-disabled]),
+  label:active > .moon-punch-ring:not([data-disabled]),
+  label:active > * > .moon-punch-ring:not([data-disabled]),
+  .moon-punch-card:active:not([data-disabled]) .moon-punch-ring {
+    scale: 0.95;
+    transition-duration: 160ms;
+  }
+  .moon-punch-card:active:not([data-disabled]) {
+    scale: 0.985;
+    transition-duration: 160ms;
+  }
+
+  /* the dot: seats slower than it leaves, from 0.6, never from zero */
+  .moon-punch-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--foreground);
+    scale: 0.6;
+    opacity: 0;
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      scale var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  [data-checked] > .moon-punch-dot,
+  [data-checked] .moon-punch-dot {
+    scale: 1;
+    opacity: 1;
+    transition-duration: var(--moon-tempo-mark);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-punch-ring,
+  .moon-punch-card,
+  .moon-punch-ring:active:not([data-disabled]),
+  label:active > .moon-punch-ring:not([data-disabled]),
+  label:active > * > .moon-punch-ring:not([data-disabled]),
+  .moon-punch-card:active:not([data-disabled]),
+  .moon-punch-card:active:not([data-disabled]) .moon-punch-ring {
+    scale: none;
+    transition: none;
+  }
+  .moon-punch-dot,
+  [data-checked] .moon-punch-dot {
+    scale: none;
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+}

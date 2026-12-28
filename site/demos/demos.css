@@ -1,0 +1,101 @@
+/* Only the examples use these; none of it is installed with a part. */
+
+/* a line in a ledger that opens something */
+@layer components {
+  .demo-ledger-row {
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .demo-ledger-row:hover {
+      background: var(--accent);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .demo-ledger-row:active,
+  .demo-ledger-row[data-popup-open] {
+    background: var(--accent);
+  }
+  .demo-ledger-row:active {
+    scale: 0.985;
+    transition-duration: 120ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-ledger-row,
+  .demo-ledger-row:active {
+    scale: none;
+    transition: background-color 120ms var(--moon-ease-out);
+  }
+}
+
+/* the small moving pictures on /components */
+.demo-lightbox-tile-frame {
+  transition:
+    translate 340ms var(--moon-ease-quiet),
+    scale 340ms var(--moon-ease-quiet),
+    opacity 340ms var(--moon-ease-quiet);
+}
+.demo-lightbox-tile-frame[data-up] {
+  transition-duration: var(--moon-tempo-sheet);
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-lightbox-tile-frame,
+  .demo-lightbox-tile-frame[data-up] {
+    transition: opacity 120ms var(--moon-ease-out);
+    translate: none !important;
+    scale: none !important;
+  }
+}
+.demo-signature-tile-pen {
+  fill: none;
+  stroke: white; /* mask luminance, not a colour */
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.demo-signature-tile-pen[data-run] {
+  animation: demo-signature-write 1100ms cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+@keyframes demo-signature-write {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-signature-tile-pen[data-run] {
+    animation: none;
+  }
+}
+@keyframes demo-composer-tile-lift {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+    filter: blur(2px);
+  }
+}
+@keyframes demo-file-tile-slip {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+@keyframes demo-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* a new slip on the toast example */
+@keyframes demo-toast-enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.98;
+  }
+}

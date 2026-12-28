@@ -1,0 +1,268 @@
+/* inline-edit: a title you can write on. The text never moves; editing adds a fine writing rule. */
+
+@layer components {
+  .moon-ie-root {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* one line: the text (or the field), then a slot for the pencil, the note or the actions */
+  .moon-ie-line {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+
+  /* the text and its slot; the writing rule spans it */
+  .moon-ie-cell {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* display and field share every metric, so the words sit in the same place in both.
+     4 px of side padding sits outside the text (negative margin), for the hover tint. */
+  .moon-ie-display,
+  .moon-ie-field {
+    position: relative;
+    display: block;
+    min-width: 0;
+    height: calc(1lh + 4px);
+    margin-inline: -4px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-align: start;
+  }
+  /* touch: never under 16 px, so iOS doesn't zoom the page when a line is tapped, and a taller target */
+  @media (pointer: coarse) {
+    .moon-ie-display,
+    .moon-ie-field {
+      font-size: max(16px, 1em);
+    }
+    .moon-ie-display::after {
+      content: "";
+      position: absolute;
+      inset: -6px 0;
+    }
+  }
+  .moon-ie-display {
+    flex: 0 1 auto;
+    max-width: calc(100% + 8px);
+    cursor: text;
+    outline: none;
+    background-color: transparent;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-ie-display:not([aria-disabled]):hover {
+      background-color: rgb(from var(--foreground) r g b / 0.045);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-ie-display:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 0;
+  }
+  .moon-ie-display[aria-disabled] {
+    cursor: default;
+  }
+  .moon-ie-text {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-ie-placeholder {
+    color: var(--muted-foreground);
+  }
+  /* an optimistic save shows the new words at once, a little quieter until the save lands */
+  .moon-ie-root[data-phase="saving"] .moon-ie-text {
+    opacity: 0.55;
+  }
+
+  .moon-ie-field {
+    flex: 1 1 auto;
+  }
+  .moon-ie-input {
+    display: block;
+    width: 100%;
+    height: 1lh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    color: inherit;
+    caret-color: var(--foreground);
+    outline: none;
+  }
+  .moon-ie-input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+
+  /* the writing rule: a fine line under the words, drawn out from where you clicked (from the
+     start edge for keys). It is there at once and runs out to the end in its own time; done, it dries off
+     by opacity only. */
+  .moon-ie-rule {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    background: var(--foreground);
+    transform-origin: var(--rule-origin, 0%) 50%;
+    scale: 0 1;
+    opacity: 0;
+    transition:
+      opacity var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale 0s linear var(--moon-tempo-leave);
+  }
+  .moon-ie-cell[data-on] > .moon-ie-rule {
+    scale: 1 1;
+    opacity: 0.7;
+    transition:
+      scale var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity 60ms var(--moon-ease-quiet);
+  }
+  .moon-ie-root[data-invalid] .moon-ie-rule {
+    background: var(--destructive);
+    opacity: 1;
+  }
+
+  /* the slot after the text: the pencil at rest, the note after a save */
+  .moon-ie-aside {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+  }
+  .moon-ie-pencil {
+    width: 14px;
+    height: 14px;
+    color: var(--muted-foreground);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-ie-display:hover ~ .moon-ie-aside .moon-ie-pencil {
+      opacity: 1;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-ie-display:focus-visible ~ .moon-ie-aside .moon-ie-pencil {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .moon-ie-pencil {
+      opacity: 0.7;
+    }
+  }
+
+  .moon-ie-note {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0;
+    white-space: nowrap;
+    /* clear of the focus ring round the words */
+    margin-inline-start: 6px;
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  /* “Saved” stays 1.8 s, then dries off before it goes (SAVED_MS in inline-edit.tsx waits for this) */
+  .moon-ie-saved {
+    animation: moon-ie-note-dry var(--moon-tempo-leave) var(--moon-ease-quiet) 1800ms forwards;
+  }
+  .moon-ie-error {
+    color: var(--destructive);
+  }
+  .moon-ie-retry {
+    margin-inline-start: 2px;
+    color: var(--foreground);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--moon-border-strong);
+    text-underline-offset: 3px;
+    border-radius: 3px;
+    outline: none;
+    transition: text-decoration-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-ie-retry:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .moon-ie-retry:hover {
+      text-decoration-color: currentColor;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+
+  /* the saved tick, drawn once like a pen mark */
+  .moon-ie-tick {
+    fill: none;
+    stroke: var(--moon-success);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .moon-ie-tick path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: moon-ie-tick-draw var(--moon-tempo-mark) var(--moon-ease-pen) both;
+  }
+
+  /* explicit Save / Cancel; they hang into the line's margin so the row never grows */
+  .moon-ie-actions {
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+    margin-block: -8px;
+    font-family: var(--moon-font-sans);
+    letter-spacing: 0;
+  }
+}
+
+@keyframes moon-ie-tick-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes moon-ie-note-dry {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-ie-rule,
+  .moon-ie-cell[data-on] > .moon-ie-rule {
+    scale: 1 1;
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-ie-tick path {
+    animation: none;
+  }
+  .moon-ie-note {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+}

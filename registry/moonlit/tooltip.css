@@ -1,0 +1,196 @@
+/* tooltip: an ink slip that unfolds from the edge nearest its trigger, and glides between toolbar buttons. */
+
+@layer components {
+  .moon-tooltip-positioner {
+    z-index: 60;
+  }
+
+  .moon-tooltip-popup {
+    --tip-from: 0 4px;
+    --tip-fold: 0.97 0.86;
+    position: relative;
+    display: flex;
+    max-width: min(260px, var(--available-width));
+    padding: 5px 8px;
+    color: var(--background);
+    font-size: 12.5px;
+    line-height: 18px;
+    font-weight: 500;
+    letter-spacing: -0.003em;
+    /* Grows out of the edge that faces the trigger. */
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet),
+      translate var(--moon-tempo-open) var(--moon-ease-quiet),
+      filter var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-tooltip-popup[data-side="bottom"] {
+    --tip-from: 0 -4px;
+  }
+  .moon-tooltip-popup[data-side="left"] {
+    --tip-from: 4px 0;
+    --tip-fold: 0.86 0.97;
+  }
+  .moon-tooltip-popup[data-side="right"] {
+    --tip-from: -4px 0;
+    --tip-fold: 0.86 0.97;
+  }
+  .moon-tooltip-popup[data-starting-style] {
+    opacity: 0;
+    scale: var(--tip-fold);
+    translate: var(--tip-from);
+    filter: blur(2px);
+  }
+  /* Leaving folds back toward the trigger, a little sooner than it came. */
+  .moon-tooltip-popup[data-ending-style] {
+    opacity: 0;
+    scale: 0.98 0.94;
+    transition-duration: var(--moon-tempo-close);
+  }
+  /* Opened by keyboard focus, or straight after a neighbour: no unfolding, just there. Escape: gone at once. */
+  .moon-tooltip-popup[data-instant] {
+    transition: opacity 80ms var(--moon-ease-out);
+  }
+  .moon-tooltip-popup[data-instant][data-starting-style] {
+    scale: 1;
+    translate: 0 0;
+    filter: none;
+  }
+  .moon-tooltip-popup[data-instant="dismiss"][data-ending-style] {
+    transition: none;
+  }
+
+  /* The ink is a separate surface so it can stretch between label widths without squashing the text. */
+  .moon-tooltip-surface {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: var(--foreground);
+    box-shadow:
+      0 0 0 0.5px rgb(from var(--foreground) r g b / 0.6),
+      0 6px 16px -6px rgb(0 0 0 / 0.28);
+    transform-origin: 50% 50%;
+  }
+  .moon-tooltip-content {
+    position: relative;
+    display: block;
+  }
+  .moon-tooltip-swap {
+    display: block;
+    white-space: nowrap;
+  }
+  .moon-tooltip-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .moon-tooltip-keys {
+    display: inline-flex;
+    gap: 2px;
+    margin-right: -3px;
+  }
+  .moon-tooltip-keycap {
+    display: inline-flex;
+    height: 17px;
+    min-width: 17px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: rgb(from var(--background) r g b / 0.13);
+    box-shadow: inset 0 -1px 0 rgb(from var(--background) r g b / 0.1);
+    color: rgb(from var(--background) r g b / 0.78);
+    font-family: var(--moon-font-sans);
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Toolbar */
+  .moon-tooltip-toolbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--card);
+    box-shadow: var(--moon-elevation-float);
+  }
+  .moon-tooltip-toolbar[data-orientation="vertical"] {
+    flex-direction: column;
+  }
+  .moon-tooltip-toolbar-button {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    outline: none;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-tooltip-toolbar-button svg {
+    width: 16px;
+    height: 16px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .moon-tooltip-toolbar-button:hover {
+      background: rgb(from var(--foreground) r g b / 0.045);
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-tooltip-toolbar-button[data-pressed],
+  .moon-tooltip-toolbar-button[data-pressed]:hover {
+    background: rgb(from var(--foreground) r g b / 0.085);
+    color: var(--foreground);
+  }
+  /* Press on pointerdown in 120 ms; the release settles. */
+  .moon-tooltip-toolbar-button:active {
+    scale: 0.97;
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), 120ms;
+  }
+  .moon-tooltip-toolbar-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  .moon-tooltip-toolbar-separator {
+    flex: none;
+    width: 1px;
+    height: 16px;
+    margin: 0 4px;
+    background: var(--moon-border-strong);
+  }
+  .moon-tooltip-toolbar[data-orientation="vertical"] .moon-tooltip-toolbar-separator {
+    width: 16px;
+    height: 1px;
+    margin: 4px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-tooltip-popup,
+  .moon-tooltip-popup[data-ending-style] {
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-tooltip-popup[data-starting-style] {
+    scale: 1;
+    translate: 0 0;
+    filter: none;
+  }
+  .moon-tooltip-popup[data-ending-style] {
+    scale: 1;
+  }
+  .moon-tooltip-toolbar-button,
+  .moon-tooltip-toolbar-button:active {
+    scale: none;
+    transition: background-color 120ms var(--moon-ease-out), color 120ms var(--moon-ease-out);
+  }
+}

@@ -1,0 +1,147 @@
+/* choice: card-sized options. Blind-embossed at rest; chosen, pressed in with an ink edge and a pen check. */
+
+@layer components {
+  .moon-choice-card {
+    /* the emboss: lit from the top left, no ink. Shade is the ink at a whisper in light,
+       the deeper paper in dark, so the raise reads in both. */
+    --emboss-lit: var(--moon-highlight);
+    --emboss-shade: rgb(from var(--foreground) r g b / 0.085);
+    --emboss-edge: rgb(from var(--foreground) r g b / 0.07);
+    isolation: isolate;
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  :where(.dark) .moon-choice-card {
+    --emboss-shade: rgb(from var(--background) r g b / 0.95);
+    --emboss-edge: rgb(from var(--foreground) r g b / 0.06);
+  }
+
+  /* layer 1 (::after): the raised emboss. Fades as the card is chosen. */
+  .moon-choice-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      var(--emboss-lit),
+      inset -1px -1px 0 0 var(--emboss-shade),
+      0 0 0 1px var(--emboss-edge),
+      0 1px 1px 0 var(--emboss-shade);
+    opacity: 1;
+    transition: opacity var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+
+  /* layer 2 (::before): the ink edge, pressed in. Hover brings a little of it up. */
+  .moon-choice-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 1px var(--foreground),
+      inset 0 1px 2px 0 rgb(from var(--foreground) r g b / 0.06);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-choice-card:not([data-disabled]):not([data-checked]):hover::before {
+      opacity: 0.2;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-choice-card[data-checked]::before {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-mark);
+  }
+  .moon-choice-card[data-checked]::after {
+    opacity: 0;
+  }
+
+  /* press on pointerdown: 160 ms in; the release settles. Large object, so .985. */
+  .moon-choice-card:active:not([data-disabled]) {
+    scale: 0.985;
+    transition-duration: 160ms;
+  }
+
+  .moon-choice-card[data-disabled] {
+    opacity: 0.5;
+  }
+
+  /* the corner mark: a hairline ring or square whose ink is set by opacity */
+  .moon-choice-mark {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 20px;
+    height: 20px;
+    color: var(--foreground);
+    pointer-events: none;
+  }
+  .moon-choice-mark::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: 9999px;
+    box-shadow: inset 0 0 0 1px currentColor;
+    opacity: 0.32;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-choice-mark[data-shape="square"]::before {
+    border-radius: 5px;
+  }
+  @media (hover: hover) {
+    .moon-choice-card:not([data-disabled]):hover .moon-choice-mark::before {
+      opacity: 0.6;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-choice-card[data-checked] .moon-choice-mark::before {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-hover);
+  }
+
+  /* the pen check, on the checkbox's own curve: a short stroke at once and a long one that slows as the pen lifts, so it is the
+     last thing to finish. Unchosen, it fades over --moon-tempo-close, then the pen resets unseen. */
+  .moon-choice-pen {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      stroke-dashoffset 0s linear var(--moon-tempo-close);
+  }
+  .moon-choice-card[data-checked] .moon-choice-pen {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset var(--moon-tempo-mark) var(--moon-ease-pen),
+      opacity 80ms var(--moon-ease-quiet);
+  }
+  /* arrow keys move the choice: the check is there at once, no drawing on a repeated action */
+  [data-nav="keys"] .moon-choice-card[data-checked] .moon-choice-pen {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-choice-card,
+  .moon-choice-card:active:not([data-disabled]) {
+    scale: none;
+    transition: none;
+  }
+  .moon-choice-card[data-checked] .moon-choice-pen {
+    stroke-dashoffset: 0;
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+  .moon-choice-pen {
+    stroke-dashoffset: 0;
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+}

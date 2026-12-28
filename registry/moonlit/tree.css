@@ -1,0 +1,111 @@
+/* tree: an index ruled in hairlines. Rows are 30 px (44 px on touch); each level indents 16 px. */
+
+@layer components {
+  .moon-tree {
+    --tree-row: 30px;
+  }
+  @media (pointer: coarse) {
+    .moon-tree {
+      --tree-row: 44px;
+    }
+  }
+
+  .moon-tree-row {
+    height: var(--tree-row);
+    padding-left: calc(6px + (var(--level) - 1) * 16px);
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .moon-tree-row:hover {
+      background-color: rgb(from var(--foreground) r g b / 0.035);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-tree-item:focus-visible > .moon-tree-row {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-tree-label {
+    transition: color var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+
+  /* the chevron turns a quarter for an open folder */
+  .moon-tree-chevron svg {
+    fill: none;
+    stroke: var(--muted-foreground);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: rotate var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-tree-chevron[data-open] svg {
+    rotate: 90deg;
+  }
+
+  /*
+   * Branches. The rail hangs from the parent's chevron (x = 16 × (level − 1) − 2);
+   * the last child's rail stops at its own row, so the branch ends in an elbow.
+   */
+  .moon-tree-rail,
+  .moon-tree-tick {
+    position: absolute;
+    pointer-events: none;
+    background: var(--moon-border-strong);
+  }
+  .moon-tree-rail {
+    top: 0;
+    left: calc((var(--level) - 1) * 16px - 2px);
+    width: 1px;
+    height: 100%;
+    transform-origin: top;
+  }
+  .moon-tree-item[data-last] > .moon-tree-rail {
+    height: calc(var(--tree-row) / 2 + 1px);
+  }
+  .moon-tree-tick {
+    top: calc(var(--tree-row) / 2);
+    left: calc((var(--level) - 1) * 16px - 2px);
+    height: 1px;
+    width: 24px; /* an item's tick reaches to 6 px before its name */
+    transform-origin: left;
+  }
+  .moon-tree-item[data-folder] > .moon-tree-tick {
+    width: 9px; /* a folder's stops 5 px short of its chevron */
+  }
+
+  /* the selected item: a soft plate and an ink margin rule */
+  .moon-tree-plate {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgb(from var(--foreground) r g b / 0.06);
+    pointer-events: none;
+  }
+  .moon-tree-plate::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 2px;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 0 1px 1px 0;
+    background: var(--foreground);
+  }
+
+  .moon-tree-group {
+    position: relative;
+  }
+  .moon-tree-empty {
+    display: flex;
+    align-items: center;
+    height: var(--tree-row);
+    padding-left: calc(6px + (var(--level) - 1) * 16px + 22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-tree-chevron svg {
+    transition: none;
+  }
+}

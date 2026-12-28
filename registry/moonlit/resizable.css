@@ -1,0 +1,135 @@
+/* resizable: a ruled seam between panels */
+
+@layer components {
+  .moon-resizable-handle {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    outline: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-resizable-handle[data-direction="horizontal"] {
+    width: 1px;
+    align-self: stretch;
+    cursor: col-resize;
+  }
+  .moon-resizable-handle[data-direction="vertical"] {
+    height: 1px;
+    cursor: row-resize;
+  }
+
+  /* the grip: 13 px of invisible hit area around the rule, 23 px on touch */
+  .moon-resizable-handle::before {
+    content: "";
+    position: absolute;
+  }
+  .moon-resizable-handle[data-direction="horizontal"]::before {
+    inset-block: 0;
+    inset-inline: -6px;
+  }
+  .moon-resizable-handle[data-direction="vertical"]::before {
+    inset-inline: 0;
+    inset-block: -6px;
+  }
+  @media (pointer: coarse) {
+    .moon-resizable-handle[data-direction="horizontal"]::before {
+      inset-inline: -11px;
+    }
+    .moon-resizable-handle[data-direction="vertical"]::before {
+      inset-block: -11px;
+    }
+  }
+
+  /* the rule: a hairline that thickens a hair on hover or drag; nothing else moves */
+  .moon-resizable-rule {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: var(--moon-border-strong);
+    /* letting go is slower than taking hold */
+    transition:
+      scale var(--moon-tempo-leave) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .moon-resizable-handle:hover > .moon-resizable-rule {
+      transition-duration: var(--moon-tempo-hover);
+      background-color: rgb(from var(--foreground) r g b / 0.3);
+    }
+    .moon-resizable-handle[data-direction="horizontal"]:hover > .moon-resizable-rule {
+      scale: 2 1;
+    }
+    .moon-resizable-handle[data-direction="vertical"]:hover > .moon-resizable-rule {
+      scale: 1 2;
+    }
+  }
+  /* pressed: shown within a frame of pointerdown */
+  .moon-resizable-handle[data-dragging] > .moon-resizable-rule {
+    background-color: rgb(from var(--foreground) r g b / 0.5);
+    transition:
+      scale 100ms var(--moon-ease-out),
+      background-color 100ms var(--moon-ease-out);
+  }
+  .moon-resizable-handle[data-direction="horizontal"][data-dragging] > .moon-resizable-rule {
+    scale: 2 1;
+  }
+  .moon-resizable-handle[data-direction="vertical"][data-dragging] > .moon-resizable-rule {
+    scale: 1 2;
+  }
+
+  /* keyboard focus: the rule in full ink and a short grip at its middle */
+  .moon-resizable-handle:focus-visible {
+    outline: none;
+  }
+  .moon-resizable-handle:focus-visible > .moon-resizable-rule {
+    background-color: var(--ring);
+  }
+  .moon-resizable-handle[data-direction="horizontal"]:focus-visible > .moon-resizable-rule {
+    scale: 2 1;
+  }
+  .moon-resizable-handle[data-direction="vertical"]:focus-visible > .moon-resizable-rule {
+    scale: 1 2;
+  }
+  .moon-resizable-handle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 3px;
+    background-color: var(--ring);
+    translate: -50% -50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .moon-resizable-handle[data-direction="horizontal"]::after {
+    width: 6px;
+    height: 28px;
+  }
+  .moon-resizable-handle[data-direction="vertical"]::after {
+    width: 28px;
+    height: 6px;
+  }
+  .moon-resizable-handle:focus-visible::after {
+    opacity: 1;
+  }
+}
+
+/* while dragging, the whole page keeps the resize cursor and nothing gets selected */
+html[data-resizing="horizontal"],
+html[data-resizing="horizontal"] * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+html[data-resizing="vertical"],
+html[data-resizing="vertical"] * {
+  cursor: row-resize !important;
+  user-select: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-resizable-rule,
+  .moon-resizable-handle[data-dragging] > .moon-resizable-rule {
+    transition: background-color 100ms var(--moon-ease-out);
+  }
+}

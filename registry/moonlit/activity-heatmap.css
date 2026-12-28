@@ -1,0 +1,349 @@
+/* heatmap: days in one ink, value printed as halftone density */
+
+/* the halftone's growth, so the dots can settle to size when the grid comes into view */
+@property --heatmap-grow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer components {
+  .moon-heatmap {
+    --heatmap-ink: var(--foreground);
+    --heatmap-paper: rgb(from var(--foreground) r g b / 0.055);
+    /* the sticky table header sits on this; set it when the heatmap is not on a card */
+    --heatmap-surface: var(--card);
+    position: relative;
+    display: grid;
+    min-width: 0;
+    gap: 12px;
+    color: var(--foreground);
+  }
+  .dark .moon-heatmap,
+  .moon-heatmap.dark {
+    --heatmap-paper: rgb(from var(--foreground) r g b / 0.065);
+  }
+
+  .moon-heatmap-views {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* ---- calendar ---- */
+  .moon-heatmap-calendar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-width: 0;
+    gap: 8px;
+  }
+  .moon-heatmap-weekdays {
+    display: grid;
+    flex: none;
+    grid-template-rows: repeat(7, var(--cell));
+    row-gap: var(--gap);
+    /* the month row and its gap */
+    padding-top: calc(16px + 8px + 3px);
+    color: var(--muted-foreground);
+    font-size: 11px;
+  }
+  .moon-heatmap-weekdays > span {
+    display: flex;
+    height: var(--cell);
+    align-items: center;
+    line-height: 1;
+  }
+  /*
+   * Narrow screens scroll sideways and open at the newest weeks without script:
+   * the scroller runs right to left, and the canvas's auto margin keeps it at
+   * the left whenever it fits.
+   */
+  .moon-heatmap-scroller {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    direction: rtl;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 3px;
+    margin: -3px;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--moon-border-strong) transparent;
+  }
+  .moon-heatmap-canvas {
+    direction: ltr;
+    display: grid;
+    flex: none;
+    width: max-content;
+    margin-right: auto;
+    row-gap: 8px;
+  }
+  .moon-heatmap-months {
+    position: relative;
+    height: 16px;
+    color: var(--muted-foreground);
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .moon-heatmap-months > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: nowrap;
+    transform: translateX(calc(var(--c) * (var(--cell) + var(--gap))));
+  }
+  .moon-heatmap-months > [data-cut] {
+    visibility: hidden;
+  }
+  .moon-heatmap-grid {
+    display: grid;
+    row-gap: var(--gap);
+    outline: none;
+  }
+  .moon-heatmap-row {
+    display: flex;
+    gap: var(--gap);
+  }
+
+  /*
+   * A day: a square of paper. Busy days carry a halftone screen at 45°, the
+   * way a printer lays a tint: dots on a 4 px lattice with a second lattice
+   * offset half a step, so the cell is a crop of one continuous screen. The
+   * dot radius sets the tint, about 10, 25, 45 and 75 % ink.
+   */
+  .moon-heatmap-cell {
+    --dot: 0px;
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: 2px;
+    background-color: var(--heatmap-paper);
+    outline: 1px solid transparent;
+    outline-offset: 1px;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-heatmap-cell::after {
+    --r: calc(var(--dot) * var(--heatmap-grow));
+    --screen: radial-gradient(circle at center, var(--heatmap-ink) calc(var(--r) - 0.35px), transparent calc(var(--r) + 0.35px));
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: var(--screen), var(--screen);
+    background-position:
+      center,
+      calc(50% + 2px) calc(50% + 2px);
+    background-size: 4px 4px;
+  }
+  .moon-heatmap-cell[data-level="0"]::after,
+  .moon-heatmap-cell[data-out]::after {
+    content: none;
+  }
+  .moon-heatmap-cell[data-level="1"] {
+    --dot: 0.55px;
+  }
+  .moon-heatmap-cell[data-level="2"] {
+    --dot: 0.82px;
+  }
+  .moon-heatmap-cell[data-level="3"] {
+    --dot: 1.08px;
+  }
+  .moon-heatmap-cell[data-level="4"] {
+    --dot: 1.4px;
+  }
+  /* At 1x a 4 px halftone falls apart into a checkerboard, so low-density
+     screens print flat tints of the same ink instead. */
+  @media (max-resolution: 1.5dppx) {
+    .moon-heatmap-cell::after {
+      background-image: none;
+      background-color: var(--heatmap-ink);
+      opacity: calc(var(--tint, 0) * var(--heatmap-grow));
+    }
+    .moon-heatmap-cell[data-level="1"] { --tint: 0.16; }
+    .moon-heatmap-cell[data-level="2"] { --tint: 0.34; }
+    .moon-heatmap-cell[data-level="3"] { --tint: 0.58; }
+    .moon-heatmap-cell[data-level="4"] { --tint: 0.9; }
+  }
+  .moon-heatmap-cell[data-out] {
+    background: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .moon-heatmap-cell[data-index]:hover {
+      outline-color: rgb(from var(--foreground) r g b / 0.55);
+    }
+  }
+  .moon-heatmap-cell[data-index]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  /*
+   * ---- entrance: the values are always printed; the dots only settle ----
+   * Off screen the dots wait at 80 % of their size. In view they grow to full
+   * size in 440 ms, the visible weeks 9 ms apart from the first one in view,
+   * no later than 240 ms, so the whole settle ends by 680 ms.
+   */
+  .moon-heatmap-grid[data-ink="armed"] {
+    --heatmap-grow: 0.8;
+  }
+  .moon-heatmap-grid[data-ink="in"] .moon-heatmap-cell::after {
+    animation: moon-heatmap-settle 440ms var(--moon-ease-quiet) both;
+    animation-delay: clamp(0ms, (var(--c) - var(--c0, 0)) * 9ms, 240ms);
+  }
+
+  /* narrow screens: the months in view and the way to the rest */
+  .moon-heatmap-interval {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- legend and toggle ---- */
+  .moon-heatmap-foot {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .moon-heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .moon-heatmap-swatches {
+    display: flex;
+    gap: 3px;
+  }
+  .moon-heatmap-swatches > .moon-heatmap-cell {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* ---- the slip: one for the grid, moves at once between days ---- */
+  .moon-heatmap-tip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    display: grid;
+    padding: 5px 8px 6px;
+    border-radius: 8px;
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow:
+      0 0 0 0.5px rgb(from var(--foreground) r g b / 0.6),
+      0 6px 16px -6px rgb(0 0 0 / 0.28);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.97;
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      scale var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-heatmap-tip[data-open] {
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-heatmap-tip-value {
+    font-size: 12.5px;
+    line-height: 17px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-heatmap-tip-date {
+    font-size: 11.5px;
+    line-height: 15px;
+    color: rgb(from var(--background) r g b / 0.68);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- table view ---- */
+  .moon-heatmap-table-scroll {
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--moon-border-strong) transparent;
+  }
+  .moon-heatmap-table-scroll:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-heatmap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-heatmap-table th,
+  .moon-heatmap-table td {
+    padding: 5px 8px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .moon-heatmap-table th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+  .moon-heatmap-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--heatmap-surface);
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 400;
+    box-shadow: inset 0 -1px 0 var(--moon-border-strong);
+  }
+  .moon-heatmap-table tbody th {
+    color: var(--muted-foreground);
+    font-weight: 400;
+  }
+  .moon-heatmap-table tbody tr + tr > * {
+    box-shadow: inset 0 1px 0 var(--border);
+  }
+  .moon-heatmap-table td[data-zero] {
+    color: var(--moon-subtle-foreground);
+  }
+  .moon-heatmap-table td[data-total] {
+    font-weight: 500;
+  }
+}
+
+/* the printed dots settle to their full size */
+@keyframes moon-heatmap-settle {
+  from {
+    --heatmap-grow: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-heatmap-grid[data-ink] {
+    --heatmap-grow: 1;
+  }
+  .moon-heatmap-grid[data-ink] .moon-heatmap-cell::after {
+    animation: none;
+  }
+  .moon-heatmap-tip,
+  .moon-heatmap-tip[data-open] {
+    scale: none;
+    transition: opacity 100ms var(--moon-ease-out);
+  }
+}

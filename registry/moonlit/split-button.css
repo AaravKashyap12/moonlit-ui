@@ -1,0 +1,66 @@
+/* split-button: one pill, two presses */
+
+/* The pill presses like our Button: while either half is held, the face sets 1 px deeper in
+   70 ms on pointerdown and comes back up over --moon-tempo-release. No scale: Button dropped
+   its .98 scale because it read as the face shrinking, and the two sit side by side. */
+.moon-split-face {
+  transition: translate var(--moon-tempo-release) var(--moon-ease-quiet);
+}
+.moon-split-face:has(> .moon-split-half:active) {
+  translate: 0 1px;
+  transition-duration: 70ms;
+}
+/* The plate drifts into register and goes down with the face, so it never peeks out above it.
+   Its register slide is the last thing to settle; the depth rides on transform at the face's timing. */
+[data-slot="moon-split-button-plate"] {
+  transition:
+    translate var(--moon-tempo-drift) var(--moon-ease-quiet),
+    transform var(--moon-tempo-release) var(--moon-ease-quiet);
+}
+/* in register while held (also on touch, where there is no hover): the same variables hover sets.
+   Not `translate` here: the CSS pipeline drops a translate that shares a rule with transform. */
+[data-slot="moon-split-button"]:has(.moon-split-half:active) {
+  --reg-x: 0px;
+  --reg-y: 0px;
+}
+[data-slot="moon-split-button"]:has(.moon-split-half:active) > [data-slot="moon-split-button-plate"] {
+  transform: translateY(1px);
+  transition-duration: var(--moon-tempo-drift), 70ms;
+}
+
+/* Each half takes its own tint: it arrives with the pointer, darkens at once under a press, and lets go slowly. */
+.moon-split-half {
+  transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-split-half:hover,
+.moon-split-half[data-popup-open] {
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-split-half:active {
+  transition-duration: 60ms;
+}
+
+/* The chevron turns over with its menu and comes to rest just after it. */
+.moon-split-chevron {
+  transition: rotate var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+[data-popup-open] > .moon-split-chevron {
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-split-face,
+  .moon-split-face:has(> .moon-split-half:active) {
+    translate: none;
+    transition: none;
+  }
+  /* the plate keeps its register offset; only the depth and the slide go */
+  [data-slot="moon-split-button-plate"],
+  [data-slot="moon-split-button"]:has(.moon-split-half:active) > [data-slot="moon-split-button-plate"] {
+    transform: none;
+    transition: none;
+  }
+  .moon-split-chevron {
+    transition: opacity 100ms linear;
+  }
+}

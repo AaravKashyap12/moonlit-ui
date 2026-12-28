@@ -1,0 +1,91 @@
+import type { PartMeta } from "./types";
+import { part as p_prints } from "./prints";
+import { part as p_witness } from "./witness";
+import { part as p_measure } from "./measure";
+import { part as p_hours } from "./hours";
+import { part as p_folio } from "./folio";
+import { part as p_folder } from "./folder";
+import { part as p_peel } from "./peel";
+import { part as p_score } from "./score";
+import { part as p_button } from "./button";
+import { part as p_split_button } from "./split-button";
+import { part as p_copy } from "./copy";
+import { part as p_bin } from "./bin";
+import { part as p_stamp } from "./stamp";
+import { part as p_confirm } from "./confirm";
+import { part as p_theme_toggle } from "./theme-toggle";
+import { part as p_toast } from "./toast";
+import { part as p_alert } from "./alert";
+import { part as p_progress } from "./progress";
+import { part as p_meter } from "./meter";
+import { part as p_skeleton } from "./skeleton";
+import { part as p_empty } from "./empty";
+import { part as p_field } from "./field";
+import { part as p_combobox } from "./combobox";
+import { part as p_select } from "./select";
+import { part as p_choice } from "./choice";
+import { part as p_checkbox } from "./checkbox";
+import { part as p_radio } from "./radio";
+import { part as p_switch } from "./switch";
+import { part as p_stepper } from "./stepper";
+import { part as p_slider } from "./slider";
+import { part as p_date } from "./date";
+import { part as p_otp } from "./otp";
+import { part as p_rating } from "./rating";
+import { part as p_tags } from "./tags";
+import { part as p_inline_edit } from "./inline-edit";
+import { part as p_composer } from "./composer";
+import { part as p_signature } from "./signature";
+import { part as p_file } from "./file";
+import { part as p_upload } from "./upload";
+import { part as p_tabs } from "./tabs";
+import { part as p_breadcrumb } from "./breadcrumb";
+import { part as p_pagination } from "./pagination";
+import { part as p_steps } from "./steps";
+import { part as p_tree } from "./tree";
+import { part as p_command } from "./command";
+import { part as p_dropdown } from "./dropdown";
+import { part as p_context_menu } from "./context-menu";
+import { part as p_popover } from "./popover";
+import { part as p_hovercard } from "./hovercard";
+import { part as p_tooltip } from "./tooltip";
+import { part as p_drawer } from "./drawer";
+import { part as p_lightbox } from "./lightbox";
+import { part as p_card } from "./card";
+import { part as p_accordion } from "./accordion";
+import { part as p_resizable } from "./resizable";
+import { part as p_carousel } from "./carousel";
+import { part as p_sortable } from "./sortable";
+import { part as p_table } from "./table";
+import { part as p_filters } from "./filters";
+import { part as p_chart } from "./chart";
+import { part as p_stat } from "./stat";
+import { part as p_heatmap } from "./heatmap";
+import { part as p_timeline } from "./timeline";
+import { part as p_compare } from "./compare";
+import { part as p_avatar } from "./avatar";
+import { part as p_kbd } from "./kbd";
+
+/**
+ * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
+ * so pages, metadata and agents.md read from here. Generated from one spec; keep the order.
+ */
+export const partGroups = [
+  { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints] },
+  { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle] },
+  { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty] },
+  { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload] },
+  { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command] },
+  { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_drawer, p_lightbox] },
+  { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable] },
+  { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_kbd] },
+] satisfies { id: string; title: string; parts: PartMeta[] }[];
+
+export const partList: PartMeta[] = partGroups.flatMap((g) => g.parts);
+
+export const groupOf: Record<string, string> = Object.fromEntries(
+  partGroups.flatMap((g) => g.parts.map((p) => [p.id, g.title])),
+);
+
+/** Recently added parts, tagged "New" in the catalogue. */
+export const newParts = new Set<string>([p_folio.id, p_score.id, p_peel.id, p_folder.id, p_witness.id, p_hours.id, p_measure.id, p_prints.id]);

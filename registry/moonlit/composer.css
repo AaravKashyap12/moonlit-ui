@@ -1,0 +1,264 @@
+/* composer: a ruled sheet to write on, with a fixed row of actions under it */
+
+@layer components {
+  .moon-composer-sheet {
+    --composer-line: 24px;
+    --composer-pad-y: 10px;
+    --composer-pad-x: 14px;
+    --composer-rule: rgb(from var(--foreground) r g b / 0.075);
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow:
+      inset 0 0 0 1px var(--moon-border-strong),
+      var(--moon-elevation-control);
+    cursor: text;
+  }
+  .dark .moon-composer-sheet,
+  .moon-composer-sheet:where(.dark *) {
+    --composer-rule: rgb(from var(--foreground) r g b / 0.07);
+  }
+  [data-slot="moon-composer"][data-disabled] .moon-composer-sheet {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  /* focus inks the sheet's edge: a crossfaded overlay, never an animated box-shadow */
+  [data-slot="moon-composer-edge"] {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgb(from var(--foreground) r g b / 0.55);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-composer-sheet:has(.moon-composer-input:focus) > [data-slot="moon-composer-edge"] {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-composer-sheet:has(.moon-composer-input[aria-invalid="true"]) > [data-slot="moon-composer-edge"] {
+    box-shadow: inset 0 0 0 1px rgb(from var(--destructive) r g b / 0.7);
+    opacity: 1;
+  }
+
+  /* the ruled surface: one hairline per line, inside the margins, scrolling with the words */
+  .moon-composer-surface {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px 14px 0 0;
+  }
+  .moon-composer-chips:not(:empty) + .moon-composer-surface {
+    border-radius: 0;
+  }
+  .moon-composer-input,
+  .moon-composer-ghost {
+    padding: var(--composer-pad-y) var(--composer-pad-x);
+    font-family: var(--moon-font-sans);
+    font-size: 14px;
+    line-height: var(--composer-line);
+    letter-spacing: -0.003em;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    color: var(--foreground);
+  }
+  @media (pointer: coarse) {
+    /* 16 px, so iOS doesn't zoom the page when the field is tapped */
+    .moon-composer-input,
+    .moon-composer-ghost {
+      font-size: 16px;
+    }
+  }
+  .moon-composer-input {
+    --placeholder: color-mix(in srgb, var(--muted-foreground) 85%, var(--moon-subtle-foreground));
+    display: block;
+    width: 100%;
+    resize: none;
+    border: 0;
+    outline: none;
+    background-color: transparent;
+    background-image: linear-gradient(to bottom, transparent calc(var(--composer-line) - 1px), var(--composer-rule) calc(var(--composer-line) - 1px));
+    background-size: 100% var(--composer-line);
+    background-origin: content-box;
+    background-clip: content-box;
+    background-attachment: local;
+    caret-color: var(--foreground);
+    scrollbar-width: thin;
+    scrollbar-color: var(--moon-border-strong) transparent;
+    /* the draft dims while it is on its way, and comes back up if it is returned */
+    transition: color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-composer-input::placeholder {
+    color: var(--placeholder);
+    opacity: 1;
+  }
+  .moon-composer-input[readonly] {
+    color: var(--muted-foreground);
+  }
+  .moon-composer-input:disabled {
+    cursor: default;
+  }
+
+  /* the placeholder comes up as the sent words go, so the two are never read at once */
+  .moon-composer-surface[data-lifting] .moon-composer-input::placeholder {
+    animation: moon-composer-set var(--moon-tempo-sheet) var(--moon-ease-turn) backwards;
+  }
+
+  /* a sent draft, lifting off the sheet as it is cleared underneath */
+  .moon-composer-ghost {
+    position: absolute;
+    inset: 0 0 auto 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* attachments: small chips above the draft */
+  .moon-composer-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 10px 2px;
+    cursor: default;
+  }
+  .moon-composer-chip {
+    display: inline-flex;
+    height: 28px;
+    max-width: min(260px, 100%);
+    align-items: center;
+    gap: 6px;
+    padding-inline: 8px 3px;
+    border-radius: 8px;
+    background: rgb(from var(--foreground) r g b / 0.035);
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .moon-composer-chip-remove {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: default;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-composer-chip-remove:hover {
+      background-color: rgb(from var(--foreground) r g b / 0.07);
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+  }
+  .moon-composer-chip-remove:active {
+    scale: 0.97;
+    transition-duration: var(--moon-tempo-hover), var(--moon-tempo-hover), 160ms;
+  }
+  .moon-composer-chip-remove:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-composer-chip-remove:disabled {
+    opacity: 0.45;
+  }
+
+  /* the fixed row */
+  .moon-composer-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px 8px 6px;
+    cursor: default;
+  }
+  .moon-composer-hint {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    padding-inline: 4px;
+  }
+  .moon-composer-hint-keys {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 14px;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  .moon-composer-hint-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  @container (max-width: 400px) {
+    .moon-composer-hint-group[data-secondary] {
+      display: none;
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-composer-hint-keys {
+      display: none;
+    }
+  }
+  .moon-composer-count {
+    padding-inline: 6px 8px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+  .moon-composer-count[data-near] {
+    color: var(--moon-warning);
+  }
+  .moon-composer-count[data-over] {
+    color: var(--destructive);
+    font-weight: 500;
+  }
+
+  /* inline outcome under the sheet: a failed send (with Retry) or a refused file */
+  .moon-composer-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 2px 2px 4px;
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  [data-slot="moon-composer-notice"][data-kind="failed"] [data-slot="moon-composer-notice-icon"] {
+    color: var(--destructive);
+  }
+  [data-slot="moon-composer-notice"][data-kind="refused"] [data-slot="moon-composer-notice-icon"] {
+    color: var(--moon-warning);
+  }
+}
+
+/* Send is a Button and presses like every Button: the face sets 1 px deeper (Button's own depth).
+   No extra scale: a second cue read as the face shrinking, and Button does not transition scale. */
+@media (prefers-reduced-motion: reduce) {
+  .moon-composer-chip-remove:active {
+    scale: 1;
+  }
+}
+
+@keyframes moon-composer-set {
+  from {
+    opacity: 0;
+  }
+}
+
+/* catalogue tile only: the draft lifts off, then a new one is set down */

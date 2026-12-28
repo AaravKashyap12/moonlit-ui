@@ -1,0 +1,40 @@
+# Contributing
+
+Thank you for looking. Bug reports, fixes and small improvements are welcome. For a new part, or a change to how one looks or moves, please open an issue first so nobody builds something that won't fit.
+
+## Report a bug
+
+Open an [issue](https://github.com/AaravKashyap12/moonlit-ui/issues) with the part's name, your browser, what you did and what happened. A short recording helps for anything that moves.
+
+## Make a change
+
+```sh
+npm install
+npm run dev        # the site, on localhost:4340
+npm run check      # types, and that every part stands on its own
+npm run build
+npx playwright install   # once
+npm test           # every part in Chromium, Firefox and WebKit
+```
+
+Before you open a pull request, run the last four and try the part with a keyboard, on a phone-sized window, in dark and with reduced motion on.
+
+## Where things are
+
+| Folder | What it holds |
+|---|---|
+| `registry/moonlit` | The parts themselves: one `.tsx` and one `.css` each. This is what people install. |
+| `site/parts` | What each part's page says: its props, keys, rules and example. |
+| `site/demos` | The working examples. |
+| `site`, `app` | The rest of the website. |
+| `tools` | Checks, and the code that draws the pictures. |
+
+## Rules for a part
+
+- Nothing in `registry/moonlit` may import from the site. `npm run check` tests this.
+- Class names, slots, keyframes and variables start with `moon-`, so they can't collide with someone's project.
+- Use the theme's own colours (`bg-card`, `text-muted-foreground`, `border`). Never write one in.
+- It has to work with a keyboard, a screen reader, touch and reduced motion.
+- Motion answers at once and settles slowly. Please don't make it snappier.
+- If a part's packages change, run `node tools/fix-deps.mjs`.
+- If you adapt someone else's work, its licence must allow that, and its text goes in the file.

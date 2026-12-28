@@ -1,0 +1,48 @@
+// Checks that the parts stand on their own: node tools/check-parts.mjs
+// Every class, slot, keyframe and token a part uses must be defined in its own folder, and nothing in that
+// folder may carry a name that could belong to someone else's project.
+import fs from "node:fs";
+
+const DIR = "registry/moonlit/";
+const bare = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/g, "url()");
+const files = Object.fromEntries(fs.readdirSync(DIR).map((f) => [f, fs.readFileSync(DIR + f, "utf8")]));
+const css = Object.entries(files).filter(([f]) => f.endsWith(".css")).map(([f, t]) => [f, bare(t)]);
+const code = Object.entries(files).filter(([f]) => !f.endsWith(".css")).map(([f, t]) => [f, t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")]);
+const problems = [];
+for (const [f, t] of Object.entries(files)) if (/Adapted from/.test(t) && !/Permission is hereby granted/.test(t)) problems.push(`${f}: adapted from someone else's work, but their licence is not in it`);
+const all = (list, re) => new Map(list.flatMap(([f, t]) => [...t.matchAll(re)].map((m) => [m[1], f])));
+
+const classes = all(css, /\.([a-zA-Z][\w-]*)/g);
+const frames = all(css, /@keyframes\s+([\w-]+)/g);
+const used = all(Object.entries(files).filter(([f]) => !f.endsWith(".css")), /(moon-[a-z0-9-]+)/g);
+const usedInCss = new Set(css.flatMap(([, t]) => [...t.matchAll(/animation(?:-name)?:([^;}]*)/g)].flatMap((m) => m[1].match(/moon-[\w-]+/g) ?? [])));
+
+for (const [name, f] of [...classes, ...frames]) {
+  if (["dark", "light", "block"].includes(name)) continue;
+  if (!name.startsWith("moon-")) problems.push(`${f}: "${name}" has no moon- prefix`);
+  else if (!used.has(name) && ![...used.keys()].some((u) => u.endsWith("-") && name.startsWith(u)) && !usedInCss.has(name)) problems.push(`${f}: nothing uses "${name}"`);
+}
+for (const [f, t] of css) for (const m of t.matchAll(/\[data-slot[~|^$*]?="?(?!moon-)([\w-]+)/g)) problems.push(`${f}: slot "${m[1]}" has no moon- prefix`);
+for (const [f, t] of code) {
+  for (const m of t.matchAll(/data-slot["'\]]*\s*[=:]\s*["'`]?(?!moon-)(?!["'`])([a-z][\w-]*)/g)) problems.push(`${f}: slot "${m[1]}" has no moon- prefix`);
+  for (const m of t.matchAll(/(?:querySelector(?:All)?|closest|matches)(?:<[^>]*>)?\(\s*["'`]([^"'`]*)/g))
+    for (const c of m[1].matchAll(/\.([a-z][\w-]*)/g)) if (!classes.has(c[1])) problems.push(`${f}: looks for ".${c[1]}", which no stylesheet has`);
+  for (const m of t.matchAll(/["'`\s]((?:moon-)[\w-]+)(?=["'`\s])/g))
+    if (!classes.has(m[1]) && !new RegExp(`data-slot[^\\n]*${m[1]}\\b|slot = "${m[1]}|group/${m[1]}`).test(t) && !/^moon-reink|^moon-theme/.test(m[1])) problems.push(`${f}: class "${m[1]}" is not in any stylesheet`);
+}
+const loaded = fs.readFileSync("site/parts.css", "utf8");
+for (const [f] of css) if (!loaded.includes(`/${f}"`)) problems.push(`${f}: not loaded in site/parts.css, so the site would show it bare for a moment`);
+// tokens: defined here, given by every shadcn theme, or set by the part itself or by Base UI
+const THEME = new Set("background foreground card card-foreground popover popover-foreground primary primary-foreground secondary secondary-foreground muted muted-foreground accent accent-foreground destructive border input ring".split(" ").map((n) => `--${n}`));
+const BASE = /^--(accordion-panel-height|active-tab-\w+|anchor-(width|height)|available-(width|height)|positioner-\w+|popup-\w+|transform-origin|toast-[\w-]+|drawer-[\w-]+|tw-[\w-]+)$/;
+const text = [...css, ...code].map(([, t]) => t).join("\n");
+const defined = new Set([...text.matchAll(/(--[\w-]+)["']?(?: as \w+)?\]?\s*:/g), ...text.matchAll(/setProperty\(\s*["'`](--[\w-]+)/g), ...text.matchAll(/@property\s+(--[\w-]+)/g)].map((m) => m[1]));
+for (const [f, t] of [...css, ...code])
+  for (const m of t.matchAll(/(?:var\(|\()(--[a-z][\w-]*)(\s*,)?/g)) {
+    const n = m[1];
+    if (THEME.has(n) || BASE.test(n) || defined.has(n) || m[2]) continue;
+    problems.push(`${f}: ${n} is not defined`);
+  }
+const list = [...new Set(problems)].sort();
+console.log(list.length ? list.join("\n") : `${Object.keys(files).length} files stand on their own`);
+process.exitCode = list.length ? 1 : 0;

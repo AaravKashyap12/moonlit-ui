@@ -1,0 +1,313 @@
+/* score: a recording written on one line. The line itself is drawn by the component on a canvas;
+   here are its inks, the names under the braces, and the controls. */
+
+.moon-score {
+  --score-ink: color-mix(in oklab, var(--foreground) 88%, var(--card));
+  --score-wet: var(--foreground);
+  --score-pencil: color-mix(in oklab, var(--foreground) 78%, var(--card));
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+[data-slot="moon-score-line"] {
+  --score-ink: color-mix(in oklab, var(--foreground) 88%, var(--card));
+  --score-wet: var(--foreground);
+  --score-pencil: color-mix(in oklab, var(--foreground) 78%, var(--card));
+}
+
+.moon-score-stage {
+  position: relative;
+  display: block;
+  height: 192px;
+}
+:is(.moon-score[data-size="sm"], [data-slot="moon-score-line"][data-size="sm"]) .moon-score-stage,
+[data-slot="moon-score-line"][data-size="sm"] {
+  height: 56px;
+}
+
+/* the drawing is up to 28 px wider than its line on each side and 8 px taller, for strokes that lean out of
+   it; the component sets the width, so it never widens the page.
+   Its borders have no width: they only carry the wet ink and the pencil to the pen. */
+.moon-score-line {
+  position: absolute;
+  top: -8px;
+  left: -28px;
+  width: 100%;
+  height: calc(100% + 16px);
+  color: var(--score-ink);
+  border: 0 solid;
+  border-top-color: var(--score-wet);
+  border-left-color: var(--score-pencil);
+  pointer-events: none;
+}
+
+/* sideways is scrubbing, up and down is still the page's */
+.moon-score-slider {
+  position: absolute;
+  inset: 0 -8px;
+  border-radius: 8px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-score[data-size="md"] .moon-score-slider {
+  bottom: 20px;
+}
+.moon-score-slider[aria-disabled] {
+  cursor: default;
+}
+
+/* focus is drawn round the playhead, on the canvas; before there is one, round the line */
+.moon-score-slider:focus-visible:not([aria-disabled]) {
+  outline: none;
+}
+
+/* the time under the hand */
+.moon-score-flag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+    color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-score-flag[data-on] {
+  opacity: 1;
+}
+.moon-score-flag[data-held] {
+  color: var(--foreground);
+}
+.moon-score[data-size="sm"] .moon-score-flag {
+  top: -14px;
+}
+
+/* names, under the points of their braces */
+.moon-score-passages {
+  position: relative;
+  height: 66px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.moon-score-passages > li {
+  position: absolute;
+  top: -20px;
+  height: 86px;
+}
+.moon-score-passage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 22px;
+  /* the brace leans with the writing, so its point sits a little left of the middle */
+  padding-right: 12px;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-score-name {
+  font-family: var(--moon-font-editorial);
+  font-style: italic;
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  transform: translateX(var(--score-shift, 0px)) scale(0.56);
+  transform-origin: 50% 12%;
+  transition:
+    transform var(--moon-tempo-sheet) var(--moon-ease-quiet),
+    color var(--moon-tempo-swap) var(--moon-ease-quiet),
+    opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+}
+.moon-score-range {
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  translate: var(--score-shift, 0px) 0;
+  transition:
+    opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+    translate var(--moon-tempo-sheet) var(--moon-ease-quiet);
+}
+.moon-score-passage[aria-current] .moon-score-name {
+  color: var(--foreground);
+  transform: translateX(var(--score-shift, 0px)) scale(var(--score-fit, 1));
+}
+.moon-score-passage[aria-current] .moon-score-range {
+  opacity: 1;
+  transition:
+    opacity var(--moon-tempo-swap) var(--moon-ease-quiet) 80ms,
+    translate var(--moon-tempo-sheet) var(--moon-ease-quiet);
+}
+.moon-score-passage[data-crowded] .moon-score-name {
+  opacity: 0;
+}
+@container (width < 420px) {
+  .moon-score-name {
+    font-size: 25px;
+  }
+}
+@media (hover: hover) {
+  .moon-score-passage:hover .moon-score-name {
+    color: var(--foreground);
+  }
+}
+/* the ring goes round the name, wherever it has stepped to; round the brace when there's no room for one */
+.moon-score-passage:focus-visible {
+  outline: none;
+}
+.moon-score-passage:focus-visible::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: calc(50% - 6px + var(--score-shift, 0px));
+  width: calc(var(--score-wide, 60px) + 16px);
+  height: 27px;
+  translate: -50% 0;
+  border-radius: 8px;
+  outline: 2px solid var(--ring);
+}
+.moon-score-passage[aria-current]:focus-visible::after {
+  height: 60px;
+}
+.moon-score-passage[data-crowded]:focus-visible::after {
+  top: -4px;
+  left: calc(50% - 6px);
+  width: calc(100% - 6px);
+  height: 24px;
+}
+
+/* controls */
+.moon-score-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+.moon-score-time {
+  font-size: 14px;
+  line-height: 20px;
+}
+.moon-score-now {
+  color: var(--foreground);
+}
+.moon-score-of {
+  color: var(--muted-foreground);
+}
+.moon-score-speed {
+  margin-left: auto;
+  margin-right: -8px;
+  min-width: 44px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: right;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-score-speed:hover {
+  color: var(--foreground);
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-score-note {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted-foreground);
+}
+.moon-score-retry {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(from currentColor r g b / 0.45);
+  cursor: pointer;
+}
+.moon-score-retry:focus-visible,
+.moon-score-speed:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-score-retry:hover {
+  text-decoration-color: currentColor;
+}
+
+/* a message or a list row: play beside the line, the time under it */
+.moon-score[data-size="sm"] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 14px;
+}
+.moon-score[data-size="sm"] .moon-score-controls {
+  display: contents;
+}
+.moon-score[data-size="sm"] .moon-score-play {
+  grid-area: 1 / 1;
+}
+.moon-score[data-size="sm"] .moon-score-sheet {
+  grid-area: 1 / 2 / 2 / 4;
+}
+.moon-score[data-size="sm"] :is(.moon-score-time, .moon-score-note) {
+  grid-area: 2 / 2;
+  font-size: 13px;
+  line-height: 18px;
+}
+.moon-score[data-size="sm"] .moon-score-note {
+  grid-column-end: 4;
+}
+.moon-score[data-size="sm"] .moon-score-speed {
+  grid-area: 2 / 3;
+  height: 24px;
+  font-size: 13px;
+}
+
+/* play and pause cross over in place */
+.moon-score-play .moon-score-mark {
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+}
+.moon-score[data-size="sm"] .moon-score-play .moon-score-mark {
+  width: 18px;
+  height: 18px;
+}
+.moon-score-mark path {
+  fill: currentColor;
+  transform-origin: 50% 50%;
+  transition:
+    opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+    transform var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+.moon-score-mark-pause,
+.moon-score-mark[data-playing] .moon-score-mark-play {
+  opacity: 0;
+  transform: scale(0.72);
+}
+.moon-score-mark[data-playing] .moon-score-mark-pause {
+  opacity: 1;
+  transform: none;
+}
+
+@media (forced-colors: active) {
+  .moon-score-slider:focus-visible:not([aria-disabled]) {
+    outline: 2px solid Highlight;
+  }
+  .moon-score-line {
+    --score-ink: CanvasText;
+    --score-wet: CanvasText;
+    --score-pencil: GrayText;
+  }
+}

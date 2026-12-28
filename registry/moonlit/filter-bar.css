@@ -1,0 +1,167 @@
+/* filters: one line of search, chips, count and Clear; active filters as removable tokens */
+
+@layer components {
+  /* the native search clear is replaced by Escape and the bar's Clear */
+  .moon-filter-search::-webkit-search-cancel-button,
+  .moon-filter-search::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  /* a chip: a small slip with a hairline edge. Active, the edge takes full ink. */
+  .moon-filter-chip {
+    position: relative;
+    display: inline-flex;
+    height: 32px;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 11px 8px;
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+    outline: none;
+    user-select: none;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-filter-chip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--foreground);
+    opacity: 0.16;
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-filter-chip:hover {
+      background: var(--accent);
+      transition-duration: var(--moon-tempo-hover), var(--moon-tempo-release);
+    }
+    .moon-filter-chip:hover::before {
+      opacity: 0.3;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-filter-chip[data-popup-open] {
+    background: var(--accent);
+  }
+  .moon-filter-chip[data-active]::before {
+    opacity: 0.85;
+  }
+  .moon-filter-chip:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* press on pointerdown: 160 ms in, an unhurried release */
+  .moon-filter-chip:active {
+    scale: 0.97;
+    transition:
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+      scale 160ms var(--moon-ease-out);
+  }
+  .moon-filter-chip-count {
+    display: inline-grid;
+    min-width: 16px;
+    height: 16px;
+    place-items: center;
+    padding-inline: 4px;
+    border-radius: 4px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-filter-chip-count:empty {
+    display: none;
+  }
+  .moon-filter-chip-caret {
+    width: 14px;
+    height: 14px;
+    color: var(--muted-foreground);
+    transition: rotate var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-filter-chip[data-popup-open] .moon-filter-chip-caret {
+    rotate: 180deg;
+  }
+
+  /* a token: the filter as a slip you can lift off */
+  .moon-filter-token {
+    position: relative;
+    display: inline-flex;
+    height: 28px;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 9px 6px;
+    border-radius: 6px;
+    background: var(--card);
+    box-shadow:
+      inset 0 0 0 1px var(--moon-border-strong),
+      var(--moon-elevation-control);
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+    outline: none;
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-filter-token:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-filter-token:active {
+    scale: 0.97;
+    transition: scale 160ms var(--moon-ease-out);
+  }
+  .moon-filter-token-x {
+    width: 14px;
+    height: 14px;
+    margin-left: 1px;
+    color: var(--muted-foreground);
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-filter-token:hover .moon-filter-token-x {
+      color: var(--foreground);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-filter-token:focus-visible .moon-filter-token-x {
+    color: var(--foreground);
+  }
+  @media (pointer: coarse) {
+    .moon-filter-token::after,
+    .moon-filter-chip::after {
+      content: "";
+      position: absolute;
+      inset: -8px -2px;
+    }
+  }
+
+  /* comes back once the last token has gone, and makes way at once for the first */
+  .moon-filter-tokens-empty {
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet) 100ms;
+  }
+  .moon-filter-tokens-empty[data-hidden] {
+    opacity: 0;
+    transition: opacity 120ms var(--moon-ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-filter-chip,
+  .moon-filter-chip:active,
+  .moon-filter-token,
+  .moon-filter-token:active {
+    scale: none;
+    transition: background-color 100ms var(--moon-ease-out);
+  }
+  .moon-filter-chip-caret {
+    transition: none;
+  }
+}

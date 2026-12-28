@@ -1,0 +1,121 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
+import { demos } from "@/site/demos";
+
+/**
+ * How much room a specimen's job needs. The docs stage and the measured frame
+ * both size from this, so a part opens at its own scale rather than in one box.
+ * - compact: a control on its own; the stage hugs it.
+ * - sheet: a small document or form, at its natural height.
+ * - drop: something that opens a list or panel below; the object sits high,
+ *   with room reserved underneath so the popup never spills over the caption.
+ * - broad: imagery and data that read better wide; may borrow the margin.
+ */
+export type Fit = "compact" | "sheet" | "drop" | "broad";
+
+const FITS: Record<string, Fit> = {
+  button: "compact",
+  copy: "compact",
+  "theme-toggle": "compact",
+  progress: "compact",
+  meter: "compact",
+  switch: "compact",
+  checkbox: "compact",
+  radio: "compact",
+  stepper: "compact",
+  slider: "compact",
+  otp: "compact",
+  rating: "compact",
+  tabs: "compact",
+  pagination: "compact",
+  tooltip: "compact",
+  kbd: "compact",
+  avatar: "compact",
+  "split-button": "drop",
+  combobox: "drop",
+  select: "drop",
+  date: "drop",
+  dropdown: "drop",
+  "context-menu": "drop",
+  popover: "drop",
+  hovercard: "drop",
+  command: "drop",
+  breadcrumb: "drop",
+  tags: "drop",
+  heatmap: "broad",
+  prints: "broad",
+  witness: "broad",
+  measure: "broad",
+  hours: "broad",
+  folio: "broad",
+  score: "broad",
+  lightbox: "broad",
+  filters: "broad",
+  chart: "broad",
+  table: "broad",
+  compare: "broad",
+  drawer: "broad",
+  resizable: "broad",
+  carousel: "broad",
+};
+export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
+
+/** The object area's padding and reserved height, per fit (the replay row sits above it on the docs stage). */
+export const fitArea: Record<Fit, string> = {
+  compact: "items-center px-4 pt-2 pb-10 min-h-[176px] sm:px-8 sm:pb-12",
+  sheet: "items-center px-3 pt-1 pb-6 sm:px-8 sm:pb-12",
+  drop: "items-start px-3 pt-2 pb-6 min-h-[440px] sm:px-8 sm:min-h-[480px]",
+  broad: "items-center px-0 pt-0 pb-4 sm:px-4 sm:pb-6",
+};
+
+/**
+ * The part alone on the card stock, for the measured preview frame, so the
+ * part's own breakpoints apply. It reports its height to the docs page, which
+ * sizes the frame to it; the frame never scrolls, so the document's width is
+ * exactly the frame's width. It follows the parent page's theme when that
+ * changes (the storage event reaches same-origin frames); the docs page sets
+ * an explicit stock on the root when the reader picks one.
+ */
+export function PreviewStage({ id, state }: { id: string; state?: string }) {
+  const demo = demos[id];
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // no scrollbar may eat into the measured width
+    document.documentElement.style.overflow = "hidden";
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== "theme" || document.documentElement.dataset.stock) return;
+      const t = e.newValue === "light" || e.newValue === "dark" ? e.newValue : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", t === "dark");
+      document.documentElement.classList.toggle("light", t === "light");
+    };
+    window.addEventListener("storage", onStorage);
+    // tell the docs page how tall the specimen is; it sizes the frame to match
+    const el = main.current;
+    let last = 0;
+    const report = () => {
+      const h = Math.ceil(el?.getBoundingClientRect().height ?? 0);
+      if (!h || h === last || window.parent === window) return;
+      last = h;
+      window.parent.postMessage({ type: "preview:height", id, h }, location.origin);
+    };
+    const ro = new ResizeObserver(report);
+    if (el) ro.observe(el);
+    report();
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      ro.disconnect();
+    };
+  }, [id]);
+  if (!demo) return null;
+  const fit = fitOf(id);
+  return (
+    <main ref={main} className={cn("relative flex justify-center bg-card", fitArea[fit], fit === "broad" ? "px-3 py-6 sm:px-4" : "pt-10")}>
+      <div aria-hidden className="dot-ground pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
+      <div className="relative w-full min-w-0">
+        <demo.Proof state={state ?? demo.part.states[0]?.id ?? "default"} />
+      </div>
+    </main>
+  );
+}
