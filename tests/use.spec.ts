@@ -1,10 +1,13 @@
-import { expect, test } from "./watch";
+import { expect, open, test } from "./watch";
 
 /* Parts used the way people use them. The first group keep their own value, as in each part's example. */
 
 test.describe("the small parts on the home page", () => {
+  // the ink behind the headline is drawn once and left alone
+  test.use({ contextOptions: { reducedMotion: "reduce" } });
+
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await open(page, "/");
     await page.getByRole("heading", { name: "Start small." }).scrollIntoViewIfNeeded();
     // the page sends them as markup and wakes them in a quiet moment
     await expect(page.locator("[data-slot=moon-tabs-list][aria-label=Period][data-ready]")).toBeVisible();
@@ -45,21 +48,18 @@ test.describe("the small parts on the home page", () => {
 });
 
 test("typed dates obey the calendar", async ({ page }) => {
-  await page.goto("/preview/date?state=single");
+  await open(page, "/preview/date?state=single");
   const field = page.locator("[data-slot=moon-date-entry]");
-  // again if the page was not awake yet
-  await expect(async () => {
-    await field.fill("14/12/2026");
-    await field.press("Enter");
-    await expect(page.locator("[data-slot=moon-date-picker-note]")).toContainText("isn’t available", { timeout: 800 });
-  }).toPass();
+  await field.fill("14/12/2026");
+  await field.press("Enter");
+  await expect(page.locator("[data-slot=moon-date-picker-note]")).toContainText("isn’t available");
   await field.fill("16/12/2026");
   await field.press("Enter");
   await expect(page.locator("[data-slot=moon-date-picker-note]")).toContainText("Wednesday");
 });
 
 test("a menu opens, moves and closes by keyboard, and gives focus back", async ({ page }) => {
-  await page.goto("/preview/dropdown?state=default");
+  await open(page, "/preview/dropdown?state=default");
   const trigger = page.getByRole("button", { name: "Invoice actions" });
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -71,7 +71,7 @@ test("a menu opens, moves and closes by keyboard, and gives focus back", async (
 });
 
 test("a drawer opens on a record and closes with Escape", async ({ page }) => {
-  await page.goto("/preview/drawer?state=side");
+  await open(page, "/preview/drawer?state=side");
   await page.getByText("Halden Press").click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -79,7 +79,7 @@ test("a drawer opens on a record and closes with Escape", async ({ page }) => {
 });
 
 test("search finds a part by another name", async ({ page }) => {
-  await page.goto("/components");
+  await open(page, "/components");
   await page.getByRole("button", { name: "Search components and pages" }).click();
   await page.keyboard.type("autocomplete");
   await expect(page.getByRole("option").first()).toContainText("Combobox");
@@ -88,7 +88,7 @@ test("search finds a part by another name", async ({ page }) => {
 });
 
 test("the theme changes and is remembered", async ({ page }) => {
-  await page.goto("/components");
+  await open(page, "/components");
   await page.locator("[data-slot=moon-theme-toggle]").first().click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
@@ -96,7 +96,7 @@ test("the theme changes and is remembered", async ({ page }) => {
 });
 
 test("night falls on the home page, and lifts again", async ({ page }) => {
-  await page.goto("/");
+  await open(page, "/");
   const night = page.getByText("Drawn again for the dark.");
   const top = await page.locator("#everyday").evaluate((e) => e.getBoundingClientRect().top + scrollY);
   const covered = () => night.evaluate((e) => getComputedStyle(e.closest(".dark")!).clipPath);

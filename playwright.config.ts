@@ -2,21 +2,25 @@ import { defineConfig, devices } from "@playwright/test";
 
 /** The built site on its own port: run `npm run build` first. All three browsers, unless BROWSERS=chromium. */
 const all = process.env.BROWSERS !== "chromium";
+/** GitHub's machines have no graphics card. Without this they draw the ink and the paper seal by hand, for half a minute a page. */
+const CI = !!process.env.CI;
 
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 4 : 5,
-  reporter: process.env.CI ? [["github"], ["list"]] : "list",
+  forbidOnly: CI,
+  retries: CI ? 1 : 0,
+  workers: CI ? 3 : 5,
+  timeout: CI ? 90_000 : 30_000,
+  expect: { timeout: CI ? 20_000 : 5_000 },
+  reporter: CI ? [["github"], ["list"]] : "list",
   use: { baseURL: "http://localhost:4342", trace: "retain-on-failure" },
-  webServer: { command: "npx next start -p 4342", url: "http://localhost:4342", reuseExistingServer: !process.env.CI },
+  webServer: { command: "npx next start -p 4342", url: "http://localhost:4342", reuseExistingServer: !CI },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions: CI ? { args: ["--disable-3d-apis"] } : {} } },
     ...(all
       ? [
-          { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+          { name: "firefox", use: { ...devices["Desktop Firefox"], launchOptions: CI ? { firefoxUserPrefs: { "webgl.disabled": true } } : {} } },
           { name: "webkit", use: { ...devices["Desktop Safari"] } },
         ]
       : []),

@@ -1,4 +1,4 @@
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 
 /** A page that fails the test if anything on it goes wrong out of sight. */
 export const test = base.extend({
@@ -12,4 +12,13 @@ export const test = base.extend({
     expect(wrong, "errors on the page").toEqual([]);
   },
 });
+/** Opens a page and waits until React has taken it over, so the first key pressed is not lost. */
+export async function open(page: Page, url: string) {
+  await page.goto(url);
+  await page.waitForFunction(() => {
+    const el = document.querySelector("main button, main input, main a");
+    return !!el && Object.keys(el).some((k) => k.startsWith("__react"));
+  });
+}
+
 export { expect };
