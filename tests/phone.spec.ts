@@ -54,8 +54,11 @@ test("a seal is ready when it comes into view, and puts its press away when it l
   const contexts = await countContexts(page);
   await open(page, "/");
   const seal = page.locator('#pieces [data-slot="moon-peel"]').first();
-  await seal.scrollIntoViewIfNeeded();
-  await expect(seal).toHaveAttribute("data-ready", "", { timeout: 15_000 });
+  // the live seal takes the place of the printed one as the page wakes, so look again if it changes under us
+  await expect(async () => {
+    await seal.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await expect(seal).toHaveAttribute("data-ready", "", { timeout: 1000 });
+  }).toPass({ timeout: 20_000 });
   await page.evaluate(() => scrollTo(0, 0));
   await expect.poll(contexts, { timeout: 15_000 }).toBe(0);
 });

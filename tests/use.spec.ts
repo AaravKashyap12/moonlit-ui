@@ -40,7 +40,8 @@ test.describe("the small parts on the home page", () => {
     const terms = page.getByRole("combobox", { name: "Payment terms" });
     await terms.focus();
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("option", { name: "Net 60" })).toBeVisible();
+    // the list opens on the choice already made; only then does the next key mean "the one after it"
+    await expect(page.getByRole("option", { name: "Net 30" })).toHaveAttribute("data-highlighted", "");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(terms).toContainText("Net 60");

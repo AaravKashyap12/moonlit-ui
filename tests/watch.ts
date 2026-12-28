@@ -6,7 +6,9 @@ export const test = base.extend({
     const wrong: string[] = [];
     // a note some browsers write when a resize takes two passes; nothing has gone wrong
     page.on("pageerror", (e) => /ResizeObserver loop/.test(e.message) || wrong.push(e.message));
-    page.on("console", (m) => m.type() === "error" && wrong.push(m.text()));
+    // Safari's engine blames "access control" for a sound still loading when the test goes on to the next page
+    const left = /[0-9a-f-]{36} due to access control checks/;
+    page.on("console", (m) => m.type() === "error" && !left.test(m.text()) && wrong.push(m.text()));
     page.on("response", (r) => r.status() >= 400 && wrong.push(`${r.status()} ${r.url()}`));
     await use(page);
     expect(wrong, "errors on the page").toEqual([]);
