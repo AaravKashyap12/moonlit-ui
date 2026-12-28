@@ -343,6 +343,8 @@ class Binding {
   stock = "#fff";
   /** Reduced motion: no leaves in the air at all. */
   calm = false;
+  /** A phone or a tablet: little memory, and many pixels to each px. */
+  spare = false;
   fading = 0;
   shadow: HTMLCanvasElement | null = null;
   host: BindingHost;
@@ -472,10 +474,13 @@ class Binding {
         if (!x.closest("svg")) x.removeAttribute("id");
         x.removeAttribute("for");
       }
-      for (const img of c.querySelectorAll("img")) {
+      // the pictures are there from the first frame; one that isn't shown (the night one, by day) stays unfetched
+      const own = src.querySelectorAll("img");
+      c.querySelectorAll("img").forEach((img, j) => {
+        if (!own[j].getClientRects().length) return;
         img.loading = "eager";
         img.decoding = "sync";
-      }
+      });
       const page = document.createElement("div");
       page.className = "moon-folio-sheet";
       page.append(c);
@@ -513,8 +518,8 @@ class Binding {
     if (f) return f;
     const leaf = this.leaves[i];
     if (!leaf || !this.W) return null;
-    // a riffle keeps four in the air; the one nearest to lying down lies down
-    if (this.flights.length > 3) {
+    // a riffle keeps four in the air, two on a phone; the one nearest to lying down lies down
+    if (this.flights.length >= (this.spare ? 2 : 4)) {
       const near = this.flights.filter((x) => !x.hand).sort((a, b) => Math.abs((a.dest ? REST_L : REST_R) - a.edge) - Math.abs((b.dest ? REST_L : REST_R) - b.edge))[0];
       if (near) this.settle(near);
     }
@@ -872,8 +877,12 @@ class Binding {
       }
       if (s.ghost !== ghost) {
         s.ghost = ghost;
-        (facing > 0 ? s.front : s.back).style.opacity = thin ? "0" : "1";
-        (facing > 0 ? s.back : s.front).style.opacity = thin ? "0" : String(ghost);
+        const near = facing > 0 ? s.front : s.back;
+        const far = facing > 0 ? s.back : s.front;
+        near.style.opacity = thin ? "0" : "1";
+        far.style.opacity = thin ? "0" : String(ghost);
+        near.removeAttribute("data-bare");
+        far.toggleAttribute("data-bare", this.spare || ghost === 0);
       }
       s.z = high;
     }
@@ -1380,6 +1389,7 @@ export function Folio({
       const b = binding.current;
       if (!b) return;
       b.calm = q.matches;
+      b.spare = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
       if (q.matches) b.drop();
     };
     set();

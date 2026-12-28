@@ -252,10 +252,16 @@
     left: 0;
     height: var(--folio-h);
     transform-origin: 0 0;
-    will-change: transform, opacity;
+    /* each strip carries a whole page and shows a sliver of it. Without this Safari keeps the whole page
+       for every strip, over a gigabyte a turn, and an iPhone closes the tab. No will-change either: it doubles it */
+    overflow: hidden;
   }
   /* the far face: no paper, only its ink, faint */
   .moon-folio-side[data-through] :is(.moon-folio-paper, .moon-folio-gutter) {
+    visibility: hidden;
+  }
+  /* nothing to see of it: nothing to keep */
+  .moon-folio-side[data-bare] {
     visibility: hidden;
   }
 
