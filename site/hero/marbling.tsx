@@ -226,6 +226,12 @@ export function Marbling({ className }: { className?: string }) {
 
   useEffect(() => {
     const canvas = ref.current!;
+    // the drop opens only if the ink is ready while the page is still arriving. Later than that the
+    // printed sheet is already being read, so the living one settles in over it, finished.
+    const late = performance.now() > 1400;
+    // a phone has no pointer for the water to lean to, and little memory: it has the drop, and after it only the print
+    const phone = matchMedia("(max-width: 639px) and (hover: none) and (pointer: coarse)").matches;
+    if (phone && late) return;
     const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: false, alpha: false });
     if (!gl) return setFallback(true);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -329,7 +335,10 @@ export function Marbling({ className }: { className?: string }) {
       if (!visible) return;
       draw(now);
       if (!settled(now)) frame = requestAnimationFrame(loop);
-      else if (fast) {
+      else if (phone) {
+        delete canvas.dataset.on; // fades to the print beneath, which is the same sheet
+        setTimeout(putAway, 1000);
+      } else if (fast) {
         fast = false;
         size();
         draw(now);
@@ -344,9 +353,6 @@ export function Marbling({ className }: { className?: string }) {
       draw(performance.now());
     };
 
-    // the drop opens only if the ink is ready while the page is still arriving. Later than that the
-    // printed sheet is already being read, so the living one settles in over it, finished.
-    const late = performance.now() > 1400;
     if (late) start = performance.now() - HANG_MS - OPEN_MS;
     fast = !late && !reduce;
     colours();
@@ -384,19 +390,27 @@ export function Marbling({ className }: { className?: string }) {
     // off screen nothing draws; back on screen it carries on only if it was still moving
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      if (phone && !visible && start >= 0) return putAway(); // scrolled past before it was done
       if (visible && start >= 0 && !settled(performance.now())) wake();
     });
     io.observe(canvas);
 
     frame = requestAnimationFrame(loop);
 
-    return () => {
+    const stop = () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onMove);
       ro.disconnect();
       io.disconnect();
       mo.disconnect();
     };
+    function putAway() {
+      stop();
+      canvas.style.display = "none";
+      canvas.width = canvas.height = 1; // first: a canvas that has lost its context no longer lets go of its size
+      gl!.getExtension("WEBGL_lose_context")?.loseContext();
+    }
+    return stop;
   }, []);
 
   if (fallback) {
@@ -416,16 +430,18 @@ export function Marbling({ className }: { className?: string }) {
     <div className={cn("relative h-full w-full", className)}>
       {/* the printed sheet: there from the first frame, on any machine */}
       {(["", "-night"] as const).map((night) => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          key={night}
-          src={`/art/ink${night}.avif`}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          fetchPriority="high"
-          className={cn("pointer-events-none absolute inset-0 size-full object-cover object-top select-none", night ? "hidden dark:block" : "dark:hidden")}
-        />
+        <picture key={night}>
+          <source media="(max-width: 639px)" srcSet={`/art/ink-phone${night}.avif`} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={`/art/ink${night}.avif`}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            fetchPriority="high"
+            className={cn("pointer-events-none absolute inset-0 size-full object-cover object-top select-none", night ? "hidden dark:block" : "dark:hidden")}
+          />
+        </picture>
       ))}
       <canvas ref={ref} aria-hidden className="pointer-events-none relative block h-full w-full opacity-0 transition-opacity duration-(--tempo-turn) ease-(--ease-quiet) data-on:opacity-100 motion-reduce:duration-100" />
     </div>
