@@ -775,6 +775,14 @@ class Press {
     ctx.globalCompositeOperation = "copy";
     ctx.drawImage(this.canvas, 0, this.canvas.height - ph, pw, ph, 0, 0, pw, ph);
   }
+
+  /** Give everything back. The seals keep the frame last printed on them. */
+  close() {
+    this.lost = true;
+    for (const m of this.maps) this.gl.deleteTexture(m.tex);
+    this.canvas.width = this.canvas.height = 1; // before the context goes: after that it keeps its size
+    this.gl.getExtension("WEBGL_lose_context")?.loseContext();
+  }
 }
 
 const CAST: Pt = [0.62, 0.74];
@@ -822,6 +830,28 @@ function getPress(): Press | null {
     }
   }
   return press;
+}
+
+/** How far off the window a seal gets itself ready, px. */
+const AHEAD = 600;
+function close(el: HTMLElement) {
+  const r = el.getBoundingClientRect();
+  return r.bottom > 1 - AHEAD && r.top < window.innerHeight + AHEAD - 1;
+}
+
+/** The seals on the screen, or about to be. */
+const showing = new Set<Seal>();
+let shutting = 0;
+/** With no seal to print, the press is put away: at a phone's sharpness it holds a hundred megabytes. */
+function attend(seal: Seal, here: boolean) {
+  if (here) showing.add(seal);
+  else showing.delete(seal);
+  window.clearTimeout(shutting);
+  if (showing.size) return;
+  shutting = window.setTimeout(() => {
+    press?.close();
+    if (press) press = undefined;
+  }, 400);
 }
 
 /* ------------------------------------------------------------------- hand */
@@ -1315,6 +1345,14 @@ class Seal {
     s.top = `${-pad[1]}px`;
     s.width = `${box[2]}px`;
     s.height = `${box[3]}px`;
+    if (still && !this.visible) attend(this, false);
+  }
+
+  /** On the screen or off it. The press is set up again as the seal comes near, not when a hand is already on it. */
+  see(here: boolean) {
+    this.visible = here;
+    attend(this, here);
+    if (here && this.platesOn && this.platesOn !== getPress() && !this.raf) this.draw(true);
   }
 
   /** Without WebGL: the print, lying flat, or nothing. */
@@ -1335,6 +1373,7 @@ class Seal {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.free();
+    attend(this, false);
   }
 }
 
@@ -1414,9 +1453,7 @@ export function Peel({
     };
     motion();
     still.addEventListener("change", motion);
-    const seen = new IntersectionObserver(([e]) => {
-      s.visible = e.isIntersecting;
-    });
+    const seen = new IntersectionObserver(([e]) => s.see(e.isIntersecting), { rootMargin: `${AHEAD}px 0px` });
     seen.observe(el);
     return () => {
       still.removeEventListener("change", motion);
@@ -1431,8 +1468,12 @@ export function Peel({
     const s = seal.current!;
     const face = canvas.current!;
     let gone = false;
+    let due = false;
     const again = () => {
       if (gone) return;
+      // far off the screen there is nothing to print for: it waits until it comes within a scroll of the window
+      due = !close(root.current!);
+      if (due) return;
       s.prepare({ maker, hint });
       const p = s.pose;
       setHinge(s.strip ? (p.sx > 0 ? "left" : "right") : p.sy > 0 ? "top" : "bottom");
@@ -1456,12 +1497,15 @@ export function Peel({
     });
     ro.observe(root.current!);
     ro.observe(document.documentElement);
+    const coming = new IntersectionObserver(([e]) => e.isIntersecting && due && again(), { rootMargin: `${AHEAD}px 0px` });
+    coming.observe(root.current!);
     // the canvas's own colour is the ink; a 1 ms transition on it tells us when any theme above changes it
     const reink = (e: TransitionEvent) => e.propertyName === "color" && again();
     face.addEventListener("transitionend", reink);
     return () => {
       gone = true;
       ro.disconnect();
+      coming.disconnect();
       face.removeEventListener("transitionend", reink);
     };
   }, [maker, hint]);
