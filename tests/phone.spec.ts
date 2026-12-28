@@ -1,0 +1,61 @@
+import type { Page } from "@playwright/test";
+import { expect, open, test } from "./watch";
+
+/*
+ * What the page asks of a phone's memory. An iPhone closes a tab that takes too
+ * much, and the reader sees the page reload under their thumb. The numbers here
+ * are counted from the page, so they are the same on every machine.
+ */
+
+test.skip(({ browserName }) => browserName === "firefox", "Firefox has no phone to pretend to be");
+test.use({ viewport: { width: 393, height: 659 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+
+/** Counts the graphics contexts that are still open. */
+async function countContexts(page: Page) {
+  await page.addInitScript(() => {
+    const made: WebGL2RenderingContext[] = [];
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...a: unknown[]) {
+      const c = (get as (...a: unknown[]) => unknown).apply(this, a);
+      if (/webgl/.test(String(a[0])) && c && !made.includes(c as WebGL2RenderingContext)) made.push(c as WebGL2RenderingContext);
+      return c;
+    } as typeof get;
+    Object.assign(window, { openContexts: () => made.filter((c) => !c.isContextLost()).length });
+  });
+  return () => page.evaluate(() => (window as unknown as { openContexts: () => number }).openContexts());
+}
+
+test("a turning leaf keeps slivers of its pages, not a whole page for every strip", async ({ page }) => {
+  await open(page, "/preview/folio?state=catalogue");
+  await page.getByRole("button", { name: /next/i }).click();
+  await page.waitForSelector(".moon-folio-leaf", { state: "attached" });
+  const kept = await page.evaluate(() => {
+    const sheet = document.querySelector<HTMLElement>(".moon-folio-sheet")!;
+    let area = 0;
+    for (const s of document.querySelectorAll<HTMLElement>(".moon-folio-side")) {
+      const css = getComputedStyle(s);
+      if (css.visibility === "hidden" || css.display === "none") continue;
+      area += css.overflow === "hidden" ? s.offsetWidth * s.offsetHeight : sheet.offsetWidth * sheet.offsetHeight;
+    }
+    return area / (sheet.offsetWidth * sheet.offsetHeight);
+  });
+  expect(kept).toBeGreaterThan(0);
+  expect(kept, "pages' worth of picture held by one leaf").toBeLessThan(16);
+});
+
+test("the home page lets go of its graphics once it is still", async ({ page }) => {
+  const contexts = await countContexts(page);
+  await open(page, "/");
+  await page.waitForTimeout(3500); // the ink has opened by then
+  await expect.poll(contexts, { timeout: 15_000 }).toBe(0);
+});
+
+test("a seal is ready when it comes into view, and puts its press away when it leaves", async ({ page }) => {
+  const contexts = await countContexts(page);
+  await open(page, "/");
+  const seal = page.locator('#pieces [data-slot="moon-peel"]').first();
+  await seal.scrollIntoViewIfNeeded();
+  await expect(seal).toHaveAttribute("data-ready", "", { timeout: 15_000 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(contexts, { timeout: 15_000 }).toBe(0);
+});
