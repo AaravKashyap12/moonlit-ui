@@ -94,6 +94,72 @@
   color: transparent;
 }
 
+/* a sum in the window: it widens over the keys, which a sum has no use for, and the answer stands after it in pencil */
+.moon-stepper-sum {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  display: inline-grid;
+  /* a key and a gap on either side */
+  min-width: calc(100% + 88px);
+  height: 100%;
+  translate: -50% 0;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    var(--moon-elevation-float);
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  font-kerning: none;
+  animation: moon-stepper-sum var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-stepper-sum-size,
+.moon-stepper-sum > input {
+  grid-area: 1 / 1;
+  align-self: center;
+  padding-inline: 14px;
+  white-space: pre;
+}
+.moon-stepper-sum > input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: none;
+  outline: none;
+  font: inherit;
+  font-variant-numeric: inherit;
+  color: inherit;
+}
+.moon-stepper-sum:has(> input:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .moon-stepper-sum {
+    min-width: calc(100% + 104px);
+    font-size: 16px;
+  }
+}
+@keyframes moon-stepper-sum {
+  from {
+    clip-path: inset(0 27% round 8px);
+  }
+  to {
+    clip-path: inset(-8px -8px round 14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-stepper-sum {
+    animation: none;
+  }
+}
+
 .moon-stepper-counter {
   position: absolute;
   inset: 0;

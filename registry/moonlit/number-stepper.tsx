@@ -4,6 +4,8 @@ import { NumberField } from "@base-ui/react/number-field";
 import { Minus, Plus } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Pencil } from "./pencil";
+import { isSumKey, workOut } from "./sum";
 import "./moonlit.css";
 import "./number-stepper.css";
 
@@ -18,6 +20,10 @@ import "./number-stepper.css";
  * selection and direct typing all stay with the input. While you type, the
  * input's own text shows instead. Arrow keys, held keys and press-and-hold
  * repeat change the digits at once, so fast changes stay readable.
+ *
+ * Sums: type 12*40, or +10%, and the window widens to hold the sum with its
+ * answer beside it in pencil. Enter inks the answer. One that begins with a
+ * sign goes on from the number already there. Escape puts it back.
  *
  * Keys: − and + give under the finger on pointerdown (and on the arrow keys)
  * and settle back on release.
@@ -93,7 +99,18 @@ export type NumberStepperProps = React.ComponentProps<typeof NumberField.Root> &
   "aria-label"?: string;
   /** Classes for the counter window, e.g. a width. */
   inputClassName?: string;
+  /** Lets a sum be typed. On by default. */
+  sums?: boolean;
 };
+
+const digitsOnly = (n: number, locale: Intl.LocalesArgument) => n.toLocaleString(locale, { useGrouping: false, maximumFractionDigits: 12 });
+/** Signs as they are printed, not as they are on the keys. Each is still one character, so the caret keeps its place. */
+const setSigns = (s: string) => s.replace(/[*xX]/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
+/** Puts text into the real field as if it had been typed, so Base UI reads, limits and reports it as usual. */
+function typeOver(input: HTMLInputElement, text: string) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
 
 /**
  * A number field with − and + keycaps and a rolling counter. Arrow keys,
@@ -105,6 +122,7 @@ export function NumberStepper({
   inputClassName,
   onValueChange,
   id: idProp,
+  sums = true,
   "aria-label": ariaLabel,
   ...props
 }: NumberStepperProps) {
@@ -115,6 +133,16 @@ export function NumberStepper({
   const counterRef = useRef<HTMLSpanElement>(null);
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState("");
+  const [sum, setSum] = useState<string | null>(null);
+  /** The answer has just been chosen: its digits are gone over in ink. */
+  const [inking, setInking] = useState<"wet" | "dry" | null>(null);
+  const sumRef = useRef<HTMLInputElement>(null);
+  /** Whether the reader was in the field when the sum was begun. */
+  const theirs = useRef(true);
+  const over = useRef(false);
+  const answer = sum === null ? undefined : workOut(sum);
+  const fits = (n: number) => Math.min(props.max ?? Infinity, Math.max(props.min ?? -Infinity, n));
+  const shown = answer === undefined ? "" : fits(answer).toLocaleString(props.locale, props.format);
   // when it keeps its own value only Base UI re-renders, so say that something changed
   const [, changed] = useState(0);
   const roll = useRef<Roll>({ dir: 1, animate: false });
@@ -139,6 +167,54 @@ export function NumberStepper({
     }
     setText(input.value);
   });
+
+  useLayoutEffect(() => {
+    if (sum === null || !theirs.current || document.activeElement === sumRef.current) return;
+    sumRef.current?.focus();
+    sumRef.current?.setSelectionRange(sum.length, sum.length);
+  }, [sum]);
+  useLayoutEffect(() => {
+    if (!inking) return;
+    if (inking === "wet") {
+      const frame = requestAnimationFrame(() => requestAnimationFrame(() => setInking("dry")));
+      return () => cancelAnimationFrame(frame);
+    }
+    const t = window.setTimeout(() => setInking(null), 560);
+    return () => clearTimeout(t);
+  }, [inking]);
+
+  /** Begins a sum from what is in the field, or from the number that was there. */
+  const begin = (input: HTMLInputElement, key: string) => {
+    const all = !input.value || (input.selectionStart === 0 && input.selectionEnd === input.value.length);
+    const plain = input.value.replace(/[^\d.,-]/g, "");
+    const now = last.current.value ?? props.value ?? null;
+    const from = all && now != null ? digitsOnly(now, "en-US") : (workOut(plain) ?? now ?? "").toString();
+    theirs.current = document.activeElement === input;
+    over.current = false;
+    setSum(setSigns(key === "(" && all ? "(" : from + key));
+  };
+  const finish = (take: boolean) => {
+    // leaving the sum to go back to the field is also a blur: once is enough
+    if (over.current) return;
+    over.current = true;
+    const input = inputRef.current;
+    const n = answer;
+    const back = document.activeElement === sumRef.current;
+    setSum(null);
+    if (!input) return;
+    if (take && n !== undefined) {
+      typeOver(input, digitsOnly(fits(n), props.locale));
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setInking("wet");
+      setTyping(false);
+    }
+    if (back) {
+      // out and in again, so that the field sets the number the way it always does
+      input.focus();
+      input.blur();
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  };
 
   /** A held-against-the-stop nudge, when a step would pass min or max. */
   const knock = (dir: 1 | -1) => {
@@ -207,6 +283,17 @@ export function NumberStepper({
               e.currentTarget.removeAttribute("data-quiet");
             }}
             onKeyDown={(e) => {
+              if (sums && isSumKey(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+                const input = e.currentTarget as HTMLInputElement;
+                const all = !input.value || (input.selectionStart === 0 && input.selectionEnd === input.value.length);
+                // a minus that starts a number, where numbers may be below nothing, is only a minus
+                const below = (e.key === "-" || e.key === "−") && (all || input.selectionStart === 0) && (props.min === undefined || props.min < 0);
+                const own = e.key === "%" && props.format?.style === "percent";
+                if (!below && !own) {
+                  e.preventDefault();
+                  return begin(input, e.key);
+                }
+              }
               const up = e.key === "ArrowUp" || e.key === "PageUp";
               const down = e.key === "ArrowDown" || e.key === "PageDown";
               if (up) press("increment", true);
@@ -220,8 +307,41 @@ export function NumberStepper({
             }}
             className={cn("moon-stepper-window", inputClassName)}
           />
-          <span ref={counterRef} aria-hidden data-slot="moon-number-stepper-counter" className="moon-stepper-counter">
-            <Counter text={text} roll={roll.current} />
+          <span ref={counterRef} aria-hidden data-slot="moon-number-stepper-counter" className="moon-stepper-counter" style={sum !== null ? { visibility: "hidden" } : undefined}>
+            {inking ? <Pencil on={inking === "wet"}>{text}</Pencil> : <Counter text={text} roll={roll.current} />}
+          </span>
+          {sum !== null && (
+            <span data-slot="moon-number-stepper-sum" className="moon-stepper-sum">
+              {/* sets the width: what is typed, and the answer after it */}
+              <span aria-hidden className="moon-stepper-sum-size">
+                <span className="invisible">{sum}</span>
+                <Pencil on data-slot="moon-number-stepper-answer" className={cn(!shown && "opacity-0")}>
+                  {` = ${shown}`}
+                </Pencil>
+              </span>
+              <input
+                ref={sumRef}
+                value={sum}
+                onChange={(e) => setSum(setSigns(e.target.value))}
+                onBlur={() => finish(answer !== undefined && theirs.current)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === "=") {
+                    e.preventDefault();
+                    if (answer !== undefined) finish(true);
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    finish(false);
+                  }
+                }}
+                autoComplete="off"
+                spellCheck={false}
+                aria-label={`Sum${typeof label === "string" ? ` for ${label}` : ariaLabel ? ` for ${ariaLabel}` : ""}`}
+              />
+            </span>
+          )}
+          <span role="status" className="sr-only">
+            {shown && `Equals ${shown}`}
           </span>
         </span>
         <NumberField.Increment data-slot="moon-number-stepper-increment" aria-label="Increase" className="moon-stepper-key moon-target">

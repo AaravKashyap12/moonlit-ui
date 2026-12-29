@@ -2,14 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { NumberStepper } from "@/registry/moonlit/number-stepper";
-import { Tip } from "./tip";
+import { typeInto, useArrival } from "./room";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/stepper";
 
-const PRICE = 12;
-
 function Proof({ state }: { state: string }) {
-  const [seats, setSeats] = useState<number | null>(12);
   const [rate, setRate] = useState<number | null>(85);
 
   if (state === "currency")
@@ -33,16 +30,54 @@ function Proof({ state }: { state: string }) {
       </div>
     );
 
+  return <Estimate />;
+}
+
+const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+
+/** A print estimate: the sums people do on the back of an envelope are done in the fields themselves. */
+function Estimate() {
+  const [copies, setCopies] = useState<number | null>(400);
+  const [sheets, setSheets] = useState<number | null>(12);
+  const [price, setPrice] = useState<number | null>(6);
+  const card = useRef<HTMLDivElement>(null);
+  // a sum is typed once, to be seen: a tenth over, for spoils
+  const theirs = useArrival(() => {
+    const field = card.current?.querySelector<HTMLInputElement>("[data-slot=moon-number-stepper-input]");
+    if (!field || document.activeElement === field) return;
+    field.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true, cancelable: true }));
+    requestAnimationFrame(() => typeInto(card.current?.querySelector(".moon-stepper-sum > input") ?? null, "400+10%", 260, undefined, 4));
+  }, 800);
+  const row = "flex items-center justify-between gap-4 border-t py-3";
   return (
-    <div className="mx-auto w-full max-w-[360px] rounded-xl bg-card p-5 shadow-[inset_0_0_0_1px_var(--border)]">
-      <div className="flex items-end justify-between gap-4">
-        <NumberStepper label="Seats" value={seats} onValueChange={setSeats} min={1} max={250} locale="en-US" />
-        <div className="pb-2 text-right">
-          <p className="text-[13px]/[18px] text-muted-foreground">Per month</p>
-          <p className="text-sm font-medium text-foreground tabular-nums">£{((seats ?? 0) * PRICE).toLocaleString("en-US")}</p>
-        </div>
+    <div
+      ref={card}
+      onPointerDownCapture={(e) => {
+        // the sum that was typed to be seen is put back as soon as the reader starts on something else
+        if (!theirs.current && !(e.target as Element).closest(".moon-stepper-sum"))
+          card.current?.querySelector(".moon-stepper-sum > input")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+        theirs.current = true;
+      }}
+      onKeyDownCapture={(e) => e.nativeEvent.isTrusted && (theirs.current = true)}
+      className="mx-auto w-full max-w-[440px] rounded-[14px] bg-card px-6 pt-5 pb-4 shadow-(--moon-elevation-sheet)"
+    >
+      <p className="mb-4 text-[19px]/[24px] font-medium tracking-[-0.01em]">Winter catalogue</p>
+      <div className={row}>
+        <span className="text-sm">Copies</span>
+        <NumberStepper aria-label="Copies" value={copies} onValueChange={setCopies} min={1} max={20000} step={50} locale="en-GB" />
       </div>
-      <p className="mt-4 border-t pt-3 text-[13px] text-muted-foreground">£{PRICE} a seat. <Tip touch="Hold a key to run on.">Shift and an arrow key steps by ten.</Tip></p>
+      <div className={row}>
+        <span className="text-sm">Sheets in each</span>
+        <NumberStepper aria-label="Sheets in each" value={sheets} onValueChange={setSheets} min={1} max={96} locale="en-GB" />
+      </div>
+      <div className={row}>
+        <span className="text-sm">Pence a sheet</span>
+        <NumberStepper aria-label="Pence a sheet" value={price} onValueChange={setPrice} min={0} max={500} locale="en-GB" />
+      </div>
+      <div className="flex items-baseline justify-between gap-4 border-t-4 border-double border-t-foreground/60 pt-3">
+        <span className="text-sm font-medium">Paper</span>
+        <span className="text-[19px]/[24px] font-medium tabular-nums">{pounds.format(((copies ?? 0) * (sheets ?? 0) * (price ?? 0)) / 100)}</span>
+      </div>
     </div>
   );
 }
