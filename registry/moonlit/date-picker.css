@@ -208,6 +208,20 @@
     visibility: hidden;
   }
 
+  /* the pencil ring: a circle round the numeral, not a box round the cell */
+  .moon-calendar-ring {
+    inset: 50% auto auto 50%;
+    width: min(36px, var(--cal-cell-w) + 2px);
+    height: min(33px, var(--cal-cell-h) + 1px);
+    translate: -50% -50%;
+  }
+  [data-mode="range"] .moon-calendar-ring {
+    top: 14px;
+  }
+  [data-slot="moon-calendar-num"]:is(.moon-calendar-ring + *) {
+    font-weight: 500;
+  }
+
   /* today: a short hairline under the numeral */
   .moon-calendar-today [data-slot="moon-calendar-num"]::after {
     content: "";

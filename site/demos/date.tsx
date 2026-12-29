@@ -2,8 +2,9 @@
 
 import { addDays, addMonths, differenceInCalendarDays, format, startOfMonth } from "date-fns";
 import { enGB } from "date-fns/locale";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Calendar, DatePicker, DateRangePicker, type DateRange } from "@/registry/moonlit/date-picker";
+import { Room, typeInto, useArrival, useRoom } from "./room";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/date";
 
@@ -11,9 +12,14 @@ const today = new Date(2026, 11, 15);
 
 function Schedule() {
   const id = useId();
-  const [date, setDate] = useState<Date | undefined>(new Date(2026, 11, 18));
+  const [room, setRoom] = useRoom();
+  const [date, setDate] = useState<Date | undefined>();
+  const card = useRef<HTMLDivElement>(null);
+  // it is typed into once, to be seen; the reader's own press or key takes over
+  const theirs = useArrival(() => typeInto(card.current?.querySelector("input") ?? null, "next friday"), 700);
   return (
-    <div className="mx-auto w-full max-w-[380px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet)">
+    <Room roomRef={setRoom} className="min-h-[510px] px-3 pt-2 pb-4 max-sm:min-h-[590px]">
+    <div ref={card} onPointerDownCapture={() => (theirs.current = true)} onKeyDownCapture={() => (theirs.current = true)} className="mx-auto w-full max-w-[380px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet)">
       <p className="text-base font-medium tracking-[-0.01em] text-foreground">Winter catalogue, issue 12</p>
       <div className="mt-5 flex flex-col gap-1.5">
         <label htmlFor={id} className="text-sm font-medium text-foreground">
@@ -24,11 +30,14 @@ function Schedule() {
           locale={enGB}
           value={date}
           onValueChange={setDate}
-          disabledDays={{ before: today }}
-          hint={date ? `Goes out ${format(date, "EEEE")} at 9:00 in your time zone.` : "Pick a day, or type one."}
+          disabledDays={{ before: new Date() }}
+          placeholder="Next Friday, in 2 weeks, 15 Jan…"
+          container={room}
+          hint={date ? `Goes out ${format(date, "EEEE")} at 9:00 in your time zone.` : "Say it as you like: “tomorrow”, “the 15th”."}
         />
       </div>
     </div>
+    </Room>
   );
 }
 
@@ -84,18 +93,25 @@ function Proof({ state }: { state: string }) {
   return <Schedule />;
 }
 
-/** Tile: the leaf turns to the next month and the rule is drawn through that month's range. */
+/** Tile: the ringed day is inked, then the calendar turns to the next one and rings that. */
 function Tile({ run }: { run: number }) {
   const base = startOfMonth(new Date(2027, 0, 1));
   const [n, setN] = useState(0);
+  const [inked, setInked] = useState(false);
   useEffect(() => {
-    if (run) setN((v) => v + 1);
+    if (!run) return;
+    setInked(true);
+    const t = setTimeout(() => {
+      setInked(false);
+      setN((v) => v + 1);
+    }, 900);
+    return () => clearTimeout(t);
   }, [run]);
   const month = addMonths(base, n % 12);
-  const from = addDays(month, 7 + (n % 3) * 2);
+  const day = addDays(month, 7 + (n % 3) * 5);
   return (
     <div inert className="pointer-events-none select-none">
-      <Calendar size="sm" mode="range" month={month} selected={{ from, to: addDays(from, 4) }} />
+      <Calendar size="sm" mode="single" month={month} selected={inked ? day : undefined} pencil={inked ? undefined : day} />
     </div>
   );
 }

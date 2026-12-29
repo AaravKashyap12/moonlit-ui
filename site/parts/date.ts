@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Picks one date or a start and end, typed or from a calendar.",
   behaviour:
-    "Paging turns a leaf: the old month lifts away as the next settles in from its side, on a grid that never changes size. In a range one fine rule runs through the chosen days, with Start and End slips at its ends.",
+    "Type it the way you’d say it: “next friday”, “in 2 weeks”, “the 15th”. The calendar turns to the day as you type, a pencil ring is drawn round it, and the full date is written underneath. Enter inks it.",
   file: "registry/moonlit/date-picker.tsx",
   deps: ["@base-ui/react", "date-fns", "lucide-react", "motion", "react-day-picker"],
   states: [
@@ -15,7 +15,9 @@ export const part: PartMeta = {
     { id: "calendar", label: "Calendar" },
   ],
   checklist: [
-    "Type a date in the locale's format, or open the calendar",
+    "Type a date in words or in the locale's format, or open the calendar",
+    "What the words were read as is always shown in full before it is chosen, and announced",
+    "The calendar opens as you type without taking the keyboard, and never covers that line",
     "Unreadable text is kept and flagged, with a day that works; typing obeys the same limits as the calendar",
     "Always six weeks tall: paging never moves anything around it",
     "Range: the first day is the start, the second the end, a third starts again",
@@ -31,18 +33,24 @@ export const part: PartMeta = {
     ["Home / End", "Start or end of the week"],
     ["Enter / Space", "Choose the day"],
     ["Esc", "Close and return to the field"],
-    ["Enter (in the field)", "Read the typed date"],
+    ["Enter (in the field)", "Choose the day that is ringed"],
+    ["↑ ↓ (in the field)", "Move the ring a day; with Shift, a week"],
   ],
   props: [
     ["DatePicker", "value, defaultValue, onValueChange(Date | undefined)", "Single date with typed entry"],
     ["DateRangePicker", "value, defaultValue, onValueChange(DateRange | undefined)", "Two typed ends and a range calendar"],
     ["locale", "date-fns Locale", "Formats, parsing, week start; default en-US"],
     ["disabledDays · startMonth · endMonth", "react-day-picker matchers and dates", "Limit what can be chosen and paged to"],
+    ["read", "(text, from?) => Date | undefined, or null", "Reads words. English locales have it; pass your own for another language, or null for none"],
+    ["placeholder", "string", "The locale’s pattern by default"],
+    ["pencil", "Date on Calendar", "A day being considered: ringed, and turned to"],
     ["hint", "ReactNode", "A line under the field; a typing mistake takes its place"],
     ["labels", "{ start, end }", "Words on the range slips and fields"],
     ["Calendar", "every DayPicker prop, size: 'sm' | 'md'", "The calendar on its own"],
   ],
   motion: [
+    ["Pencil ring", "drawn in one stroke, a little past where it began · 460 ms · cubic-bezier(.4,.1,.12,1)"],
+    ["Inked from the field", "the calendar stays 620 ms, so the ink is seen, then closes"],
     ["Leaf, incoming", "x ±8 px → 0, spring (bounce 0, visual 400 ms); opacity and blur 2 px → 0 over 400 ms · cubic-bezier(.2,.8,.12,1)"],
     ["Leaf, outgoing", "lifts y −4 px, x ∓3 px, scale .985, blur 2 px, opacity 0 · 220 ms; both run at once (popLayout), so spamming never queues"],
     ["Keyboard paging", "instant swap, no motion"],
@@ -54,6 +62,7 @@ export const part: PartMeta = {
     ["Reduced motion", "opacity only, 120 ms or less; no travel, scale, blur or draw"],
   ],
   rules: [
+    "“Next Friday” means different days to different people. Here it is the one in next week; the line under the field says so, so keep it in view.",
     "Keep the typed field: some people find typing a date faster than paging to it.",
     "Pass a date-fns locale rather than formatting dates yourself.",
     "Use disabledDays for days that can't be booked, and say why near the field.",

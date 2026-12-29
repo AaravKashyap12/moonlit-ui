@@ -20,6 +20,8 @@ import {
   type MonthGridProps,
 } from "react-day-picker";
 import { cn } from "@/lib/utils";
+import { awayInWords, readDateWords } from "./date-words";
+import { PencilRing } from "./pencil";
 import "./moonlit.css";
 import "./field.css";
 import "./date-picker.css";
@@ -37,6 +39,11 @@ import "./date-picker.css";
  * open the rule follows the pointer as a faint preview; on commit it is
  * drawn once, start to end. The chosen-day mark is one object that glides
  * between days rather than one that blinks per cell.
+ *
+ * Type a date the way you'd say it: “next friday”, “in 2 weeks”, “the 15th”.
+ * The calendar turns to it as you type and a pencil ring is drawn round the
+ * day, with the full date underneath, so nothing is taken on trust. Enter
+ * inks it. The arrow keys move the ring a day at a time, Shift and an arrow a week.
  *
  * Built on react-day-picker 10 (MIT) and date-fns 4; the popover is Base UI.
  */
@@ -62,6 +69,8 @@ type Ctx = {
   ghost?: DateRange;
   /** True for the moment after a range is completed: its rule draws once. */
   drawing: boolean;
+  /** A day being considered, ringed in pencil. */
+  pencil?: Date;
   labels: RangeLabels;
 };
 
@@ -293,6 +302,7 @@ function DayButton({ day, modifiers, className, children, ...props }: DayButtonP
           />
         )}
       </AnimatePresence>
+      {ctx.pencil && !mark && !end && isSameDay(day.date, ctx.pencil) && <PencilRing key={ctx.pencil.getTime()} className="moon-calendar-ring" />}
       <span data-slot="moon-calendar-num">{children}</span>
       {ctx.mode === "range" && (mark === "start" || end) && (
         <span aria-hidden data-slot="moon-calendar-slip">
@@ -364,6 +374,8 @@ export type CalendarProps = DayPickerProps & {
   size?: "sm" | "md";
   /** Words on the endpoint slips in range mode. */
   rangeLabels?: Partial<RangeLabels>;
+  /** A day being considered but not chosen. It is ringed in pencil, and the calendar turns to it. */
+  pencil?: Date;
 };
 
 /**
@@ -372,7 +384,7 @@ export type CalendarProps = DayPickerProps & {
  * ends. Accepts every DayPicker prop (mode, selected, onSelect, locale,
  * disabled, startMonth, endMonth…). Always six weeks tall.
  */
-export function Calendar({ className, size = "md", rangeLabels, month: monthProp, defaultMonth, onMonthChange, onDayMouseEnter, onDayMouseLeave, onDayFocus, onDayBlur, ...props }: CalendarProps) {
+export function Calendar({ className, size = "md", rangeLabels, pencil, month: monthProp, defaultMonth, onMonthChange, onDayMouseEnter, onDayMouseLeave, onDayFocus, onDayBlur, ...props }: CalendarProps) {
   const reduced = !!useReducedMotion();
   const uid = useId();
   const { via, handlers } = useVia();
@@ -385,6 +397,17 @@ export function Calendar({ className, size = "md", rangeLabels, month: monthProp
   const month = monthProp ?? startOfMonth(own ?? (today === undefined ? SOME_DAY : new Date(today)));
   const [dir, setDir] = useState(1);
   const [preview, setPreview] = useState<Date | undefined>();
+
+  // the calendar follows the pencil
+  const [seen, setSeen] = useState<number | undefined>();
+  if (pencil && pencil.getTime() !== seen) {
+    setSeen(pencil.getTime());
+    const there = startOfMonth(pencil);
+    if (there.getTime() !== month.getTime() && monthProp === undefined) {
+      setDir(there > month ? 1 : -1);
+      setOwn(there);
+    }
+  }
 
   // the rule draws once when a range is completed, and fades when replaced
   const key = rangeKey(selectedRange);
@@ -424,6 +447,7 @@ export function Calendar({ className, size = "md", rangeLabels, month: monthProp
     preview: picking ? preview : undefined,
     ghost,
     drawing,
+    pencil,
     labels: { start: rangeLabels?.start ?? "Start", end: rangeLabels?.end ?? "End" },
   };
 
@@ -495,6 +519,12 @@ function display(d: Date | undefined, locale: Locale) {
   return d ? format(d, "PP", { locale }) : "";
 }
 
+/** What the field reads: a written date in any form the locale has, or words. */
+export type ReadDate = (text: string, from?: Date) => Date | undefined;
+/** Words are English, so they are read where the language is. Pass `read` for another. */
+const wordsFor = (locale: Locale): ReadDate | undefined =>
+  locale.code.startsWith("en") ? (text, from) => readDateWords(text, { from, weekStartsOn: locale.options?.weekStartsOn }) : undefined;
+
 /** What is wrong with a typed date: it can't be read, or it is a day the calendar won't let you choose. */
 type Problem = { text: string; why: "unread" | "closed" };
 
@@ -522,13 +552,22 @@ type EntryProps = {
   /** Whether a typed day may be chosen. */
   isOpen: (d: Date) => boolean;
   onInvalid: (problem: Problem | null) => void;
+  /** The day read from what is typed so far, before it is chosen. */
+  onPencil: (d: Date | undefined) => void;
+  /** The typing is over, whatever came of it. */
+  onDone: () => void;
+  pencil?: Date;
+  read?: ReadDate;
+  /** What “3 days” counts from. */
+  from?: Date;
+  placeholder?: string;
   inputRef?: React.Ref<HTMLInputElement>;
   name?: string;
   id?: string;
 };
 
 /** A typed date. Commits on Enter or blur; unreadable text stays put and is flagged. */
-function DateEntry({ value, locale, label, onCommit, disabled, className, describedBy, isOpen, onInvalid, inputRef, name, id }: EntryProps) {
+function DateEntry({ value, locale, label, onCommit, disabled, className, describedBy, isOpen, onInvalid, onPencil, onDone, pencil, read, from, placeholder, inputRef, name, id }: EntryProps) {
   const [text, setText] = useState(() => display(value, locale));
   const [bad, setBad] = useState(false);
   const shown = useRef(value);
@@ -541,14 +580,36 @@ function DateEntry({ value, locale, label, onCommit, disabled, className, descri
     onInvalid(null);
   }, [value, locale]);
 
+  const understand = (t: string) => parseTyped(t, locale, value ?? new Date()) ?? read?.(t, from);
+  const type = (t: string) => {
+    setText(t);
+    setBad(false);
+    onInvalid(null);
+    // 1/2/20 may be on its way to 1/2/2027: wait for the whole year
+    const half = /^\D*\d{1,4}\D\d{1,2}\D\d{1,3}$/.test(t.trim());
+    onPencil(half || !t.trim() ? undefined : understand(t));
+  };
+  /** Moves the ring by some days, past any that can't be chosen. */
+  const nudge = (by: number) => {
+    let d = addDays(pencil ?? value ?? new Date(), by);
+    for (let i = 0; i < 400 && !isOpen(d); i++) d = addDays(d, Math.sign(by));
+    if (!isOpen(d)) return;
+    setText(display(d, locale));
+    setBad(false);
+    onInvalid(null);
+    onPencil(startOfDay(d));
+  };
+
   const commit = () => {
+    onPencil(undefined);
+    onDone();
     if (!text.trim()) {
       setBad(false);
       onInvalid(null);
       if (value) onCommit(undefined);
       return;
     }
-    const d = parseTyped(text, locale, value ?? new Date());
+    const d = understand(text);
     const same = !!(d && value && isSameDay(d, value));
     if (!d || (!same && !isOpen(d))) {
       setBad(true);
@@ -573,15 +634,21 @@ function DateEntry({ value, locale, label, onCommit, disabled, className, descri
       aria-label={label}
       aria-invalid={bad || undefined}
       aria-describedby={describedBy}
-      placeholder={patternOf(locale)}
+      placeholder={placeholder ?? patternOf(locale)}
       disabled={disabled}
       value={text}
-      onChange={(e) => setText(e.target.value)}
+      onChange={(e) => type(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
           commit();
+        } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          nudge((e.key === "ArrowUp" ? -1 : 1) * (e.shiftKey ? 7 : 1));
+        } else if (e.key === "Escape" && pencil) {
+          setText(display(value, locale));
+          onPencil(undefined);
         }
       }}
       data-slot="moon-date-entry"
@@ -600,11 +667,13 @@ function CalendarButton({ label, disabled }: { label: string; disabled?: boolean
   );
 }
 
-function CalendarPopup({ anchor, children }: { anchor: React.RefObject<HTMLDivElement | null>; children: React.ReactNode }) {
+type PopupContainer = React.ComponentProps<typeof Popover.Portal>["container"];
+
+function CalendarPopup({ anchor, container, typing, children }: { anchor: React.RefObject<HTMLDivElement | null>; container?: PopupContainer; typing: React.RefObject<boolean>; children: React.ReactNode }) {
   return (
-    <Popover.Portal>
+    <Popover.Portal container={container}>
       <Popover.Positioner anchor={anchor} side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50 outline-none">
-        <Popover.Popup data-slot="moon-date-picker-popup" initialFocus={false} className="moon-date-popup">
+        <Popover.Popup data-slot="moon-date-picker-popup" initialFocus={false} finalFocus={() => !typing.current} className="moon-date-popup">
           {children}
         </Popover.Popup>
       </Popover.Positioner>
@@ -617,9 +686,40 @@ function suggest(d: Date | undefined, locale: Locale) {
   return d && format(d, shortPattern(locale), { locale });
 }
 
-/** The line under the field: the hint, or what went wrong and a day that works. */
-function Note({ id, problem, example, hint }: { id: string; problem: Problem | null; example: () => string | undefined; hint?: React.ReactNode }) {
-  if (!problem && !hint) return null;
+/** The pencil shared by a field and its calendar: typing opens the one and rings a day in the other. */
+function usePencil(setOpen: (open: boolean) => void) {
+  const [pencil, setPencil] = useState<Date | undefined>();
+  /** The calendar was opened by typing, so the keyboard stays in the field. */
+  const typing = useRef(false);
+  const close = useRef(0);
+  useEffect(() => () => clearTimeout(close.current), []);
+  return {
+    pencil,
+    typing,
+    onPencil: (d: Date | undefined) => {
+      setPencil(d);
+      if (!d) return;
+      clearTimeout(close.current);
+      typing.current = true;
+      setOpen(true);
+    },
+    /** The ink is seen going down before the calendar leaves. */
+    onInk: () => {
+      if (!typing.current) return;
+      clearTimeout(close.current);
+      close.current = window.setTimeout(() => setOpen(false), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 620);
+    },
+  };
+}
+
+/** The day in pencil, in full: “Friday 8 January 2027, in 10 days”. */
+function reading(d: Date, locale: Locale) {
+  return locale.code.startsWith("en") ? `${format(d, "PPPP", { locale })}, ${awayInWords(d)}.` : format(d, "PPPP", { locale });
+}
+
+/** The line under the field: the hint, the day being typed, or what went wrong and a day that works. */
+function Note({ id, problem, pencil, open, locale, example, hint }: { id: string; problem: Problem | null; pencil?: Date; open: (d: Date) => boolean; locale: Locale; example: () => string | undefined; hint?: React.ReactNode }) {
+  if (!problem && !hint && !pencil) return null;
   const day = problem && example();
   return (
     <p id={id} data-slot="moon-date-picker-note" aria-live="polite" className={cn("min-h-[18px] text-[13px]/[18px]", problem ? "font-medium text-destructive" : "text-muted-foreground")}>
@@ -628,6 +728,8 @@ function Note({ id, problem, example, hint }: { id: string; problem: Problem | n
           {problem.why === "closed" ? <>{problem.text} isn&rsquo;t available.</> : <>Can&rsquo;t read &ldquo;{problem.text}&rdquo;.</>}
           {day && ` Try ${day}.`}
         </span>
+      ) : pencil ? (
+        <span className="text-foreground">{open(pencil) ? reading(pencil, locale) : `${format(pencil, "PPPP", { locale })} isn’t available.`}</span>
       ) : (
         hint
       )}
@@ -646,6 +748,11 @@ type Shared = {
   /** Limit paging. */
   startMonth?: Date;
   endMonth?: Date;
+  /** Reads words such as “next friday”. English locales have this already; pass your own for another language, or null for none. */
+  read?: ReadDate | null;
+  placeholder?: string;
+  /** Where the calendar is put, if not at the end of the page. */
+  container?: PopupContainer;
   className?: string;
   /** Accessible name of the whole control. */
   "aria-label"?: string;
@@ -675,6 +782,9 @@ export function DatePicker({
   hint,
   startMonth,
   endMonth,
+  read = wordsFor(locale),
+  placeholder,
+  container,
   className,
   name,
   id,
@@ -684,7 +794,8 @@ export function DatePicker({
   const value = valueProp !== undefined ? valueProp : own;
   const [open, setOpen] = useState(false);
   const [bad, setBad] = useState<Problem | null>(null);
-  const field = useRef<HTMLDivElement>(null);
+  // the calendar hangs below the line that says how the words were read, never over it
+  const whole = useRef<HTMLDivElement>(null);
   const errId = useId();
   const set = (d: Date | undefined) => {
     if (valueProp === undefined) setOwn(d);
@@ -692,16 +803,26 @@ export function DatePicker({
   };
   const days = limits({ disabledDays, startMonth, endMonth });
   const example = () => suggest(days.next(value ?? new Date()), locale);
+  const { pencil, typing, onPencil, onInk } = usePencil(setOpen);
+  const change = (next: boolean) => {
+    if (next) typing.current = false;
+    setOpen(next);
+  };
 
   return (
-    <div data-slot="moon-date-picker" className={cn("flex w-full min-w-0 flex-col gap-1", className)}>
-      <Popover.Root open={open} onOpenChange={setOpen}>
-        <div ref={field} className="moon-proof-field moon-date-field h-9 pointer-coarse:h-11" data-open={open ? "" : undefined}>
+    <div ref={whole} data-slot="moon-date-picker" className={cn("flex w-full min-w-0 flex-col gap-1", className)}>
+      <Popover.Root open={open} onOpenChange={change}>
+        <div className="moon-proof-field moon-date-field h-9 pointer-coarse:h-11" data-open={open ? "" : undefined}>
           <DateEntry
             value={value}
             locale={locale}
             label={ariaLabel ?? (id ? undefined : "Date")}
             onCommit={set}
+            onDone={onInk}
+            onPencil={onPencil}
+            pencil={pencil}
+            read={read ?? undefined}
+            placeholder={placeholder}
             disabled={disabled}
             describedBy={bad !== null || hint ? errId : undefined}
             isOpen={days.open}
@@ -712,10 +833,11 @@ export function DatePicker({
           <CalendarButton disabled={disabled} label={value ? `Choose date, ${format(value, "PPPP", { locale })} selected` : "Choose date"} />
           <span aria-hidden data-slot="moon-input-rule" />
         </div>
-        <CalendarPopup anchor={field}>
+        <CalendarPopup anchor={whole} container={container} typing={typing}>
           <Calendar
             mode="single"
-            autoFocus
+            autoFocus={!typing.current}
+            pencil={pencil && days.open(pencil) ? pencil : undefined}
             locale={locale}
             selected={value}
             onSelect={(d) => {
@@ -728,7 +850,7 @@ export function DatePicker({
           />
         </CalendarPopup>
       </Popover.Root>
-      <Note id={errId} problem={bad} example={example} hint={hint} />
+      <Note id={errId} problem={bad} pencil={pencil} open={days.open} locale={locale} example={example} hint={hint} />
     </div>
   );
 }
@@ -756,6 +878,8 @@ export function DateRangePicker({
   hint,
   startMonth,
   endMonth,
+  read = wordsFor(locale),
+  container,
   className,
   labels,
   "aria-label": ariaLabel = "Dates",
@@ -765,7 +889,8 @@ export function DateRangePicker({
   const value = valueProp !== undefined ? valueProp : own;
   const [open, setOpen] = useState(false);
   const [bad, setBad] = useState<Problem | null>(null);
-  const field = useRef<HTMLDivElement>(null);
+  // the calendar hangs below the line that says how the words were read, never over it
+  const whole = useRef<HTMLDivElement>(null);
   const errId = useId();
   const reduced = !!useReducedMotion();
   const start = labels?.start ?? "Start";
@@ -782,6 +907,11 @@ export function DateRangePicker({
   };
   const days = limits({ disabledDays, startMonth, endMonth });
   const example = () => suggest(days.next(value?.from ?? new Date()), locale);
+  const { pencil, typing, onPencil, onInk } = usePencil(setOpen);
+  const change = (next: boolean) => {
+    if (next) typing.current = false;
+    setOpen(next);
+  };
   const nights = value?.from && value.to ? differenceInCalendarDays(value.to, value.from) + 1 : 0;
   const summary = useMemo(() => {
     if (!value?.from) return `Choose the ${start.toLowerCase()} date`;
@@ -790,9 +920,9 @@ export function DateRangePicker({
   }, [value, locale, start, end, nights]);
 
   return (
-    <div data-slot="moon-date-range-picker" role="group" aria-label={labelledBy ? undefined : ariaLabel} aria-labelledby={labelledBy} className={cn("flex w-full min-w-0 flex-col gap-1", className)}>
-      <Popover.Root open={open} onOpenChange={setOpen}>
-        <div ref={field} className="moon-proof-field moon-date-field h-9 pointer-coarse:h-11" data-open={open ? "" : undefined}>
+    <div ref={whole} data-slot="moon-date-range-picker" role="group" aria-label={labelledBy ? undefined : ariaLabel} aria-labelledby={labelledBy} className={cn("flex w-full min-w-0 flex-col gap-1", className)}>
+      <Popover.Root open={open} onOpenChange={change}>
+        <div className="moon-proof-field moon-date-field h-9 pointer-coarse:h-11" data-open={open ? "" : undefined}>
           <DateEntry
             value={value?.from}
             locale={locale}
@@ -800,6 +930,10 @@ export function DateRangePicker({
             className="supports-[field-sizing:content]:w-auto supports-[field-sizing:content]:min-w-24 supports-[field-sizing:content]:flex-none supports-[field-sizing:content]:field-sizing-content pr-2"
             label={`${start} date`}
             onCommit={(d) => setEnd("from", d)}
+            onDone={onInk}
+            onPencil={onPencil}
+            pencil={pencil}
+            read={read ?? undefined}
             disabled={disabled}
             describedBy={bad !== null || hint ? errId : undefined}
             isOpen={days.open}
@@ -814,6 +948,12 @@ export function DateRangePicker({
             className="pr-1 pl-2"
             label={`${end} date`}
             onCommit={(d) => setEnd("to", d)}
+            onDone={onInk}
+            onPencil={onPencil}
+            pencil={pencil}
+            read={read ?? undefined}
+            // “3 days” here is three days from the start
+            from={value?.from}
             disabled={disabled}
             describedBy={bad !== null || hint ? errId : undefined}
             isOpen={days.open}
@@ -822,11 +962,12 @@ export function DateRangePicker({
           <CalendarButton disabled={disabled} label={`Choose dates. ${summary}`} />
           <span aria-hidden data-slot="moon-input-rule" />
         </div>
-        <CalendarPopup anchor={field}>
+        <CalendarPopup anchor={whole} container={container} typing={typing}>
           <Calendar
             mode="range"
             resetOnSelect
-            autoFocus
+            autoFocus={!typing.current}
+            pencil={pencil && days.open(pencil) ? pencil : undefined}
             locale={locale}
             selected={value}
             rangeLabels={{ start, end }}
@@ -858,7 +999,7 @@ export function DateRangePicker({
           />
         </CalendarPopup>
       </Popover.Root>
-      <Note id={errId} problem={bad} example={example} hint={hint} />
+      <Note id={errId} problem={bad} pencil={pencil} open={days.open} locale={locale} example={example} hint={hint} />
     </div>
   );
 }
