@@ -1,7 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Badge } from "@/registry/moonlit/badge";
+import { Button } from "@/registry/moonlit/button";
 import { DataTable, type DataTableColumn, type DataTableSort } from "@/registry/moonlit/data-table";
+import { EmptyState } from "@/registry/moonlit/empty-state";
+import { FilterBar, type FilterValue } from "@/registry/moonlit/filter-bar";
+import { Pagination } from "@/registry/moonlit/pagination";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/table";
@@ -74,7 +79,7 @@ const columns: DataTableColumn<Invoice>[] = [
   },
 ];
 
-function Proof() {
+function Receivables() {
   return (
     <div className="mx-auto w-full max-w-[640px] rounded-[14px] bg-card px-4 pt-5 pb-2 shadow-(--moon-elevation-sheet) sm:px-6">
       <DataTable
@@ -99,6 +104,155 @@ function Proof() {
     </div>
   );
 }
+
+/* ---------- ticking rows, and acting on them ---------- */
+
+const STATUS: Record<Invoice["status"], React.ReactNode> = {
+  Draft: <Badge phase={0}>Draft</Badge>,
+  Due: <Badge phase={0.5}>Due</Badge>,
+  Paid: (
+    <Badge phase={1} tone="success">
+      Paid
+    </Badge>
+  ),
+  Overdue: <Badge tone="destructive">Overdue</Badge>,
+};
+const sum = (rows: Invoice[]) => <span className="text-foreground">{money.format(rows.reduce((s, i) => s + i.amount, 0))}</span>;
+const working: DataTableColumn<Invoice>[] = [
+  { key: "client", header: "Client", cell: (r) => <span className="font-medium text-foreground">{r.client}</span>, className: "sm:w-[36%]" },
+  { key: "id", header: "Invoice", cell: (r) => <span className="whitespace-nowrap text-muted-foreground tabular-nums">{r.id}</span>, className: "max-sm:hidden sm:w-[22%]" },
+  { key: "status", header: "Status", value: (r) => statusRank[r.status], cell: (r) => STATUS[r.status], className: "sm:w-[20%]" },
+  { key: "amount", header: "Amount", numeric: true, cell: (r) => <span className="text-foreground">{money.format(r.amount)}</span>, total: sum },
+];
+
+function Selecting() {
+  const [rows, setRows] = useState(invoices);
+  const [said, setSaid] = useState("");
+  return (
+    <div className="mx-auto w-full max-w-[640px] rounded-[14px] bg-card px-4 pt-3 pb-1 shadow-(--moon-elevation-sheet) sm:px-6">
+      <DataTable
+        columns={working}
+        rows={rows}
+        rowKey={(r) => r.id}
+        rowLabel={(r) => `${r.client}, ${r.id}`}
+        caption="Invoices, autumn 2026"
+        captionHidden
+        selectable
+        defaultSelected={["INV-2039", "INV-2036"]}
+        actions={(ids, clear) => (
+          <>
+            <Button size="sm" variant="secondary" onClick={() => setSaid(`Reminded ${ids.length === 1 ? "one client" : `${ids.length} clients`}.`)}>
+              Send reminder
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                setRows((all) => all.map((r) => (ids.includes(r.id) ? { ...r, status: "Paid" } : r)));
+                setSaid(`${ids.length} marked as paid.`);
+                clear();
+              }}
+            >
+              Mark as paid
+            </Button>
+          </>
+        )}
+      />
+      <p role="status" className="sr-only">
+        {said}
+      </p>
+    </div>
+  );
+}
+
+/* ---------- a whole page of it: filters, pages, loading and nothing found ---------- */
+
+const CLIENTS = ["Northfield Studio", "Ferrow & Co.", "Halden Press", "Marlow Type Foundry", "Okra Kitchen", "Atlas Survey", "Juniper Health", "Harbour & Lane"];
+const archive: Invoice[] = Array.from({ length: 32 }, (_, i) => ({
+  id: `INV-${2044 - i}`,
+  client: CLIENTS[(i * 5 + 3) % CLIENTS.length],
+  issued: "2026-11-30",
+  status: i < 2 ? "Draft" : i < 7 ? "Due" : i % 9 === 4 ? "Overdue" : "Paid",
+  amount: 420 + ((i * 7919) % 97) * 85,
+}));
+const FILTERS = [{ id: "status", label: "Status", options: (["Draft", "Due", "Overdue", "Paid"] as const).map((v) => ({ value: v, label: v })) }];
+const SIZE = 6;
+
+function Everything() {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<FilterValue>({});
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const wait = useRef(0);
+  useEffect(() => () => clearTimeout(wait.current), []);
+  const found = archive.filter((r) => (!filter.status?.length || filter.status.includes(r.status)) && `${r.client} ${r.id}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const pages = Math.max(1, Math.ceil(found.length / SIZE));
+  const refresh = () => {
+    setLoading(true);
+    clearTimeout(wait.current);
+    wait.current = window.setTimeout(() => setLoading(false), 1800);
+  };
+  const reset = () => {
+    setQuery("");
+    setFilter({});
+    setPage(1);
+  };
+  return (
+    <div className="mx-auto w-full max-w-[640px] rounded-[14px] bg-card px-4 pt-5 pb-5 shadow-(--moon-elevation-sheet) sm:px-6">
+      <FilterBar
+        aria-label="Find an invoice"
+        filters={FILTERS}
+        value={filter}
+        onValueChange={(v) => {
+          setFilter(v);
+          setPage(1);
+        }}
+        query={query}
+        onQueryChange={(q) => {
+          setQuery(q);
+          setPage(1);
+        }}
+        count={found.length}
+        total={archive.length}
+        noun={["invoice", "invoices"]}
+        searchLabel="Search invoices"
+        placeholder="Client or number"
+      />
+      <DataTable
+        className="mt-3"
+        columns={working}
+        rows={loading ? [] : found}
+        rowKey={(r) => r.id}
+        caption="All invoices"
+        captionHidden
+        onSortChange={() => setPage(1)}
+        loading={loading}
+        pageSize={SIZE}
+        page={Math.min(page, pages)}
+        empty={
+          <EmptyState
+            size="sm"
+            reason="no-results"
+            title="No invoice matches"
+            description="Try another name, or look at them all."
+            action={
+              <Button size="sm" variant="secondary" onClick={reset}>
+                Show all invoices
+              </Button>
+            }
+          />
+        }
+      />
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <Button size="sm" variant="secondary" onClick={refresh} aria-disabled={loading || undefined}>
+          {loading ? "Fetching…" : "Fetch again"}
+        </Button>
+        <Pagination aria-label="Invoices, pages" total={pages} page={Math.min(page, pages)} onPageChange={setPage} />
+      </div>
+    </div>
+  );
+}
+
+const Proof = ({ state }: { state: string }) => (state === "select" ? <Selecting /> : state === "page" ? <Everything /> : <Receivables />);
 
 const tileRows = [
   { id: "a", client: "Ferrow", amount: 12650 },

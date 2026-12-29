@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Checkbox } from "./checkbox";
 import "./moonlit.css";
+import "./skeleton.css";
 import "./data-table.css";
 
 /*
@@ -16,6 +18,9 @@ import "./data-table.css";
  *
  * Numbers are tabular and right-aligned; totals sit under a double ledger rule.
  * Hovering lights the row and the column under the pointer.
+ *
+ * Rows can be ticked. The totals under the rule then add up the ticked rows only,
+ * the way you would tot up a few lines of a ledger, and a bar below acts on them.
  */
 
 export type SortDirection = "ascending" | "descending";
@@ -38,8 +43,11 @@ export type DataTableColumn<T> = {
   value?: (row: T) => SortValue;
   /** What the cell shows. Defaults to `row[key]`. */
   cell?: (row: T) => React.ReactNode;
-  /** Shown in the totals row under the double rule. Any column with a total turns the row on. */
-  total?: React.ReactNode;
+  /**
+   * Shown in the totals row under the double rule. Any column with a total turns the row on. As a function it is
+   * given the rows to add up: every row, or the ticked ones while any are.
+   */
+  total?: React.ReactNode | ((rows: T[]) => React.ReactNode);
   /** Added to this column's header, body and total cells (e.g. to hide it on small screens). */
   className?: string;
 };
@@ -59,7 +67,33 @@ export type DataTableProps<T> = Omit<React.ComponentProps<"div">, "children"> & 
   onSortChange?: (sort: DataTableSort) => void;
   /** Label for the totals row's first cell, when that column has no `total`. */
   totalLabel?: React.ReactNode;
+
+  /** Puts a checkbox before every row, and one in the header for all of those in view. */
+  selectable?: boolean;
+  /** The ticked rows, by `rowKey`. They stay ticked through a sort, a filter or a new page. */
+  selected?: string[];
+  defaultSelected?: string[];
+  onSelectedChange?: (selected: string[]) => void;
+  /** Names a row's checkbox: “Select INV-2041”. Defaults to `rowKey`. */
+  rowLabel?: (row: T) => string;
+  /** What can be done with the ticked rows, usually two or three Buttons. They are disabled while nothing is ticked. */
+  actions?: (selected: string[], clear: () => void) => React.ReactNode;
+
+  /** While true: bare rows if there is nothing to show yet, or the rows already here, dimmed. */
+  loading?: boolean;
+  /** How many bare rows to hold the place with. Default `pageSize`, or 5. */
+  loadingRows?: number;
+  /** Shown in place of the rows when there are none, such as an EmptyState with `size="sm"`. */
+  empty?: React.ReactNode;
+
+  /** Shows this many of the sorted rows at a time. Pair it with Pagination, and `page`. */
+  pageSize?: number;
+  /** The page in view, from 1. */
+  page?: number;
 };
+
+/** How wide a bare cell's line is: uneven, as real words are, and the same every time. */
+const bare = (row: number, column: number, numeric?: boolean) => `${(numeric ? 38 : 46) + ((row * 29 + column * 17) % 34)}%`;
 
 /**
  * Rows leave at once and settle slowly, together: a stagger would open holes in the table. A row that was not
@@ -122,6 +156,17 @@ export function DataTable<T>({
   defaultSort = null,
   onSortChange,
   totalLabel = "Total",
+  selectable,
+  selected: selectedProp,
+  defaultSelected = [],
+  onSelectedChange,
+  rowLabel,
+  actions,
+  loading = false,
+  loadingRows,
+  empty: nothing,
+  pageSize,
+  page = 1,
   className,
   ...props
 }: DataTableProps<T>) {
@@ -152,7 +197,46 @@ export function DataTable<T>({
       .map((x) => x.row);
   }, [rows, columns, sort]);
 
-  const order = sorted.map(rowKey).join("|");
+  /** The rows in view. */
+  const shown = pageSize ? sorted.slice((page - 1) * pageSize, page * pageSize) : sorted;
+  const order = shown.map(rowKey).join("|");
+
+  /* ---- ticking ---- */
+
+  const [ownSelected, setOwnSelected] = useState<string[]>(defaultSelected);
+  const selected = selectedProp ?? ownSelected;
+  const ticked = new Set(selected);
+  const inView = shown.map(rowKey);
+  const tickedInView = inView.filter((id) => ticked.has(id)).length;
+  /** The row ticked last, and whether Shift is down: together they tick everything in between. */
+  const anchor = useRef<string | null>(null);
+  const shift = useRef(false);
+  const choose = (next: string[], say?: boolean) => {
+    if (selectedProp === undefined) setOwnSelected(next);
+    onSelectedChange?.(next);
+    if (say) setAnnouncement(next.length ? `${next.length} selected` : "None selected");
+  };
+  const tick = (id: string, on: boolean) => {
+    const from = shift.current && anchor.current !== null ? inView.indexOf(anchor.current) : -1;
+    const to = inView.indexOf(id);
+    const ids = from < 0 ? [id] : inView.slice(Math.min(from, to), Math.max(from, to) + 1);
+    anchor.current = id;
+    choose(on ? [...selected, ...ids.filter((x) => !ticked.has(x))] : selected.filter((x) => !ids.includes(x)), ids.length > 1);
+  };
+  const tickAll = (on: boolean) => choose(on ? [...selected, ...inView.filter((x) => !ticked.has(x))] : selected.filter((x) => !inView.includes(x)), true);
+
+  // an action that clears the ticks also disables its own button: the keyboard goes to the first checkbox, not nowhere
+  const barRef = useRef<HTMLFieldSetElement>(null);
+  const acting = useRef(false);
+  const clear = () => {
+    acting.current = !!barRef.current?.contains(document.activeElement);
+    choose([], true);
+  };
+  useEffect(() => {
+    if (selected.length || !acting.current) return;
+    acting.current = false;
+    scrollerRef.current?.querySelector<HTMLElement>("[data-slot='moon-checkbox']")?.focus();
+  }, [selected.length]);
 
   // Snapshot every row's position on screen (its first cell, which carries the slide).
   // getBoundingClientRect includes any transform still in flight, so an interrupted slide continues from where it is.
@@ -200,8 +284,8 @@ export function DataTable<T>({
     const moving: { el: HTMLTableRowElement; dy: number }[] = [];
     // Rows came or went (a filter, a new page): there is no journey to follow, and a long slide would only open a
     // hole where they were. The rows that stay settle the last few pixels into place instead.
-    const swapped = from.size !== sorted.length || sorted.some((row) => !from.has(rowKey(row)));
-    for (const row of sorted) {
+    const swapped = from.size !== shown.length || shown.some((row) => !from.has(rowKey(row)));
+    for (const row of shown) {
       const id = rowKey(row);
       const el = rowEls.current.get(id);
       const was = from.get(id);
@@ -234,7 +318,7 @@ export function DataTable<T>({
         };
       }
     });
-    // order is the trigger; sorted/rowKey are read fresh
+    // order is the trigger; shown/rowKey are read fresh
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order, reduced]);
 
@@ -277,6 +361,12 @@ export function DataTable<T>({
   }, [place]);
 
   const hasTotals = columns.some((c) => c.total !== undefined);
+  // a ticked row that a filter has hidden still counts, so the total never says less than what will be acted on
+  const known = useRef(new Map<string, T>());
+  if (selectable) for (const row of rows) known.current.set(rowKey(row), row);
+  const counted = selectable && selected.length ? selected.flatMap((id) => known.current.get(id) ?? []) : rows;
+  const waiting = loading && !shown.length;
+  const span = columns.length + (selectable ? 1 : 0);
 
   // Crosshair column: one translucent band over the hovered column, written straight to
   // the DOM so a pointer crossing the table re-renders nothing.
@@ -309,13 +399,14 @@ export function DataTable<T>({
   const onPointerMove = (e: React.PointerEvent<HTMLTableElement>) => {
     if (e.pointerType !== "mouse") return;
     const cell = (e.target as Element).closest("td, th") as HTMLTableCellElement | null;
-    lightColumn(cell && cell.closest("tbody") ? cell.cellIndex : null);
+    lightColumn(cell && cell.closest("[data-slot='moon-data-table-row']") && !(selectable && !cell.cellIndex) ? cell.cellIndex : null);
   };
 
   return (
     <div data-slot="moon-data-table" className={cn("moon-data-table relative min-w-0", className)} {...props}>
       <div ref={scrollerRef} className="relative -mx-2.5 overflow-x-auto overscroll-x-contain px-2.5">
         <table
+          aria-busy={loading || undefined}
           className="w-full border-separate border-spacing-0 text-sm"
           onPointerMove={onPointerMove}
           onPointerLeave={() => lightColumn(null)}
@@ -323,6 +414,17 @@ export function DataTable<T>({
           <caption className={cn(captionHidden ? "sr-only" : "pb-3 text-left text-[13px]/[18px] text-muted-foreground", captionClassName)}>{caption}</caption>
           <thead>
             <tr>
+              {selectable && (
+                <th scope="col" className="h-10 w-[34px] border-b border-(--moon-border-strong) pr-4 align-middle">
+                  <Checkbox
+                    aria-label={pageSize && sorted.length > pageSize ? "Select all rows on this page" : "Select all rows"}
+                    checked={shown.length > 0 && tickedInView === shown.length}
+                    indeterminate={tickedInView > 0 && tickedInView < shown.length}
+                    disabled={!shown.length}
+                    onCheckedChange={(on) => tickAll(on)}
+                  />
+                </th>
+              )}
               {columns.map((column) => {
                 const active = sort?.column === column.key;
                 const sortable = column.sortable !== false;
@@ -361,18 +463,52 @@ export function DataTable<T>({
               })}
             </tr>
           </thead>
-          <tbody>
-            {sorted.map((row) => {
+          <tbody data-loading={(loading && !waiting) || undefined}>
+            {waiting &&
+              Array.from({ length: loadingRows ?? pageSize ?? 5 }, (_, i) => (
+                <tr key={`bare-${i}`} aria-hidden data-slot="moon-data-table-bare">
+                  {selectable && (
+                    <td className="h-11 border-b border-border pr-4">
+                      <span className="moon-skeleton-bone block size-[18px] rounded-[4px]" />
+                    </td>
+                  )}
+                  {columns.map((column, j) => (
+                    <td key={column.key} className={cn("h-11 border-b border-border px-3 align-middle max-sm:px-2 first:pl-0 last:pr-0", column.className)}>
+                      <span className={cn("moon-skeleton-bone block h-2.5", column.numeric && "ml-auto")} style={{ width: bare(i, j, column.numeric) }} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            {!loading && !shown.length && nothing !== undefined && (
+              <tr data-slot="moon-data-table-empty">
+                <td colSpan={span} className="py-6">
+                  {nothing}
+                </td>
+              </tr>
+            )}
+            {shown.map((row) => {
               const id = rowKey(row);
               return (
                 <tr
                   key={id}
                   data-slot="moon-data-table-row"
+                  data-ticked={(selectable && ticked.has(id)) || undefined}
                   ref={(el) => {
                     if (el) rowEls.current.set(id, el);
                     else rowEls.current.delete(id);
                   }}
                 >
+                  {selectable && (
+                    <td
+                      className="h-11 border-b border-border pr-4 align-middle"
+                      onPointerDownCapture={(e) => (shift.current = e.shiftKey)}
+                      onKeyDownCapture={(e) => (shift.current = e.shiftKey)}
+                      // Shift and a press would otherwise select the text of every row between
+                      onMouseDown={(e) => e.shiftKey && e.preventDefault()}
+                    >
+                      <Checkbox aria-label={`Select ${rowLabel ? rowLabel(row) : id}`} checked={ticked.has(id)} onCheckedChange={(on) => tick(id, on)} />
+                    </td>
+                  )}
                   {columns.map((column) => (
                     <td
                       key={column.key}
@@ -390,9 +526,10 @@ export function DataTable<T>({
               );
             })}
           </tbody>
-          {hasTotals && (
+          {hasTotals && (waiting || shown.length > 0) && (
             <tfoot>
               <tr data-slot="moon-data-table-totals">
+                {selectable && <td className="h-11" />}
                 {columns.map((column, i) => (
                   <td
                     key={column.key}
@@ -403,7 +540,11 @@ export function DataTable<T>({
                       column.className,
                     )}
                   >
-                    {column.total ?? (i === 0 ? totalLabel : null)}
+                    {typeof column.total === "function"
+                      ? waiting
+                        ? null
+                        : column.total(counted)
+                      : (column.total ?? (i === 0 ? (counted === rows ? totalLabel : actions ? "Selected" : `${selected.length} selected`) : null))}
                   </td>
                 ))}
               </tr>
@@ -415,6 +556,20 @@ export function DataTable<T>({
           <Chevron />
         </span>
       </div>
+      {selectable && actions && (
+        <fieldset ref={barRef} disabled={!selected.length} data-slot="moon-data-table-actions" className="group/actions flex min-h-14 min-w-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-border py-2.5">
+          <legend className="sr-only">With the selected rows</legend>
+          <span className="mr-auto flex items-center gap-3 text-[13px]/[18px] text-muted-foreground tabular-nums">
+            {selected.length ? `${selected.length} selected` : "None selected"}
+            {selected.length > 0 && (
+              <button type="button" onClick={clear} className="moon-target rounded-[4px] text-foreground underline decoration-foreground/35 underline-offset-[3px] outline-none hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
+                Clear
+              </button>
+            )}
+          </span>
+          <span className="flex flex-wrap items-center gap-2">{actions(selected, clear)}</span>
+        </fieldset>
+      )}
       <p className="sr-only" aria-live="polite" aria-atomic>
         {announcement}
       </p>
