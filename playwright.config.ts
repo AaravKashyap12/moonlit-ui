@@ -1,9 +1,20 @@
+import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 /** The built site on its own port: run `npm run build` first. All three browsers, unless BROWSERS=chromium. */
 const all = process.env.BROWSERS !== "chromium";
 /** GitHub's machines have no graphics card. Without this they draw the ink and the paper seal by hand, for half a minute a page. */
 const CI = !!process.env.CI;
+
+/** On a Mac, Firefox won't start unless its home folder has a Library in it, and it leaves its things there: it gets one of its own. */
+const firefoxHome = () => {
+  if (process.platform !== "darwin") return {};
+  const home = join(tmpdir(), "moonlit-firefox");
+  for (const dir of ["Application Support", "Caches"]) mkdirSync(join(home, "Library", dir), { recursive: true });
+  return { env: { ...process.env, HOME: home, CFFIXED_USER_HOME: home } as Record<string, string> };
+};
 
 export default defineConfig({
   testDir: "tests",
@@ -20,7 +31,7 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"], launchOptions: CI ? { args: ["--disable-3d-apis"] } : {} } },
     ...(all
       ? [
-          { name: "firefox", use: { ...devices["Desktop Firefox"], launchOptions: CI ? { firefoxUserPrefs: { "webgl.disabled": true } } : {} } },
+          { name: "firefox", use: { ...devices["Desktop Firefox"], launchOptions: CI ? { firefoxUserPrefs: { "webgl.disabled": true } } : firefoxHome() } },
           { name: "webkit", use: { ...devices["Desktop Safari"] } },
         ]
       : []),
