@@ -408,8 +408,18 @@
 /* ---- The page's own voice ----
    Headlines are set in Newsreader's display cut, light and close, so the page reads as something printed.
    Inter is for what you operate. */
+/* Until Newsreader arrives a headline is set in Times, drawn to the display cut's width. The stand-in
+   next/font makes is measured for text sizes: at 390px it broke the first headline over an extra line. */
+@font-face {
+  font-family: "Newsreader Headline";
+  src: local("Times New Roman"), local("TimesNewRomanPSMT");
+  size-adjust: 103.8%;
+  ascent-override: 70.81%;
+  descent-override: 25.53%;
+  line-gap-override: 0%;
+}
 @utility display {
-  font-family: var(--font-editorial);
+  font-family: Newsreader, "Newsreader Headline", var(--font-editorial);
   font-weight: 380;
   font-variation-settings: "opsz" 72;
   letter-spacing: -0.034em;

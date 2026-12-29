@@ -81,3 +81,16 @@ test("the home page keeps still while it is read", async ({ page, browserName })
   await page.waitForTimeout(2500); // the names in "Ask … for one" have changed twice by now
   expect(await page.evaluate(() => (window as unknown as { shifted: number }).shifted)).toBeLessThan(0.1);
 });
+
+test("the first headline takes the same lines before its typeface arrives", async ({ page }) => {
+  test.skip(process.platform !== "darwin", "it is about Times, which a phone and a Mac have and a Linux machine may not");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const height = () => page.locator("h1").evaluate((h) => h.getBoundingClientRect().height);
+  await open(page, "/");
+  await page.evaluate(() => document.fonts.ready);
+  const real = await height();
+  await page.route(/\.woff2/, (r) => r.fulfill({ status: 200, contentType: "font/woff2", body: "" }));
+  await page.goto("/");
+  await page.waitForTimeout(300);
+  expect(Math.abs((await height()) - real)).toBeLessThan(2);
+});
