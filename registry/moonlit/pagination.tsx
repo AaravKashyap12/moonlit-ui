@@ -317,7 +317,14 @@ function ForeEdge({ total, page, ribbon, describe, onGo, via, inert }: ForeEdgeP
           via.current = "pointer";
           setOver(pageAt(e));
         }}
-        onPointerMove={(e) => (e.pointerType === "mouse" || e.currentTarget.hasPointerCapture(e.pointerId)) && setOver(pageAt(e))}
+        onPointerMove={(e) => {
+          const held = e.currentTarget.hasPointerCapture(e.pointerId);
+          // let go outside the window, a mouse may not say so: with no button down, nothing is being held
+          if (held && !e.buttons) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+            setOver(null);
+          } else if (held || e.pointerType === "mouse") setOver(pageAt(e));
+        }}
         onPointerUp={(e) => {
           if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
           onGo(pageAt(e));

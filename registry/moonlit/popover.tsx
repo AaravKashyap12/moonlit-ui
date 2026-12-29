@@ -208,6 +208,8 @@ function Grip({ moved }: { moved?: { x: number; y: number } }) {
             el.removeEventListener("pointermove", move);
             el.removeEventListener("pointerup", end);
             el.removeEventListener("pointercancel", end);
+            // or the next press, wherever it is, still belongs to the grip
+            if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
             if (Math.hypot(at.current.x, at.current.y) < HOME) carry(0, 0);
           };
           el.addEventListener("pointermove", move);

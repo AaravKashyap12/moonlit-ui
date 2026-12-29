@@ -195,6 +195,8 @@ test("popover: pulled off, it stays; put back, it closes as before", async ({ pa
   await page.mouse.move(g.x + g.width / 2, g.y + 8);
   await page.mouse.down();
   await page.mouse.move(-600, -600, { steps: 4 });
+  // and let go back inside: Firefox, driven by a test, never reports a button let go outside its window (the next test)
+  await page.mouse.move(6, 6);
   await page.mouse.up();
   const now = (await panel.boundingBox())!;
   expect(now.x).toBeGreaterThanOrEqual(0);
@@ -222,6 +224,40 @@ test("a drag that is let go where nobody hears it doesn't stick to the mouse", a
   await page.mouse.move(80, 300, { steps: 6 });
   const after = (await panel.boundingBox())!;
   expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(2);
+});
+
+test("let go outside the window, a drag gives the mouse back", async ({ page }) => {
+  // what is pressed next must get the press, not the thing that was being dragged
+  const heard = () => page.evaluate(() => (window as unknown as { heard: string[] }).heard.splice(0));
+  const listen = () =>
+    page.evaluate(() => {
+      const list: string[] = ((window as unknown as { heard: string[] }).heard = []);
+      addEventListener("pointerup", (e) => list.push((e.target as HTMLElement).dataset?.slot ?? (e.target as HTMLElement).className), true);
+    });
+  await open(page, "/preview/popover?state=setup");
+  await expect(page.locator("[data-slot=moon-popover]")).toHaveAttribute("data-loose", "");
+  await page.waitForTimeout(900);
+  const g = (await page.getByRole("button", { name: /Move this panel/ }).boundingBox())!;
+  await page.mouse.move(g.x + g.width / 2, g.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(-600, -600, { steps: 4 });
+  await page.mouse.up();
+  await listen();
+  await page.mouse.click(30, 30);
+  expect(await heard()).not.toContain("moon-popover-grip");
+
+  await open(page, "/preview/pagination?state=results");
+  const edge = page.getByRole("slider", { name: "Turn to a page" });
+  const box = (await edge.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, -400, { steps: 4 });
+  await page.mouse.up();
+  const at = await edge.getAttribute("aria-valuenow");
+  await listen();
+  await page.mouse.click(20, 20);
+  expect(await heard()).not.toContain("moon-pg-lines");
+  await expect(edge).toHaveAttribute("aria-valuenow", at!);
 });
 
 test("link preview: it shows the line, and the link goes to it", async ({ page }) => {
