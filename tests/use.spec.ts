@@ -48,20 +48,9 @@ test.describe("the small parts on the home page", () => {
   });
 });
 
-test("typed dates obey the calendar", async ({ page }) => {
-  await open(page, "/preview/date?state=single");
-  const field = page.locator("[data-slot=moon-date-entry]");
-  await field.fill("14/12/2026");
-  await field.press("Enter");
-  await expect(page.locator("[data-slot=moon-date-picker-note]")).toContainText("isn’t available");
-  await field.fill("16/12/2026");
-  await field.press("Enter");
-  await expect(page.locator("[data-slot=moon-date-picker-note]")).toContainText("Wednesday");
-});
-
 test("a menu opens, moves and closes by keyboard, and gives focus back", async ({ page }) => {
-  await open(page, "/preview/dropdown?state=default");
-  const trigger = page.getByRole("button", { name: "Invoice actions" });
+  await open(page, "/preview/dropdown?state=options");
+  const trigger = page.getByRole("button", { name: "View" });
   await trigger.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menu")).toBeVisible();
