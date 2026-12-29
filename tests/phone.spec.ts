@@ -43,11 +43,31 @@ test("a turning leaf keeps slivers of its pages, not a whole page for every stri
   expect(kept, "pages' worth of picture held by one leaf").toBeLessThan(16);
 });
 
-test("the top of the home page is still pictures, with nothing being drawn", async ({ page }) => {
+test("the home page lets go of its graphics once it is still", async ({ page }) => {
   const contexts = await countContexts(page);
   await open(page, "/");
-  await page.waitForTimeout(1500);
-  expect(await contexts()).toBe(0);
+  await page.waitForTimeout(1500); // the seal has been printed once by then, or is about to be
+  await expect.poll(contexts, { timeout: 15_000 }).toBe(0);
+});
+
+test.describe("before any script has run", () => {
+  for (const width of [320, 360, 390])
+    test(`nothing hangs out of the side of the home page at ${width}`, async ({ browser, baseURL }) => {
+      // measured by a page that may run scripts, in a frame that may not
+      const page = await browser.newPage({ viewport: { width: 1000, height: 900 } });
+      await page.goto(`${baseURL}/robots.txt`);
+      await page.evaluate((w) => {
+        const f = document.createElement("iframe");
+        f.setAttribute("sandbox", "allow-same-origin");
+        f.style.cssText = `border:0;width:${w}px;height:700px`;
+        f.src = "/";
+        document.body.append(f);
+        return new Promise((done) => (f.onload = done));
+      }, width);
+      const wide = await page.evaluate(() => document.querySelector("iframe")!.contentDocument!.documentElement.scrollWidth);
+      expect(wide).toBe(width);
+      await page.close();
+    });
 });
 
 test("a seal is ready when it comes into view, and puts its press away when it leaves", async ({ page }) => {

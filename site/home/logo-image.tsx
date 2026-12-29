@@ -2,10 +2,11 @@ import { cn } from "@/lib/utils";
 import type { Logo } from "@/site/home/home-data";
 
 /** Someone else's logo, from their own file: never redrawn, recoloured or faded. */
-export function LogoImage({ logo, name, scale = 1, className }: { logo: Logo; name: string; scale?: number; className?: string }) {
+/** `per`: sized by the type around it, in ems, at this many of the logo's pixels to one; it is right from the first paint, at any size of type. */
+export function LogoImage({ logo, name, scale = 1, per, className }: { logo: Logo; name: string; scale?: number; per?: number; className?: string }) {
   const h = logo.h * scale;
   const dh = (logo.darkH ?? logo.h) * scale;
-  const px = (n: number) => Math.round(n * 10) / 10;
+  const px = (n: number) => (per ? `${(n / per).toFixed(4)}em` : Math.round(n * 10) / 10);
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}

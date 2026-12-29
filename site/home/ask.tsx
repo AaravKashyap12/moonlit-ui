@@ -55,6 +55,9 @@ function Send({ agent, request }: { agent: Agent; request: string }) {
   );
 }
 
+/** A name's logo pixels to one em of the sentence it stands in. */
+const PER = 41;
+
 export function Ask() {
   const [id, setId] = useState(AGENTS[0].id);
   const agent = AGENTS.find((a) => a.id === id) ?? AGENTS[0];
@@ -62,15 +65,11 @@ export function Ask() {
   const line = useRef<HTMLHeadingElement>(null);
   const chosen = useRef(false);
   const reduce = useReducedMotion();
-  const [scale, setScale] = useState(2.3);
 
   useEffect(() => {
     const el = line.current;
     if (!el) return;
-    const size = () => setScale(parseFloat(getComputedStyle(el).fontSize) / 41);
-    size();
-    addEventListener("resize", size);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => removeEventListener("resize", size);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timers: number[] = [];
     // the first name goes in while the sentence is still out of sight
     if (el.getBoundingClientRect().top > innerHeight) setId(TRIES[0]);
@@ -86,11 +85,11 @@ export function Ask() {
     return () => {
       io.disconnect();
       timers.forEach((t) => clearTimeout(t));
-      removeEventListener("resize", size);
     };
   }, []);
 
-  const wide = agent.logo.h * agent.logo.ratio * scale;
+  // in ems, so the gap fits the name at every size of type before any script has run
+  const wide = `${((agent.logo.h * agent.logo.ratio) / PER).toFixed(4)}em`;
   return (
     <section id="ask" aria-labelledby="ask-title" className="relative scroll-mt-24">
       <Way at={[0.9, 0.02]} phone="leap" />
@@ -115,7 +114,7 @@ export function Ask() {
                   animate={{ opacity: 1, transition: { duration: 0.36, delay: reduce ? 0 : 0.26 } }}
                   exit={{ opacity: 0, transition: { duration: 0.18 } }}
                 >
-                  <LogoImage logo={agent.logo} name="" scale={scale} />
+                  <LogoImage logo={agent.logo} name="" per={PER} />
                 </motion.span>
               </AnimatePresence>
               <HandUnderline inView delay={300} className="absolute -bottom-[0.1em] left-[-1%] h-[0.16em] w-[102%] text-foreground/45" />
