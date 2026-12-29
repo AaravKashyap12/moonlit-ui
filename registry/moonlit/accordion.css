@@ -111,6 +111,45 @@
   opacity: 0;
 }
 
+/* the glance: beside the question while the sheet is closed, at the head of the answer while it is open */
+.moon-accordion-glance {
+  transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+[data-slot="moon-accordion-item"][data-open] > [data-slot="moon-accordion-header"] .moon-accordion-glance {
+  opacity: 0;
+  transition-duration: 120ms;
+}
+/* on a narrow sheet it has a line to itself, which folds away with it */
+@container (width < 28rem) {
+  .moon-accordion-glance {
+    line-height: 22px;
+    max-height: 22px;
+    transition:
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet),
+      max-height var(--moon-duration-glide) var(--moon-ease-glide);
+  }
+  [data-panel-open] .moon-accordion-glance {
+    max-height: 0;
+  }
+}
+/* while the copy travels, neither end shows */
+[data-carrying] > [data-slot="moon-accordion-header"] .moon-accordion-glance,
+[data-carrying] .moon-accordion-lead {
+  visibility: hidden;
+}
+.moon-accordion-carried {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* fold mark: two strokes; the vertical folds flat when open */
 .moon-accordion-mark {
   position: relative;
@@ -162,6 +201,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .moon-accordion-glance {
+    transition: none !important;
+  }
   [data-slot="moon-accordion"][data-variant="stack"] > [data-slot="moon-accordion-item"],
   .moon-accordion-panel,
   .moon-accordion-panel > div,

@@ -6,26 +6,27 @@ import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/accordion";
 
-const faqs: [q: string, a: string][] = [
-  ["When does a reminder go out?", "On day 3 and day 10 after the due date, at 09:00 in your client’s time zone. You can change both days in Settings."],
-  ["Can a client pay in part?", "Yes. Each payment is recorded against the invoice, and the open balance and the next reminder update on their own."],
-  ["What happens when I void an invoice?", "It keeps its number and is stamped Void. Reminders stop, and the PDF your client already has shows the same stamp."],
-  ["Which currencies can I invoice in?", "Any of the 36 currencies Stripe settles. Totals in reports are converted at the rate on the day of payment."],
+/** The question, the answer at a glance, and the rest of it. */
+const faqs: [q: string, glance: string, a: string][] = [
+  ["When does a reminder go out?", "Day 3 and day 10 after the due date.", "It’s sent at 09:00 in your client’s time zone, and stops as soon as they pay. You can change both days in Settings."],
+  ["Can a client pay in part?", "Yes, in as many parts as they like.", "Each payment is recorded against the invoice, and the open balance and the next reminder update on their own."],
+  ["What does voiding do?", "It keeps its number and stops the reminders.", "The PDF your client already has is marked Void as well. A void invoice stays in your records; it only leaves your totals."],
+  ["Who can see my prices?", "Only the people you send an invoice to.", "Your team sees them too, unless you turn that off for a role. Links to an invoice end 30 days after it’s paid."],
 ];
 
 function Proof({ state }: { state: string }) {
   const flush = state === "flush";
   return (
-    <div className={cn("mx-auto w-full max-w-[460px]", flush && "rounded-xl bg-card px-5 pt-4 shadow-[inset_0_0_0_1px_var(--border)]")}>
-      <p className={cn("text-foreground", flush ? "mb-3 text-[20px] leading-7 font-medium tracking-[-0.015em]" : "mb-3 text-sm font-medium")}>Billing questions</p>
+    <div className={cn("mx-auto w-full max-w-[640px]", flush && "rounded-[14px] bg-card px-5 pt-4 shadow-(--moon-elevation-sheet)")}>
+      <p className={cn("text-foreground", flush ? "mb-3 text-[19px] leading-6 font-medium tracking-[-0.01em]" : "mb-3 text-sm font-medium")}>Billing questions</p>
       <Accordion
         variant={flush ? "flush" : "stack"}
         defaultValue={[faqs[1][0]]}
         // inside the card, the card's own edge closes the list
         className={cn(flush && "border-t-0 [&>[data-slot=moon-accordion-item]:last-child]:border-b-0")}
       >
-        {faqs.map(([q, a]) => (
-          <AccordionItem key={q} value={q}>
+        {faqs.map(([q, glance, a]) => (
+          <AccordionItem key={q} value={q} glance={glance}>
             <AccordionTrigger>{q}</AccordionTrigger>
             <AccordionPanel>{a}</AccordionPanel>
           </AccordionItem>
@@ -65,12 +66,12 @@ function Tile({ run }: { run: number }) {
 function Default({ state }: { state: string }) {
   return (
     <div className={cn("mx-auto max-w-md divide-y divide-gray-200 dark:divide-gray-800", state !== "flush" && "rounded-lg border border-gray-200 dark:border-gray-800")}>
-      {faqs.map(([q, a], i) => (
+      {faqs.map(([q, glance, a], i) => (
         <div key={q} className="p-4">
           <div className="flex justify-between text-sm font-medium">
             {q} <span>{i === 1 ? "−" : "+"}</span>
           </div>
-          {i === 1 && <p className="mt-2 text-sm text-gray-500">{a}</p>}
+          {i === 1 && <p className="mt-2 text-sm text-gray-500">{glance} {a}</p>}
         </div>
       ))}
     </div>
