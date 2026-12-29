@@ -18,6 +18,12 @@ import "./pagination.css";
  * one rises under it on the same spring, with a 2 px blur clearing). In the middle of a
  * long range the marker stays still and only the numbers roll.
  *
+ * The fore-edge. A number says nothing about what is on its page, so give
+ * `describe` and the pages are also drawn below as the edge of a book, one
+ * line to a page. Run along it and it says what each page holds, like the guide
+ * words at the head of a dictionary; let go to turn there. After a jump a
+ * ribbon stays in the page you came from, so there is always a way back.
+ *
  * Previous and Next, and the page numbers, press on pointerdown (scale .97,
  * 160 ms) and ease back up in 260 ms: the library's one press. Keyboard paging
  * moves the marker at once and the numbers only crossfade (100 ms); reduced
@@ -56,6 +62,11 @@ export type PaginationProps = {
   getHref?: (page: number) => string;
   /** Visible labels for the step buttons; they collapse to icons below 640 px. */
   labels?: { previous?: string; next?: string };
+  /**
+   * What is on a page, in a few words: “Harbour & Lane to Kiln Studio”, “2 to 9 November”. It is also what turns
+   * on the fore-edge under the numbers.
+   */
+  describe?: (page: number) => string;
   /** Makes the control inert, for previews. */
   inert?: boolean;
   className?: string;
@@ -76,6 +87,7 @@ export function Pagination({
   boundaries = 1,
   getHref,
   labels,
+  describe,
   inert,
   className,
   "aria-label": ariaLabel = "Pagination",
@@ -106,6 +118,14 @@ export function Pagination({
   }
   const dirs = last.current.dirs;
 
+  // a ribbon stays in the page a jump was made from, whoever made it; a different list has no place to go back to
+  const [ribbon, setRibbon] = useState<number | null>(null);
+  const [seen, setSeen] = useState({ page, total });
+  if (seen.page !== page || seen.total !== total) {
+    setSeen({ page, total });
+    if (seen.total !== total) setRibbon(null);
+    else if (Math.abs(seen.page - page) > 1) setRibbon(seen.page);
+  }
   const go = (p: number) => {
     const next = Math.min(Math.max(1, p), total);
     if (next === page) return;
@@ -147,12 +167,12 @@ export function Pagination({
     },
   });
 
-  return (
+  const row = (
     <nav
       aria-label={ariaLabel}
       data-slot="moon-pagination"
       inert={inert || undefined}
-      className={cn("moon-pagination", className)}
+      className={cn("moon-pagination", !describe && className)}
       style={{ "--pg-digits": digits } as React.CSSProperties}
       onKeyDownCapture={(e) => {
         if (e.key === "Enter" || e.key === " ") via.current = "keyboard";
@@ -221,6 +241,114 @@ export function Pagination({
         <ChevronRight aria-hidden className="moon-pg-chevron" />
       </Step>
     </nav>
+  );
+  if (!describe || total < 2) return row;
+  return (
+    <div data-slot="moon-pagination-book" className={cn("moon-pg-book", className)}>
+      {row}
+      <ForeEdge total={total} page={page} ribbon={ribbon === page ? null : ribbon} describe={describe} onGo={go} via={via} inert={inert} />
+    </div>
+  );
+}
+
+/** More lines than this would run together; past it, one line stands for several pages. */
+const MOST = 96;
+
+type ForeEdgeProps = {
+  total: number;
+  page: number;
+  ribbon: number | null;
+  describe: (page: number) => string;
+  onGo: (page: number) => void;
+  via: React.RefObject<"pointer" | "keyboard">;
+  inert?: boolean;
+};
+
+/** The edge of the book: a line to a page, and what is on the one under the pointer. */
+function ForeEdge({ total, page, ribbon, describe, onGo, via, inert }: ForeEdgeProps) {
+  const [over, setOver] = useState<number | null>(null);
+  const edge = useRef<HTMLDivElement>(null);
+  const said = useRef<HTMLParagraphElement>(null);
+  const lines = Math.min(total, MOST);
+  const lineOf = (p: number) => (total === 1 ? 0 : ((p - 1) / (total - 1)) * (lines - 1));
+  const shown = over ?? page;
+  const at = lineOf(shown);
+
+  // the words stand over their page, and stop at the ends of the book
+  useLayoutEffect(() => {
+    const e = edge.current;
+    const p = said.current;
+    if (!e || !p) return;
+    const place = () => {
+      const x = (at / Math.max(1, lines - 1)) * e.offsetWidth;
+      p.style.translate = `${Math.max(0, Math.min(e.offsetWidth - p.offsetWidth, x - p.offsetWidth / 2))}px 0`;
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(e);
+    ro.observe(p);
+    return () => ro.disconnect();
+  }, [at, lines, shown]);
+
+  const pageAt = (e: React.PointerEvent) => {
+    const r = edge.current!.getBoundingClientRect();
+    const rtl = getComputedStyle(edge.current!).direction === "rtl";
+    const k = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    return Math.round((rtl ? 1 - k : k) * (total - 1)) + 1;
+  };
+
+  return (
+    <div data-slot="moon-pagination-edge" className="moon-pg-edge" inert={inert || undefined}>
+      <div
+        ref={edge}
+        role="slider"
+        tabIndex={0}
+        aria-label="Turn to a page"
+        aria-valuemin={1}
+        aria-valuemax={total}
+        aria-valuenow={page}
+        aria-valuetext={`Page ${page}, ${describe(page)}`}
+        className="moon-pg-lines"
+        data-over={over !== null || undefined}
+        style={{ "--at": at } as React.CSSProperties}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          via.current = "pointer";
+          setOver(pageAt(e));
+        }}
+        onPointerMove={(e) => (e.pointerType === "mouse" || e.currentTarget.hasPointerCapture(e.pointerId)) && setOver(pageAt(e))}
+        onPointerUp={(e) => {
+          if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          onGo(pageAt(e));
+          if (e.pointerType !== "mouse") setOver(null);
+        }}
+        onPointerLeave={(e) => !e.currentTarget.hasPointerCapture(e.pointerId) && setOver(null)}
+        onPointerCancel={() => setOver(null)}
+        onKeyDown={(e) => {
+          const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: Math.ceil(total / 10), PageDown: -Math.ceil(total / 10) }[e.key];
+          const to = e.key === "Home" ? 1 : e.key === "End" ? total : by ? page + by : null;
+          if (to === null) return;
+          e.preventDefault();
+          via.current = "keyboard";
+          onGo(to);
+        }}
+      >
+        {Array.from({ length: lines }, (_, i) => (
+          <span key={i} data-here={Math.round(lineOf(page)) === i || undefined} style={{ "--i": i } as React.CSSProperties} />
+        ))}
+        {ribbon !== null && (
+          <svg key={ribbon} aria-hidden className="moon-pg-ribbon" viewBox="0 0 7 20" style={{ insetInlineStart: `${(lineOf(ribbon) / Math.max(1, lines - 1)) * 100}%` }}>
+            <path d="M.5 0h6v19l-3-3.4L.5 19Z" />
+          </svg>
+        )}
+      </div>
+      <p ref={said} aria-hidden className="moon-pg-said">
+        <span className="tabular-nums">{shown}</span>
+        <span className="truncate">{describe(shown)}</span>
+        {shown === ribbon && <span className="moon-pg-was">where you were</span>}
+      </p>
+    </div>
   );
 }
 

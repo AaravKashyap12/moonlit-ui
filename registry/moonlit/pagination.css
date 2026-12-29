@@ -13,6 +13,89 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* ---- the fore-edge ---- */
+  .moon-pg-book {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .moon-pg-edge {
+    width: 100%;
+    max-width: 440px;
+    padding-inline: 4px;
+  }
+  .moon-pg-lines {
+    position: relative;
+    display: flex;
+    height: 34px;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* room for a finger or a loose hand, without room on the page */
+  .moon-pg-lines::after {
+    content: "";
+    position: absolute;
+    inset: -4px -8px -8px;
+  }
+  .moon-pg-lines:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+  }
+  /* the pages rise towards the one that is looked at, as they do under a thumb */
+  .moon-pg-lines > span {
+    --far: max(var(--i) - var(--at), var(--at) - var(--i));
+    width: 1px;
+    height: calc(9px + 13px * max(0, 1 - var(--far) / 3.2));
+    flex: none;
+    background: var(--foreground);
+    opacity: calc(0.28 + 0.5 * max(0, 1 - var(--far) / 3.2));
+    transition:
+      height var(--moon-tempo-hover) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-pg-lines > span[data-here] {
+    width: 2px;
+    height: 24px;
+    margin-inline: -0.5px;
+    opacity: 1;
+  }
+  /* the ribbon left in the page a jump was made from */
+  .moon-pg-ribbon {
+    position: absolute;
+    bottom: 0;
+    width: 7px;
+    height: 24px;
+    margin-inline-start: -3px;
+    fill: var(--moon-ink-oxblood);
+    pointer-events: none;
+    transform-origin: 50% 0;
+    animation: moon-pg-ribbon var(--moon-tempo-sheet) var(--moon-ease-quiet) backwards;
+  }
+  .moon-pg-said {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    gap: 8px;
+    margin-top: 8px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .moon-pg-said > :first-child {
+    color: var(--foreground);
+    font-weight: 500;
+  }
+  .moon-pg-was {
+    color: var(--moon-ink-oxblood);
+  }
+
   .moon-pg-list {
     position: relative;
     isolation: isolate;
@@ -211,5 +294,19 @@
   .moon-pg-step,
   .moon-pg-step:not([aria-disabled]):active {
     scale: none;
+  }
+}
+
+@keyframes moon-pg-ribbon {
+  from {
+    scale: 1 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-pg-lines > span {
+    transition: none;
+  }
+  .moon-pg-ribbon {
+    animation: none;
   }
 }

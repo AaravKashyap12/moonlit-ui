@@ -1,51 +1,79 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pagination } from "@/registry/moonlit/pagination";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/pagination";
 
-const PER = 10;
+const NAMES = ["Atlas Survey", "Bell & Rowe", "Cinder Lane Bakery", "Dovetail Joinery", "Ferrow & Co.", "Garrick Lighting", "Halden Press", "Harbour & Lane", "Juniper Health", "Kiln Studio", "Lowtide Books", "Marlow Type Foundry", "Northfield Studio", "Okafor Studio", "Orrery Press", "Pell Instruments", "Quay Architects", "Rosen Ceramics", "Sable Print Works", "Tarn Outdoor", "Vellum Studio", "Wren Books", "Yarrow Farm"];
+/** 184 invoices, filed by client. */
+const FILED = NAMES.flatMap((client, i) => Array.from({ length: 6 + ((i * 7) % 5) }, (_, k) => ({ client, no: `INV-${1860 + ((i * 37 + k * 11) % 184)}`, amount: 420 + ((i * 7919 + k * 613) % 97) * 85 }))).slice(0, 184);
+const PER = 5;
+const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
 
-function Results({ total, count, label }: { total: number; count: number; label: string }) {
-  const [page, setPage] = useState(total > 7 ? 5 : 2);
-  const from = (page - 1) * PER + 1;
-  const to = Math.min(count, page * PER);
+/** A long list in order: the edge says who is on each page, so a client is found in one move. */
+function Results() {
+  const [page, setPage] = useState(4);
+  const total = Math.ceil(FILED.length / PER);
+  const on = (p: number) => FILED.slice((p - 1) * PER, p * PER);
+  const describe = (p: number) => {
+    const first = on(p)[0].client;
+    const last = on(p).at(-1)!.client;
+    return first === last ? first : `${first} to ${last}`;
+  };
   return (
-    <div className="mx-auto w-full max-w-[520px] rounded-[16px] bg-card p-6 shadow-(--moon-elevation-sheet) max-[400px]:px-3">
-      <div className="flex items-baseline justify-between gap-4 max-[400px]:px-1">
-        <p className="text-sm font-medium text-foreground">{label}</p>
+    <div className="mx-auto w-full max-w-[560px] rounded-[14px] bg-card px-6 pt-5 pb-5 shadow-(--moon-elevation-sheet) max-sm:px-4">
+      <div className="flex items-baseline justify-between gap-4">
+        <p className="text-[19px]/[24px] font-medium tracking-[-0.01em]">Invoices</p>
         <p aria-live="polite" className="text-[13px]/[18px] text-muted-foreground tabular-nums">
           <span className="text-foreground">
-            {from}–{to}
+            {(page - 1) * PER + 1}–{Math.min(FILED.length, page * PER)}
           </span>{" "}
-          of {count}
+          of {FILED.length}
         </p>
       </div>
-      <Pagination className="mt-5 justify-center" total={total} page={page} onPageChange={setPage} aria-label={`${label} pages`} />
+      <ul className="mt-3 h-[201px] text-sm">
+        {on(page).map((r, i) => (
+          <li key={i} className="flex h-10 items-center gap-4 border-t">
+            <span className="min-w-0 flex-1 truncate font-medium">{r.client}</span>
+            <span className="text-muted-foreground tabular-nums max-sm:hidden">{r.no}</span>
+            <span className="w-24 text-right tabular-nums">{pounds.format(r.amount)}</span>
+          </li>
+        ))}
+      </ul>
+      <Pagination className="border-t pt-4" total={total} page={page} onPageChange={setPage} describe={describe} aria-label="Invoices, pages" />
     </div>
   );
 }
 
-function Proof({ state }: { state: string }) {
-  return state === "few" ? <Results key="few" total={5} count={46} label="Proofs" /> : <Results key="long" total={19} count={184} label="Invoices" />;
+function Few() {
+  const [page, setPage] = useState(2);
+  return (
+    <div className="mx-auto w-full max-w-[520px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet) max-[400px]:px-3">
+      <div className="flex items-baseline justify-between gap-4 max-[400px]:px-1">
+        <p className="text-sm font-medium text-foreground">Proofs</p>
+        <p aria-live="polite" className="text-[13px]/[18px] text-muted-foreground tabular-nums">
+          <span className="text-foreground">
+            {(page - 1) * 10 + 1}–{Math.min(46, page * 10)}
+          </span>{" "}
+          of 46
+        </p>
+      </div>
+      <Pagination className="mt-5 justify-center" total={5} page={page} onPageChange={setPage} aria-label="Proofs, pages" />
+    </div>
+  );
 }
 
-/** Tile: the next page; the marker holds still while the numbers roll past it. */
+const Proof = ({ state }: { state: string }) => (state === "few" ? <Few /> : <Results />);
+
+const LETTERS = ["Atlas to Bell", "Cinder to Dovetail", "Ferrow to Garrick", "Halden to Harbour", "Juniper to Kiln", "Lowtide to Marlow", "Northfield to Orrery", "Pell to Quay", "Rosen to Sable", "Tarn to Wren"];
+
+/** Tile: the book is turned to another page, and a ribbon stays in the one before. */
 function Tile({ run }: { run: number }) {
-  const [page, setPage] = useState(6);
-  useEffect(() => {
-    if (run) setPage(6 + (run % 4));
-  }, [run]);
   return (
-    <Pagination
-      inert
-      total={14}
-      page={page}
-      siblings={0}
-      aria-label="Pages"
-      className="gap-1 [--pg-h:32px] [&_.moon-pg-step]:w-8 [&_.moon-pg-step]:justify-center [&_.moon-pg-step]:px-0 [&_.moon-pg-step-label]:hidden"
-    />
+    <div className="w-[224px] [&_[data-slot=moon-pagination]]:hidden">
+      <Pagination inert total={30} page={[7, 21, 12, 27][run % 4]} describe={(p) => LETTERS[Math.floor((p - 1) / 3)]} aria-label="Pages" />
+    </div>
   );
 }
 
