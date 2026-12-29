@@ -18,3 +18,18 @@ test("agents.md lists every part", async ({ request }) => {
   const doc = await (await request.get("/agents.md")).text();
   for (const part of partList) expect(doc).toContain(`/r/${part.id}.json`);
 });
+
+test("an agent can find a part and read only that one", async ({ request }) => {
+  const index = await (await request.get("/llms.txt")).text();
+  for (const part of partList) {
+    expect(index).toContain(`/components/${part.id}.md)`);
+    const doc = await (await request.get(`/components/${part.id}.md`)).text();
+    expect(doc, part.id).toContain(`# ${part.name}`);
+    expect(doc, part.id).toContain(`/r/${part.id}.json`);
+    expect(doc.length, `${part.id}, in characters`).toBeLessThan(12_000);
+  }
+  // the two an agent is told to read first stay short
+  expect(index.length).toBeLessThan(12_000);
+  expect((await (await request.get("/agents.md")).text()).length).toBeLessThan(24_000);
+  expect((await request.get("/components/nothing.md")).status()).toBe(404);
+});

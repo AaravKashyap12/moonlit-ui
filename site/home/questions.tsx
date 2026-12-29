@@ -17,7 +17,7 @@ const QUESTIONS: [id: string, question: string, answer: string][] = [
   [
     "agents",
     "Which coding agents can use it?",
-    `Any that can read text and edit your files, such as ${AGENTS.slice(0, 3).map((a) => a.name).join(", ")} or ${AGENTS[3].name}. Each part has a request you can copy, and agents.md describes the whole library in one file.`,
+    `Any that can read text and edit your files, such as ${AGENTS.slice(0, 3).map((a) => a.name).join(", ")} or ${AGENTS[3].name}. Each part has a request you can copy, and agents.md lists the whole library in one short file.`,
   ],
   ["needs", "What does my project need?", "React and Tailwind CSS. Most parts are built on Base UI and some use Motion; each page says which."],
   ["look", "Can I change how it looks?", "Yes. Colour, type and timing come from a small set of variables. Change those and every part follows, or edit any part directly."],

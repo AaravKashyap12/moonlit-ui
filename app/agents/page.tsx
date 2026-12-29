@@ -24,7 +24,7 @@ export default function AgentsPage() {
             Made for your agent, too.
           </h1>
           <p className="max-w-[540px] text-[17px] leading-[27px] text-muted-foreground text-pretty">
-            Give your coding agent the whole library in one file, or one part at a time. Each prompt says what the part is for,
+            Give your coding agent the list of every part, or one part at a time. Each prompt says what the part is for,
             the behaviour to keep and the rules to follow, so your agent {REGISTRY_LIVE ? "installs" : "uses"} the real thing instead of inventing a generic one.
           </p>
         </header>
@@ -35,8 +35,8 @@ export default function AgentsPage() {
               The whole library
             </h2>
             <p className="text-[14.5px] leading-[23px] text-muted-foreground">
-              One plain-text guide with every part, {REGISTRY_LIVE ? "its install command" : "where its source is"} and its prompt. Paste
-              it into your agent&apos;s context, or point the agent at the URL.
+              A short plain-text guide: the rules, then every part with {REGISTRY_LIVE ? "its install command" : "where its source is"} and
+              the address of its own page. Paste it into your agent&apos;s context, or point the agent at the URL.
             </p>
             <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
               <CopyAgentsMd />
@@ -85,7 +85,7 @@ export default function AgentsPage() {
               One handoff, start to finish
             </h2>
             <p className="mt-3 max-w-[340px] text-[14.5px] leading-[23px] text-muted-foreground text-pretty">
-              agents.md gives your agent the whole library. A part&apos;s prompt gives it one thing to build:{" "}
+              agents.md tells your agent what there is. A part&apos;s prompt gives it one thing to build:{" "}
               {REGISTRY_LIVE ? "the install command" : "where its source is"}, what the part is for and the behaviour to keep. This is the Stamp&apos;s, and what your agent puts on the page.
             </p>
           </div>

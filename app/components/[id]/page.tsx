@@ -13,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const part = partById[(await params).id];
-  return { title: part ? `${part.name} · ${LIBRARY_NAME}` : LIBRARY_NAME, description: part?.behaviour };
+  return { title: part ? `${part.name} · ${LIBRARY_NAME}` : LIBRARY_NAME, description: part?.behaviour, ...(part && { alternates: { types: { "text/markdown": `/components/${part.id}.md` } } }) };
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
