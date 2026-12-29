@@ -43,11 +43,11 @@ test("a turning leaf keeps slivers of its pages, not a whole page for every stri
   expect(kept, "pages' worth of picture held by one leaf").toBeLessThan(16);
 });
 
-test("the home page lets go of its graphics once it is still", async ({ page }) => {
+test("the top of the home page is still pictures, with nothing being drawn", async ({ page }) => {
   const contexts = await countContexts(page);
   await open(page, "/");
-  await page.waitForTimeout(3500); // the ink has opened by then
-  await expect.poll(contexts, { timeout: 15_000 }).toBe(0);
+  await page.waitForTimeout(1500);
+  expect(await contexts()).toBe(0);
 });
 
 test("a seal is ready when it comes into view, and puts its press away when it leaves", async ({ page }) => {

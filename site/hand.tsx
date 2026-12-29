@@ -87,21 +87,51 @@ function stroke(drawn: boolean, ms: number, delay = 0): React.CSSProperties {
 }
 
 /**
- * A pen underline, a touch heavier at the start and lifting at the end.
- * With `pathClassName`, the draw belongs to CSS instead (a keyframe on the
- * dash offset), so it plays from first paint without waiting for JavaScript.
+ * A pencil rule under "beautifully", pressed and let go: it swells from a fine
+ * start and thins again, and lifts over the tail of the f and before the y,
+ * where a careful hand would. It is a shape, not a stroke, and is drawn on by
+ * the CSS around it, so it never waits for JavaScript.
  */
+const RULE = (() => {
+  // slow unevenness, the way a hand leans and eases, with no corners in it
+  const lean = (t: number, a: number) => Math.sin(t * 23 + a) * 0.6 + Math.sin(t * 51 + a * 2.3) * 0.4;
+  // where the pencil is down, along the word, and how hard
+  return [[0.004, 0.562, 3.1], [0.646, 0.886, 2]]
+    .map(([from, to, press]) => {
+      const top: string[] = [];
+      const foot: string[] = [];
+      const n = Math.round((to - from) * 130);
+      for (let i = 0; i <= n; i++) {
+        const k = i / n;
+        const t = from + (to - from) * k;
+        const y = 9 + Math.sin(t * Math.PI) * 2.2 - t * 4.2 + lean(t, 1) * 0.16;
+        const w = (0.45 + press * Math.sin(Math.PI * k ** 0.8) ** 0.85 * (1 + lean(t, 4) * 0.07)) / 2;
+        const x = (t * 200).toFixed(1);
+        top.push(`${x} ${(y - w).toFixed(2)}`);
+        foot.unshift(`${x} ${(y + w).toFixed(2)}`);
+      }
+      return `M${top.join("L")}L${foot.join("L")}Z`;
+    })
+    .join("");
+})();
+export function PencilRule({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 200 16" preserveAspectRatio="none" className={cn("pointer-events-none overflow-visible", className)}>
+      <path d={RULE} fill="currentColor" />
+    </svg>
+  );
+}
+
+/** A pen underline, a touch heavier at the start and lifting at the end. */
 export function HandUnderline({
   delay = 1000,
   inView = false,
   className,
-  pathClassName,
   seed = 7,
 }: {
   delay?: number;
   inView?: boolean;
   className?: string;
-  pathClassName?: string;
   seed?: number;
 }) {
   const { ref, drawn } = useDraw(delay, inView);
@@ -115,8 +145,7 @@ export function HandUnderline({
         stroke="currentColor"
         strokeWidth={2}
         strokeLinecap="round"
-        className={pathClassName}
-        style={pathClassName ? { strokeDasharray: 1 } : stroke(drawn, 960)}
+        style={stroke(drawn, 960)}
       />
     </svg>
   );

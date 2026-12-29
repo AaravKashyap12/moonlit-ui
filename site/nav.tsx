@@ -124,7 +124,7 @@ export function Nav({ current }: { current?: Current }) {
       if (!steps) return;
       const y = window.scrollY;
       if (Math.abs(y - from) < 6) return;
-      el.toggleAttribute("data-away", y > from && y > window.innerHeight * 0.5);
+      el.toggleAttribute("data-away", y > from && y > 24);
       from = y;
     };
     const onScroll = () => {

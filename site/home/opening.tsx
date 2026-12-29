@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Catalogue } from "@/site/demos/folio";
+import { Moonlight } from "@/site/home/moonlight";
 
 /*
  * The pamphlet the page opens with. It comes up over the fold, is carried to
@@ -11,6 +12,8 @@ import { Catalogue } from "@/site/demos/folio";
  * enough for the cover to lie down, and the rest is left to be turned by hand.
  * The turn is the component's own: scrolling only says which page to be at, so
  * the paper keeps its weight.
+ *
+ * `--book`, the width of its cover, comes from the hero (hero-frame.tsx).
  *
  * The scroll is never taken over. The pamphlet is `sticky`, and the way on is
  * always one more flick.
@@ -63,9 +66,11 @@ export function Opening() {
   }, []);
 
   return (
-    <div ref={track} id="folio" className="relative h-[calc(var(--pamphlet)+62svh)] [--pamphlet:660px] max-sm:[--pamphlet:560px]">
-      <div ref={held} className="sticky top-[max(72px,calc(50svh-var(--pamphlet)/2+6px))]">
-        <div className="mx-auto w-full max-w-[980px] px-4">
+    <div ref={track} id="folio" className="relative h-[calc(var(--pamphlet)+62svh)] [--pamphlet:calc(var(--book)*1.535)] max-sm:[--pamphlet:560px]">
+      <div ref={held} className="isolate sticky top-[max(72px,calc(50svh-var(--pamphlet)/2+6px))]">
+        <Moonlight lit={page === 1} />
+        {/* two pages, and the room folio.css leaves beside them */}
+        <div className="mx-auto w-full max-w-[calc(var(--book)/0.46+32px)] px-4">
           <Catalogue maxPageWidth={430} page={page} onPageChange={setPage} controls={false} />
         </div>
         <p className="mx-auto mt-6 flex w-fit flex-wrap items-baseline justify-center gap-x-5 px-6 text-center font-editorial text-[17px] leading-6 text-muted-foreground max-sm:mt-4">

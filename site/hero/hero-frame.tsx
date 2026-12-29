@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
-import { HandUnderline } from "@/site/hand";
+import { PencilRule } from "@/site/hand";
 import { CopyLine } from "@/site/copy-line";
 import { Ask } from "@/site/home/ask";
 import { EverydayFirst } from "@/site/home/everyday-first";
@@ -16,9 +16,10 @@ import styles from "./hero-frame.module.css";
 
 /**
  * The home page is one winter's day, read from the top down, with nothing
- * ruled between its parts. Ink runs out from behind the headline into the snow
- * on a pamphlet, which rises over the fold and opens as the reader scrolls. A
- * hare's tracks lead off its cover and down the page, past a tray of everyday
+ * ruled between its parts. Under a line of type on bare paper a pamphlet rises
+ * over the fold, and the picture on its cover runs on past its edges into the
+ * page: moonlight, snow, a few trees. It opens as the reader scrolls. A hare's
+ * tracks lead off its cover and down the page, past a tray of everyday
  * parts, a sentence to give your agent and three things to pick up. Then it
  * gets dark: the parts are at work on a table as night comes over them, and
  * the page stays dark until the hare, on a hill, looking at the moon.
@@ -26,27 +27,24 @@ import styles from "./hero-frame.module.css";
  * The words are legible from the first paint. Only the pencil rule under
  * "beautifully" draws, once, in CSS.
  */
-export function HeroFrame({ art }: { art: React.ReactNode }) {
+export function HeroFrame() {
   return (
     <div className="min-h-screen">
       <Nav current="home" />
       <main id="main">
-        <section className="relative isolate">
-          {/* the ink lies behind the words and the pamphlet both, and runs out below them */}
-          <div className="absolute inset-x-0 top-0 -z-10 h-[175svh]">{art}</div>
-
-          {/* data-ink-clear: the print opens its clear water around these children. The height leaves room for the
-              whole moon on the pamphlet: it should be up on the first screen */}
-          <div data-ink-clear className="mx-auto flex h-[max(512px,65svh)] max-sm:h-[560px] w-full max-w-[1320px] flex-col items-center justify-center px-6 pt-[72px] text-center sm:px-10">
-            <h1 className="display text-[clamp(50px,8.1vw,124px)] leading-[0.99]">
-              Small things,
-              <br />
+        {/* Clipped at the sides: the snow is wider than most windows. `--book` is the width of the pamphlet's cover. On a
+            computer it goes by the height of the window, and the words get what is left above it, so that the moon, the
+            house and the snow it stands in are all up on the first screen */}
+        <section className="relative isolate overflow-x-clip [--book:430px] lg:[--book:clamp(320px,45svh,430px)]">
+          <div className="mx-auto flex h-[57svh] min-h-[520px] w-full max-w-[1320px] flex-col items-center justify-center px-6 pt-[72px] text-center max-sm:h-[560px] sm:px-10 lg:h-[calc(100svh-var(--book)*1.063-8px)] lg:max-h-[860px] lg:min-h-[376px]">
+            <h1 className="display text-[clamp(50px,9.4vw,88px)] leading-[0.99] lg:text-[clamp(56px,5.5vw,96px)] lg:whitespace-nowrap">
+              Small things, <br className="lg:hidden" />
               made{" "}
               <span className="whitespace-nowrap">
                 {/* the underline spans the word itself, not its full stop */}
                 <span className={styles.editorial}>
                   beautifully
-                  <HandUnderline pathClassName={styles.rule} className="absolute -bottom-[0.06em] -left-[3%] h-[0.24em] w-[100%] text-foreground/55" />
+                  <PencilRule className={`${styles.rule} absolute -bottom-[0.06em] -left-[3%] h-[0.24em] w-[100%] text-foreground/55`} />
                 </span>
                 .
               </span>
@@ -73,14 +71,14 @@ export function HeroFrame({ art }: { art: React.ReactNode }) {
                 <ArrowDown aria-hidden className="size-4" />
               </a>
             </div>
-            <p className="mt-3 font-editorial text-[15px] leading-5 text-foreground/65 italic max-sm:hidden">The command adds the pamphlet below.</p>
           </div>
           <Opening />
         </section>
 
         <Tracks className="isolate pt-32 pb-28 sm:pt-44 sm:pb-40">
           {/* off the cover, over the everyday parts in one leap, round the outside of the sentence, and in towards the recording */}
-          <Way at={[0.66, 0.002]} />
+          <Way at={[0.66, 0.002]} phone="out" />
+          <Way at={[0.84, 0.012]} phone="in" />
           <EverydayFirst />
           <div className="h-40 sm:h-56" />
           <Ask />
