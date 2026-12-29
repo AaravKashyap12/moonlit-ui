@@ -224,7 +224,7 @@ test("the address of a line", () => {
 test("a part that opens by itself never holds the page", async ({ page, browserName, isMobile }) => {
   test.skip(browserName === "webkit" && isMobile, "a phone has no wheel");
   await page.setViewportSize({ width: 1280, height: 800 });
-  for (const id of ["select", "context-menu", "dropdown", "popover", "combobox", "date", "hovercard"]) {
+  for (const id of ["select", "context-menu", "dropdown", "popover", "combobox", "date", "hovercard", "breadcrumb"]) {
     await open(page, `/components/${id}`);
     await page.waitForTimeout(1500);
     await page.mouse.move(700, 770);
@@ -233,6 +233,179 @@ test("a part that opens by itself never holds the page", async ({ page, browserN
       await page.waitForTimeout(120);
     }
     expect(await page.evaluate(() => scrollY), id).toBeGreaterThan(250);
-    if (["select", "context-menu", "dropdown"].includes(id)) await expect(page.locator("[role=menu], [role=listbox]").filter({ visible: true })).toHaveCount(0);
+    if (["select", "context-menu", "dropdown", "breadcrumb"].includes(id)) await expect(page.locator("[role=menu], [role=listbox]").filter({ visible: true })).toHaveCount(0);
   }
+});
+
+test("accordion: the answer is there before it is opened, and leads it after", async ({ page }) => {
+  await open(page, "/preview/accordion?state=stack");
+  const item = page.locator("[data-slot=moon-accordion-item]").nth(2);
+  const question = item.getByRole("button", { name: "What does voiding do?" });
+  await expect(item.locator("[data-slot=moon-accordion-glance]")).toHaveText("It keeps its number and stops the reminders.");
+  await question.click();
+  await expect(item.locator("[data-slot=moon-accordion-lead]")).toBeVisible();
+  await expect(item.locator(".moon-accordion-carried")).toHaveCount(0);
+  await expect(item).not.toHaveAttribute("data-carrying", "");
+  // shut half way through opening: nothing is left behind
+  await question.click();
+  await page.waitForTimeout(120);
+  await question.click();
+  await page.waitForTimeout(900);
+  await expect(item.locator(".moon-accordion-carried")).toHaveCount(0);
+  // what is closed is still in the page for the browser's own search
+  await expect(page.locator("[data-slot=moon-accordion-panel][hidden]").first()).toHaveAttribute("hidden", "until-found");
+});
+
+test("radio: one dot, wherever it is, and a choice asks for what it needs", async ({ page }) => {
+  await open(page, "/preview/radio?state=list");
+  const dots = () => page.evaluate(() => [...document.querySelectorAll("[data-slot=moon-radio-dot]")].filter((d) => Number(getComputedStyle(d).opacity) > 0.01).length);
+  const radio = (name: string) => page.getByRole("radio", { name });
+  expect(await dots()).toBe(1);
+  await radio("Once a month").click();
+  await page.waitForTimeout(120);
+  expect(await dots()).toBe(1);
+  // turned back in mid-air
+  await radio("Every working day").click();
+  await page.waitForTimeout(900);
+  expect(await dots()).toBe(1);
+  const off = await page.evaluate(() => {
+    const ring = document.querySelector("[role=radio][data-checked]")!.getBoundingClientRect();
+    const dot = document.querySelector("[role=radio][data-checked] [data-slot=moon-radio-dot]")!.getBoundingClientRect();
+    return Math.hypot(ring.left + ring.width / 2 - dot.left - dot.width / 2, ring.top + ring.height / 2 - dot.top - dot.height / 2);
+  });
+  expect(off).toBeLessThan(1);
+  // the arrow keys in a detail change its number, not the choice
+  await radio("Once a month").click();
+  const day = page.getByRole("textbox", { name: "Day of the month" });
+  await day.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(day).toHaveValue("2");
+  await expect(radio("Once a month")).toBeChecked();
+  await expect(page.getByText(/^Next payout/)).toContainText(" 2 ");
+});
+
+test("breadcrumb: the list opens round the crumb, and goes to a neighbour", async ({ page }) => {
+  await open(page, "/preview/breadcrumb?state=record");
+  const list = page.locator(".moon-breadcrumb-fold");
+  await expect(list).toBeVisible();
+  await page.waitForTimeout(700);
+  expect(await keyboardIsFree(page)).toBe(true);
+  const off = await page.evaluate(() => {
+    const mid = (el: Element) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const b = r.getBoundingClientRect();
+      return [b.left, b.top + b.height / 2];
+    };
+    const [a, b] = [mid(document.querySelector("[data-slot=moon-breadcrumb-page]")!), mid(document.querySelector("[data-here] span")!)];
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  });
+  expect(off, "the crumb's own line lies on the crumb").toBeLessThan(1);
+  await page.getByRole("menuitem", { name: "INV-2039" }).click();
+  await expect(list).toHaveCount(0);
+  await expect(page.getByRole("heading")).toHaveText("INV-2039");
+  // by keyboard: the next client
+  await page.getByRole("button", { name: "Others beside Northfield Studio" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Northfield Studio" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(/^Okafor Studio, London/)).toBeVisible();
+});
+
+test.describe("under a finger", () => {
+  test.skip(({ browserName }) => browserName === "firefox", "Firefox has no phone to pretend to be");
+  test.use({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true });
+  test("breadcrumb: the taller lines still lie on the crumb", async ({ page }) => {
+    await open(page, "/preview/breadcrumb?state=record");
+    const here = page.locator("[data-here]");
+    await expect(here).toBeVisible();
+    await page.waitForTimeout(700);
+    const [a, b] = [(await page.locator("[data-slot=moon-breadcrumb-page]").boundingBox())!, (await here.boundingBox())!];
+    expect(Math.abs(a.y + a.height / 2 - b.y - b.height / 2)).toBeLessThan(1.5);
+    expect(b.height).toBeGreaterThanOrEqual(44);
+  });
+});
+
+test("pagination: the edge says what is on a page, turns to it, and keeps the place", async ({ page }) => {
+  await open(page, "/preview/pagination?state=results");
+  const edge = page.getByRole("slider", { name: "Turn to a page" });
+  const said = page.locator(".moon-pg-said");
+  const box = (await edge.boundingBox())!;
+  const x = (p: number) => box.x + ((p - 1) / 36) * box.width;
+  await page.mouse.move(x(28), box.y + 12);
+  await expect(said).toContainText("28");
+  await expect(edge, "looking is not turning").toHaveAttribute("aria-valuenow", "4");
+  await page.mouse.click(x(28), box.y + 12);
+  await expect(edge).toHaveAttribute("aria-valuenow", "28");
+  await expect(page.locator(".moon-pg-ribbon")).toHaveCount(1);
+  await page.mouse.move(x(4), box.y + 12);
+  await expect(said).toContainText("where you were");
+  await page.mouse.click(x(4), box.y + 12);
+  await expect(edge).toHaveAttribute("aria-valuenow", "4");
+  await edge.focus();
+  await page.keyboard.press("End");
+  await expect(edge).toHaveAttribute("aria-valuetext", /^Page 37, Yarrow Farm/);
+});
+
+test("number stepper: a sum is worked out in pencil, and Enter takes it", async ({ page }) => {
+  await open(page, "/preview/stepper?state=default");
+  const demo = page.getByRole("textbox", { name: "Sum for Copies" });
+  await expect(demo).toHaveValue("400+10%");
+  expect(await keyboardIsFree(page)).toBe(true);
+  const sheets = page.getByRole("textbox", { name: "Sheets in each", exact: true });
+  await sheets.click();
+  await expect(demo, "the one typed to be seen is put back").toHaveCount(0);
+  await page.keyboard.type("*3");
+  const sum = page.getByRole("textbox", { name: "Sum for Sheets in each" });
+  await expect(sum).toHaveValue("12×3");
+  await expect(page.locator("[data-slot=moon-number-stepper-answer]")).toContainText("= 36");
+  await page.keyboard.press("Enter");
+  await expect(sheets).toHaveValue("36");
+  await expect(sheets).toBeFocused();
+  await expect(page.getByText("£864.00")).toBeVisible();
+  // held to the limits, and shown so before it is taken
+  await page.keyboard.type("*90");
+  await expect(page.locator("[data-slot=moon-number-stepper-answer]")).toContainText("= 96");
+  await page.keyboard.press("Escape");
+  await expect(sheets).toHaveValue("36");
+  await page.keyboard.type("/2");
+  await page.keyboard.press("Tab");
+  await expect(sheets).toHaveValue("18");
+});
+
+test("tabs: the ink and the page are one piece", async ({ page, browserName }) => {
+  await open(page, "/preview/tabs?state=block");
+  const active = page.locator("[role=tab][data-active]");
+  const strip = page.locator(".moon-tabs-pages");
+  const place = () => strip.evaluate((s) => s.scrollLeft / s.clientWidth);
+  await page.getByRole("tab", { name: "Notes" }).click();
+  await expect.poll(place).toBeCloseTo(3, 1);
+  await page.getByRole("textbox").fill("Ring Ines");
+  // the ink is taken hold of and pulled two tabs along
+  const from = (await page.getByRole("tab", { name: "Notes" }).boundingBox())!;
+  const to = (await page.getByRole("tab", { name: "Paid" }).boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2 + 6, to.y + 12, { steps: 12 });
+  expect(await place()).toBeLessThan(1.4);
+  await page.mouse.up();
+  await expect(active).toHaveText("Paid");
+  await expect.poll(place).toBeCloseTo(1, 1);
+  await page.getByRole("tab", { name: "Notes" }).click();
+  await expect(page.getByRole("textbox")).toHaveValue("Ring Ines");
+  // a page that isn't in view can't be reached
+  expect(await page.locator("[data-slot=moon-tabs-panel]").evaluateAll((p) => p.map((e) => (e as HTMLElement).inert))).toEqual([true, true, true, false]);
+
+  test.skip(browserName !== "chromium", "only Chrome can be given a finger");
+  await page.setViewportSize({ width: 390, height: 700 });
+  // turning a phone round takes longer than this
+  await page.waitForTimeout(500);
+  await expect.poll(place).toBeCloseTo(3, 1);
+  const box = (await strip.boundingBox())!;
+  const finger = await page.context().newCDPSession(page);
+  await finger.send("Input.synthesizeScrollGesture", { x: Math.round(box.x + 60), y: Math.round(box.y + 18), xDistance: 250, yDistance: 0, speed: 900, gestureSourceType: "touch" });
+  await expect(active).toHaveText("People");
+  await page.waitForTimeout(700);
+  expect(await place()).toBeCloseTo(2, 1);
 });

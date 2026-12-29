@@ -28,7 +28,7 @@ export const elsewhere = (room: HTMLElement | null, details: { reason: string; e
   details.reason === "focus-out" || (details.reason === "outside-press" && !room?.contains(details.event.target as Node));
 
 /** Types into a field as a reader would, without taking the keyboard: the field hears every letter. */
-export function typeInto(input: HTMLInputElement | null, text: string, every = 75, begun?: () => void) {
+export function typeInto(input: HTMLInputElement | null, text: string, every = 75, begun?: () => void, already = 0) {
   if (!input) return () => {};
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
   const put = (v: string) => {
@@ -40,12 +40,12 @@ export function typeInto(input: HTMLInputElement | null, text: string, every = 7
     begun?.();
     return () => {};
   }
-  let n = 0;
+  let n = already;
   const t = window.setInterval(() => {
     // the reader has taken over
     if (document.activeElement === input || n >= text.length) return clearInterval(t);
     put(text.slice(0, ++n));
-    if (n === 1) begun?.();
+    if (n === already + 1) begun?.();
   }, every);
   return () => clearInterval(t);
 }
