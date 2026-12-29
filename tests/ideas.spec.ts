@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { addDays, format, startOfWeek } from "date-fns";
 import { enGB } from "date-fns/locale";
 import { linkToLine } from "../registry/moonlit/hover-card";
@@ -428,6 +428,21 @@ test("number stepper: a sum is worked out in pencil, and Enter takes it", async 
   await expect(sheets).toHaveValue("18");
 });
 
+/** A finger near the left of something, in Chrome. */
+const finger = async (page: Page, on: Locator) => {
+  const box = (await on.boundingBox())!;
+  const client = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0) =>
+    client.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: box.x + 60 + x, y: box.y + 18 }] });
+  const pull = async (from: number, to: number) => {
+    for (let i = 1; i <= 12; i++) {
+      await touch("touchMove", from + ((to - from) * i) / 12);
+      await page.waitForTimeout(14);
+    }
+  };
+  return { touch, pull };
+};
+
 test("tabs: the ink and the page are one piece", async ({ page, browserName }) => {
   await open(page, "/preview/tabs?state=block");
   const active = page.locator("[role=tab][data-active]");
@@ -456,9 +471,11 @@ test("tabs: the ink and the page are one piece", async ({ page, browserName }) =
   // turning a phone round takes longer than this
   await page.waitForTimeout(500);
   await expect.poll(place).toBeCloseTo(3, 1);
-  const box = (await strip.boundingBox())!;
-  const finger = await page.context().newCDPSession(page);
-  await finger.send("Input.synthesizeScrollGesture", { x: Math.round(box.x + 60), y: Math.round(box.y + 18), xDistance: 250, yDistance: 0, speed: 900, gestureSourceType: "touch" });
+  // touches one by one: asked for a whole swipe at once, Chrome on Linux doesn't move even a bare box
+  const { touch, pull } = await finger(page, strip);
+  await touch("touchStart");
+  await pull(0, 240);
+  await touch("touchEnd");
   await expect(active).toHaveText("People");
   await page.waitForTimeout(700);
   expect(await place()).toBeCloseTo(2, 1);
@@ -476,17 +493,7 @@ test.describe("a swipe between tabs is the reader's until they let go", () => {
     await page.getByRole("tab", { name: "Notes" }).click();
     await expect.poll(place).toBeCloseTo(3, 1);
     await page.waitForTimeout(700);
-    const box = (await strip.boundingBox())!;
-    const client = await page.context().newCDPSession(page);
-    const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0) =>
-      client.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: box.x + 60 + x, y: box.y + 18 }] });
-    const pull = async (from: number, to: number) => {
-      for (let i = 1; i <= 12; i++) {
-        await touch("touchMove", from + ((to - from) * i) / 12);
-        await page.waitForTimeout(14);
-      }
-    };
-    return { strip, active, place, touch, pull };
+    return { strip, active, place, ...(await finger(page, strip)) };
   };
 
   test("held still halfway, the page stays in the hand", async ({ page }) => {
