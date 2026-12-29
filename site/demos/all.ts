@@ -54,6 +54,7 @@ import { demo as d_context_menu } from "./context-menu";
 import { demo as d_popover } from "./popover";
 import { demo as d_hovercard } from "./hovercard";
 import { demo as d_tooltip } from "./tooltip";
+import { demo as d_dialog } from "./dialog";
 import { demo as d_drawer } from "./drawer";
 import { demo as d_lightbox } from "./lightbox";
 import { demo as d_card } from "./card";
@@ -69,6 +70,7 @@ import { demo as d_heatmap } from "./heatmap";
 import { demo as d_timeline } from "./timeline";
 import { demo as d_compare } from "./compare";
 import { demo as d_avatar } from "./avatar";
+import { demo as d_badge } from "./badge";
 import { demo as d_kbd } from "./kbd";
 
 export const all: Record<string, Demo> = {
@@ -122,6 +124,7 @@ export const all: Record<string, Demo> = {
   popover: d_popover,
   hovercard: d_hovercard,
   tooltip: d_tooltip,
+  dialog: d_dialog,
   drawer: d_drawer,
   lightbox: d_lightbox,
   card: d_card,
@@ -137,5 +140,6 @@ export const all: Record<string, Demo> = {
   timeline: d_timeline,
   compare: d_compare,
   avatar: d_avatar,
+  badge: d_badge,
   kbd: d_kbd,
 };

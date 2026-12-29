@@ -106,3 +106,45 @@ test("night falls on the home page, and lifts again", async ({ page }) => {
   await page.evaluate((y) => scrollTo(0, y + innerHeight * 0.85), top);
   await expect.poll(covered).toMatch(/^inset\(0(px|svh|%)/);
 });
+
+test("a dialog takes a new client, and gives the page back", async ({ page }) => {
+  await open(page, "/preview/dialog?state=form");
+  const opener = page.getByRole("button", { name: "Add client" });
+  await opener.click();
+  const dialog = page.getByRole("dialog", { name: "Add a client" });
+  const name = dialog.getByRole("textbox", { name: "Name" });
+  await expect(name).toBeFocused();
+  // nothing typed: it says so, and stays
+  await page.keyboard.press("Enter");
+  await expect(dialog.getByText("Enter the name that goes on the invoice.")).toBeVisible();
+  await name.fill("Wren Books");
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("listitem").filter({ hasText: "Wren Books" })).toBeVisible();
+  await opener.click();
+  await expect(name).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test("a long dialog scrolls in the middle, by keyboard too", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await open(page, "/preview/dialog?state=long");
+  await page.getByRole("button", { name: "Read the print terms" }).click();
+  const body = page.getByRole("region", { name: "The terms" });
+  await body.focus();
+  await page.keyboard.press("End");
+  await expect.poll(() => body.evaluate((e) => e.scrollTop)).toBeGreaterThan(50);
+  await expect(page.getByRole("button", { name: "Agree" })).toBeInViewport();
+});
+
+test("a badge's moon follows the invoice", async ({ page }) => {
+  await open(page, "/preview/badge?state=status");
+  const badge = page.locator("[data-slot=moon-badge]").first();
+  await expect(badge).toHaveText("Sent");
+  await page.getByRole("button", { name: "Mark as viewed" }).click();
+  await page.getByRole("button", { name: "Mark as paid" }).click();
+  await expect(badge).toHaveText("Paid");
+  await expect(badge.locator("svg")).toHaveCSS("--phase", "1");
+});

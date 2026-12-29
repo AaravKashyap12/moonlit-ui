@@ -1,79 +1,66 @@
+import { useId } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./badge.css";
 
 export const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center gap-1 whitespace-nowrap rounded-sm font-medium [&_svg]:size-3 [&_svg]:shrink-0",
+  "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-sm font-medium whitespace-nowrap transition-colors duration-(--moon-tempo-swap) ease-(--moon-ease-quiet) [&>svg]:size-3 [&>svg]:shrink-0",
   {
     variants: {
-      tone: { neutral: "", brand: "", success: "", warning: "", destructive: "" },
-      appearance: {
-        soft: "",
-        solid: "",
-        outline: "border bg-transparent",
-        /** A rubber stamp: inked outline, set in capitals, a touch off square. */
-        stamp:
-          "rounded-[5px] border-[1.5px] border-current bg-transparent font-medium [--stamp-rotate:0deg] rotate-[-2deg]",
-      },
-      size: { sm: "h-5 px-1.5 text-xs", md: "h-6 px-2 text-xs" },
+      tone: { neutral: "", success: "", warning: "", destructive: "" },
+      appearance: { soft: "", solid: "", outline: "bg-transparent shadow-[inset_0_0_0_1px_var(--badge-line)]" },
+      size: { sm: "h-5 px-1.5 text-[12px]", md: "h-6 px-2 text-[13px]" },
     },
     compoundVariants: [
       { tone: "neutral", appearance: "soft", class: "bg-secondary text-secondary-foreground" },
       { tone: "neutral", appearance: "solid", class: "bg-primary text-primary-foreground" },
-      { tone: "neutral", appearance: "outline", class: "border-(--moon-border-strong) text-foreground" },
-      { tone: "brand", appearance: "soft", class: "bg-(--moon-brand-soft) text-(--moon-brand)" },
-      { tone: "brand", appearance: "solid", class: "bg-(--moon-brand) text-(--moon-brand-foreground)" },
-      { tone: "brand", appearance: "outline", class: "border-(--moon-brand)/40 text-(--moon-brand)" },
+      { tone: "neutral", appearance: "outline", class: "text-foreground [--badge-line:var(--moon-border-strong)]" },
       { tone: "success", appearance: "soft", class: "bg-(--moon-success-soft) text-(--moon-success)" },
       { tone: "success", appearance: "solid", class: "bg-(--moon-success) text-(--moon-success-foreground)" },
-      { tone: "success", appearance: "outline", class: "border-(--moon-success)/40 text-(--moon-success)" },
+      { tone: "success", appearance: "outline", class: "text-(--moon-success) [--badge-line:rgb(from_var(--moon-success)_r_g_b/0.4)]" },
       { tone: "warning", appearance: "soft", class: "bg-(--moon-warning-soft) text-(--moon-warning)" },
       { tone: "warning", appearance: "solid", class: "bg-(--moon-warning) text-(--moon-warning-foreground)" },
-      { tone: "warning", appearance: "outline", class: "border-(--moon-warning)/40 text-(--moon-warning)" },
+      { tone: "warning", appearance: "outline", class: "text-(--moon-warning) [--badge-line:rgb(from_var(--moon-warning)_r_g_b/0.4)]" },
       { tone: "destructive", appearance: "soft", class: "bg-(--moon-destructive-soft) text-destructive" },
       { tone: "destructive", appearance: "solid", class: "bg-destructive text-(--moon-destructive-foreground)" },
-      { tone: "destructive", appearance: "outline", class: "border-destructive/40 text-destructive" },
-      { tone: "neutral", appearance: "stamp", class: "text-foreground" },
-      { tone: "brand", appearance: "stamp", class: "text-(--moon-brand)" },
-      { tone: "success", appearance: "stamp", class: "text-(--moon-success)" },
-      { tone: "warning", appearance: "stamp", class: "text-(--moon-warning)" },
-      { tone: "destructive", appearance: "stamp", class: "text-destructive" },
+      { tone: "destructive", appearance: "outline", class: "text-destructive [--badge-line:rgb(from_var(--destructive)_r_g_b/0.4)]" },
     ],
     defaultVariants: { tone: "neutral", appearance: "soft", size: "md" },
   },
 );
 
-type BadgeProps = React.ComponentProps<"span"> &
+/**
+ * How far along something is, as a moon: 0 is new, a bare ring; 0.5 is half;
+ * 1 is full. It is told by shape, so it reads without colour, and when
+ * `phase` changes the edge of the light moves across to its new place.
+ */
+function Moon({ phase }: { phase: number }) {
+  const id = useId();
+  return (
+    <svg data-slot="moon-badge-moon" className="moon-badge-moon" viewBox="0 0 12 12" aria-hidden focusable="false" style={{ "--phase": phase } as React.CSSProperties}>
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="12" height="12">
+        <path d="M6 0h6v12H6z" fill="#fff" />
+        <ellipse data-edge="dark" cx="6" cy="6" rx="5.5" ry="5.5" fill="#000" />
+        <ellipse data-edge="light" cx="6" cy="6" rx="5.5" ry="5.5" fill="#fff" />
+      </mask>
+      <circle cx="6" cy="6" r="4.9" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="6" cy="6" r="5.5" fill="currentColor" mask={`url(#${id})`} />
+    </svg>
+  );
+}
+
+export type BadgeProps = React.ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & {
-    /** A small status dot before the label. */
-    dot?: boolean;
-    /**
-     * Press the badge in like a rubber stamp when it mounts. Give the badge a
-     * new `key` when its status changes and it stamps again.
-     */
-    stamp?: boolean;
+    /** How far along it is, from 0 to 1, drawn as a small moon before the word. Leave it out for a plain label. */
+    phase?: number;
   };
 
-export function Badge({ className, tone, appearance, size, dot, stamp, children, ...props }: BadgeProps) {
+/** A short status or label, one or two words, beside the thing it describes. */
+export function Badge({ className, tone, appearance, size, phase, children, ...props }: BadgeProps) {
   return (
-    <span
-      data-slot="moon-badge"
-      data-variant={tone ?? "neutral"}
-      data-stamp={stamp ? "" : undefined}
-      className={cn(
-        badgeVariants({ tone, appearance, size }),
-        stamp && "animate-[moon-stamp_340ms_var(--moon-ease-out)_both] motion-reduce:animate-none",
-        className,
-      )}
-      {...props}
-    >
-      {dot && (
-        <span
-          aria-hidden
-          className={cn("size-1.5 rounded-full bg-current", stamp && "animate-[moon-ink-spread_600ms_var(--moon-ease-out)_180ms_both]")}
-        />
-      )}
+    <span data-slot="moon-badge" data-tone={tone ?? "neutral"} className={cn(badgeVariants({ tone, appearance, size }), className)} {...props}>
+      {phase !== undefined && <Moon phase={Math.min(1, Math.max(0, phase))} />}
       {children}
     </span>
   );

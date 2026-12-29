@@ -64,6 +64,7 @@ const TRY: Record<string, string> = {
   popover: "Open the panel; it grows out of the arrow's tip.",
   hovercard: "Rest on a link, then move to the next one.",
   tooltip: "Move along the toolbar; one tooltip glides between buttons.",
+  dialog: "Add a client, and watch the sheet settle square.",
   drawer: "Open an invoice, then drag the sheet and let it go.",
   score: "Press play, then take hold of the line and pull it back.",
   peel: "Take the loose corner and pull. Let go early and it lies back down.",
@@ -87,6 +88,7 @@ const TRY: Record<string, string> = {
   timeline: "Replay it: the newest event opens at the top.",
   compare: "Drag the line across the picture, or use ← and →.",
   avatar: "Point along the group; one name label follows you.",
+  badge: "Move the invoice on, and watch its moon fill.",
   kbd: "Press one of the shortcuts shown; its caps sink and rise.",
 };
 

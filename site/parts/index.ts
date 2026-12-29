@@ -49,6 +49,7 @@ import { part as p_context_menu } from "./context-menu";
 import { part as p_popover } from "./popover";
 import { part as p_hovercard } from "./hovercard";
 import { part as p_tooltip } from "./tooltip";
+import { part as p_dialog } from "./dialog";
 import { part as p_drawer } from "./drawer";
 import { part as p_lightbox } from "./lightbox";
 import { part as p_card } from "./card";
@@ -64,6 +65,7 @@ import { part as p_heatmap } from "./heatmap";
 import { part as p_timeline } from "./timeline";
 import { part as p_compare } from "./compare";
 import { part as p_avatar } from "./avatar";
+import { part as p_badge } from "./badge";
 import { part as p_kbd } from "./kbd";
 
 /**
@@ -76,9 +78,9 @@ export const partGroups = [
   { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty] },
   { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload] },
   { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command] },
-  { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_drawer, p_lightbox] },
+  { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox] },
   { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable] },
-  { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_kbd] },
+  { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd] },
 ] satisfies { id: string; title: string; parts: PartMeta[] }[];
 
 export const partList: PartMeta[] = partGroups.flatMap((g) => g.parts);
@@ -88,4 +90,4 @@ export const groupOf: Record<string, string> = Object.fromEntries(
 );
 
 /** Recently added parts, tagged "New" in the catalogue. */
-export const newParts = new Set<string>([p_folio.id, p_score.id, p_peel.id, p_folder.id, p_witness.id, p_hours.id, p_measure.id, p_prints.id]);
+export const newParts = new Set<string>([p_folio.id, p_score.id, p_peel.id, p_folder.id, p_witness.id, p_hours.id, p_measure.id, p_prints.id, p_dialog.id, p_badge.id]);

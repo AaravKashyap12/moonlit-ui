@@ -59,6 +59,7 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   popover: () => import("./popover"),
   hovercard: () => import("./hovercard"),
   tooltip: () => import("./tooltip"),
+  dialog: () => import("./dialog"),
   drawer: () => import("./drawer"),
   lightbox: () => import("./lightbox"),
   card: () => import("./card"),
@@ -74,6 +75,7 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   timeline: () => import("./timeline"),
   compare: () => import("./compare"),
   avatar: () => import("./avatar"),
+  badge: () => import("./badge"),
   kbd: () => import("./kbd"),
 };
 

@@ -1,24 +1,19 @@
-/* badge: pressed in like a rubber stamp, with the ink spreading from its dot. */
-@keyframes moon-stamp {
-  0% {
-    transform: scale(1.22) rotate(-4deg);
-    opacity: 0;
-    filter: blur(1px);
+/* badge: a word, and a small moon that waxes as the work goes on. Drawn in the badge's own ink. */
+@layer components {
+  .moon-badge-moon {
+    width: 10px;
+    height: 10px;
+    overflow: visible;
   }
-  55% {
-    transform: scale(0.96) rotate(0.6deg);
-    opacity: 1;
-    filter: blur(0);
+  /* the edge between light and dark is an ellipse, wide at new and at full, and thin at half */
+  .moon-badge-moon ellipse {
+    transform-origin: 6px 6px;
+    transition: transform var(--moon-tempo-drift) var(--moon-ease-quiet);
   }
-  100% {
-    transform: scale(1) rotate(var(--stamp-rotate, 0deg));
+  .moon-badge-moon [data-edge="dark"] {
+    transform: scaleX(clamp(0, 1 - 2 * var(--phase), 1));
   }
-}
-@keyframes moon-ink-spread {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 35%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 7px transparent;
+  .moon-badge-moon [data-edge="light"] {
+    transform: scaleX(clamp(0, 2 * var(--phase) - 1, 1));
   }
 }
