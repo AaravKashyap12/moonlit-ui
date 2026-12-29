@@ -152,7 +152,7 @@ export function Nightfall() {
           <motion.div ref={byNight} style={{ clipPath: clip }} className="dark absolute inset-0 isolate bg-background text-foreground [html.dark_&]:hidden">
             <Table title="Drawn again for the dark." copy={NIGHT.copy} live={!day} />
           </motion.div>
-          <motion.div data-night-edge style={{ top: dusk }} className="pointer-events-none absolute inset-x-0 -translate-y-full [html.dark_&]:invisible">
+          <motion.div data-night-edge style={{ y: dusk }} className="pointer-events-none absolute inset-x-0 top-0 -translate-y-full [html.dark_&]:invisible">
             <Dusk />
           </motion.div>
         </div>

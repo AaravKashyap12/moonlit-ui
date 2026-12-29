@@ -120,7 +120,8 @@ export function Ask() {
               </AnimatePresence>
               <HandUnderline inView delay={300} className="absolute -bottom-[0.1em] left-[-1%] h-[0.16em] w-[102%] text-foreground/45" />
             </motion.span>
-            <span>for one.</span>
+            {/* on a phone the names differ too much to share a line with what follows: it always starts a new one */}
+            <span className="max-sm:w-full">for one.</span>
           </span>
         </h2>
 
@@ -150,7 +151,7 @@ export function Ask() {
         </fieldset>
 
         <p className="lede mt-14 italic sm:mt-16">“Read agents.md, then {WISH}”</p>
-        <div className="mt-7 flex min-h-[104px] w-full justify-center">
+        <div className="mt-7 flex min-h-[104px] w-full justify-center max-sm:min-h-[156px]">
           <Send agent={agent} request={request} />
         </div>
         <p className={cn("mt-10 text-[13px] leading-5 text-muted-foreground")}>

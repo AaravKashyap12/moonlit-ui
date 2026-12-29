@@ -62,3 +62,22 @@ test("a seal is ready when it comes into view, and puts its press away when it l
   await page.evaluate(() => scrollTo(0, 0));
   await expect.poll(contexts, { timeout: 15_000 }).toBe(0);
 });
+
+test("the home page keeps still while it is read", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium measures layout shift");
+  await page.addInitScript(() => {
+    Object.assign(window, { shifted: 0 });
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) (window as unknown as { shifted: number }).shifted += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  await open(page, "/");
+  await page.waitForTimeout(1500);
+  const end = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < end; y += 260) {
+    await page.evaluate((to) => scrollTo(0, to), y);
+    await page.waitForTimeout(90);
+  }
+  await page.waitForTimeout(2500); // the names in "Ask … for one" have changed twice by now
+  expect(await page.evaluate(() => (window as unknown as { shifted: number }).shifted)).toBeLessThan(0.1);
+});
