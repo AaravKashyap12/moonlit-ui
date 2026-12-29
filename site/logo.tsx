@@ -33,7 +33,7 @@ export function Mark({ className = "size-6", small = false }: { className?: stri
           </g>
           <path d={HARE.near} />
           <path d={HARE.body} />
-          <path d="M-.3 -.3H.2V.3H-.6Z" />
+          <path d="M-.3 -.42H.2C.2 -.28 .202 -.14 .21 .3H-.6Z" />
         </g>
       </mask>
       <circle cx="12" cy="12" r={small ? 11.4 : 10.6} fill="currentColor" mask={`url(#${id})`} />
