@@ -100,6 +100,8 @@ export function CommandMenu() {
     const pages: CommandItem[] = [
       { id: "home", group: "Pages", label: "Home", onSelect: () => router.push("/") },
       { id: "components", group: "Pages", label: `All ${parts.length} components`, keywords: "catalogue index browse", onSelect: () => router.push("/components") },
+      { id: "installation", group: "Pages", label: "Installation", keywords: "install setup getting started docs cli registry update", onSelect: () => router.push("/installation") },
+      { id: "theming", group: "Pages", label: "Theming", keywords: "theme colours colors tokens variables dark mode fonts css", onSelect: () => router.push("/theming") },
       { id: "agents", group: "Pages", label: "For agents", keywords: "agents.md prompt ai", onSelect: () => router.push("/agents") },
     ];
     const components: CommandItem[] = parts.map((p) => ({

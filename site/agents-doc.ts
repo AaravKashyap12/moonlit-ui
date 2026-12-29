@@ -79,7 +79,7 @@ export const llmsTxt = (origin: string) =>
     ...index(origin),
     `## Optional`,
     ``,
-    ...list([`[agents.md](${origin}/agents.md): the rules to follow, and every install command`, `[Everything in one file](${origin}/llms-full.txt): long; only for an agent that can't open links`, `[Source](${SOURCE_URL}): the repository`]),
+    ...list([`[Installation](${origin}/installation): setting up a project, installing by name, updating`, `[Theming](${origin}/theming): the variables every part reads`, `[agents.md](${origin}/agents.md): the rules to follow, and every install command`, `[Everything in one file](${origin}/llms-full.txt): long; only for an agent that can't open links`, `[Source](${SOURCE_URL}): the repository`]),
     ``,
   ].join("\n");
 

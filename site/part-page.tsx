@@ -80,7 +80,7 @@ const TRY: Record<string, string> = {
   resizable: "Drag a seam until a panel reaches its limit.",
   carousel: "Throw the strip and let it settle on a frame.",
   sortable: "Drag a slip by its handle, or lift it with Space.",
-  table: "Sort a column and follow one value to its new row.",
+  table: "Sort a column and follow one value to its new row. In the next example, tick a few and watch the total.",
   filters: "Pick a status, then remove its token below.",
   chart: "Run along the lines; the label rolls to each real point.",
   stat: "Replay it; the digits roll and the line reshapes in place.",
@@ -94,19 +94,19 @@ const TRY: Record<string, string> = {
 
 type Usage = { imports: string; code: string };
 const PMS = ["pnpm", "npm", "yarn", "bun"] as const;
-type PM = (typeof PMS)[number];
+export type PM = (typeof PMS)[number];
 
 // one source for every install command on the site (site/prompt.ts)
 const addCmd = (pm: PM, id: string) => installCommand(id, pm);
 const depCmd = (pm: PM, deps: string[]) =>
   ({ pnpm: `pnpm add ${deps.join(" ")}`, npm: `npm install ${deps.join(" ")}`, yarn: `yarn add ${deps.join(" ")}`, bun: `bun add ${deps.join(" ")}` })[pm];
 
-const hair = "shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.12)]";
-const focus = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring";
+export const hair = "shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.12)]";
+export const focus = "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring";
 
 /* ---------- small building blocks ---------- */
 
-function Heading({ id, children, level = 2 }: { id: string; children: React.ReactNode; level?: 2 | 3 }) {
+export function Heading({ id, children, level = 2 }: { id: string; children: React.ReactNode; level?: 2 | 3 }) {
   const Tag = level === 2 ? "h2" : "h3";
   return (
     <Tag
@@ -126,10 +126,10 @@ function Heading({ id, children, level = 2 }: { id: string; children: React.Reac
  * A code surface: the source scrolls sideways in its own labelled region, and
  * the copy button keeps a 40 px gutter of its own, so no line ever runs under it.
  */
-function CodeBlock({ code, label = "Copy code" }: { code: string; label?: string }) {
+export function CodeBlock({ code, label = "Copy code", short }: { code: string; label?: string; /** Scrolls inside a window a dozen lines tall. */ short?: boolean }) {
   return (
     <div data-copy-surface className={cn("flex min-w-0 overflow-clip rounded-[14px] bg-muted/60 [--copy-surface-border:0px] [--copy-tag-surface:color-mix(in_oklab,var(--muted)_60%,var(--background))]", hair)}>
-      <div role="region" aria-label={label.replace(/^Copy /, "")} tabIndex={0} className={cn("min-w-0 flex-1 overflow-x-auto rounded-l-[14px] focus-visible:-outline-offset-2", focus)}>
+      <div role="region" aria-label={label.replace(/^Copy /, "")} tabIndex={0} className={cn("min-w-0 flex-1 overflow-x-auto rounded-l-[14px] focus-visible:-outline-offset-2", short && "max-h-[284px] overflow-y-auto", focus)}>
         <Code source={code} className="w-max min-w-full py-4 pr-4" />
       </div>
       <div className="flex w-10 shrink-0 justify-center pt-2">
@@ -162,7 +162,7 @@ function PmSwitch({ pm, setPm }: { pm: PM; setPm: (p: PM) => void }) {
   );
 }
 
-function Command({ cmd, pm, setPm }: { cmd: string; pm: PM; setPm: (p: PM) => void }) {
+export function Command({ cmd, pm, setPm }: { cmd: string; pm: PM; setPm: (p: PM) => void }) {
   return (
     <div data-copy-surface className={cn("overflow-clip rounded-[14px] bg-muted/60 [--copy-surface-border:0px] [--copy-tag-surface:color-mix(in_oklab,var(--muted)_60%,var(--background))]", hair)}>
       <div className="flex items-center justify-between gap-3 border-b-[0.5px] border-foreground/10 py-1.5 pr-2 pl-2.5">
@@ -581,13 +581,21 @@ function Installation({ part, files, pm, setPm }: { part: Part; files: PartFile[
         </ol>
       </TabsPanel>
       <p className="text-[14px] leading-[22px] text-muted-foreground text-pretty">
-        Your project needs Tailwind CSS 4 and shadcn set up. The colours come from your own theme, and nothing outside <Mono>{FOLDER}</Mono> is changed.
+        Your project needs{" "}
+        <a href="/installation" className={cn("rounded-[4px] text-foreground underline decoration-foreground/40 underline-offset-[3px] quiet hover:decoration-foreground", focus)}>
+          Tailwind CSS 4 and shadcn set up
+        </a>
+        . The colours come from{" "}
+        <a href="/theming" className={cn("rounded-[4px] text-foreground underline decoration-foreground/40 underline-offset-[3px] quiet hover:decoration-foreground", focus)}>
+          your own theme
+        </a>
+        , and nothing outside <Mono>{FOLDER}</Mono> is changed.
       </p>
     </Tabs>
   );
 }
 
-function Table({ head, rows }: { head: string[]; rows: string[][] }) {
+export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
     <div className={cn("overflow-x-auto rounded-[14px]", hair)}>
       <table className="w-full border-collapse text-left text-[14px] leading-5">
@@ -608,7 +616,7 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
                   key={j}
                   className={cn(
                     "px-4 py-3 leading-5",
-                    j === 0 ? "font-mono text-[12.5px] whitespace-nowrap text-foreground" : j === 1 && head.length > 2 ? "font-mono text-[12px] text-muted-foreground" : "text-muted-foreground",
+                    j === 0 ? "font-mono text-[12.5px] text-foreground max-sm:min-w-[132px] sm:whitespace-nowrap" : j === 1 && head.length > 2 ? "font-mono text-[12px] text-muted-foreground" : "text-muted-foreground",
                   )}
                 >
                   {c}
@@ -624,7 +632,7 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
 
 /* ---------- side rails ---------- */
 
-function Sidebar({ current, className }: { current: string; className?: string }) {
+export function Sidebar({ current, className }: { current: string; className?: string }) {
   const link = cn("rounded-lg px-2.5 py-1.5 text-[13.5px] text-muted-foreground quiet hover:text-foreground", focus);
   const rail = useRef<HTMLElement>(null);
   const [edge, setEdge] = useState({ top: false, bottom: false });
@@ -670,11 +678,12 @@ function Sidebar({ current, className }: { current: string; className?: string }
         <div className="flex flex-col gap-0.5">
           <p className="px-2.5 pb-1.5 text-[12px] font-medium text-muted-foreground">Getting started</p>
           {[
-            ["Introduction", "/"],
+            ["Installation", "/installation"],
+            ["Theming", "/theming"],
             ["All components", "/components"],
             ["For agents", "/agents"],
           ].map(([l, h]) => (
-            <a key={l} href={h} className={link}>
+            <a key={l} href={h} aria-current={h === `/${current}` ? "page" : undefined} className={cn(link, "aria-[current=page]:bg-foreground/[0.05] aria-[current=page]:font-medium aria-[current=page]:text-foreground")}>
               {l}
             </a>
           ))}
@@ -710,7 +719,7 @@ const READ_LINE = 104;
  * lookup per frame. A followed link wins at once; the next manual scroll hands
  * the choice back to geometry.
  */
-function OnThisPage({ items, className }: { items: [id: string, label: string, sub?: boolean][]; className?: string }) {
+export function OnThisPage({ items, className }: { items: [id: string, label: string, sub?: boolean][]; className?: string }) {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     let offsets: [string, number][] = [];
@@ -800,6 +809,20 @@ function OnThisPage({ items, className }: { items: [id: string, label: string, s
   );
 }
 
+/** The package manager the reader uses, remembered from page to page. */
+export function usePm() {
+  const [pm, setPm] = useState<PM>("pnpm");
+  useEffect(() => {
+    const saved = localStorage.getItem("pm") as PM | null;
+    if (saved && (PMS as readonly string[]).includes(saved)) setPm(saved);
+  }, []);
+  const choose = (p: PM) => {
+    setPm(p);
+    localStorage.setItem("pm", p);
+  };
+  return [pm, choose] as const;
+}
+
 /* ---------- the page ---------- */
 
 export function PartPage({ id, files }: { id: string; files: PartFile[] }) {
@@ -810,20 +833,12 @@ export function PartPage({ id, files }: { id: string; files: PartFile[] }) {
   const prev = demoList[i - 1];
   const next = demoList[i + 1];
   const examples = part.states.slice(1);
-  const [pm, setPm] = useState<PM>("pnpm");
-
-  useEffect(() => {
-    const saved = localStorage.getItem("pm") as PM | null;
-    if (saved && (PMS as readonly string[]).includes(saved)) setPm(saved);
-  }, []);
-  const choosePm = (p: PM) => {
-    setPm(p);
-    localStorage.setItem("pm", p);
-  };
+  const [pm, choosePm] = usePm();
 
   const toc = useMemo(() => {
     const t: [string, string, boolean?][] = [["installation", "Installation"]];
     if (usage) t.push(["usage", "Usage"]);
+    if (demo.part.rules.length) t.push(["when", "When and how to use it"]);
     const ex = demo.part.states.slice(1);
     if (ex.length) {
       t.push(["examples", "Examples"]);
@@ -921,6 +936,19 @@ export function PartPage({ id, files }: { id: string; files: PartFile[] }) {
               <CodeBlock code={usage.imports} label="Copy imports" />
               <CodeBlock code={usage.code} label="Copy usage" />
             </div>
+          </>
+        )}
+
+        {part.rules.length > 0 && (
+          <>
+            <Heading id="when">When and how to use it</Heading>
+            <ul className="flex max-w-[680px] flex-col gap-2.5">
+              {part.rules.map((r) => (
+                <li key={r} className="relative pl-5 text-[15px] leading-[24px] text-pretty text-muted-foreground before:absolute before:top-[11px] before:left-0.5 before:size-[5px] before:rounded-full before:bg-foreground/55">
+                  {r}
+                </li>
+              ))}
+            </ul>
           </>
         )}
 
