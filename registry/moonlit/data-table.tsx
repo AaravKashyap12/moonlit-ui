@@ -616,7 +616,7 @@ export function DataTable<T>({
                   data-ticked={on || undefined}
                   data-run-start={(on && !ticked.has(inView[i - 1])) || undefined}
                   data-run-end={(on && !ticked.has(inView[i + 1])) || undefined}
-                  onPointerEnter={(e) => e.pointerType === "mouse" && stroke.current && strokeTo(i)}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && stroke.current && (e.buttons ? strokeTo(i) : (stroke.current = null))}
                   ref={(el) => {
                     if (el) rowEls.current.set(id, el);
                     else rowEls.current.delete(id);

@@ -206,6 +206,24 @@ test("popover: pulled off, it stays; put back, it closes as before", async ({ pa
   await expect(panel).toHaveCount(0);
 });
 
+test("a drag that is let go where nobody hears it doesn't stick to the mouse", async ({ page }) => {
+  await open(page, "/preview/popover?state=setup");
+  const panel = page.locator("[data-slot=moon-popover]");
+  await expect(panel).toHaveAttribute("data-loose", "");
+  await page.waitForTimeout(900);
+  const g = (await page.getByRole("button", { name: /Move this panel/ }).boundingBox())!;
+  await page.mouse.move(g.x + g.width / 2, g.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(g.x + g.width / 2 + 30, g.y + 20, { steps: 3 });
+  // the release is lost: the page only sees the mouse come back with no button down
+  await page.evaluate(() => addEventListener("pointerup", (e) => e.stopImmediatePropagation(), { capture: true, once: true }));
+  await page.mouse.up();
+  const before = (await panel.boundingBox())!;
+  await page.mouse.move(80, 300, { steps: 6 });
+  const after = (await panel.boundingBox())!;
+  expect(Math.hypot(after.x - before.x, after.y - before.y)).toBeLessThan(2);
+});
+
 test("link preview: it shows the line, and the link goes to it", async ({ page }) => {
   await open(page, "/preview/hovercard?state=prose");
   const line = page.locator("[data-slot=moon-hover-card-line]");

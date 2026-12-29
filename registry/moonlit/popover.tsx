@@ -202,7 +202,8 @@ function Grip({ moved }: { moved?: { x: number; y: number } }) {
           cancelAnimationFrame(glide.current);
           const start = { x: e.clientX - at.current.x, y: e.clientY - at.current.y };
           const el = e.currentTarget;
-          const move = (m: PointerEvent) => put(m.clientX - start.x, m.clientY - start.y);
+          // let go outside the window, a mouse may not say so: with no button down, nothing is being held
+          const move = (m: PointerEvent) => (m.buttons ? put(m.clientX - start.x, m.clientY - start.y) : end());
           const end = () => {
             el.removeEventListener("pointermove", move);
             el.removeEventListener("pointerup", end);

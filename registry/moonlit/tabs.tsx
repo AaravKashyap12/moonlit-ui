@@ -376,6 +376,8 @@ export function TabsPages({ className, children, ...props }: React.ComponentProp
     };
     const move = (e: PointerEvent) => {
       if (!grab) return;
+      // let go outside the window, a mouse may not say so
+      if (!e.buttons) return up();
       grab.far = Math.max(grab.far, Math.abs(e.clientX - grab.x));
       if (grab.far < 5) return;
       if (!held) {
