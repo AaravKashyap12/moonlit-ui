@@ -146,6 +146,29 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
   }
+  /*
+   * A window on the page, at the line the link is about. It is set as a page is, in the reading face; what
+   * comes before and after runs out into the paper.
+   */
+  .moon-hovercard-window {
+    margin-top: 10px;
+    color: var(--foreground);
+    font-family: var(--moon-font-editorial);
+    font-size: 16px;
+    line-height: 23px;
+    text-wrap: pretty;
+  }
+  .moon-hovercard-around {
+    color: var(--muted-foreground);
+  }
+  /* One stroke, carried from the end of each line to the start of the next. */
+  .moon-hovercard-line {
+    background: linear-gradient(var(--foreground), var(--foreground)) 0 calc(100% - 1px) / 100% 1.5px no-repeat;
+    animation: moon-hovercard-pen 900ms var(--moon-ease-pen) 260ms backwards;
+  }
+  .moon-hovercard-popup[data-keyboard] .moon-hovercard-line {
+    animation: none;
+  }
   .moon-hovercard-meta {
     margin-top: 10px;
     color: var(--muted-foreground);
@@ -154,7 +177,16 @@
   }
 }
 
+@keyframes moon-hovercard-pen {
+  from {
+    background-size: 0% 1.5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .moon-hovercard-line {
+    animation: none;
+  }
   .moon-hovercard-popup,
   .moon-hovercard-popup[data-ending-style] {
     transition: opacity 100ms var(--moon-ease-out);

@@ -3,67 +3,105 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { HoverCardGroup, HoverCardLink, type LinkPreviewData } from "@/registry/moonlit/hover-card";
+import { useArrival } from "./room";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/hovercard";
 
+/** Real pages and their real words, so that the link lands on the line it showed. */
+const WIKI = { domain: "en.wikipedia.org", meta: "Wikipedia, CC BY-SA 4.0" };
 const notes = {
+  coated: {
+    ...WIKI,
+    title: "Coated paper",
+    before: "Coated paper is paper that has been coated with a mixture of materials or a polymer",
+    line: "to impart certain qualities to the paper, including weight, surface gloss, smoothness, or reduced ink absorbency.",
+  },
+  registration: {
+    ...WIKI,
+    title: "Printing registration",
+    before: "With proper registration,",
+    line: "there will be no white space, out of margin colors, or confusing overlap of images in the print.",
+    after: "To help line the colors up correctly, a registration system is necessary.",
+  },
+  saddle: {
+    ...WIKI,
+    title: "Saddle stitch stapler",
+    before: "Saddle staplers are bookbinding tools",
+    line: "designed to insert staples into the spine (saddle) of folded printed matter such as booklets, catalogues, brochures, and manuals.",
+  },
+} satisfies Record<string, LinkPreviewData>;
+const page = (name: string) => ({ href: `https://en.wikipedia.org/wiki/${name}`, target: "_blank", rel: "noopener" });
+
+const papers = {
   uncoated: {
     title: "Why uncoated paper prints warmer",
-    domain: "papernotes.studio",
+    domain: "papernotes.example",
     excerpt:
       "Without a coating the fibres drink the ink. Dots spread a little, edges soften, and the same black sits a shade warmer and quieter than it does on gloss.",
     meta: "Note, 4 min read",
   },
   registration: {
     title: "Registration marks, and what they’re for",
-    domain: "pressroom.guide",
+    domain: "pressroom.example",
     excerpt: "Every plate prints the same small target in the margin. When the targets sit exactly on top of each other, the colours are in register.",
     meta: "Guide, 6 min read",
   },
   grain: {
     title: "Grain direction for folded work",
-    domain: "binderyhandbook.com",
+    domain: "bindery.example",
     excerpt:
       "Paper folds cleanly along its grain and cracks across it. For a book, the grain should run parallel to the spine so the pages turn flat and the cover doesn’t bow.",
-    meta: "Handbook, Chapter 3",
+    meta: "Handbook, chapter 3",
   },
   stick: {
     title: "A short history of the composing stick",
-    domain: "typecase.org",
+    domain: "typecase.example",
     excerpt: "The compositor’s hand tool for setting a line of metal type, letter by letter, upside down and right to left.",
     meta: "Essay, 9 min read",
   },
 } satisfies Record<string, LinkPreviewData>;
 
 function Prose() {
+  const article = useRef<HTMLElement>(null);
+  // shown once on the first link; the pointer takes over the moment it moves
+  useArrival(() => {
+    const link = article.current?.querySelector("a");
+    if (!link) return;
+    const r = link.getBoundingClientRect();
+    const at = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerType: "mouse" };
+    for (const type of ["pointerenter", "pointerover", "mouseenter", "mouseover", "pointermove", "mousemove"]) link.dispatchEvent(new PointerEvent(type, at));
+    // and it goes as soon as the page is scrolled
+    window.addEventListener("scroll", () => {
+      for (const type of ["pointerleave", "mouseleave", "mouseout"]) link.dispatchEvent(new PointerEvent(type, { bubbles: type === "mouseout", pointerType: "mouse", relatedTarget: document.body }));
+    }, { once: true, passive: true });
+  }, 400);
   return (
-    <article className="mx-auto w-full max-w-[460px] rounded-[16px] bg-card px-6 py-6 shadow-(--moon-elevation-sheet)">
-      <h3 className="text-lg font-medium tracking-[-0.01em] text-foreground">Forty-eight pages, two colours</h3>
-      <p className="mt-2 text-[15px] leading-[26px] text-muted-foreground text-pretty">
-        The catalogue went to press on a Tuesday, a week later than planned, and came off the folder on Friday.
-      </p>
-      <HoverCardGroup>
-        <p className="mt-3 text-[15px] leading-[26px] text-foreground text-pretty">
-          Before the run we proofed on{" "}
-          <HoverCardLink href="#uncoated" preview={notes.uncoated}>
-            uncoated stock
-          </HoverCardLink>
-          , which takes ink more slowly and dries a shade warmer. The pressman checked{" "}
-          <HoverCardLink href="#registration" preview={notes.registration}>
-            registration
-          </HoverCardLink>{" "}
-          on every fiftieth sheet, and the binder asked us to keep the{" "}
-          <HoverCardLink href="#grain" preview={notes.grain}>
-            grain direction
-          </HoverCardLink>{" "}
-          parallel to the spine.
-        </p>
-      </HoverCardGroup>
-    </article>
+    <div className="min-h-[440px] sm:pt-[200px]">
+      <article ref={article} className="mx-auto w-full max-w-[520px] rounded-[14px] bg-card px-6 py-6 shadow-(--moon-elevation-sheet)">
+        <h3 className="text-lg font-medium tracking-[-0.01em] text-foreground">Forty-eight pages, two colours</h3>
+        <HoverCardGroup>
+          <p className="mt-2 text-[16px] leading-[28px] text-foreground text-pretty">
+            We kept away from{" "}
+            <HoverCardLink {...page("Coated_paper")} preview={notes.coated}>
+              coated paper
+            </HoverCardLink>
+            : a catalogue you write in should take a pen. The pressman checked{" "}
+            <HoverCardLink {...page("Printing_registration")} preview={notes.registration}>
+              registration
+            </HoverCardLink>{" "}
+            on every fiftieth sheet, and on Friday the whole run was folded and{" "}
+            <HoverCardLink {...page("Saddle_stitch_stapler")} preview={notes.saddle}>
+              saddle-stitched
+            </HoverCardLink>
+            .
+          </p>
+        </HoverCardGroup>
+      </article>
+    </div>
   );
 }
 
-const reading = [notes.stick, notes.registration, notes.uncoated, notes.grain];
+const reading = [papers.stick, papers.registration, papers.uncoated, papers.grain];
 
 function List() {
   return (
@@ -95,9 +133,9 @@ function Proof({ state }: { state: string }) {
 /* ---- Tile: one card glides from link to link and its text crossfades ---- */
 
 const tileLinks = [
-  ["stock", notes.uncoated],
-  ["register", notes.registration],
-  ["grain", notes.grain],
+  ["stock", papers.uncoated],
+  ["register", papers.registration],
+  ["grain", papers.grain],
 ] as const;
 
 function Tile({ run }: { run: number }) {
@@ -161,7 +199,7 @@ function Tile({ run }: { run: number }) {
 }
 
 function Default({ state }: { state: string }) {
-  const items = state === "list" ? reading : [notes.uncoated, notes.registration, notes.grain];
+  const items = state === "list" ? reading : [papers.uncoated, papers.registration, papers.grain];
   return (
     <div className="mx-auto flex w-full max-w-[420px] flex-col gap-3 rounded-lg border border-gray-200 bg-white p-5 text-sm text-gray-700 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
       {items.map((n) => (

@@ -19,6 +19,11 @@ import "./hover-card.css";
  * sheet stretches to the new height while the bottom edge stays by the link, and
  * the text crossfades, so the eye never has to find it again.
  *
+ * It shows the line that matters. Give a preview the `line` the link is about
+ * and the card becomes a window on that page at that line: the words around it
+ * are quiet and a pen underlines the line itself. The link then lands on it too,
+ * with the browser's own text links (#:~:text=), so a reader never has to hunt.
+ *
  * Keyboard focus opens it after the same wait, without the rise (an 80 ms fade),
  * and focus moving to another link moves the card at once. Escape dismisses it.
  * The link stays an ordinary link: the card is a preview, never the only way in,
@@ -30,11 +35,26 @@ export type LinkPreviewData = {
   title: string;
   /** Where it lives, such as "eyeondesign.aiga.org". */
   domain: string;
-  /** Two or three sentences from the page. Clamped to three lines. */
-  excerpt: string;
+  /** Two or three sentences from the page. Clamped to three lines. Not shown when there is a `line`. */
+  excerpt?: string;
   /** Optional source line, such as "Essay · 6 min read". */
   meta?: string;
+  /**
+   * The words on that page the link is about, exactly as they are written there. They are underlined in the
+   * card, and the link scrolls to them. `before` and `after` are the words on either side.
+   */
+  line?: string;
+  before?: string;
+  after?: string;
 };
+
+/** The address of a line on a page. A long one is found by its first and last words. */
+export function linkToLine(href: string, line: string) {
+  const words = line.trim().split(/\s+/);
+  const say = (w: string[]) => encodeURIComponent(w.join(" ")).replace(/-/g, "%2D");
+  const text = words.length > 10 ? `${say(words.slice(0, 4))},${say(words.slice(-4))}` : say(words);
+  return `${href}${href.includes("#") ? "" : "#"}:~:text=${text}`;
+}
 
 export type HoverCardSide = "top" | "bottom";
 
@@ -61,18 +81,34 @@ const SWAP_EXIT = {
       : { opacity: 0, scale: 0.985, filter: "blur(2px)", transition: SWAP_OUT },
 };
 
+/** The site's own letter: W for en.wikipedia.org, not E. */
+const letterOf = (domain: string) => {
+  const names = domain.replace(/^www\./, "").split(".");
+  return (names.length > 2 && names[0].length < 3 ? names[1] : names[0]).charAt(0);
+};
+
 /** The card's face: domain, title, excerpt and an optional source line. */
 export function HoverCardFace({ preview, className }: { preview: LinkPreviewData; className?: string }) {
   return (
     <div data-slot="moon-hover-card-face" className={cn("moon-hovercard-face", className)}>
       <p className="moon-hovercard-domain">
         <span aria-hidden className="moon-hovercard-mark">
-          {preview.domain.replace(/^www\./, "").charAt(0)}
+          {letterOf(preview.domain)}
         </span>
         <span className="truncate">{preview.domain}</span>
       </p>
       <p className="moon-hovercard-title">{preview.title}</p>
-      <p className="moon-hovercard-excerpt">{preview.excerpt}</p>
+      {preview.line ? (
+        <p className="moon-hovercard-window">
+          {preview.before && <span className="moon-hovercard-around">{preview.before} </span>}
+          <span data-slot="moon-hover-card-line" className="moon-hovercard-line">
+            {preview.line}
+          </span>
+          {preview.after && <span className="moon-hovercard-around"> {preview.after}</span>}
+        </p>
+      ) : (
+        <p className="moon-hovercard-excerpt">{preview.excerpt}</p>
+      )}
       {preview.meta && <p className="moon-hovercard-meta">{preview.meta}</p>}
     </div>
   );
@@ -284,13 +320,13 @@ export type HoverCardLinkProps = Omit<ComponentProps<"a">, "href"> & {
 export function HoverCardLink({ href, preview, delay = 500, closeDelay = 200, side = "top", className, children, ...props }: HoverCardLinkProps) {
   const group = useContext(GroupContext);
   const ref = useRef<HTMLAnchorElement | null>(null);
-  const { title, domain, excerpt, meta } = preview;
+  const { title, domain, excerpt, meta, line } = preview;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const payload = useMemo<Payload>(() => ({ id: href, preview, el: () => ref.current }), [href, title, domain, excerpt, meta]);
+  const payload = useMemo<Payload>(() => ({ id: href, preview, el: () => ref.current }), [href, title, domain, excerpt, meta, line]);
   const trigger = (
     <PreviewCard.Trigger
       ref={ref}
-      href={href}
+      href={line ? linkToLine(href, line) : href}
       handle={group?.handle}
       payload={group ? payload : undefined}
       delay={delay}
