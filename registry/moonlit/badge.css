@@ -1,13 +1,17 @@
-/* badge: a word, and a small moon that waxes as the work goes on. Drawn in the badge's own ink. */
+/* badge: a word and a small moon, drawn in one ink */
 @layer components {
   .moon-badge-moon {
-    width: 10px;
-    height: 10px;
+    display: block;
     overflow: visible;
+    color: var(--badge-moon, currentColor);
+    transition: color var(--moon-tempo-swap) var(--moon-ease-quiet);
   }
   /* the edge between light and dark is an ellipse, wide at new and at full, and thin at half */
-  .moon-badge-moon ellipse {
+  .moon-badge-moon ellipse,
+  .moon-badge-moon [data-lit] {
     transform-origin: 6px 6px;
+  }
+  .moon-badge-moon ellipse {
     transition: transform var(--moon-tempo-drift) var(--moon-ease-quiet);
   }
   .moon-badge-moon [data-edge="dark"] {
@@ -15,5 +19,84 @@
   }
   .moon-badge-moon [data-edge="light"] {
     transform: scaleX(clamp(0, 2 * var(--phase) - 1, 1));
+  }
+  /* past full, the light is on the other side */
+  .moon-badge-moon[data-waning] [data-lit] {
+    transform: scaleX(-1);
+  }
+  .moon-badge-moon [data-cut] {
+    animation: moon-badge-cut var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+
+  /*
+   * Busy: the moon turns, once every three seconds. Each quarter follows a sine, as the edge of the light
+   * does on a real ball, so it looks round rather than squeezed.
+   */
+  .moon-badge-moon[data-busy] [data-edge="dark"] {
+    animation: moon-badge-dark 3s infinite;
+  }
+  .moon-badge-moon[data-busy] [data-edge="light"] {
+    animation: moon-badge-light 3s infinite;
+  }
+  .moon-badge-moon[data-busy] [data-lit] {
+    animation: moon-badge-side 3s steps(1) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-badge-moon[data-busy] :is(ellipse, [data-lit]) {
+      animation: none;
+    }
+    .moon-badge-moon[data-busy] {
+      --phase: 0.5 !important;
+    }
+    .moon-badge-moon [data-cut] {
+      animation: none;
+    }
+  }
+}
+
+@keyframes moon-badge-cut {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes moon-badge-dark {
+  0% {
+    transform: scaleX(1);
+    animation-timing-function: cubic-bezier(0.47, 0, 0.745, 0.715);
+  }
+  25%,
+  75% {
+    transform: scaleX(0);
+  }
+  75% {
+    animation-timing-function: cubic-bezier(0.39, 0.575, 0.565, 1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes moon-badge-light {
+  0%,
+  25% {
+    transform: scaleX(0);
+  }
+  25% {
+    animation-timing-function: cubic-bezier(0.39, 0.575, 0.565, 1);
+  }
+  50% {
+    transform: scaleX(1);
+    animation-timing-function: cubic-bezier(0.47, 0, 0.745, 0.715);
+  }
+  75%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+@keyframes moon-badge-side {
+  0% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(-1);
   }
 }
