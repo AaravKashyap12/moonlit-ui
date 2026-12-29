@@ -2,8 +2,9 @@
 
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Check, ChevronRight, Ellipsis } from "lucide-react";
-import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { KbdShortcut } from "./kbd";
+import { MenuFaces, MenuVoice, useMenuAnswer, wordsIn, type MenuAnswerProps } from "./menu-row";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./context-menu.css";
@@ -26,7 +27,17 @@ import "./context-menu.css";
  * you clicked, over --moon-tempo-open; it leaves over --moon-tempo-close. A visible
  * overflow button (ContextMenuOverflowTrigger) opens the same menu under
  * itself for touch and keyboard users.
+ *
+ * It remembers. With `remember`, the menu opens so that the last thing you
+ * chose is already under the pointer: do it again on the next one with a
+ * right-click and a click, or a right-click and Enter. A destructive row is
+ * never put there.
  */
+
+/** The last choice in each family of menus, by the name given to `remember`. */
+const lastChoice = new Map<string, string>();
+/** How far in from the row's edge the pointer comes to rest: over its icon. */
+const REST_X = 26;
 
 /** How long a pressed keycap is held before the menu starts to close. */
 const HOLD_MS = 150;
@@ -43,18 +54,28 @@ type MenuCtx = {
   openFrom: (el: HTMLElement, id: string) => void;
   close: () => void;
   popup: React.RefObject<HTMLDivElement | null>;
+  remember?: string;
+  /** Where the pointer asked for the menu. */
+  point: React.RefObject<{ x: number; y: number } | null>;
 };
 const MenuContext = createContext<MenuCtx | null>(null);
 
-export type ContextMenuProps = Omit<React.ComponentProps<typeof BaseContextMenu.Root>, "open" | "defaultOpen">;
+export type ContextMenuProps = Omit<React.ComponentProps<typeof BaseContextMenu.Root>, "open" | "defaultOpen"> & {
+  /**
+   * Opens with the last choice under the pointer. Give the same name to every menu that shares it, such as
+   * “files” for a menu on each file. It lasts until the page is reloaded.
+   */
+  remember?: string;
+};
 
 /** The menu root. Opens on right-click or long press of ContextMenuTrigger, or from ContextMenuOverflowTrigger. */
-export function ContextMenu({ onOpenChange, actionsRef, ...props }: ContextMenuProps) {
+export function ContextMenu({ onOpenChange, actionsRef, remember, ...props }: ContextMenuProps) {
   const own = useRef<Actions | null>(null);
   const actions = actionsRef ?? own;
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<MenuCtx["anchor"]>(null);
   const popup = useRef<HTMLDivElement>(null);
+  const point = useRef<{ x: number; y: number } | null>(null);
 
   // Base UI dismisses an outside press only for menus its own trigger opened; do it for the overflow button too
   useEffect(() => {
@@ -80,6 +101,8 @@ export function ContextMenu({ onOpenChange, actionsRef, ...props }: ContextMenuP
         },
         close: () => actions.current?.close(),
         popup,
+        remember,
+        point,
       }}
     >
       <BaseContextMenu.Root
@@ -88,7 +111,11 @@ export function ContextMenu({ onOpenChange, actionsRef, ...props }: ContextMenuP
         open={open}
         onOpenChange={(next, details) => {
           // a right-click or long press opens at the pointer
-          if (next) setAnchor(null);
+          if (next) {
+            setAnchor(null);
+            const e = details.event;
+            point.current = "clientX" in e ? { x: e.clientX, y: e.clientY } : null;
+          }
           setOpen(next);
           onOpenChange?.(next, details);
         }}
@@ -222,24 +249,62 @@ const itemClass = cn(
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
 );
 
-export type ContextMenuContentProps = React.ComponentProps<typeof BaseContextMenu.Popup>;
+export type ContextMenuContentProps = React.ComponentProps<typeof BaseContextMenu.Popup> & {
+  /** Where the menu is put, if not at the end of the page. */
+  container?: React.ComponentProps<typeof BaseContextMenu.Portal>["container"];
+};
+
+/** Finds the last choice as the menu opens, and says how far to move the card so that it lies under the pointer. */
+function Memory({ onFound }: { onFound: (at: number | null) => void }) {
+  const ctx = useContext(MenuContext);
+  const found = useRef(onFound);
+  useLayoutEffect(() => {
+    found.current = onFound;
+  });
+  const name = ctx?.remember;
+  const self = useRef<HTMLSpanElement>(null);
+  const point = ctx?.point;
+  useLayoutEffect(() => {
+    const words = name && point?.current ? lastChoice.get(name) : undefined;
+    const row = words ? [...(self.current?.parentElement?.querySelectorAll<HTMLElement>("[data-memo]") ?? [])].find((r) => r.dataset.memo === words) : undefined;
+    if (!row) return;
+    found.current(row.offsetTop + row.offsetHeight / 2);
+    // at the edge of the window the card can't always reach: only then is the row not chosen in advance
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const p = point?.current;
+        const r = row.getBoundingClientRect();
+        if (p && p.y >= r.top && p.y <= r.bottom && p.x >= r.left && p.x <= r.right) row.focus({ preventScroll: true });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      found.current(null);
+    };
+  }, [name, point]);
+  return <span ref={self} hidden />;
+}
 
 /** The menu card. Grows from the pointer, or from the overflow button when that opened it. */
-export function ContextMenuContent({ className, children, finalFocus, ...props }: ContextMenuContentProps) {
+export function ContextMenuContent({ className, children, finalFocus, container, ...props }: ContextMenuContentProps) {
   const ctx = useContext(MenuContext);
   const anchor = ctx?.anchor?.el;
+  const [memory, setMemory] = useState<number | null>(null);
+  const recalled = !anchor && memory !== null;
   return (
-    <BaseContextMenu.Portal>
+    <BaseContextMenu.Portal container={container}>
       <BaseContextMenu.Positioner
         anchor={anchor}
         side={anchor ? "bottom" : undefined}
         align={anchor ? "end" : undefined}
-        sideOffset={anchor ? 6 : undefined}
+        sideOffset={anchor ? 6 : recalled ? -memory : undefined}
+        alignOffset={recalled ? -REST_X : undefined}
         className="z-50 outline-none"
       >
         <BaseContextMenu.Popup ref={ctx?.popup} data-slot="moon-context-menu-content" finalFocus={finalFocus ?? (anchor ? () => anchor : undefined)} className={cn(popupClass, className)} {...props}>
           <MarginGuide />
-          {children as React.ReactNode}
+          <Memory onFound={setMemory} />
+          <MenuVoice>{children as React.ReactNode}</MenuVoice>
         </BaseContextMenu.Popup>
       </BaseContextMenu.Positioner>
     </BaseContextMenu.Portal>
@@ -248,23 +313,40 @@ export function ContextMenuContent({ className, children, finalFocus, ...props }
 
 const ItemContext = createContext(false);
 
-export type ContextMenuItemProps = React.ComponentProps<typeof BaseContextMenu.Item> & {
+export type ContextMenuItemProps = Omit<React.ComponentProps<typeof BaseContextMenu.Item>, "onClick"> & MenuAnswerProps & {
+  /** The action. Return a promise and the row waits for it before it says it is done. */
+  onClick?: (e: Parameters<NonNullable<React.ComponentProps<typeof BaseContextMenu.Item>["onClick"]>>[0]) => unknown;
   /** Tints the row, the guide and the text in the destructive ink. */
   destructive?: boolean;
 };
 
 /** An action. Put a ContextMenuShortcut inside to show its keycaps; they press when the item is chosen. */
-export function ContextMenuItem({ className, destructive, closeOnClick, onClick, onPointerDown, children, ...props }: ContextMenuItemProps) {
+export function ContextMenuItem({ className, destructive, closeOnClick, onClick, onPointerDown, onPointerLeave, onBlur, done, failed, confirm, children, ...props }: ContextMenuItemProps) {
   const ctx = useContext(MenuContext);
   const managed = ctx != null && closeOnClick !== false;
   const [pressing, setPressing] = useState(false);
   const [chosen, setChosen] = useState(false);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const answer = useMenuAnswer({ done, failed, confirm }, () => managed && ctx.actions.current?.close());
+  const words = wordsIn(children as React.ReactNode);
+  const recall = () => {
+    if (ctx?.remember && !destructive) lastChoice.set(ctx.remember, words);
+  };
 
   return (
     <BaseContextMenu.Item
       data-slot="moon-context-menu-item"
+      data-memo={destructive ? undefined : words}
+      label={answer.answers ? words : undefined}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e);
+        answer.leave();
+      }}
+      onBlur={(e) => {
+        onBlur?.(e);
+        answer.leave();
+      }}
       data-variant={destructive ? "destructive" : undefined}
       closeOnClick={managed ? false : closeOnClick}
       onPointerDown={(e) => {
@@ -283,6 +365,11 @@ export function ContextMenuItem({ className, destructive, closeOnClick, onClick,
       onClick={(e) => {
         // already chosen and on its way out: a second click must not run the action twice
         if (chosen) return;
+        if (answer.answers) {
+          if (answer.press(() => onClick?.(e))) recall();
+          return;
+        }
+        recall();
         onClick?.(e);
         if (!managed) return;
         const hasKeys = e.currentTarget.querySelector("[data-slot=moon-context-menu-shortcut]");
@@ -298,7 +385,7 @@ export function ContextMenuItem({ className, destructive, closeOnClick, onClick,
       className={cn(itemClass, destructive && "text-destructive data-highlighted:bg-(--moon-destructive-soft) [&_svg]:text-destructive!", className)}
       {...props}
     >
-      <ItemContext.Provider value={pressing || chosen}>{children}</ItemContext.Provider>
+      <ItemContext.Provider value={pressing || chosen}>{answer.answers ? <MenuFaces answer={answer}>{children as React.ReactNode}</MenuFaces> : children}</ItemContext.Provider>
     </BaseContextMenu.Item>
   );
 }

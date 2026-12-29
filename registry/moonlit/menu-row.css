@@ -1,0 +1,74 @@
+/* menu row: a strip of paper behind a slot. What the row says next rolls up into it. */
+@layer components {
+  .moon-menu-faces {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    /* the slot is the row itself, so the words leave at its edges */
+    margin: -6px -8px;
+    padding-inline: 8px;
+    overflow: clip;
+    border-radius: inherit;
+  }
+  /* every answer has its place from the start, so the menu never changes width */
+  .moon-menu-face {
+    grid-area: 1 / 1;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    padding-block: 6px;
+    translate: 0 105%;
+    transition: translate var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-menu-face[data-now] {
+    translate: 0 0;
+  }
+  .moon-menu-face[data-passed] {
+    translate: 0 -105%;
+  }
+  .moon-menu-face:not([data-now]) {
+    visibility: hidden;
+    transition:
+      translate var(--moon-tempo-swap) var(--moon-ease-quiet),
+      visibility 0s linear var(--moon-tempo-swap);
+  }
+  .moon-menu-face[data-tone="done"] {
+    color: var(--foreground);
+  }
+  .moon-menu-faces[data-phase="working"] > [data-now] {
+    opacity: 0.55;
+  }
+  .moon-menu-tick {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--foreground);
+  }
+  .moon-menu-tick path {
+    stroke-dasharray: 1 1;
+    animation: moon-menu-tick 420ms var(--moon-ease-pen) 120ms backwards;
+  }
+}
+
+@keyframes moon-menu-tick {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-menu-face,
+  .moon-menu-face:not([data-now]) {
+    transition: none;
+  }
+  .moon-menu-tick path {
+    animation: none;
+  }
+}

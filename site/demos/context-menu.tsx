@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Copy, CopyPlus, Ellipsis, FileText, FolderInput, Pencil, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Archive, Copy, CopyPlus, FileText, Trash2 } from "lucide-react";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -13,73 +13,98 @@ import {
 } from "@/registry/moonlit/context-menu";
 import { Kbd } from "@/registry/moonlit/kbd";
 import { cn } from "@/lib/utils";
+import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/context-menu";
 
-type Proofsheet = { name: string; meta: string };
+type Proofsheet = { id: number; name: string; meta: string };
 
 const files: Proofsheet[] = [
-  { name: "Spring catalogue, proof 3", meta: "24 pp, edited 2 h ago" },
-  { name: "Orrery Press letterhead", meta: "1 p, edited yesterday" },
-  { name: "Kiln Studio menu card", meta: "2 pp, edited 9 Dec" },
+  { id: 1, name: "Spring catalogue, proof 3", meta: "24 pp, edited 2 h ago" },
+  { id: 2, name: "Orrery Press letterhead", meta: "1 p, edited yesterday" },
+  { id: 3, name: "Kiln Studio menu card", meta: "2 pp, edited 9 Dec" },
+  { id: 4, name: "Quay Architects, site boards", meta: "6 pp, edited 4 Dec" },
 ];
 
-function FileMenu({ file, onAction }: { file: Proofsheet; onAction: (s: string) => void }) {
-  return (
-    <ContextMenuContent className="w-60">
-      <ContextMenuItem onClick={() => onAction(`Opened ${file.name}.`)}>
-        <FileText /> Open <ContextMenuShortcut keys={["enter"]} />
-      </ContextMenuItem>
-      <ContextMenuItem onClick={() => onAction(`Renaming ${file.name}.`)}>
-        <Pencil /> Rename <ContextMenuShortcut keys={["F2"]} />
-      </ContextMenuItem>
-      <ContextMenuItem onClick={() => onAction(`Duplicated as “${file.name} (copy)”.`)}>
-        <CopyPlus /> Duplicate <ContextMenuShortcut keys={["mod", "D"]} />
-      </ContextMenuItem>
-      <ContextMenuItem onClick={() => onAction(`Link to ${file.name} copied.`)}>
-        <Copy /> Copy link <ContextMenuShortcut keys={["mod", "L"]} />
-      </ContextMenuItem>
-      <ContextMenuItem onClick={() => onAction(`${file.name} moved to Archive.`)}>
-        <FolderInput /> Move to Archive
-      </ContextMenuItem>
-      <ContextMenuSeparator />
-      <ContextMenuItem destructive onClick={() => onAction(`${file.name} moved to the bin.`)}>
-        <Trash2 /> Move to bin <ContextMenuShortcut keys={["mod", "backspace"]} />
-      </ContextMenuItem>
-    </ContextMenuContent>
-  );
-}
-
+/** Do one thing to a proof, and it is waiting under the pointer for the next. */
 function Proof() {
+  const [list, setList] = useState(files);
   const [status, setStatus] = useState("");
+  const [open, setOpen] = useState<number | null>(null);
+  const rows = useRef<HTMLUListElement>(null);
+  const close = useRef<{ close: () => void; unmount: () => void } | null>(null);
+  const next = useRef(5);
+  const theirs = useArrival(() => {
+    const row = rows.current?.querySelectorAll("[data-slot=moon-context-menu-trigger]")[1];
+    const r = row?.getBoundingClientRect();
+    if (r) row!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left + r.width * 0.42, clientY: r.top + r.height / 2 }));
+  }, 700);
+  useShown(open !== null, theirs, () => close.current?.close(), () => document.querySelectorAll("[data-slot=moon-context-menu-item]")[2]);
+  const mine = () => (theirs.current = true);
   return (
-    <div className="mx-auto w-full max-w-[460px]">
-      <p className="mb-2.5 px-1 text-sm font-medium text-foreground">Proofs</p>
-      <ul className="overflow-hidden rounded-xl bg-card shadow-[inset_0_0_0_1px_var(--border)]">
-        {files.map((f, i) => (
-          <li key={f.name} className={cn(i > 0 && "shadow-[inset_0_1px_0_var(--border)]")}>
-            <ContextMenu>
-              <ContextMenuTrigger className="flex items-center gap-3 py-2.5 pr-2 pl-4 transition-[background-color] duration-(--moon-tempo-leave) ease-(--moon-ease-quiet) select-none data-popup-open:duration-(--moon-tempo-hover) data-popup-open:bg-foreground/[0.03]">
+    <div className="min-h-[420px]" onPointerDownCapture={mine} onKeyDownCapture={mine}>
+      <ul ref={rows} className="mx-auto w-full max-w-[540px] overflow-hidden rounded-[14px] bg-card py-1 shadow-(--moon-elevation-sheet)">
+        {list.map((f, i) => (
+          <li key={f.id} className={cn("mx-3 border-t py-px", i === 0 && "border-t-transparent")}>
+            <ContextMenu
+              remember="proofs"
+              actionsRef={open === f.id ? close : undefined}
+              onOpenChange={(to, details) => {
+                if (!to && !theirs.current && details.reason === "focus-out") return details.cancel();
+                setOpen(to ? f.id : null);
+              }}
+            >
+              <ContextMenuTrigger className="-mx-2 flex items-center gap-3 rounded-[8px] py-2.5 pr-2 pl-3 transition-[background-color] duration-(--moon-tempo-leave) ease-(--moon-ease-quiet) select-none data-popup-open:bg-foreground/[0.04] data-popup-open:duration-(--moon-tempo-hover)">
                 <span aria-hidden className="grid h-10 w-8 shrink-0 place-items-center rounded-[3px] bg-background shadow-[inset_0_0_0_1px_var(--moon-border-strong)]">
                   <span className="h-[2px] w-4 bg-foreground/25 shadow-[0_4px_0_var(--moon-border-strong),0_8px_0_var(--moon-border-strong)]" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-foreground">{f.name}</span>
-                  <span className="block truncate text-[13px] text-muted-foreground">{f.meta}</span>
+                  <span className="block truncate text-sm font-medium text-foreground">{f.name}</span>
+                  <span className="block truncate text-[13px]/[18px] text-muted-foreground">{f.meta}</span>
                 </span>
                 <ContextMenuOverflowTrigger aria-label={`Actions for ${f.name}`} />
               </ContextMenuTrigger>
-              <FileMenu file={f} onAction={setStatus} />
+              <ContextMenuContent className="w-60" onPointerDownCapture={mine} onKeyDownCapture={mine}>
+                <ContextMenuItem onClick={() => setStatus(`Opened ${f.name}.`)}>
+                  <FileText /> Open <ContextMenuShortcut keys={["enter"]} />
+                </ContextMenuItem>
+                <ContextMenuItem done="Link copied" onClick={() => setStatus(`Link to ${f.name} copied.`)}>
+                  <Copy /> Copy link <ContextMenuShortcut keys={["mod", "L"]} />
+                </ContextMenuItem>
+                <ContextMenuItem
+                  onClick={() => {
+                    const id = next.current++;
+                    setList((all) => all.flatMap((x) => (x.id === f.id ? [x, { id, name: `${f.name.replace(/, copy$/, "")}, copy`, meta: "Just now" }] : [x])).slice(0, 7));
+                    setStatus(`${f.name} duplicated.`);
+                  }}
+                >
+                  <CopyPlus /> Duplicate <ContextMenuShortcut keys={["mod", "D"]} />
+                </ContextMenuItem>
+                <ContextMenuItem
+                  onClick={() => {
+                    setList((all) => (all.length > 1 ? all.filter((x) => x.id !== f.id) : files));
+                    setStatus(`${f.name} archived.`);
+                  }}
+                >
+                  <Archive /> Archive <ContextMenuShortcut keys={["E"]} />
+                </ContextMenuItem>
+                <ContextMenuSeparator />
+                <ContextMenuItem
+                  destructive
+                  confirm="Move it to the bin?"
+                  onClick={() => {
+                    setList((all) => (all.length > 1 ? all.filter((x) => x.id !== f.id) : files));
+                    setStatus(`${f.name} moved to the bin.`);
+                  }}
+                >
+                  <Trash2 /> Move to bin <ContextMenuShortcut keys={["mod", "backspace"]} />
+                </ContextMenuItem>
+              </ContextMenuContent>
             </ContextMenu>
           </li>
         ))}
       </ul>
-      <p className="mt-3 px-1 text-center text-[13px] text-muted-foreground">
-        <span className="pointer-coarse:hidden">Right-click a proof, or use </span>
-        <span className="hidden pointer-coarse:inline">Long-press a proof, or tap </span>
-        <Ellipsis aria-label="the more button" className="inline size-3.5 align-[-2px]" />.
-      </p>
-      <p role="status" aria-live="polite" className="mt-1 h-5 text-center text-[13px] text-foreground">
+      <p role="status" aria-live="polite" className="sr-only">
         {status}
       </p>
     </div>

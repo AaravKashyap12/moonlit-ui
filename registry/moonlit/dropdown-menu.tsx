@@ -4,6 +4,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
 import { createContext, useContext, useEffect, useRef } from "react";
 import { KbdShortcut } from "./kbd";
+import { MenuFaces, MenuVoice, useMenuAnswer, wordsIn, type MenuAnswerProps } from "./menu-row";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./dropdown-menu.css";
@@ -21,6 +22,9 @@ import "./dropdown-menu.css";
  * 100 ms; when the item is chosen it stays down while the menu lets go: the
  * action runs at once, the menu starts to close 150 ms later, so the press
  * is seen and never springs back. A cancelled press releases in 260 ms.
+ *
+ * Answers: a row can ask before it acts (confirm) and say what happened
+ * (done), in its own place. See menu-row.tsx.
  *
  * The panel opens from its trigger (scale .97 about --transform-origin) over
  * --moon-tempo-open and closes over --moon-tempo-close: there at once, settled later.
@@ -121,7 +125,10 @@ const itemClass = cn(
 );
 
 export type DropdownMenuContentProps = React.ComponentProps<typeof Menu.Popup> &
-  Pick<React.ComponentProps<typeof Menu.Positioner>, "align" | "sideOffset" | "side" | "alignOffset">;
+  Pick<React.ComponentProps<typeof Menu.Positioner>, "align" | "sideOffset" | "side" | "alignOffset"> & {
+    /** Where the menu is put, if not at the end of the page. */
+    container?: React.ComponentProps<typeof Menu.Portal>["container"];
+  };
 
 /** The menu panel. Settles open from its trigger; leaves a little sooner than it came. */
 export function DropdownMenuContent({
@@ -130,15 +137,16 @@ export function DropdownMenuContent({
   sideOffset = 6,
   alignOffset,
   side,
+  container,
   children,
   ...props
 }: DropdownMenuContentProps) {
   return (
-    <Menu.Portal>
+    <Menu.Portal container={container}>
       <Menu.Positioner align={align} sideOffset={sideOffset} alignOffset={alignOffset} side={side} className="z-50 outline-none">
         <Menu.Popup data-slot="moon-dropdown-menu-content" className={cn(popupClass, className)} {...props}>
           <MarginGuide />
-          {children as React.ReactNode}
+          <MenuVoice>{children as React.ReactNode}</MenuVoice>
         </Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>
@@ -168,16 +176,29 @@ function usePressAndClose(closeOnClick: boolean | undefined) {
   return { managed, onChosen };
 }
 
-export type DropdownMenuItemProps = React.ComponentProps<typeof Menu.Item> & {
+export type DropdownMenuItemProps = Omit<React.ComponentProps<typeof Menu.Item>, "onClick"> & MenuAnswerProps & {
+  /** The action. Return a promise and the row waits for it before it says it is done. */
+  onClick?: (e: Parameters<NonNullable<React.ComponentProps<typeof Menu.Item>["onClick"]>>[0]) => unknown;
   /** Tints the row, the guide and the text in the destructive ink. */
   destructive?: boolean;
 };
 
 /** An action. Put a DropdownMenuShortcut inside to show its keycap. */
-export function DropdownMenuItem({ className, destructive, closeOnClick, onClick, onPointerDown, ...props }: DropdownMenuItemProps) {
+export function DropdownMenuItem({ className, destructive, closeOnClick, onClick, onPointerDown, onPointerLeave, onBlur, done, failed, confirm, children, ...props }: DropdownMenuItemProps) {
   const { managed, onChosen } = usePressAndClose(closeOnClick);
+  const actions = useContext(MenuActionsContext);
+  const answer = useMenuAnswer({ done, failed, confirm }, () => managed && actions?.current?.close());
   return (
     <Menu.Item
+      label={answer.answers ? wordsIn(children) : undefined}
+      onPointerLeave={(e) => {
+        onPointerLeave?.(e);
+        answer.leave();
+      }}
+      onBlur={(e) => {
+        onBlur?.(e);
+        answer.leave();
+      }}
       data-slot="moon-dropdown-menu-item"
       data-variant={destructive ? "destructive" : undefined}
       closeOnClick={managed ? false : closeOnClick}
@@ -199,6 +220,7 @@ export function DropdownMenuItem({ className, destructive, closeOnClick, onClick
       onClick={(e) => {
         // already chosen and on its way out: a second click must not run the action twice
         if (e.currentTarget.hasAttribute("data-pressed")) return;
+        if (answer.answers) return void answer.press(() => onClick?.(e));
         onClick?.(e);
         onChosen(e.currentTarget);
       }}
@@ -208,7 +230,9 @@ export function DropdownMenuItem({ className, destructive, closeOnClick, onClick
         className,
       )}
       {...props}
-    />
+    >
+      {answer.answers ? <MenuFaces answer={answer}>{children as React.ReactNode}</MenuFaces> : children}
+    </Menu.Item>
   );
 }
 
@@ -271,7 +295,7 @@ export function DropdownMenuSubContent({ className, children, ...props }: React.
       <Menu.Positioner sideOffset={4} alignOffset={-5} className="z-50 outline-none">
         <Menu.Popup data-slot="moon-dropdown-menu-content" className={cn(popupClass, className)} {...props}>
           <MarginGuide />
-          {children as React.ReactNode}
+          <MenuVoice>{children as React.ReactNode}</MenuVoice>
         </Menu.Popup>
       </Menu.Positioner>
     </Menu.Portal>
