@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
 import { WhenIdle } from "@/site/demos/lazy-demo";
 import { partById } from "@/site/catalogue";
+import { Dusk } from "@/site/home/dusk";
 
 /*
  * The everyday parts on one table, and night coming over it. The same table is
@@ -76,21 +77,6 @@ function Table({ title, copy, night, live }: { night?: Words; live: boolean } & 
         <ArrowRight aria-hidden className="size-4 drift group-hover/all:translate-x-0.5" />
       </a>
     </div>
-  );
-}
-
-/** Rules that thicken until they meet: how the engraver in the pamphlet draws dusk. */
-function Dusk() {
-  const n = 19;
-  return (
-    <svg aria-hidden viewBox="0 0 100 190" preserveAspectRatio="none" className="block h-[190px] w-full text-[#100f0e]">
-      {Array.from({ length: n }, (_, i) => {
-        const t = (i + 1) / n;
-        // rounded, so the server and the browser agree to the last digit
-        const h = Math.round(1000 * t ** 1.7) / 100;
-        return <rect key={i} x="0" width="100" y={+(i * 10 + 10 - h).toFixed(2)} height={h + (i === n - 1 ? 1 : 0)} fill="currentColor" />;
-      })}
-    </svg>
   );
 }
 

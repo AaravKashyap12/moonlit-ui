@@ -99,9 +99,8 @@ export function HeroFrame({ art }: { art: React.ReactNode }) {
           <Questions />
         </div>
       </main>
-      <div className="dark">
-        <HomeFooter />
-      </div>
+      {/* night fell over the everyday parts */}
+      <HomeFooter dusk={false} />
     </div>
   );
 }

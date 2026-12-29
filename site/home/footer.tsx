@@ -1,5 +1,6 @@
 import { ThemeToggle } from "@/registry/moonlit/theme-toggle";
 import { AUTHOR, ISSUES_URL, LIBRARY_NAME, SOURCE_URL, SPONSOR_URL } from "@/site/config";
+import { Dusk } from "@/site/home/dusk";
 
 /** Only links with a real destination are drawn. */
 const links = (
@@ -19,43 +20,54 @@ const links = (
  * at the moon. An engraving, made by tools/art/night.html in the same hand as
  * the pamphlet at the top; what is needed at the foot of a page sits on the
  * dark ground under the hill.
+ *
+ * It is pale ink, so it is always on a dark ground. On a paper page night comes
+ * just before it (`dusk`); the home page has had its own by then.
  */
-export function HomeFooter() {
+export function HomeFooter({ dusk = true }: { dusk?: boolean }) {
   return (
-    <footer className="relative overflow-clip bg-background text-foreground">
-      <picture>
-        <source media="(max-width: 700px)" srcSet="/art/night-small.avif" width={1500} height={1218} />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/art/night.avif"
-          width={2560}
-          height={1312}
-          loading="lazy"
-          alt="A winter night. A small house with one window lit, bare trees, and a hare sitting on a hill against a very large moon. Her tracks lead up to her from the corner."
-          className="block h-auto w-full select-none max-sm:-mx-[14%] max-sm:w-[128%] max-sm:max-w-none"
-          draggable={false}
-        />
-      </picture>
-      <div className="mx-auto -mt-[clamp(0px,2.2vw,44px)] flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-x-10 gap-y-7 px-6 pt-6 pb-9 sm:px-10 sm:pb-11">
-        <div>
-          <p className="display text-[34px] sm:text-[42px]">{LIBRARY_NAME}</p>
-          <p className="mt-2 font-editorial text-[17px] leading-6 text-muted-foreground italic">Made slowly by{" "}
-            <a href={AUTHOR.href} className="link-ink">
-              {AUTHOR.name}
-            </a>
-            , free to copy.
-          </p>
+    <footer>
+      {/* out of sight on an ink page, but still there: the footer mustn't move when the theme is turned over in it */}
+      {dusk && (
+        <div data-night-edge className="-mt-16 sm:-mt-20 [html.dark_&]:invisible">
+          <Dusk />
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-7 gap-y-1 text-[14px] max-sm:w-full max-sm:gap-x-5">
-          {links.map(([label, href]) => (
-            <a key={href} href={href} className="quiet inline-flex h-11 items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring">
-              {label}
-            </a>
-          ))}
-          <span className="max-sm:ml-auto">
-            <ThemeToggle />
-          </span>
-        </nav>
+      )}
+      <div className="dark relative overflow-clip bg-background text-foreground">
+        <picture>
+          <source media="(max-width: 700px)" srcSet="/art/night-small.avif" width={1500} height={1218} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/art/night.avif"
+            width={2560}
+            height={1312}
+            loading="lazy"
+            alt="A winter night. A small house with one window lit, bare trees, and a hare sitting on a hill against a very large moon. Her tracks lead up to her from the corner."
+            className="block h-auto w-full select-none max-sm:-mx-[14%] max-sm:w-[128%] max-sm:max-w-none"
+            draggable={false}
+          />
+        </picture>
+        <div className="mx-auto -mt-[clamp(0px,2.2vw,44px)] flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-x-10 gap-y-7 px-6 pt-6 pb-9 sm:px-10 sm:pb-11">
+          <div>
+            <p className="display text-[34px] sm:text-[42px]">{LIBRARY_NAME}</p>
+            <p className="mt-2 font-editorial text-[17px] leading-6 text-muted-foreground italic">Made slowly by{" "}
+              <a href={AUTHOR.href} className="link-ink">
+                {AUTHOR.name}
+              </a>
+              , free to copy.
+            </p>
+          </div>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-7 gap-y-1 text-[14px] max-sm:w-full max-sm:gap-x-5">
+            {links.map(([label, href]) => (
+              <a key={href} href={href} className="quiet inline-flex h-11 items-center rounded-sm text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring">
+                {label}
+              </a>
+            ))}
+            <span className="max-sm:ml-auto">
+              <ThemeToggle />
+            </span>
+          </nav>
+        </div>
       </div>
     </footer>
   );
