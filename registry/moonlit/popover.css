@@ -93,6 +93,90 @@
     left: -15px;
     rotate: -90deg;
   }
+  /* The grip: a short bar at the top edge, with room round it for a finger. */
+  .moon-popover-grip {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 1;
+    height: 18px;
+    border-radius: 14px 14px 0 0;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+  }
+  .moon-popover-grip::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 28px;
+    height: 3px;
+    border-radius: 2px;
+    translate: -50% 0;
+    background: rgb(from var(--foreground) r g b / 0.18);
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      width var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (pointer: coarse) {
+    .moon-popover-grip::after {
+      content: "";
+      position: absolute;
+      inset: -14px 0 -8px;
+    }
+  }
+  .moon-popover-grip:active {
+    cursor: grabbing;
+  }
+  @media (hover: hover) {
+    .moon-popover-grip:hover::before {
+      width: 36px;
+      background: rgb(from var(--foreground) r g b / 0.42);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-popover-grip:active::before,
+  .moon-popover-grip:focus-visible::before {
+    width: 36px;
+    background: var(--foreground);
+  }
+  .moon-popover-grip:focus-visible::before {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .moon-popover-popup:has(> .moon-popover-grip) {
+    padding-top: 22px;
+  }
+
+  /* Pulled off: the arrow would point at nothing, so a line takes its place. */
+  .moon-popover-popup[data-loose] > .moon-popover-arrow {
+    opacity: 0;
+    transition-duration: 80ms;
+  }
+  .moon-popover-line {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-popover-popup[data-loose] > .moon-popover-line {
+    opacity: 1;
+  }
+  .moon-popover-line path {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+  }
+  .moon-popover-line circle {
+    fill: var(--foreground);
+  }
   /* Past the panel's rounded corner it could only point at nothing: it fades instead. */
   .moon-popover-arrow[data-uncentered] {
     opacity: 0;

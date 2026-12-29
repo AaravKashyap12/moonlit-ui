@@ -7,6 +7,7 @@ import { Field, FieldLabel } from "@/registry/moonlit/field";
 import { Input, InputAddon, InputGroup } from "@/registry/moonlit/input";
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@/registry/moonlit/popover";
 import { cn } from "@/lib/utils";
+import { elsewhere, Room, useArrival, useRoom } from "./room";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/popover";
 
@@ -16,12 +17,12 @@ type Margins = { top: number; bottom: number; inside: number; outside: number };
 
 const clampMm = (v: string, max: number) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
 
-function MmField({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
+function MmField({ label, value, max, onChange, onLook }: { label: string; value: number; max: number; onChange: (v: number) => void; onLook?: (on: boolean) => void }) {
   return (
     <Field>
       <FieldLabel className="text-[13px]/[18px] font-normal text-muted-foreground">{label}</FieldLabel>
       <InputGroup className="h-8">
-        <Input type="number" inputMode="numeric" min={0} max={max} value={value} onChange={(e) => onChange(clampMm(e.target.value, max))}
+        <Input type="number" inputMode="numeric" min={0} max={max} value={value} onChange={(e) => onChange(clampMm(e.target.value, max))} onFocus={() => onLook?.(true)} onBlur={() => onLook?.(false)}
           inputClassName="tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         />
         <InputAddon className="text-[13px]/[18px]">mm</InputAddon>
@@ -30,69 +31,99 @@ function MmField({ label, value, max, onChange }: { label: string; value: number
   );
 }
 
-/** An A5 spread's right-hand page, at 0.8 px per mm: trim, bleed (dashed) and the type area. */
-function PagePlan({ m, bleed }: { m: Margins; bleed: number }) {
-  const k = 0.8;
+/** An open book, at the size it is drawn: lines of text in the type area the margins leave. The margin being set is measured on the right-hand page. */
+function Spread({ m, look }: { m: Margins; look: keyof Margins | null }) {
+  const k = 1.42;
   const W = 148 * k;
   const H = 210 * k;
-  const pad = 12;
+  const w = Math.max(0, W - (m.inside + m.outside) * k);
+  const h = Math.max(0, H - (m.top + m.bottom) * k);
+  const y = m.top * k;
+  const lead = 9.5;
+  const rows = Math.max(0, Math.floor(h / lead));
+  const cx = m.inside * k + w / 2;
+  const cy = y + h / 2;
+  const at = look && { top: [cx, 0, cx, y], bottom: [cx, y + h, cx, H], inside: [0, cy, m.inside * k, cy], outside: [m.inside * k + w, cy, W, cy] }[look];
+  const page = (x: number, turn: number) =>
+    Array.from({ length: rows }, (_, i) => {
+      const n = i + turn;
+      const end = n % 11 === 6 ? 0.6 : 1;
+      const start = n % 11 === 7 ? 10 : 0;
+      return <rect key={i} x={x + start} y={y + i * lead + 2.5} width={Math.max(0, w * end - start)} height={3} fill="currentColor" fillOpacity={0.2} />;
+    });
   return (
-    <svg aria-hidden width={W + pad * 2} height={H + pad * 2} viewBox={`0 0 ${W + pad * 2} ${H + pad * 2}`} className="shrink-0 text-foreground">
-      <rect x={pad - bleed * k} y={pad - bleed * k} width={W + bleed * k * 2} height={H + bleed * k * 2} fill="none" stroke="currentColor" strokeOpacity={0.3} strokeDasharray="2 2" strokeWidth={0.75} />
-      <rect x={pad} y={pad} width={W} height={H} className="fill-card" stroke="currentColor" strokeOpacity={0.55} strokeWidth={0.75} />
-      <rect
-        x={pad + m.inside * k}
-        y={pad + m.top * k}
-        width={Math.max(0, W - (m.inside + m.outside) * k)}
-        height={Math.max(0, H - (m.top + m.bottom) * k)}
-        fill="currentColor"
-        fillOpacity={0.05}
-        stroke="currentColor"
-        strokeOpacity={0.35}
-        strokeWidth={0.75}
-      />
+    <svg aria-hidden viewBox={`${-W - 4} -4 ${W * 2 + 8} ${H + 8}`} className="mx-auto block h-auto w-full max-w-[430px] overflow-visible text-foreground max-sm:hidden">
+      <defs>
+        <linearGradient id="spread-fold" x1="0" x2="1">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0" />
+          <stop offset="0.5" stopColor="currentColor" stopOpacity="0.1" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect x={-W} width={W * 2} height={H} className="fill-card drop-shadow-[0_10px_18px_rgb(28_25_23/0.10)]" stroke="currentColor" strokeOpacity={0.28} strokeWidth={0.75} />
+      <rect x={-16} width={32} height={H} fill="url(#spread-fold)" />
+      <line y2={H} stroke="currentColor" strokeOpacity={0.28} strokeWidth={0.75} />
+      {/* the left-hand page is the right-hand one in a mirror: its outside margin is on the left */}
+      {page(-W + m.outside * k, 3)}
+      {page(m.inside * k, 0)}
+      {at && (
+        <g stroke="currentColor" strokeWidth={1.25} strokeLinecap="round">
+          <line x1={at[0]} y1={at[1]} x2={at[2]} y2={at[3]} />
+          <path d={look === "top" || look === "bottom" ? `M${at[0] - 4} ${at[1]}h8M${at[0] - 4} ${at[3]}h8` : `M${at[0]} ${at[1] - 4}v8M${at[2]} ${at[1] - 4}v8`} />
+          <rect x={m.inside * k} y={y} width={w} height={h} fill="none" strokeWidth={0.75} strokeOpacity={0.5} />
+        </g>
+      )}
     </svg>
   );
 }
 
+/** On a phone there is room for one page. */
+function OnePage({ m }: { m: Margins }) {
+  return (
+    <div aria-hidden className="mx-auto aspect-[148/210] w-[190px] bg-card shadow-[0_0_0_1px_var(--moon-border-strong),0_10px_18px_rgb(28_25_23/0.10)] sm:hidden">
+      <div
+        className="h-full w-full bg-[repeating-linear-gradient(to_bottom,rgb(from_var(--foreground)_r_g_b/0.2)_0_3px,transparent_3px_9px)] bg-content-box [background-clip:content-box] [background-origin:content-box]"
+        style={{ padding: `${(m.top / 210) * 269}px ${(m.outside / 148) * 190}px ${(m.bottom / 210) * 269}px ${(m.inside / 148) * 190}px` }}
+      />
+    </div>
+  );
+}
+
+/** The panel opens over the very page it changes. So it is pulled aside, and the page is read while it is set. */
 function Settings() {
   const [m, setM] = useState<Margins>({ top: 18, bottom: 24, inside: 20, outside: 14 });
-  const [bleed, setBleed] = useState(3);
-  const set = (k: keyof Margins) => (v: number) => setM((p) => ({ ...p, [k]: v }));
+  const [look, setLook] = useState<keyof Margins | null>(null);
+  const [open, setOpen] = useState(false);
+  const [room, setRoom] = useRoom();
+  const [wide, setWide] = useState(true);
+  const theirs = useArrival(() => {
+    setWide(window.innerWidth >= 640);
+    setOpen(true);
+  }, 700);
+  const mine = () => (theirs.current = true);
+  const set = (k: keyof Margins) => ({ value: m[k], max: 40, onChange: (v: number) => setM((p) => ({ ...p, [k]: v })), onLook: (on: boolean) => setLook(on ? k : null) });
   return (
-    <div className="mx-auto w-full max-w-[460px] rounded-[16px] bg-card shadow-(--moon-elevation-sheet)">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b px-5 py-4">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-foreground">Spring catalogue, A5, 48 pp</p>
-        </div>
-        <div className="flex gap-2">
-          <Popover>
-            <PopoverTrigger render={<Button variant="secondary" size="sm" />}>
-              Margins <span className="text-muted-foreground tabular-nums">{m.top}/{m.bottom}</span>
-            </PopoverTrigger>
-            <PopoverContent className="w-[264px]">
+    <Room roomRef={setRoom} className="min-h-[480px] px-3 pt-2 pb-8 max-sm:min-h-[690px]">
+      <div onPointerDownCapture={mine} onKeyDownCapture={mine} className="mx-auto w-full max-w-[600px] rounded-[14px] bg-card shadow-(--moon-elevation-sheet)">
+        <div className="flex items-center justify-between gap-4 border-b py-3.5 pr-4 pl-5">
+          <p className="min-w-0 truncate text-[15px] font-medium tracking-[-0.01em]">Spring catalogue, A5</p>
+          <Popover
+            open={open}
+            onOpenChange={(next, details) => {
+              if (!next && !theirs.current && elsewhere(room, details)) return details.cancel();
+              setOpen(next);
+              if (!next) setLook(null);
+            }}
+          >
+            <PopoverTrigger render={<Button variant="secondary" size="sm" />}>Margins</PopoverTrigger>
+            <PopoverContent movable container={room} defaultMoved={wide ? { x: -262, y: 66 } : { x: 0, y: 318 }} initialFocus={() => theirs.current} onPointerDownCapture={mine} onKeyDownCapture={mine} className="w-[248px]">
               <PopoverTitle>Margins</PopoverTitle>
-              <PopoverDescription className="mt-0.5">From the trim to the type area.</PopoverDescription>
+              <PopoverDescription className="mt-0.5">From the trim to the type.</PopoverDescription>
               <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3">
-                <MmField label="Top" value={m.top} max={40} onChange={set("top")} />
-                <MmField label="Bottom" value={m.bottom} max={40} onChange={set("bottom")} />
-                <MmField label="Inside" value={m.inside} max={40} onChange={set("inside")} />
-                <MmField label="Outside" value={m.outside} max={40} onChange={set("outside")} />
-              </div>
-              <div className="mt-4 flex justify-end">
-                <PopoverClose render={<Button size="sm" />}>Done</PopoverClose>
-              </div>
-            </PopoverContent>
-          </Popover>
-          <Popover>
-            <PopoverTrigger render={<Button variant="secondary" size="sm" />}>
-              Bleed <span className="text-muted-foreground tabular-nums">{bleed} mm</span>
-            </PopoverTrigger>
-            <PopoverContent className="w-[248px]">
-              <PopoverTitle>Bleed</PopoverTitle>
-              <PopoverDescription className="mt-0.5">Image printed past the trim, so no white edge shows when it’s cut.</PopoverDescription>
-              <div className="mt-4">
-                <MmField label="All edges" value={bleed} max={10} onChange={setBleed} />
+                <MmField label="Top" {...set("top")} />
+                <MmField label="Bottom" {...set("bottom")} />
+                <MmField label="Inside" {...set("inside")} />
+                <MmField label="Outside" {...set("outside")} />
               </div>
               <div className="mt-4 flex justify-end">
                 <PopoverClose render={<Button size="sm" />}>Done</PopoverClose>
@@ -100,23 +131,15 @@ function Settings() {
             </PopoverContent>
           </Popover>
         </div>
+        <div className="px-5 py-6">
+          <Spread m={m} look={look} />
+          <OnePage m={m} />
+          <p className="mt-4 text-center text-[13px]/[18px] text-muted-foreground tabular-nums">
+            {`Type area ${148 - m.inside - m.outside} × ${210 - m.top - m.bottom} mm, ${Math.max(0, Math.floor((210 - m.top - m.bottom) / 5))} lines to a page`}
+          </p>
+        </div>
       </div>
-      <div className="flex items-start justify-between gap-5 px-5 py-5">
-        <dl className="flex min-w-0 flex-col gap-3 text-[13px]/[18px]">
-          {[
-            ["Trim", "148 × 210 mm"],
-            ["Type area", `${148 - m.inside - m.outside} × ${210 - m.top - m.bottom} mm`],
-            ["Bleed", `${bleed} mm`],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd className="whitespace-nowrap text-foreground tabular-nums">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        <PagePlan m={m} bleed={bleed} />
-      </div>
-    </div>
+    </Room>
   );
 }
 
