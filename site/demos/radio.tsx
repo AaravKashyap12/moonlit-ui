@@ -1,35 +1,83 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Radio, RadioCard, RadioGroup } from "@/registry/moonlit/radio-group";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { NumberStepper } from "@/registry/moonlit/number-stepper";
+import { Radio, RadioCard, RadioDetail, RadioGroup } from "@/registry/moonlit/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/registry/moonlit/select";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/radio";
 
-const schedule = [
-  ["daily", "Daily", "Every working day, two days in arrears"],
-  ["weekly", "Weekly", "Every Monday"],
-  ["monthly", "Monthly", "On the first working day"],
-] as const;
+const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+const never = () => () => {};
+const nth = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th"}`;
 
+/** Each choice asks for the one thing it still needs, and the line at the foot says what it all comes to. */
 function Payouts() {
+  const [every, setEvery] = useState("weekly");
+  const [day, setDay] = useState("Monday");
+  const [date, setDate] = useState(1);
+  const today = useSyncExternalStore(never, () => new Date().toDateString(), () => "");
+  let next = "\u00a0";
+  if (today) {
+    const d = new Date(today);
+    const step = () => d.setDate(d.getDate() + 1);
+    step();
+    if (every === "daily") while (!(d.getDay() % 6)) step();
+    if (every === "weekly") while (d.getDay() !== DAYS.indexOf(day) + 1) step();
+    if (every === "monthly") while (d.getDate() !== date) step();
+    next = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(d);
+  }
+  const row = "flex cursor-default items-center gap-3";
   return (
-    <div className="mx-auto w-full max-w-[380px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet)">
-      <p id="payout-label" className="text-base font-medium tracking-[-0.01em] text-foreground">
-        Payout schedule
+    <div className="mx-auto w-full max-w-[420px] rounded-[14px] bg-card px-6 pt-5 shadow-(--moon-elevation-sheet)">
+      <p id="payout-label" className="text-[19px]/[24px] font-medium tracking-[-0.01em] text-foreground">
+        Pay me
       </p>
-      <RadioGroup defaultValue="weekly" aria-labelledby="payout-label" className="mt-4 gap-0">
-        {schedule.map(([v, label, hint]) => (
-          <label key={v} className="flex cursor-default items-start gap-3 border-t border-border py-3 first:border-t-0 first:pt-0 last:pb-0">
-            <span className="flex h-5 items-center">
-              <Radio value={v} />
-            </span>
-            <span className="flex flex-col">
-              <span className="text-sm text-foreground">{label}</span>
-              <span className="text-[13px]/[18px] text-muted-foreground">{hint}</span>
-            </span>
+      <RadioGroup value={every} onValueChange={(v) => setEvery(String(v))} aria-labelledby="payout-label" className="mt-3 gap-0">
+        <div className="border-b py-3.5">
+          <label className={row}>
+            <Radio value="daily" />
+            <span className="flex-1 text-sm font-medium">Every working day</span>
           </label>
-        ))}
+        </div>
+        <div className="border-b py-3.5">
+          <label className={row}>
+            <Radio value="weekly" />
+            <span className="flex-1 text-sm font-medium">Once a week</span>
+          </label>
+          <RadioDetail value="weekly" className="pl-[30px]">
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
+              On
+              <Select items={Object.fromEntries(DAYS.map((d) => [d, d]))} value={day} onValueChange={(v) => setDay(String(v))}>
+                <SelectTrigger aria-label="Day of the week" className="w-[150px]" />
+                <SelectContent>
+                  {DAYS.map((d) => (
+                    <SelectItem key={d} value={d}>
+                      {d}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </RadioDetail>
+        </div>
+        <div className="py-3.5">
+          <label className={row}>
+            <Radio value="monthly" />
+            <span className="flex-1 text-sm font-medium">Once a month</span>
+          </label>
+          <RadioDetail value="monthly" className="pb-0.5 pl-[30px]">
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
+              On the
+              <NumberStepper aria-label="Day of the month" value={date} min={1} max={28} onValueChange={(v) => setDate(v ?? 1)} inputClassName="w-12" />
+              {nth(date).replace(/\d+/, "")}
+            </div>
+          </RadioDetail>
+        </div>
       </RadioGroup>
+      <p aria-live="polite" className="-mx-6 mt-1 border-t px-6 py-4 text-[13px]/[18px] text-muted-foreground">
+        Next payout <span className="text-foreground">{next}</span>
+      </p>
     </div>
   );
 }
