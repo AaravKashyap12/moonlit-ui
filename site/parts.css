@@ -39,11 +39,13 @@
 @import "../registry/moonlit/lightbox.css";
 @import "../registry/moonlit/line-chart.css";
 @import "../registry/moonlit/measure.css";
+@import "../registry/moonlit/menu-row.css";
 @import "../registry/moonlit/meter.css";
 @import "../registry/moonlit/number-stepper.css";
 @import "../registry/moonlit/otp-input.css";
 @import "../registry/moonlit/pagination.css";
 @import "../registry/moonlit/peel.css";
+@import "../registry/moonlit/pencil.css";
 @import "../registry/moonlit/popover.css";
 @import "../registry/moonlit/prints.css";
 @import "../registry/moonlit/progress.css";

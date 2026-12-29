@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronsUpDown } from "lucide-react";
 import { Field, FieldDescription, FieldLabel } from "@/registry/moonlit/field";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger } from "@/registry/moonlit/select";
+import { Pencil } from "@/registry/moonlit/pencil";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/registry/moonlit/select";
 import { cn } from "@/lib/utils";
+import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/select";
 
 const terms = { "0": "Due on receipt", "14": "Net 14", "30": "Net 30", "60": "Net 60" };
-const currencies = { eur: "Euro (EUR)", usd: "US dollar (USD)", gbp: "Pound sterling (GBP)", jpy: "Yen (JPY)", inr: "Rupee (INR)", chf: "Swiss franc (CHF)" };
-const clients = { northfield: "Northfield Studio", halden: "Halden Press", orrery: "Orrery Press", quay: "Quay Architects" };
 
 function TermsSelect({ placeholder, defaultValue }: { placeholder?: string; defaultValue?: string }) {
   return (
@@ -34,26 +34,119 @@ function TermsSelect({ placeholder, defaultValue }: { placeholder?: string; defa
   );
 }
 
-function CurrencySelect() {
+const PAPERS = {
+  uncoated: { label: "Uncoated, 120 gsm", note: "Soft. Takes a pen well", add: 0 },
+  laid: { label: "Laid, 100 gsm", note: "Fine lines you can feel", add: 60 },
+  recycled: { label: "Recycled, 115 gsm", note: "A little grey, and flecked", add: -35 },
+  cotton: { label: "Cotton rag, 160 gsm", note: "Heavy, for keeping", add: 190 },
+};
+const SPEEDS = {
+  "5": { label: "5 working days", note: "Goes to the front of the queue", add: 140 },
+  "10": { label: "10 working days", note: "The usual", add: 0 },
+  "20": { label: "20 working days", note: "Fits round other jobs", add: -60 },
+};
+type Paper = keyof typeof PAPERS;
+type Speed = keyof typeof SPEEDS;
+const labels = <K extends string>(of: Record<K, { label: string }>) => Object.fromEntries(Object.entries<{ label: string }>(of).map(([k, v]) => [k, v.label])) as Record<K, string>;
+const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" });
+const never = () => () => {};
+
+/** Working days from today, as the reader's clock has it. */
+function useReady(days: number) {
+  const today = useSyncExternalStore(never, () => new Date().toDateString(), () => "");
+  if (!today) return "\u00a0";
+  const d = new Date(today);
+  for (let left = days; left > 0; ) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() % 6) left--;
+  }
+  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(d);
+}
+
+/** Every option says what it would mean, in pencil, before it is chosen. */
+function Order() {
+  const [paper, setPaper] = useState<Paper>("uncoated");
+  const [speed, setSpeed] = useState<Speed>("10");
+  const [paperSeen, seePaper] = useState<Paper | undefined>();
+  const [speedSeen, seeSpeed] = useState<Speed | undefined>();
+  const [open, setOpen] = useState(false);
+  const theirs = useArrival(() => setOpen(true), 700);
+  useShown(open, theirs, () => setOpen(false), () => document.querySelectorAll("[data-slot=moon-select-item]")[1]);
+  const mine = () => (theirs.current = true);
+
+  const p = PAPERS[paperSeen ?? paper];
+  const s = SPEEDS[speedSeen ?? speed];
+  const ready = useReady(Number(speedSeen ?? speed));
+  const pencil = !!(paperSeen || speedSeen);
   return (
-    <Select items={currencies} defaultValue="eur">
-      <SelectTrigger />
-      <SelectContent>
-        <SelectGroup>
-          <SelectLabel>Common</SelectLabel>
-          <SelectItem value="eur">Euro (EUR)</SelectItem>
-          <SelectItem value="usd">US dollar (USD)</SelectItem>
-          <SelectItem value="gbp">Pound sterling (GBP)</SelectItem>
-        </SelectGroup>
-        <SelectSeparator />
-        <SelectGroup>
-          <SelectLabel>Other</SelectLabel>
-          <SelectItem value="jpy">Yen (JPY)</SelectItem>
-          <SelectItem value="inr">Rupee (INR)</SelectItem>
-          <SelectItem value="chf">Swiss franc (CHF)</SelectItem>
-        </SelectGroup>
-      </SelectContent>
-    </Select>
+    <div className="min-h-[340px] px-3 pt-2">
+      <div onPointerDownCapture={mine} onKeyDownCapture={mine} className="mx-auto grid w-full max-w-[600px] rounded-[14px] bg-card shadow-(--moon-elevation-sheet) sm:grid-cols-[1fr_1.05fr]">
+        <div className="flex flex-col gap-5 p-6 max-sm:order-2 max-sm:pt-2">
+          <Field>
+            <FieldLabel>Paper</FieldLabel>
+            <Select
+              items={labels(PAPERS)}
+              value={paper}
+              modal={false}
+              open={open}
+              onOpenChange={(next, details) => {
+                // the keyboard was handed back, so the list has no focus to lose
+                if (!next && !theirs.current && details.reason === "focus-out") return details.cancel();
+                setOpen(next);
+              }}
+              onValueChange={(v) => setPaper(v as Paper)}
+              onPreview={seePaper}
+            >
+              <SelectTrigger />
+              <SelectContent onPointerDownCapture={mine} onKeyDownCapture={mine}>
+                {Object.entries(PAPERS).map(([v, o]) => (
+                  <SelectItem key={v} value={v} description={o.note}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field>
+            <FieldLabel>Ready in</FieldLabel>
+            <Select items={labels(SPEEDS)} value={speed} modal={false} onValueChange={(v) => setSpeed(v as Speed)} onPreview={seeSpeed}>
+              <SelectTrigger />
+              <SelectContent>
+                {Object.entries(SPEEDS).map(([v, o]) => (
+                  <SelectItem key={v} value={v} description={o.note}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+        <div className="flex flex-col p-6 sm:border-l">
+          <p className="text-[19px]/[24px] font-medium tracking-[-0.01em]">Winter catalogue</p>
+          <p className="mt-1 text-[13px]/[18px] text-muted-foreground">400 copies, 48 pages, stitched</p>
+          <dl className="mt-5 text-sm">
+            <div className="flex justify-between gap-4 border-t py-2.5">
+              <dt className="text-muted-foreground">Paper</dt>
+              <dd className="text-right">
+                <Pencil on={!!paperSeen}>{p.label}</Pencil>
+              </dd>
+            </div>
+            <div className="flex justify-between gap-4 border-t py-2.5">
+              <dt className="text-muted-foreground">Ready</dt>
+              <dd className="text-right">
+                <Pencil on={!!speedSeen}>{ready}</Pencil>
+              </dd>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 border-t-4 border-double border-t-foreground/60 pt-3">
+              <dt className="font-medium">Total</dt>
+              <dd className="text-[22px]/[28px] font-medium tracking-[-0.01em] tabular-nums">
+                <Pencil on={pencil}>{pounds.format(620 + p.add + s.add)}</Pencil>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -78,34 +171,7 @@ function Proof({ state }: { state: string }) {
         </Field>
       </div>
     );
-  return (
-    <div className="mx-auto w-full max-w-[420px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet)">
-      <h3 className="mb-5 text-[24px]/[28px] tracking-[-0.02em] text-foreground">New invoice</h3>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field className="sm:col-span-2">
-          <FieldLabel>Client</FieldLabel>
-          <Select items={clients} defaultValue="northfield">
-            <SelectTrigger />
-            <SelectContent>
-              {Object.entries(clients).map(([v, l]) => (
-                <SelectItem key={v} value={v}>
-                  {l}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field>
-          <FieldLabel>Terms</FieldLabel>
-          <TermsSelect defaultValue="14" />
-        </Field>
-        <Field>
-          <FieldLabel>Currency</FieldLabel>
-          <CurrencySelect />
-        </Field>
-      </div>
-    </div>
-  );
+  return <Order />;
 }
 
 const tileRows = ["Due on receipt", "Net 14", "Net 30"];

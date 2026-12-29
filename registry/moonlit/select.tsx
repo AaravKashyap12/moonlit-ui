@@ -19,6 +19,10 @@ import "./select.css";
  * Chosen from the keyboard, it is simply there. The value itself commits at
  * once. The card grows from the trigger over --moon-tempo-open; one highlight
  * glides between rows for the pointer (360 ms) and moves at once for the keys.
+ *
+ * Pencil while you decide: onPreview is told which option is being looked at,
+ * so the page can show what it would mean before it is chosen. Put what it
+ * changes in <Pencil on={…}>, and it is inked when the choice is made.
  */
 
 type Flight = { key: number; text: string; font: string; from: DOMRect; source: Element };
@@ -31,6 +35,9 @@ type Ctx = {
   popup: React.RefObject<HTMLDivElement | null>;
   value: React.RefObject<HTMLSpanElement | null>;
   filing: boolean;
+  /** A row is being looked at, or no longer is. */
+  look: (value: unknown) => void;
+  leave: (value: unknown) => void;
 };
 
 const SelectContext = createContext<Ctx | null>(null);
@@ -84,13 +91,17 @@ function FiledText({ flight, target, onDone }: { flight: Flight; target: React.R
   );
 }
 
-type SelectProps = React.ComponentProps<typeof BaseSelect.Root>;
+export type SelectProps = React.ComponentProps<typeof BaseSelect.Root> & {
+  /** Told the option being looked at while the list is open, and undefined when that is over or it is the one already chosen. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onPreview?: (value: any) => void;
+};
 
 /**
  * Picks one option from a list. Pass `items` (value → label) so the trigger
  * shows the label, not the raw value.
  */
-export function Select({ onValueChange, children, ...props }: SelectProps) {
+export function Select({ onValueChange, onOpenChange, onPreview, children, ...props }: SelectProps) {
   const popup = useRef<HTMLDivElement>(null);
   const value = useRef<HTMLSpanElement>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
@@ -108,8 +119,33 @@ export function Select({ onValueChange, children, ...props }: SelectProps) {
     };
   }, []);
 
+  const chosen = useRef<unknown>(props.defaultValue);
+  useLayoutEffect(() => {
+    if (props.value !== undefined) chosen.current = props.value;
+  });
+  const told = useRef<unknown>(undefined);
+  const tell = useRef(onPreview);
+  useLayoutEffect(() => {
+    tell.current = onPreview;
+  });
+  const leaving = useRef(0);
+  /** The row that spoke last. */
+  const over = useRef<unknown>(undefined);
+  const look = useRef((v: unknown) => {
+    cancelAnimationFrame(leaving.current);
+    over.current = v;
+    const next = Object.is(v, chosen.current) ? undefined : v;
+    if (Object.is(next, told.current)) return;
+    told.current = next;
+    tell.current?.(next);
+  }).current;
+  // the next row may speak up just before this one leaves, or just after: it is only over if none has
+  const leave = useRef((v: unknown) => {
+    if (Object.is(over.current, v)) leaving.current = requestAnimationFrame(() => look(undefined));
+  }).current;
+
   return (
-    <SelectContext.Provider value={{ popup, value, filing: flight !== null }}>
+    <SelectContext.Provider value={{ popup, value, filing: flight !== null, look, leave }}>
       <BaseSelect.Root
         {...props}
         onValueChange={(next, details) => {
@@ -123,7 +159,13 @@ export function Select({ onValueChange, children, ...props }: SelectProps) {
           if (text && popup.current?.contains(text) && !reduced && !keyed.current) {
             setFlight({ key: Date.now(), text: text.textContent ?? "", font: getComputedStyle(text).font, from: text.getBoundingClientRect(), source: text });
           }
+          chosen.current = next;
+          look(undefined);
           onValueChange?.(next, details);
+        }}
+        onOpenChange={(open, details) => {
+          if (!open) look(undefined);
+          onOpenChange?.(open, details);
         }}
       >
         {children}
@@ -202,10 +244,14 @@ function useMarker(list: React.RefObject<HTMLDivElement | null>, marker: React.R
     root.addEventListener("keydown", onKey, true);
     root.ownerDocument.addEventListener("keydown", onKey, true);
     root.addEventListener("pointermove", onPointer);
+    // a typeface that arrives late, or a line that wraps, changes the rows' heights
+    const ro = new ResizeObserver(() => shown && place());
+    ro.observe(root);
     place();
     return () => {
       cancelAnimationFrame(hide);
       mo.disconnect();
+      ro.disconnect();
       root.removeEventListener("keydown", onKey, true);
       root.ownerDocument.removeEventListener("keydown", onKey, true);
       root.removeEventListener("pointermove", onPointer);
@@ -229,12 +275,17 @@ function SelectList({ children }: { children: React.ReactNode }) {
 /** The ruled card. Lines the chosen row up over the trigger where there is room. */
 export function SelectContent({
   className,
+  container,
   children,
   ...props
-}: Omit<React.ComponentProps<typeof BaseSelect.Popup>, "className"> & { className?: string }) {
+}: Omit<React.ComponentProps<typeof BaseSelect.Popup>, "className"> & {
+  className?: string;
+  /** Where the card is put, if not at the end of the page. */
+  container?: React.ComponentProps<typeof BaseSelect.Portal>["container"];
+}) {
   const ctx = useContext(SelectContext);
   return (
-    <BaseSelect.Portal>
+    <BaseSelect.Portal container={container}>
       <BaseSelect.Positioner sideOffset={6} className="z-50 outline-none select-none">
         <BaseSelect.Popup ref={ctx?.popup} data-slot="moon-select-content" className={cn("moon-index-card", className)} {...props}>
           <BaseSelect.ScrollUpArrow className="moon-index-scroll top-0">
@@ -250,6 +301,19 @@ export function SelectContent({
   );
 }
 
+/** Tells the root while its row is the one being looked at. */
+function Looked({ on, value }: { on: boolean; value: unknown }) {
+  const ctx = useContext(SelectContext);
+  const look = ctx?.look;
+  const leave = ctx?.leave;
+  useEffect(() => {
+    if (!on || !look) return;
+    look(value);
+    return () => leave?.(value);
+  }, [on, value, look, leave]);
+  return null;
+}
+
 /** One ruled row. `description` adds a second, quieter line. */
 export function SelectItem({
   className,
@@ -258,7 +322,17 @@ export function SelectItem({
   ...props
 }: Omit<React.ComponentProps<typeof BaseSelect.Item>, "className"> & { className?: string; description?: string }) {
   return (
-    <BaseSelect.Item data-slot="moon-select-item" className={cn("moon-index-row", className)} {...props}>
+    <BaseSelect.Item
+      data-slot="moon-select-item"
+      className={cn("moon-index-row", className)}
+      {...props}
+      render={(row, state) => (
+        <div {...row}>
+          <Looked on={state.highlighted} value={props.value} />
+          {row.children}
+        </div>
+      )}
+    >
       <BaseSelect.ItemIndicator data-slot="moon-select-tick" className="moon-index-tick">
         <svg viewBox="0 0 18 18" aria-hidden className="size-[13px] fill-current">
           <path d={TICK} />

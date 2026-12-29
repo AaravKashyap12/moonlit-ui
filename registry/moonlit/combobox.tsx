@@ -2,8 +2,10 @@
 
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { ChevronsUpDown, X } from "lucide-react";
-import { createContext, useContext, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Kbd } from "./kbd";
+import { Pencil } from "./pencil";
 import "./moonlit.css";
 import "./combobox.css";
 
@@ -14,6 +16,11 @@ import "./combobox.css";
  * field, a clear button and a labelled empty state. Rebuilt on Base UI's
  * Combobox for roles, IME, type-ahead and keyboard, and restyled to Proof.
  *
+ * It finishes your word. The rest of the best match is pencilled in ahead of
+ * the caret; Enter chooses it and the pencil is gone over in ink. The right
+ * arrow takes the words without choosing. If nothing matches, onCreate offers
+ * to add what was typed.
+ *
  * The field is the same paper line as Input. The list opens as a card
  * anchored under it. One hairline rule stands in the card's margin beside
  * the active match: it glides (360 ms) when the pointer moves between rows
@@ -23,34 +30,130 @@ import "./combobox.css";
  * grows from the field over --moon-tempo-open and leaves over --moon-tempo-close.
  */
 
-type Query = { text: string };
-const QueryContext = createContext<Query>({ text: "" });
+type Ctx = {
+  /** What was typed since the list opened, trimmed. */
+  text: string;
+  /** The line being finished: what is typed, and the rest of the word in pencil. `inked` once it is chosen. */
+  line: { typed: string; rest: string; inked: boolean } | null;
+  /** Adds what was typed, when nothing in the list is it. */
+  create?: () => void;
+};
+const ComboboxContext = createContext<Ctx>({ text: "", line: null });
 
-export type ComboboxProps<Value> = React.ComponentProps<typeof BaseCombobox.Root<Value>>;
+/** Letters only: no capitals, no accents, so “cafe” finds “Café”. */
+const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+/** How well a label answers what was typed: it begins with it, a word in it does, or it is in there somewhere. */
+function rank(label: string, query: string) {
+  const at = plain(label).indexOf(query);
+  if (at <= 0) return at === 0 ? 0 : -1;
+  return new RegExp(`[\\s&(/-]${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(plain(label)) ? 1 : 2;
+}
+
+export type ComboboxProps<Value> = React.ComponentProps<typeof BaseCombobox.Root<Value>> & {
+  /**
+   * Lets a reader add what they typed when nothing matches: Enter, or a press on the row that offers it.
+   * Add it to your items and return it, and it is chosen.
+   */
+  onCreate?: (text: string) => Value | void;
+};
 
 /**
  * A text field that filters a list as you type. Pass `items` (strings, or
  * `{ value, label }` objects) and render each with ComboboxItem inside
- * ComboboxContent.
+ * ComboboxContent. Labels that begin with what was typed come first.
  */
-export function Combobox<Value>({ onInputValueChange, onOpenChange, autoHighlight = true, ...props }: ComboboxProps<Value>) {
+export function Combobox<Value>({ onInputValueChange, onOpenChange, onValueChange, onItemHighlighted, onCreate, autoHighlight = true, items, filter, filteredItems, open: openProp, defaultOpen, value: valueProp, defaultValue, children, ...props }: ComboboxProps<Value>) {
   // What was typed since the list opened; the selected label alone shows the whole list, so nothing is marked.
-  const [query, setQuery] = useState(() => String(props.defaultInputValue ?? "").trim());
+  const [typed, setTyped] = useState(() => String(props.defaultInputValue ?? ""));
+  // null: the reader has stepped off the list with the arrow keys, so Enter would choose nothing
+  const [next, setNext] = useState<Value | undefined | null>();
+  const [inked, setInked] = useState<{ typed: string; rest: string } | null>(null);
+  const [ownOpen, setOwnOpen] = useState(defaultOpen ?? false);
+  const [ownValue, setOwnValue] = useState<Value | null>(defaultValue ?? null);
+  const open = openProp ?? ownOpen;
+  const value = valueProp !== undefined ? valueProp : ownValue;
+  const dry = useRef(0);
+  useEffect(() => () => clearTimeout(dry.current), []);
+
+  const text = typed.trim();
+  const query = plain(text);
+  const labelOf = (v: Value | undefined | null) => (v === undefined || v === null ? "" : (props.itemToStringLabel?.(v) ?? (typeof v === "string" ? v : String((v as { label?: unknown }).label ?? ""))));
+
+  // a plain list is put in order: what begins with the letters typed, then words that do, then the rest
+  const flat = Array.isArray(items) && !(items[0] && typeof items[0] === "object" && "items" in items[0]) && filter === undefined && !filteredItems;
+  const found = useMemo(() => {
+    if (!flat) return filteredItems;
+    if (!query) return items as Value[];
+    return (items as Value[])
+      .map((v) => ({ v, r: rank(labelOf(v), query) }))
+      .filter((x) => x.r >= 0)
+      .sort((x, y) => x.r - y.r)
+      .map((x) => x.v);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flat, items, filteredItems, query]);
+
+  const ahead = next === undefined && autoHighlight && query && Array.isArray(found) ? (found as Value[])[0] : next;
+  const label = labelOf(ahead);
+  const rest = open && typed && label.length > typed.length && plain(label.slice(0, typed.length)) === plain(typed) ? label.slice(typed.length) : "";
+  const line = inked ? { ...inked, inked: true } : rest ? { typed, rest, inked: false } : null;
+
+  /** The pencilled letters are gone over in ink. */
+  const ink = (whole: string, from: number) => {
+    if (from <= 0 || from >= whole.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    clearTimeout(dry.current);
+    setInked({ typed: whole.slice(0, from), rest: whole.slice(from) });
+    dry.current = window.setTimeout(() => setInked(null), 560);
+  };
+  const settle = (v: Value | null) => {
+    if (valueProp === undefined) setOwnValue(v);
+  };
+  const create =
+    onCreate && open && text && Array.isArray(found) && !found.length
+      ? () => {
+          const made = onCreate(text);
+          setTyped("");
+          setOwnOpen(false);
+          if (made !== undefined) settle(made as Value);
+          ink(text, 1);
+        }
+      : undefined;
+
   return (
-    <QueryContext.Provider value={{ text: query }}>
+    <ComboboxContext.Provider value={{ text, line, create }}>
       <BaseCombobox.Root<Value>
         autoHighlight={autoHighlight}
         {...props}
-        onInputValueChange={(next, details) => {
-          setQuery(details.reason === "input-change" ? next.trim() : "");
-          onInputValueChange?.(next, details);
+        items={items}
+        filter={filter}
+        filteredItems={found}
+        open={open}
+        value={value}
+        onItemHighlighted={(v, details) => {
+          setNext(v ?? (details.reason === "keyboard" ? null : undefined));
+          onItemHighlighted?.(v, details);
         }}
-        onOpenChange={(open, details) => {
-          if (!open) setQuery("");
-          onOpenChange?.(open, details);
+        onValueChange={(v, details) => {
+          if (rest && labelOf(v) === label) ink(label, typed.length);
+          settle(v);
+          onValueChange?.(v, details);
         }}
-      />
-    </QueryContext.Provider>
+        onInputValueChange={(v, details) => {
+          if (details.reason === "input-change") {
+            clearTimeout(dry.current);
+            setInked(null);
+          }
+          setTyped(details.reason === "input-change" ? v : "");
+          onInputValueChange?.(v, details);
+        }}
+        onOpenChange={(o, details) => {
+          if (!o) setTyped("");
+          onOpenChange?.(o, details);
+          if (!details.isCanceled) setOwnOpen(o);
+        }}
+      >
+        {children}
+      </BaseCombobox.Root>
+    </ComboboxContext.Provider>
   );
 }
 
@@ -66,15 +169,37 @@ export type ComboboxInputProps = Omit<React.ComponentProps<typeof BaseCombobox.I
 };
 
 /** The field: a paper line with a clear button and a chevron that opens the full list. */
-export function ComboboxInput({ className, inputClassName, clearable = true, clearLabel = "Clear", disabled, ...props }: ComboboxInputProps) {
+export function ComboboxInput({ className, inputClassName, clearable = true, clearLabel = "Clear", disabled, onKeyDown, ...props }: ComboboxInputProps) {
+  const { line, create } = useContext(ComboboxContext);
   return (
     <BaseCombobox.InputGroup data-slot="moon-combobox-field" className={cn("moon-combo-field h-9 w-full pointer-coarse:h-11", className)}>
-      <BaseCombobox.Input
-        data-slot="moon-combobox-input"
-        disabled={disabled}
-        className={cn("h-full w-full min-w-0 flex-1 bg-transparent pr-1 pl-3 text-inherit outline-none disabled:cursor-not-allowed", inputClassName)}
-        {...props}
-      />
+      <span className="relative flex h-full min-w-0 flex-1">
+        <BaseCombobox.Input
+          data-slot="moon-combobox-input"
+          disabled={disabled}
+          data-inking={line?.inked || undefined}
+          className={cn("h-full w-full min-w-0 bg-transparent pr-1 pl-3 text-inherit outline-none disabled:cursor-not-allowed", inputClassName)}
+          onKeyDown={(e) => {
+            const input = e.currentTarget as HTMLInputElement;
+            if (e.key === "Enter" && create) {
+              e.preventDefault();
+              create();
+            } else if ((e.key === "ArrowRight" || e.key === "End") && line && !line.inked && input.selectionStart === input.value.length) {
+              e.preventDefault();
+              Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, line.typed + line.rest);
+              input.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            onKeyDown?.(e);
+          }}
+          {...props}
+        />
+        {line && (
+          <span aria-hidden data-slot="moon-combobox-line" className="moon-combo-line pr-1 pl-3">
+            <span className={cn(!line.inked && "invisible")}>{line.typed}</span>
+            <Pencil on={!line.inked}>{line.rest}</Pencil>
+          </span>
+        )}
+      </span>
       {clearable && (
         <BaseCombobox.Clear data-slot="moon-combobox-clear" aria-label={clearLabel} className="moon-combo-icon-button moon-target">
           <X className="size-3.5" strokeWidth={2} />
@@ -151,24 +276,38 @@ export type ComboboxContentProps = Omit<React.ComponentProps<typeof BaseCombobox
   /** Shown when nothing matches. A function receives what was typed. */
   empty?: React.ReactNode | ((query: string) => React.ReactNode);
   sideOffset?: number;
+  /** Where the card is put, if not at the end of the page. */
+  container?: React.ComponentProps<typeof BaseCombobox.Portal>["container"];
 };
 
 /** The anchored card: the list, its one marker, and the empty state. */
-export function ComboboxContent({ className, children, empty = (q) => (q ? `Nothing matches “${q}”.` : "No options."), sideOffset = 6, ...props }: ComboboxContentProps) {
+export function ComboboxContent({ className, children, empty = (q) => (q ? `Nothing matches “${q}”.` : "No options."), sideOffset = 6, container, ...props }: ComboboxContentProps) {
+  const { create } = useContext(ComboboxContext);
   // the card mounts only while open, so the marker attaches when the sheet does
   const [sheet, setSheet] = useState<HTMLDivElement | null>(null);
   const marker = useRef<HTMLSpanElement>(null);
-  const query = useContext(QueryContext).text;
+  const query = useContext(ComboboxContext).text;
   useMarker(sheet, marker);
   return (
-    <BaseCombobox.Portal>
+    <BaseCombobox.Portal container={container}>
       <BaseCombobox.Positioner sideOffset={sideOffset} className="z-50 outline-none">
         <BaseCombobox.Popup data-slot="moon-combobox-content" className={cn("moon-combo-card", className)} {...props}>
           <div ref={setSheet} data-slot="moon-combobox-sheet" className="moon-combo-sheet">
             <span ref={marker} aria-hidden data-slot="moon-combobox-marker" className="moon-combo-marker" />
             <BaseCombobox.Empty data-slot="moon-combobox-empty" className="moon-combo-empty">
-              {typeof empty === "function" ? empty(query) : empty}
+              {create ? <span data-said className="sr-only">{`Nothing matches “${query}”. Press Enter to add it.`}</span> : typeof empty === "function" ? empty(query) : empty}
             </BaseCombobox.Empty>
+            {create && (
+              // the keyboard has Enter; this is the same thing for a hand
+              <button type="button" tabIndex={-1} data-slot="moon-combobox-create" className="moon-combo-create" onPointerDown={(e) => e.preventDefault()} onClick={create}>
+                <span className="min-w-0 truncate">
+                  Add <Pencil on>{query}</Pencil>
+                </span>
+                <Kbd size="sm" aria-hidden>
+                  ↵
+                </Kbd>
+              </button>
+            )}
             <BaseCombobox.List data-slot="moon-combobox-list" className="moon-combo-list">
               {children}
             </BaseCombobox.List>
@@ -205,7 +344,7 @@ export type ComboboxItemProps = Omit<React.ComponentProps<typeof BaseCombobox.It
 
 /** One row. String children have their match printed in full ink. */
 export function ComboboxItem({ className, children, description, ...props }: ComboboxItemProps) {
-  const query = useContext(QueryContext).text;
+  const query = useContext(ComboboxContext).text;
   return (
     <BaseCombobox.Item data-slot="moon-combobox-item" className={cn("moon-combo-row", className)} {...props}>
       <BaseCombobox.ItemIndicator data-slot="moon-combobox-tick" className="moon-combo-tick">

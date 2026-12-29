@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronDown, ChevronsUpDown, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, ChevronsUpDown } from "lucide-react";
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem } from "@/registry/moonlit/combobox";
 import { Field, FieldDescription, FieldLabel } from "@/registry/moonlit/field";
+import { Pencil } from "@/registry/moonlit/pencil";
 import { cn } from "@/lib/utils";
+import { Room, typeInto, useArrival, useRoom } from "./room";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/combobox";
@@ -24,103 +26,100 @@ const clients: Client[] = [
   { value: "sable", label: "Sable Print Works", city: "Glasgow" },
 ];
 
-function ClientCombobox({ defaultValue, defaultInputValue, defaultOpen }: { defaultValue?: Client; defaultInputValue?: string; defaultOpen?: boolean }) {
-  const [chosen, setChosen] = useState<Client | null>(defaultValue ?? null);
-  return (
-    <>
-      <Combobox<Client>
-        items={clients}
-        defaultValue={defaultValue}
-        defaultInputValue={defaultInputValue}
-        defaultOpen={defaultOpen}
-        onValueChange={(v) => setChosen(v)}
-      >
-        <ComboboxInput placeholder="Search clients" />
-        <ComboboxContent empty={(q) => (q ? <>No client matches “{q}”. Check the spelling, or add them from Clients.</> : "No clients yet.")}>
-          {(c: Client) => (
-            <ComboboxItem key={c.value} value={c} description={c.city}>
-              {c.label}
-            </ComboboxItem>
-          )}
-        </ComboboxContent>
-      </Combobox>
-      <p role="status" aria-live="polite" className="sr-only">
-        {chosen ? `${chosen.label} chosen.` : ""}
-      </p>
-    </>
-  );
-}
-
 function Proof({ state }: { state: string }) {
+  const adding = state === "empty";
+  const [room, setRoom] = useRoom();
+  const card = useRef<HTMLDivElement>(null);
+  const [all, setAll] = useState(clients);
+  const [chosen, setChosen] = useState<Client | null>(null);
+  // a few letters are typed once, to be seen; the reader's own press or key takes over
+  const [open, setOpen] = useState(false);
+  const theirs = useArrival(() => typeInto(card.current?.querySelector("input") ?? null, adding ? "Wren Books" : "or", adding ? 60 : 160, () => setOpen(true)), 700);
   return (
-    <div className="mx-auto w-full max-w-[420px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet)">
-      <h3 className="mb-5 text-[24px]/[28px] tracking-[-0.02em] text-foreground">Bill to</h3>
-      <Field>
-        <FieldLabel>Client</FieldLabel>
-        {state === "empty" ? (
-          <ClientCombobox defaultInputValue="Brightwater" />
-        ) : (
-          <ClientCombobox defaultValue={clients[0]} />
-        )}
-        <FieldDescription>
-          {state === "empty" ? (
-            "Nobody by that name yet. Clear it to browse all ten."
-          ) : (
-            <Tip touch="Type a name, or tap the arrows to browse all ten.">Type a name, or press ↓ to browse all ten.</Tip>
-          )}
-        </FieldDescription>
-      </Field>
-    </div>
+    <Room roomRef={setRoom} className={adding ? "min-h-[300px] px-3 pt-2" : "min-h-[470px] px-3 pt-2"}>
+      <div ref={card} onPointerDownCapture={() => (theirs.current = true)} onKeyDownCapture={() => (theirs.current = true)} className="mx-auto w-full max-w-[420px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet)">
+        <h3 className="mb-5 text-[24px]/[28px] tracking-[-0.02em] text-foreground">Bill to</h3>
+        <Field>
+          <FieldLabel>Client</FieldLabel>
+          <Combobox<Client>
+            items={all}
+            value={chosen}
+            open={open}
+            onOpenChange={(next, details) => {
+              if (!next && !theirs.current) return details.cancel();
+              setOpen(next);
+            }}
+            onValueChange={setChosen}
+            onCreate={(text) => {
+              const made = { value: text.toLowerCase().replace(/\W+/g, "-"), label: text, city: "New client" };
+              setAll([...all, made]);
+              setChosen(made);
+              return made;
+            }}
+          >
+            <ComboboxInput placeholder="Search clients" />
+            <ComboboxContent container={room}>
+              {(c: Client) => (
+                <ComboboxItem key={c.value} value={c} description={c.city}>
+                  {c.label}
+                </ComboboxItem>
+              )}
+            </ComboboxContent>
+          </Combobox>
+          <FieldDescription>
+            {chosen ? `${chosen.label}, ${chosen.city}.` : <Tip touch="Type a name, or tap the arrows to browse.">Type a name, or press ↓ to browse.</Tip>}
+          </FieldDescription>
+        </Field>
+        <p role="status" aria-live="polite" className="sr-only">
+          {chosen ? `${chosen.label} chosen.` : ""}
+        </p>
+      </div>
+    </Room>
   );
 }
 
-const tileRows = ["Northfield Studio", "Kiln Studio", "Vellum Studio"];
+const WORDS = [
+  { typed: "Orr", rest: "ery Press", rows: ["Orrery Press"] },
+  { typed: "Mar", rest: "low Type Foundry", rows: ["Marlow Type Foundry"] },
+  { typed: "Ki", rest: "ln Studio", rows: ["Kiln Studio"] },
+];
 
-/** Tile: "studio" is typed; the hairline marker glides down a row, then back. */
+/** Tile: the pencilled end of the word is inked, and the next word is begun. */
 function Tile({ run }: { run: number }) {
-  const [row, setRow] = useState(0);
-  const [glide, setGlide] = useState(false);
+  const [at, setAt] = useState(0);
+  const [inked, setInked] = useState(false);
   useEffect(() => {
     if (!run) return;
-    setGlide(true);
-    const a = setTimeout(() => setRow(1), 120);
-    const b = setTimeout(() => setRow(2), 520);
-    const c = setTimeout(() => setRow(0), 1400);
-    return () => [a, b, c].forEach(clearTimeout);
+    setInked(true);
+    const t = setTimeout(() => {
+      setInked(false);
+      setAt((n) => (n + 1) % WORDS.length);
+    }, 1500);
+    return () => clearTimeout(t);
   }, [run]);
+  const word = WORDS[at];
   return (
-    <div className="w-[210px]">
+    <div className="h-[92px] w-[216px]">
       <div className="moon-combo-field h-9">
-        <span className="flex-1 pl-3 text-sm">studio</span>
-        <span className="moon-combo-icon-button">
-          <X className="size-3.5" strokeWidth={2} />
+        <span key={at} className="flex-1 pl-3 text-sm whitespace-pre">
+          {word.typed}
+          <Pencil on={!inked}>{word.rest}</Pencil>
         </span>
         <span className="moon-combo-icon-button mr-1">
           <ChevronsUpDown className="size-3.5" />
         </span>
         <span aria-hidden data-slot="moon-combobox-rule" style={{ transform: "scaleX(1)", opacity: 1 }} />
       </div>
-      <div className="moon-combo-card mt-1.5 min-w-0">
-        <div className="moon-combo-sheet">
-          <span
-            aria-hidden
-            className="moon-combo-marker"
-            data-shown=""
-            data-glide={glide ? "" : undefined}
-            style={{ transform: `translateY(${3 + row * 30 + 9}px) scaleY(12)` }}
-          />
-          {tileRows.map((label, i) => {
-            const at = label.toLowerCase().indexOf("studio");
-            return (
-              <div key={label} className="moon-combo-row min-h-[30px]" data-highlighted={row === i ? "" : undefined}>
-                <span className="col-start-2 truncate text-[13px]">
-                  <span className="text-muted-foreground">{label.slice(0, at)}</span>
-                  <span className="text-foreground">{label.slice(at)}</span>
-                </span>
-              </div>
-            );
-          })}
-        </div>
+      <div className={cn("moon-combo-card mt-1.5 min-w-0 transition-opacity duration-(--moon-tempo-close)", inked && "opacity-0")}>
+        {word.rows.map((label) => (
+          <div key={label} className="moon-combo-row min-h-[38px]" data-highlighted="">
+            <span aria-hidden className="moon-combo-marker" data-shown="" style={{ transform: "translateY(11px) scaleY(16)" }} />
+            <span className="col-start-2 truncate text-[13px]">
+              <span className="text-foreground">{word.typed}</span>
+              <span className="text-muted-foreground">{word.rest}</span>
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
