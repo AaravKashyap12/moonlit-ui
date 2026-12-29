@@ -6,12 +6,12 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Sorts, selects and adds up a collection of records.",
   behaviour:
-    "One chevron glides to the sorted header and turns over for the direction; the rows slide into their new order together, so you can follow a value. Tick a few rows and the total under the double rule adds up just those.",
+    "Tick a few rows and a pen joins them, down the margin, to their sum, the way you’d tot up lines in a ledger. Drag down the boxes to tick a run. Sort, and the rows slide to their new places with their lines still attached.",
   file: "registry/moonlit/data-table.tsx",
   deps: ["@base-ui/react"],
   states: [
-    { id: "invoices", label: "Invoices" },
     { id: "select", label: "Select and act" },
+    { id: "invoices", label: "To read and sort" },
     { id: "page", label: "With filters, pages and loading" },
   ],
   checklist: [
@@ -21,7 +21,8 @@ export const part: PartMeta = {
     "Tabular figures, right-aligned numbers, totals under a double rule",
     "Hover lights the row and the column under the pointer, only on devices that hover",
     "A sort that interrupts a moving row continues from where it is; rows never jump",
-    "Rows can be ticked one at a time, all in view, or a run of them with Shift; the ticks outlast a sort, a filter and a new page",
+    "Rows can be ticked one at a time, all in view, or a run of them with Shift or by dragging; the ticks outlast a sort, a filter and a new page",
+    "Ticked rows that aren’t on this page are counted, and said to be elsewhere, so nobody acts on rows they’ve forgotten",
     "The bar that acts on ticked rows keeps its place, so nothing moves when the first is ticked",
     "Loading holds the rows’ places, and says so to a screen reader",
     "Scrolls sideways inside its frame on narrow screens",
@@ -52,7 +53,8 @@ export const part: PartMeta = {
   motion: [
     ["Rows", "FLIP translateY on each cell · 520 ms cubic-bezier(.2,.8,.12,1), most of it in the first 150; the row travelling furthest passes over the rest, and a new row fades in over 220 ms; when rows come or go, the ones that stay settle 8 px into place in 340 ms"],
     ["Sort chevron", "translate and 180° turn, on the rows' spring"],
-    ["Ticked row", "a tint in 440 ms; the total changes at once"],
+    ["Ticked row", "a tint in 440 ms; rows next to each other share one shape"],
+    ["Pen", "from the box, down the margin, to the total · 620 ms · cubic-bezier(.4,.1,.12,1); lifted off in 220 ms. The total itself changes at once"],
     ["Header press", "scale 0.975 on pointerdown · 120 ms; release 260 ms"],
     ["Crosshair", "row tint and one column band fade in 280 ms and out 440 ms; the band glides column to column in 280 ms · cubic-bezier(.2,.8,.12,1)"],
   ],
@@ -61,6 +63,7 @@ export const part: PartMeta = {
     "Mark number columns numeric so they right-align and use tabular figures.",
     "Sort, filter and page on the server once there are more than a few hundred rows: pass sort and one page of rows.",
     "Give actions a verb each, two or three at most. Ask first, with Confirm dialog, before one that can’t be undone.",
+    "In the status column use Badge with appearance=\"plain\", so the names and the numbers are read first.",
     "Say what an action did in a toast or a live region; the ticks clearing isn’t enough.",
     "Use a table for comparing records; use the timeline when order in time is the point.",
   ],

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import NumberFlow from "@number-flow/react";
 import { Badge } from "@/registry/moonlit/badge";
 import { Button } from "@/registry/moonlit/button";
-import { DataTable, type DataTableColumn, type DataTableSort } from "@/registry/moonlit/data-table";
+import { DataTable, type DataTableColumn } from "@/registry/moonlit/data-table";
 import { EmptyState } from "@/registry/moonlit/empty-state";
 import { FilterBar, type FilterValue } from "@/registry/moonlit/filter-bar";
 import { Pagination } from "@/registry/moonlit/pagination";
@@ -108,37 +109,78 @@ function Receivables() {
 /* ---------- ticking rows, and acting on them ---------- */
 
 const STATUS: Record<Invoice["status"], React.ReactNode> = {
-  Draft: <Badge phase={0}>Draft</Badge>,
-  Due: <Badge phase={0.5}>Due</Badge>,
+  Draft: <Badge appearance="plain" phase={0}><span data-word>Draft</span></Badge>,
+  Due: <Badge appearance="plain" phase={0.5}><span data-word>Due</span></Badge>,
   Paid: (
-    <Badge phase={1} tone="success">
-      Paid
+    <Badge appearance="plain" phase={1} tone="success">
+      <span data-word>Paid</span>
     </Badge>
   ),
-  Overdue: <Badge tone="destructive">Overdue</Badge>,
+  Overdue: (
+    <Badge appearance="plain" mark="late" tone="destructive">
+      <span data-word>Overdue</span>
+    </Badge>
+  ),
 };
-const sum = (rows: Invoice[]) => <span className="text-foreground">{money.format(rows.reduce((s, i) => s + i.amount, 0))}</span>;
+
+/** Pounds in ink, and the sign and the pence a shade quieter, so a column is read by its pounds. */
+function Money({ value }: { value: number }) {
+  const whole = money.formatToParts(value);
+  return (
+    <span className="text-foreground">
+      {whole.map((p, i) =>
+        p.type === "currency" || p.type === "decimal" || p.type === "fraction" ? (
+          <span key={i} className="text-muted-foreground">
+            {p.value}
+          </span>
+        ) : (
+          p.value
+        ),
+      )}
+    </span>
+  );
+}
+const ROLL = { duration: 620, easing: "cubic-bezier(0.2, 0.8, 0.12, 1)" };
+const sum = (rows: Invoice[]) => {
+  const value = rows.reduce((s, i) => s + i.amount, 0);
+  return (
+    <>
+      <span className="sr-only">{money.format(value)}</span>
+      <NumberFlow aria-hidden value={value} locales="en-GB" format={{ style: "currency", currency: "GBP" }} transformTiming={ROLL} spinTiming={ROLL} className="text-right text-[15px]/[24px] sm:min-w-[104px] sm:text-[17px]/[24px]" />
+    </>
+  );
+};
 const working: DataTableColumn<Invoice>[] = [
-  { key: "client", header: "Client", cell: (r) => <span className="font-medium text-foreground">{r.client}</span>, className: "sm:w-[36%]" },
-  { key: "id", header: "Invoice", cell: (r) => <span className="whitespace-nowrap text-muted-foreground tabular-nums">{r.id}</span>, className: "max-sm:hidden sm:w-[22%]" },
-  { key: "status", header: "Status", value: (r) => statusRank[r.status], cell: (r) => STATUS[r.status], className: "sm:w-[20%]" },
-  { key: "amount", header: "Amount", numeric: true, cell: (r) => <span className="text-foreground">{money.format(r.amount)}</span>, total: sum },
+  { key: "client", header: "Client", cell: (r) => (
+      <span className="block py-1.5 sm:py-0">
+        <span className="block font-medium text-foreground max-sm:truncate">{r.client}</span>
+        <span className="block text-[12px]/[16px] text-muted-foreground tabular-nums sm:hidden">{r.id}</span>
+      </span>
+    ), className: "max-sm:w-full max-sm:max-w-0 sm:w-[34%]" },
+  { key: "id", header: "Invoice", cell: (r) => <span className="whitespace-nowrap text-muted-foreground tabular-nums">{r.id}</span>, className: "max-sm:hidden sm:w-[20%]" },
+  { key: "status", header: "Status", value: (r) => statusRank[r.status], cell: (r) => <span className="max-sm:[&_[data-word]]:sr-only">{STATUS[r.status]}</span>, className: "sm:w-[19%]" },
+  { key: "amount", header: "Amount", numeric: true, cell: (r) => <Money value={r.amount} />, total: sum, className: "sm:w-[27%]" },
 ];
 
 function Selecting() {
   const [rows, setRows] = useState(invoices);
   const [said, setSaid] = useState("");
   return (
-    <div className="mx-auto w-full max-w-[640px] rounded-[14px] bg-card px-4 pt-3 pb-1 shadow-(--moon-elevation-sheet) sm:px-6">
+    <div className="mx-auto w-full max-w-[640px] rounded-[14px] bg-card px-4 pt-5 pb-1 shadow-(--moon-elevation-sheet) sm:px-6">
       <DataTable
         columns={working}
         rows={rows}
         rowKey={(r) => r.id}
         rowLabel={(r) => `${r.client}, ${r.id}`}
-        caption="Invoices, autumn 2026"
-        captionHidden
+        captionClassName="pb-5"
+        caption={
+          <span className="flex flex-col gap-1">
+            <span className="text-[19px]/[24px] font-medium tracking-[-0.01em] text-foreground">Receivables</span>
+            <span>Invoices, autumn 2026</span>
+          </span>
+        }
         selectable
-        defaultSelected={["INV-2039", "INV-2036"]}
+        defaultSelected={["INV-2039", "INV-2038", "INV-2036"]}
         actions={(ids, clear) => (
           <>
             <Button size="sm" variant="secondary" onClick={() => setSaid(`Reminded ${ids.length === 1 ? "one client" : `${ids.length} clients`}.`)}>
@@ -252,40 +294,36 @@ function Everything() {
   );
 }
 
-const Proof = ({ state }: { state: string }) => (state === "select" ? <Selecting /> : state === "page" ? <Everything /> : <Receivables />);
+const Proof = ({ state }: { state: string }) => (state === "invoices" ? <Receivables /> : state === "page" ? <Everything /> : <Selecting />);
 
 const tileRows = [
   { id: "a", client: "Ferrow", amount: 12650 },
-  { id: "b", client: "Northfield", amount: 4180 },
-  { id: "c", client: "Halden", amount: 2340 },
-  { id: "d", client: "Okra", amount: 7425 },
+  { id: "b", client: "Halden", amount: 2340 },
+  { id: "c", client: "Okra", amount: 7425 },
 ];
+const pounds = (n: number) => `£${n.toLocaleString("en-GB")}`;
 const tileColumns: DataTableColumn<(typeof tileRows)[number]>[] = [
-  { key: "client", header: "Client" },
-  { key: "amount", header: "Amount", numeric: true, cell: (r) => `$${r.amount.toLocaleString("en-US")}` },
+  { key: "client", header: "Client", sortable: false },
+  { key: "amount", header: "Amount", numeric: true, sortable: false, cell: (r) => pounds(r.amount), total: (rows) => pounds(rows.reduce((s, r) => s + r.amount, 0)) },
 ];
-const tileSorts: DataTableSort[] = [
-  { column: "amount", direction: "descending" },
-  { column: "client", direction: "ascending" },
-  { column: "amount", direction: "ascending" },
-  { column: "client", direction: "descending" },
-];
+const tileTicks = [["b", "c"], ["a", "b", "c"], ["a", "c"], ["c"]];
 
-/** Tile: the next sort is applied; the chevron glides or turns and the rows slide into order. */
+/** Tile: another row is ticked, or let go, and the pen goes with it to the sum. */
 function Tile({ run }: { run: number }) {
   const [i, setI] = useState(0);
   useEffect(() => {
-    if (run) setI((n) => (n + 1) % tileSorts.length);
+    if (run) setI((n) => (n + 1) % tileTicks.length);
   }, [run]);
   return (
     <DataTable
       columns={tileColumns}
       rows={tileRows}
       rowKey={(r) => r.id}
-      sort={tileSorts[i]}
+      selectable
+      selected={tileTicks[i]}
       caption="Invoices"
       captionHidden
-      className="w-[220px] [&_td]:h-[27px] [&_th]:h-8 [&_td]:text-[13px]/[18px]"
+      className="w-[224px] [&_td]:h-[28px] [&_td]:text-[13px]/[18px] [&_th]:h-7"
     />
   );
 }

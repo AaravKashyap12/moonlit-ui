@@ -3,7 +3,7 @@
 .moon-data-table {
   --table-surface: var(--card);
   --table-row-hover: color-mix(in oklab, var(--foreground) 3.5%, var(--table-surface));
-  --table-row-ticked: color-mix(in oklab, var(--foreground) 6%, var(--table-surface));
+  --table-row-ticked: color-mix(in oklab, var(--foreground) 4.5%, var(--table-surface));
   --table-col-hover: color-mix(in oklab, var(--foreground) 3%, transparent);
   --table-rule: color-mix(in oklab, var(--foreground) 62%, var(--table-surface));
 }
@@ -20,7 +20,10 @@
   z-index: 1;
 }
 
-/* A ticked row keeps a tint of its own, a shade deeper than a hovered one. */
+/*
+ * Ticked rows next to each other are one shape, with its corners rounded, not a stack of bars. The shadow
+ * carries the tint past the table's edge, into the margin where the pen runs.
+ */
 .moon-data-table tbody tr[data-ticked] > td {
   background-color: var(--table-row-ticked);
 }
@@ -29,6 +32,39 @@
 }
 .moon-data-table tbody tr[data-ticked] > td:last-child {
   box-shadow: 8px 0 0 var(--table-row-ticked);
+}
+.moon-data-table tbody tr[data-run-start] > td:first-child {
+  border-start-start-radius: 8px;
+}
+.moon-data-table tbody tr[data-run-start] > td:last-child {
+  border-start-end-radius: 8px;
+}
+.moon-data-table tbody tr[data-run-end] > td:first-child {
+  border-end-start-radius: 8px;
+}
+.moon-data-table tbody tr[data-run-end] > td:last-child {
+  border-end-end-radius: 8px;
+}
+
+/* The pen. One line for each ticked row; where they share the margin they are the same line. */
+.moon-data-table-pen {
+  position: absolute;
+  inset: 0;
+  z-index: 10000; /* over a row on its way past, however far it is going */
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.moon-data-table-pen path {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-width: 1.25;
+  stroke-dasharray: 1 1;
+}
+.moon-data-table [data-drawing] {
+  user-select: none;
+  cursor: default;
 }
 
 /* Waiting for newer rows: these are still readable, and plainly not the latest. */

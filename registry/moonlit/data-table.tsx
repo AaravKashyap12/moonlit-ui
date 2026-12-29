@@ -20,7 +20,8 @@ import "./data-table.css";
  * Hovering lights the row and the column under the pointer.
  *
  * Rows can be ticked. The totals under the rule then add up the ticked rows only,
- * the way you would tot up a few lines of a ledger, and a bar below acts on them.
+ * and a pen joins those rows, down the margin, to their sum: the way you would
+ * tot up a few lines of a ledger. A bar below acts on them.
  */
 
 export type SortDirection = "ascending" | "descending";
@@ -102,6 +103,11 @@ const bare = (row: number, column: number, numeric?: boolean) => `${(numeric ? 3
 const SLIDE = 520;
 const ARRIVE = 220;
 const SETTLE = 340;
+
+/** The pen in the margin: from a ticked box out to the edge, down, and in to the total. */
+const PEN = 620;
+const LIFT = 220;
+const BEND = 6;
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
@@ -223,6 +229,38 @@ export function DataTable<T>({
     anchor.current = id;
     choose(on ? [...selected, ...ids.filter((x) => !ticked.has(x))] : selected.filter((x) => !ids.includes(x)), ids.length > 1);
   };
+  /** A press on one checkbox, drawn across others: every row it passes is ticked, and unticked again on the way back. */
+  const stroke = useRef<{ from: number; on: boolean; base: string[]; drawn: boolean } | null>(null);
+  const strokeTo = (i: number) => {
+    const s = stroke.current;
+    if (!s || i < 0 || (!s.drawn && i === s.from)) return;
+    if (!s.drawn) scrollerRef.current?.setAttribute("data-drawing", "");
+    s.drawn = true;
+    const ids = inView.slice(Math.min(s.from, i), Math.max(s.from, i) + 1);
+    anchor.current = inView[i];
+    choose(s.on ? [...s.base, ...ids.filter((x) => !s.base.includes(x))] : s.base.filter((x) => !ids.includes(x)));
+  };
+  useEffect(() => {
+    if (!selectable) return;
+    const end = () => {
+      if (!stroke.current) return;
+      if (stroke.current.drawn) setAnnouncement(`${selectedNow.current} selected`);
+      scrollerRef.current?.removeAttribute("data-drawing");
+      // the click that ends a stroke comes after this, and mustn't untick what it ticked
+      const s = stroke.current;
+      setTimeout(() => stroke.current === s && (stroke.current = null));
+    };
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    return () => {
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+    };
+  }, [selectable]);
+  const selectedNow = useRef(0);
+  useEffect(() => {
+    selectedNow.current = selected.length;
+  });
   const tickAll = (on: boolean) => choose(on ? [...selected, ...inView.filter((x) => !ticked.has(x))] : selected.filter((x) => !inView.includes(x)), true);
 
   // an action that clears the ticks also disables its own button: the keyboard goes to the first checkbox, not nowhere
@@ -322,6 +360,79 @@ export function DataTable<T>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order, reduced]);
 
+  /* ---- the pen ---- */
+
+  const penRef = useRef<SVGSVGElement>(null);
+  const lines = useRef(new Map<string, SVGPathElement>());
+  const penned = useRef(false);
+
+  /** Redraws every line where its row is on screen this instant. */
+  const trace = useCallback(() => {
+    const scroller = scrollerRef.current;
+    const table = scroller?.querySelector("table");
+    const sum = table?.tFoot?.rows[0];
+    if (!scroller || !table || !sum || !lines.current.size) return;
+    const box = scroller.getBoundingClientRect();
+    const scale = box.width / (scroller.offsetWidth || 1) || 1;
+    const rtl = getComputedStyle(scroller).direction === "rtl";
+    const way = rtl ? -1 : 1;
+    const edge = table.offsetLeft + (rtl ? table.offsetWidth : 0);
+    const margin = edge - 6.5 * way;
+    const middle = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return (r.top + r.height / 2 - box.top) / scale;
+    };
+    const down = middle(sum.cells[0]);
+    const label = edge + (sum.cells[0].offsetWidth - 9) * way;
+    for (const [id, line] of lines.current) {
+      const row = rowEls.current.get(id);
+      if (!row?.cells[0]) continue;
+      const y = middle(row.cells[0]);
+      const b = BEND * way;
+      line.setAttribute("d", `M${edge - way} ${y}h${-(5.5 * way - b)}Q${margin} ${y} ${margin} ${y + BEND}V${down - BEND}Q${margin} ${down} ${margin + b} ${down}H${label}`);
+    }
+  }, []);
+
+  const drawn = selectable ? inView.filter((id) => ticked.has(id)).join("|") : "";
+  useLayoutEffect(() => {
+    const svg = penRef.current;
+    const table = svg?.parentElement?.querySelector("table");
+    const wanted = new Set(table?.tFoot && drawn ? drawn.split("|") : []);
+    const css = svg && getComputedStyle(svg);
+    const easing = css?.getPropertyValue("--moon-ease-pen").trim() || "ease-out";
+    for (const [id, line] of lines.current) {
+      if (wanted.has(id)) continue;
+      lines.current.delete(id);
+      if (reduced) line.remove();
+      // the pen is lifted off: the line goes back the way it came
+      else line.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: 1 }], { duration: LIFT, easing: "ease-in", fill: "forwards" }).onfinish = () => line.remove();
+    }
+    if (!svg) return;
+    const fresh: SVGPathElement[] = [];
+    for (const id of wanted) {
+      if (lines.current.has(id)) continue;
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      line.setAttribute("pathLength", "1");
+      svg.append(line);
+      lines.current.set(id, line);
+      fresh.push(line);
+    }
+    trace();
+    // what was ticked before the reader came is already drawn
+    if (penned.current && !reduced) for (const line of fresh) line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: PEN, easing });
+    penned.current = true;
+
+    // rows on the move carry their lines with them
+    let frame = 0;
+    const until = performance.now() + SLIDE + 60;
+    const follow = () => {
+      trace();
+      if (performance.now() < until) frame = requestAnimationFrame(follow);
+    };
+    if (!reduced && lines.current.size) frame = requestAnimationFrame(follow);
+    return () => cancelAnimationFrame(frame);
+  }, [drawn, order, loading, reduced, trace]);
+
   // Seat the marker on the sorted header's reserved slot.
   const place = useCallback(() => {
     const scroller = scrollerRef.current;
@@ -332,6 +443,9 @@ export function DataTable<T>({
       marker.dataset.hidden = "";
       return;
     }
+    // nothing was sorted a moment ago: it appears in its place, and only travels from the next sort on
+    const fresh = "hidden" in marker.dataset || !("placed" in marker.dataset);
+    if (fresh) marker.style.transition = "opacity var(--moon-tempo-mark) var(--moon-ease-quiet)";
     delete marker.dataset.hidden;
     // layout offsets, not screen rects: a pressed (scaled) header or a scaled tile must not move the target
     let x = 0;
@@ -342,6 +456,7 @@ export function DataTable<T>({
     }
     marker.style.translate = `${Math.round(x)}px ${Math.round(y + (slot.offsetHeight - 8) / 2)}px`;
     marker.dataset.placed = "";
+    if (fresh) requestAnimationFrame(() => marker.style.removeProperty("transition"));
   }, []);
 
   useLayoutEffect(place, [place, sort?.column, sort?.direction, columns]);
@@ -349,7 +464,10 @@ export function DataTable<T>({
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    const ro = new ResizeObserver(place);
+    const ro = new ResizeObserver(() => {
+      place();
+      trace();
+    });
     const table = scroller.querySelector("table");
     if (table) ro.observe(table);
     // travel only after the first placement, so nothing slides in on load
@@ -358,13 +476,15 @@ export function DataTable<T>({
       ro.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, [place]);
+  }, [place, trace]);
 
   const hasTotals = columns.some((c) => c.total !== undefined);
   // a ticked row that a filter has hidden still counts, so the total never says less than what will be acted on
   const known = useRef(new Map<string, T>());
   if (selectable) for (const row of rows) known.current.set(rowKey(row), row);
   const counted = selectable && selected.length ? selected.flatMap((id) => known.current.get(id) ?? []) : rows;
+  const unseen = selected.length - tickedInView;
+  const count = `${selected.length} selected`;
   const waiting = loading && !shown.length;
   const span = columns.length + (selectable ? 1 : 0);
 
@@ -403,7 +523,7 @@ export function DataTable<T>({
   };
 
   return (
-    <div data-slot="moon-data-table" className={cn("moon-data-table relative min-w-0", className)} {...props}>
+    <div data-slot="moon-data-table" className={cn("moon-data-table relative isolate min-w-0", className)} {...props}>
       <div ref={scrollerRef} className="relative -mx-2.5 overflow-x-auto overscroll-x-contain px-2.5">
         <table
           aria-busy={loading || undefined}
@@ -486,13 +606,17 @@ export function DataTable<T>({
                 </td>
               </tr>
             )}
-            {shown.map((row) => {
+            {shown.map((row, i) => {
               const id = rowKey(row);
+              const on = selectable && ticked.has(id);
               return (
                 <tr
                   key={id}
                   data-slot="moon-data-table-row"
-                  data-ticked={(selectable && ticked.has(id)) || undefined}
+                  data-ticked={on || undefined}
+                  data-run-start={(on && !ticked.has(inView[i - 1])) || undefined}
+                  data-run-end={(on && !ticked.has(inView[i + 1])) || undefined}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && stroke.current && strokeTo(i)}
                   ref={(el) => {
                     if (el) rowEls.current.set(id, el);
                     else rowEls.current.delete(id);
@@ -501,7 +625,15 @@ export function DataTable<T>({
                   {selectable && (
                     <td
                       className="h-11 border-b border-border pr-4 align-middle"
-                      onPointerDownCapture={(e) => (shift.current = e.shiftKey)}
+                      onPointerDownCapture={(e) => {
+                        shift.current = e.shiftKey;
+                        if (e.pointerType === "mouse" && e.button === 0 && !e.shiftKey) stroke.current = { from: i, on: !ticked.has(id), base: selected, drawn: false };
+                      }}
+                      onClickCapture={(e) => {
+                        if (!stroke.current?.drawn) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
                       onKeyDownCapture={(e) => (shift.current = e.shiftKey)}
                       // Shift and a press would otherwise select the text of every row between
                       onMouseDown={(e) => e.shiftKey && e.preventDefault()}
@@ -544,7 +676,7 @@ export function DataTable<T>({
                       ? waiting
                         ? null
                         : column.total(counted)
-                      : (column.total ?? (i === 0 ? (counted === rows ? totalLabel : actions ? "Selected" : `${selected.length} selected`) : null))}
+                      : (column.total ?? (i === 0 ? (counted === rows ? totalLabel : count) : null))}
                   </td>
                 ))}
               </tr>
@@ -552,6 +684,7 @@ export function DataTable<T>({
           )}
         </table>
         <span ref={bandRef} aria-hidden data-slot="moon-data-table-column" className="moon-data-table-column" />
+        {selectable && <svg ref={penRef} aria-hidden focusable="false" data-slot="moon-data-table-pen" className="moon-data-table-pen" />}
         <span ref={markerRef} aria-hidden data-slot="moon-data-table-marker" data-ready={ready || undefined} data-direction={sort?.direction} className="moon-data-table-marker">
           <Chevron />
         </span>
@@ -560,7 +693,7 @@ export function DataTable<T>({
         <fieldset ref={barRef} disabled={!selected.length} data-slot="moon-data-table-actions" className="group/actions flex min-h-14 min-w-0 flex-wrap items-center gap-x-4 gap-y-2 border-t border-border py-2.5">
           <legend className="sr-only">With the selected rows</legend>
           <span className="mr-auto flex items-center gap-3 text-[13px]/[18px] text-muted-foreground tabular-nums">
-            {selected.length ? `${selected.length} selected` : "None selected"}
+            {!selected.length ? "None selected" : hasTotals && shown.length ? unseen > 0 && `${unseen} not shown here` : `${count}${unseen > 0 ? `, ${unseen} not shown here` : ""}`}
             {selected.length > 0 && (
               <button type="button" onClick={clear} className="moon-target rounded-[4px] text-foreground underline decoration-foreground/35 underline-offset-[3px] outline-none hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid">
                 Clear
