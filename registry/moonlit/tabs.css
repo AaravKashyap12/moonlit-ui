@@ -128,6 +128,46 @@
     filter var(--moon-tempo-close) var(--moon-ease-quiet);
 }
 
+/*
+ * Pages on one strip. The browser scrolls it, so a swipe feels as it does everywhere else on the phone;
+ * the strip is as tall as the page in view, and in between, as tall as the two of them are, mixed.
+ */
+.moon-tabs-pages {
+  display: flex;
+  align-items: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  outline: none;
+}
+.moon-tabs-pages::-webkit-scrollbar {
+  display: none;
+}
+.moon-tabs-pages > [data-slot="moon-tabs-panel"] {
+  width: 100%;
+  flex: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  /* it moves with the strip, and in no other way */
+  opacity: 1;
+  scale: none;
+  translate: none;
+  filter: none;
+  transition: none;
+}
+/* the ink can be taken hold of */
+@media (hover: hover) and (pointer: fine) {
+  [data-slot="moon-tabs"]:has(.moon-tabs-pages) [data-slot="moon-tabs-tab"][data-active] {
+    cursor: grab;
+  }
+  [data-slot="moon-tabs-list"][data-held],
+  [data-slot="moon-tabs-list"][data-held] * {
+    cursor: grabbing !important;
+  }
+}
+
 /* keyboard: a short fade only, no travel or blur */
 [data-slot="moon-tabs"][data-instant] > [data-slot="moon-tabs-panel"],
 [data-slot="moon-tabs"][data-instant] > [data-slot="moon-tabs-panel"][data-ending-style] {

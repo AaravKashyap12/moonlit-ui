@@ -17,6 +17,11 @@ import "./tabs.css";
  * Nothing inside the layer moves, so the copy is registered to the device
  * pixel on every frame, and the block can be interrupted at any point.
  *
+ * One piece: put the panels in TabsPages and they lie side by side on a single
+ * strip. Swipe the page and the ink goes with it, the letters turning over
+ * exactly at its edge; take hold of the ink and the page comes along. Every
+ * page stays as it was left, down to what was typed in it.
+ *
  * Tabs answer on pointerdown. Pointer changes glide the block and crossfade
  * the panels; keyboard changes move the block at once and only fade the
  * panel (100 ms). Under reduced motion the block moves at once and panels
@@ -241,7 +246,200 @@ export function TabsTab({ className, children, onPointerDown, ...props }: TabsTa
   );
 }
 
+/** True inside TabsPages, where every panel stays on the strip. */
+const PagesContext = createContext(false);
+
 /** A tab's panel. */
-export function TabsPanel({ className, ...props }: React.ComponentProps<typeof BaseTabs.Panel>) {
-  return <BaseTabs.Panel data-slot="moon-tabs-panel" className={cn("outline-none", className)} {...props} />;
+export function TabsPanel({ className, keepMounted, ...props }: React.ComponentProps<typeof BaseTabs.Panel>) {
+  const paged = useContext(PagesContext);
+  return (
+    <BaseTabs.Panel
+      data-slot="moon-tabs-panel"
+      keepMounted={paged || keepMounted}
+      // on the strip a page that isn't in view is out of sight, not gone; TabsPages makes it inert
+      render={paged ? (p) => <div {...p} hidden={false} /> : undefined}
+      className={cn("outline-none", className)}
+      {...props}
+    />
+  );
+}
+
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Lays the panels side by side and ties them to the ink. It scrolls natively, so a swipe has the phone's own
+ * feel; the ink is drawn from wherever the strip is. Put the TabsPanels inside it, in the order of their tabs.
+ */
+export function TabsPages({ className, children, ...props }: React.ComponentProps<"div">) {
+  const strip = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = strip.current;
+    const root = el?.closest<HTMLElement>("[data-slot='moon-tabs']");
+    const list = root?.querySelector<HTMLElement>("[data-slot='moon-tabs-list']");
+    if (!el || !root || !list) return;
+    const tabs = () => [...list.querySelectorAll<HTMLElement>(":scope > [data-slot='moon-tabs-tab']")];
+    const pages = () => [...el.querySelectorAll<HTMLElement>(":scope > [data-slot='moon-tabs-panel']")];
+    const ink = () => list.querySelector<HTMLElement>("[data-slot='moon-tabs-indicator']");
+    const active = () => Math.max(0, tabs().findIndex((t) => t.hasAttribute("data-active")));
+    const rtl = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    const width = () => el.clientWidth || 1;
+    const where = () => (el.scrollLeft * rtl) / width();
+    let frame = 0;
+    /** The strip is being carried by us, not by a hand. */
+    let carried = false;
+    let held = false;
+    let rest = 0;
+
+    /** Draws the ink and the height for a place on the strip, which may be between two pages. */
+    const draw = (at: number) => {
+      const t = tabs();
+      const p = pages();
+      const i = Math.max(0, Math.min(p.length - 1, Math.floor(at)));
+      const j = Math.min(p.length - 1, i + 1);
+      const k = Math.max(0, Math.min(1, at - i));
+      if (!p[i]) return;
+      el.style.height = `${p[i].offsetHeight + (p[j].offsetHeight - p[i].offsetHeight) * k}px`;
+      const mark = ink();
+      if (!mark || !t[i] || !t[j]) return;
+      if (k === 0 && !held) {
+        mark.style.removeProperty("clip-path");
+        mark.style.removeProperty("transition");
+        return;
+      }
+      const mix = (a: number, b: number) => a + (b - a) * k;
+      const l = mix(t[i].offsetLeft, t[j].offsetLeft);
+      const w = mix(t[i].offsetWidth, t[j].offsetWidth);
+      const flat = mark.classList.contains("moon-tabs-underline");
+      const top = flat ? 0 : t[i].offsetTop;
+      const foot = flat ? 0 : mark.offsetHeight - t[i].offsetTop - t[i].offsetHeight;
+      mark.style.transition = "none";
+      mark.style.clipPath = `inset(${top}px ${mark.offsetWidth - l - w}px ${foot}px ${l}px round ${flat ? 1 : 7}px)`;
+    };
+
+    const carry = (to: number, quick = false) => {
+      cancelAnimationFrame(frame);
+      const from = where();
+      const done = () => {
+        carried = false;
+        el.style.removeProperty("scroll-snap-type");
+        el.scrollLeft = to * width() * rtl;
+        draw(to);
+      };
+      if (quick || calm() || Math.abs(to - from) < 0.002) return done();
+      carried = true;
+      // the snapping would pull against it
+      el.style.scrollSnapType = "none";
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const u = Math.min(1, (t - t0) / 560);
+        const at = from + (to - from) * (1 - (1 - u) ** 4);
+        el.scrollLeft = at * width() * rtl;
+        draw(at);
+        if (u < 1) frame = requestAnimationFrame(step);
+        else done();
+      };
+      frame = requestAnimationFrame(step);
+    };
+
+    const settle = () => {
+      if (carried || held) return;
+      const to = Math.round(where());
+      const tab = tabs()[to];
+      if (tab && to !== active() && !tab.hasAttribute("data-disabled")) tab.click();
+    };
+    const onScroll = () => {
+      if (carried) return;
+      draw(where());
+      clearTimeout(rest);
+      rest = window.setTimeout(settle, 110);
+    };
+
+    // a tab was chosen: the strip goes there. Off the page it can't be reached by the keyboard or read out
+    const mark = () => pages().forEach((p, i) => (p.inert = i !== active()));
+    const watch = new MutationObserver(() => {
+      mark();
+      const to = active();
+      if (Math.round(where()) !== to || Math.abs(where() - to) > 0.01) carry(to, list.hasAttribute("data-instant"));
+    });
+    watch.observe(list, { subtree: true, attributes: true, attributeFilter: ["data-active"] });
+
+    // the ink is a handle: hold it, and the page comes along
+    let grab: { x: number; at: number; far: number } | null = null;
+    const middle = (i: number) => {
+      const t = tabs()[i];
+      return t.offsetLeft + t.offsetWidth / 2;
+    };
+    const down = (e: PointerEvent) => {
+      const i = active();
+      if (e.button !== 0 || e.pointerType === "touch" || !tabs()[i]?.contains(e.target as Node)) return;
+      grab = { x: e.clientX, at: i, far: 0 };
+    };
+    const move = (e: PointerEvent) => {
+      if (!grab) return;
+      grab.far = Math.max(grab.far, Math.abs(e.clientX - grab.x));
+      if (grab.far < 5) return;
+      if (!held) {
+        held = true;
+        cancelAnimationFrame(frame);
+        carried = false;
+        el.style.scrollSnapType = "none";
+        list.dataset.held = "";
+      }
+      const n = tabs().length;
+      const x = middle(grab.at) + e.clientX - grab.x;
+      let at = x <= middle(0) ? 0 : n - 1;
+      for (let i = 0; i < n - 1; i++) if (x >= middle(i) && x < middle(i + 1)) at = i + (x - middle(i)) / (middle(i + 1) - middle(i));
+      el.scrollLeft = at * width() * rtl;
+      draw(at);
+    };
+    const up = () => {
+      if (held) {
+        const to = Math.round(where());
+        held = false;
+        delete list.dataset.held;
+        const tab = tabs()[to];
+        const open = tab && !tab.hasAttribute("data-disabled");
+        carry(open ? to : active());
+        if (open && to !== active()) tab.click();
+      }
+      grab = null;
+    };
+
+    el.addEventListener("scroll", onScroll, { passive: true });
+    list.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    mark();
+    carry(active(), true);
+    // the strip changes height as it is swiped; only a new width moves the pages from under it
+    let wide = width();
+    const ro = new ResizeObserver(() => {
+      if (carried || held) return;
+      if (width() !== wide) {
+        wide = width();
+        carry(active(), true);
+      } else draw(where());
+    });
+    ro.observe(el);
+    pages().forEach((p) => ro.observe(p));
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(rest);
+      watch.disconnect();
+      ro.disconnect();
+      el.removeEventListener("scroll", onScroll);
+      list.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+  }, []);
+  return (
+    <PagesContext value>
+      <div ref={strip} data-slot="moon-tabs-pages" tabIndex={-1} className={cn("moon-tabs-pages", className)} {...props}>
+        {children}
+      </div>
+    </PagesContext>
+  );
 }
