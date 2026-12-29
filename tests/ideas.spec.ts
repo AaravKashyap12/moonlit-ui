@@ -463,3 +463,55 @@ test("tabs: the ink and the page are one piece", async ({ page, browserName }) =
   await page.waitForTimeout(700);
   expect(await place()).toBeCloseTo(2, 1);
 });
+
+test.describe("a swipe between tabs is the reader's until they let go", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "only Chrome can be given a finger");
+  test.use({ hasTouch: true, viewport: { width: 390, height: 700 } });
+
+  const start = async (page: Page) => {
+    await open(page, "/preview/tabs?state=block");
+    const strip = page.locator(".moon-tabs-pages");
+    const active = page.locator("[role=tab][data-active]");
+    const place = () => strip.evaluate((s) => s.scrollLeft / s.clientWidth);
+    await page.getByRole("tab", { name: "Notes" }).click();
+    await expect.poll(place).toBeCloseTo(3, 1);
+    await page.waitForTimeout(700);
+    const box = (await strip.boundingBox())!;
+    const client = await page.context().newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", x = 0) =>
+      client.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: box.x + 60 + x, y: box.y + 18 }] });
+    const pull = async (from: number, to: number) => {
+      for (let i = 1; i <= 12; i++) {
+        await touch("touchMove", from + ((to - from) * i) / 12);
+        await page.waitForTimeout(14);
+      }
+    };
+    return { strip, active, place, touch, pull };
+  };
+
+  test("held still halfway, the page stays in the hand", async ({ page }) => {
+    const { active, place, touch, pull } = await start(page);
+    await touch("touchStart");
+    await pull(0, 230);
+    await page.waitForTimeout(100);
+    const at = await place();
+    expect(at).toBeLessThan(2.5);
+    await page.waitForTimeout(700);
+    expect(await place()).toBeCloseTo(at, 2);
+    await expect(active).toHaveText("Notes");
+    await touch("touchEnd");
+    await expect(active).toHaveText("People");
+    await expect.poll(place).toBeCloseTo(2, 2);
+  });
+
+  test("a scrollbar that comes with the taller page doesn't send it back", async ({ page }) => {
+    const { strip, active, place, touch, pull } = await start(page);
+    await touch("touchStart");
+    await pull(0, 150);
+    await strip.evaluate((s) => (s.parentElement!.style.width = `${s.clientWidth - 15}px`));
+    await pull(150, 240);
+    await touch("touchEnd");
+    await expect(active).toHaveText("People");
+    await expect.poll(place).toBeCloseTo(2, 2);
+  });
+});

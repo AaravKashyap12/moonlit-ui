@@ -289,6 +289,9 @@ export function TabsPages({ className, children, ...props }: React.ComponentProp
     let carried = false;
     let held = false;
     let rest = 0;
+    /** A swipe is under way, and this is how far it has got. */
+    let swiped: number | null = null;
+    let finger = false;
 
     /** Draws the ink and the height for a place on the strip, which may be between two pages. */
     const draw = (at: number) => {
@@ -342,14 +345,27 @@ export function TabsPages({ className, children, ...props }: React.ComponentProp
     };
 
     const settle = () => {
+      // held still halfway, the page is still in the hand
+      if (finger) return;
+      swiped = null;
       if (carried || held) return;
       const to = Math.round(where());
       const tab = tabs()[to];
-      if (tab && to !== active() && !tab.hasAttribute("data-disabled")) tab.click();
+      const open = tab && !tab.hasAttribute("data-disabled");
+      if (open && to !== active()) tab.click();
+      // the snapping was off for the end of this swipe: it is taken the rest of the way. Nor is a tab that is off a place to stop
+      if (!open || el.style.scrollSnapType) carry(open ? to : active());
     };
     const onScroll = () => {
       if (carried) return;
-      draw(where());
+      swiped = where();
+      draw(swiped);
+      clearTimeout(rest);
+      rest = window.setTimeout(settle, 110);
+    };
+    const onTouch = (e: TouchEvent) => {
+      finger = e.touches.length > 0;
+      if (finger || swiped === null) return;
       clearTimeout(rest);
       rest = window.setTimeout(settle, 110);
     };
@@ -407,7 +423,9 @@ export function TabsPages({ className, children, ...props }: React.ComponentProp
       grab = null;
     };
 
+    const touches = ["touchstart", "touchend", "touchcancel"] as const;
     el.addEventListener("scroll", onScroll, { passive: true });
+    touches.forEach((t) => el.addEventListener(t, onTouch, { passive: true }));
     list.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
@@ -418,10 +436,12 @@ export function TabsPages({ className, children, ...props }: React.ComponentProp
     let wide = width();
     const ro = new ResizeObserver(() => {
       if (carried || held) return;
-      if (width() !== wide) {
-        wide = width();
-        carry(active(), true);
-      } else draw(where());
+      if (width() === wide) return draw(where());
+      wide = width();
+      // a taller page can bring a scrollbar with it, and that is a new width in the middle of a swipe
+      if (swiped === null) return carry(active(), true);
+      el.style.scrollSnapType = "none";
+      el.scrollLeft = swiped * wide * rtl;
     });
     ro.observe(el);
     pages().forEach((p) => ro.observe(p));
@@ -431,6 +451,7 @@ export function TabsPages({ className, children, ...props }: React.ComponentProp
       watch.disconnect();
       ro.disconnect();
       el.removeEventListener("scroll", onScroll);
+      touches.forEach((t) => el.removeEventListener(t, onTouch));
       list.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
