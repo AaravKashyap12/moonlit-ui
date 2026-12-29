@@ -107,25 +107,69 @@ test("night falls on the home page, and lifts again", async ({ page }) => {
   await expect.poll(covered).toMatch(/^inset\(0(px|svh|%)/);
 });
 
-test("a dialog takes a new client, and gives the page back", async ({ page }) => {
+test("a dialog is open to look at, takes a new client, and becomes its row", async ({ page }) => {
   await open(page, "/preview/dialog?state=form");
-  const opener = page.getByRole("button", { name: "Add client" });
-  await opener.click();
+  const opener = page.getByRole("button", { name: "Add client" }).first();
   const dialog = page.getByRole("dialog", { name: "Add a client" });
   const name = dialog.getByRole("textbox", { name: "Name" });
+  // it opens by itself to be seen, and leaves the keyboard where it was
+  await expect(dialog).toBeVisible();
+  await expect(name).not.toBeFocused();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await opener.click();
   await expect(name).toBeFocused();
   // nothing typed: it says so, and stays
   await page.keyboard.press("Enter");
   await expect(dialog.getByText("Enter the name that goes on the invoice.")).toBeVisible();
-  await name.fill("Wren Books");
+  await name.fill("Northfield Studio");
+  // a slip outside doesn't lose what was typed
+  await page.mouse.click(40, 60);
+  await page.waitForTimeout(500);
+  await expect(name).toHaveValue("Northfield Studio");
+  await name.focus();
   await page.keyboard.press("Enter");
+  // on its way it is the size of the row it made
+  const row = page.getByRole("listitem").filter({ hasText: "Northfield Studio" });
+  await expect(row).toBeVisible();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("listitem").filter({ hasText: "Wren Books" })).toBeVisible();
+  await expect(page.locator("[data-slot=moon-dialog-plate]")).toHaveCount(0);
   await opener.click();
   await expect(name).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
+});
+
+test("a dialog's steps keep what was typed, and keep the button still", async ({ page }) => {
+  await open(page, "/preview/dialog?state=steps");
+  const dialog = page.getByRole("dialog", { name: "New invoice" });
+  const next = dialog.getByRole("button", { name: /^(Next|Send invoice)$/ });
+  await expect(dialog).toBeVisible();
+  await page.waitForTimeout(700);
+  const y = (await next.boundingBox())!.y;
+  await next.click();
+  const amount = dialog.getByRole("textbox", { name: "Amount, in pounds" });
+  await expect(dialog.getByRole("textbox", { name: "Work" })).toBeFocused();
+  await amount.fill("nothing");
+  await next.click();
+  await expect(dialog.getByText("Enter an amount, like 3200.")).toBeVisible();
+  await amount.fill("1,250");
+  await next.click();
+  await expect(dialog.getByText("£1,250.00").first()).toBeVisible();
+  await page.waitForTimeout(700);
+  expect(Math.abs((await next.boundingBox())!.y - y)).toBeLessThan(1.5);
+  await dialog.getByRole("button", { name: "Back" }).click();
+  await expect(amount).toHaveValue("1,250");
+  // to and fro without waiting: it still ends with the button where it was
+  await next.click();
+  await dialog.getByRole("button", { name: "Back" }).click();
+  await next.click();
+  await page.waitForTimeout(700);
+  expect(Math.abs((await next.boundingBox())!.y - y)).toBeLessThan(1.5);
+  await next.click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("listitem").first()).toContainText("£1,250.00");
 });
 
 test("a long dialog scrolls in the middle, by keyboard too", async ({ page }) => {
@@ -143,8 +187,7 @@ test("a badge's moon follows the invoice", async ({ page }) => {
   await open(page, "/preview/badge?state=status");
   const badge = page.locator("[data-slot=moon-badge]").first();
   await expect(badge).toHaveText("Sent");
-  await page.getByRole("button", { name: "Mark as viewed" }).click();
-  await page.getByRole("button", { name: "Mark as paid" }).click();
+  for (const next of ["They open it", "They pay half", "They pay the rest"]) await page.getByRole("button", { name: next }).click();
   await expect(badge).toHaveText("Paid");
   await expect(badge.locator("svg")).toHaveCSS("--phase", "1");
 });
@@ -154,15 +197,15 @@ test.describe("a table whose rows can be ticked", () => {
 
   test("the total adds up the ticked rows, and an action gives the keyboard back", async ({ page }) => {
     await open(page, "/preview/table?state=select");
-    await expect(total(page)).toHaveText("£4,315.50"); // 2,340.50 and 1,975
+    await expect(total(page)).toContainText("£5,175.50"); // 2,340.50, 860 and 1,975
     await page.getByRole("checkbox", { name: "Select all rows" }).click();
-    await expect(total(page)).toHaveText("£35,350.50");
+    await expect(total(page)).toContainText("£35,350.50");
     await page.getByRole("checkbox", { name: "Select all rows" }).click();
     await expect(page.getByText("None selected").first()).toBeVisible();
     const paid = page.getByRole("button", { name: "Mark as paid" });
     await expect(paid).toBeDisabled();
     await page.getByRole("checkbox", { name: "Select Northfield Studio, INV-2041" }).click();
-    await expect(total(page)).toHaveText("£4,800.00");
+    await expect(total(page)).toContainText("£4,800.00");
     await paid.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("row", { name: /Northfield Studio/ })).toContainText("Paid");
@@ -182,6 +225,45 @@ test.describe("a table whose rows can be ticked", () => {
     await page.getByRole("button", { name: "Client" }).click();
     await expect(page.getByRole("checkbox", { name: /INV-2041/ })).not.toBeChecked();
     await expect(page.getByRole("checkbox", { name: /INV-2044/ })).toBeChecked();
+  });
+
+  test("a drag down the boxes ticks a run, and the pen joins each row to the sum", async ({ page }) => {
+    await open(page, "/preview/table?state=select");
+    const lines = page.locator(".moon-data-table-pen path");
+    await expect(lines).toHaveCount(3);
+    await page.getByRole("button", { name: "Clear" }).click();
+    await expect(lines).toHaveCount(0);
+    const at = async (id: string) => {
+      const b = (await page.getByRole("checkbox", { name: new RegExp(id) }).boundingBox())!;
+      return [b.x + b.width / 2, b.y + b.height / 2] as const;
+    };
+    const ticked = page.getByRole("checkbox", { checked: true });
+    await page.mouse.move(...(await at("INV-2040")));
+    await page.mouse.down();
+    await page.mouse.move(...(await at("INV-2036")), { steps: 12 });
+    await expect(page.getByText("5 selected").first()).toBeVisible();
+    // back up a little: those are let go again
+    await page.mouse.move(...(await at("INV-2038")), { steps: 6 });
+    await page.mouse.up();
+    await expect(ticked).toHaveCount(3);
+    await expect(lines).toHaveCount(3);
+    // every line ends level with the total
+    const ends = await page.evaluate(() => {
+      const top = document.querySelector(".moon-data-table-pen")!.getBoundingClientRect().top;
+      const sum = document.querySelector("[data-slot=moon-data-table-totals]")!.getBoundingClientRect();
+      return [...document.querySelectorAll<SVGPathElement>(".moon-data-table-pen path")].map((p) => Math.abs(top + p.getPointAtLength(p.getTotalLength()).y - (sum.top + sum.height / 2)));
+    });
+    for (const off of ends) expect(off).toBeLessThan(3);
+  });
+
+  test("on a phone every column fits, whatever is ticked", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 740 });
+    await open(page, "/preview/table?state=select");
+    const over = () => page.locator("[data-slot=moon-data-table] table").evaluate((t) => t.parentElement!.scrollWidth - t.parentElement!.clientWidth);
+    expect(await over()).toBeLessThanOrEqual(0);
+    await page.getByRole("checkbox", { name: "Select all rows" }).click();
+    await page.waitForTimeout(700);
+    expect(await over()).toBeLessThanOrEqual(0);
   });
 
   test("pages, nothing found, and waiting", async ({ page }) => {

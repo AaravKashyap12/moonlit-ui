@@ -59,6 +59,7 @@ const FITS: Record<string, Fit> = {
   drawer: "broad",
   resizable: "broad",
   carousel: "broad",
+  dialog: "broad",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 
