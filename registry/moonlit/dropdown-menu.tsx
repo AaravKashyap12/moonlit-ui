@@ -125,7 +125,7 @@ const itemClass = cn(
 );
 
 export type DropdownMenuContentProps = React.ComponentProps<typeof Menu.Popup> &
-  Pick<React.ComponentProps<typeof Menu.Positioner>, "align" | "sideOffset" | "side" | "alignOffset"> & {
+  Pick<React.ComponentProps<typeof Menu.Positioner>, "align" | "sideOffset" | "side" | "alignOffset" | "anchor" | "collisionAvoidance"> & {
     /** Where the menu is put, if not at the end of the page. */
     container?: React.ComponentProps<typeof Menu.Portal>["container"];
   };
@@ -137,13 +137,15 @@ export function DropdownMenuContent({
   sideOffset = 6,
   alignOffset,
   side,
+  anchor,
+  collisionAvoidance,
   container,
   children,
   ...props
 }: DropdownMenuContentProps) {
   return (
     <Menu.Portal container={container}>
-      <Menu.Positioner align={align} sideOffset={sideOffset} alignOffset={alignOffset} side={side} className="z-50 outline-none">
+      <Menu.Positioner align={align} sideOffset={sideOffset} alignOffset={alignOffset} side={side} anchor={anchor} collisionAvoidance={collisionAvoidance} className="z-50 outline-none">
         <Menu.Popup data-slot="moon-dropdown-menu-content" className={cn(popupClass, className)} {...props}>
           <MarginGuide />
           <MenuVoice>{children as React.ReactNode}</MenuVoice>

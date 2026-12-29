@@ -2,21 +2,16 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BreadcrumbTrail, type BreadcrumbCrumb } from "@/registry/moonlit/breadcrumb";
-import { Button } from "@/registry/moonlit/button";
 import { cn } from "@/lib/utils";
+import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/breadcrumb";
 
-const deep: (BreadcrumbCrumb & { meta: string })[] = [
-  { label: "Workspace", href: "#workspace", meta: "4 clients, 38 documents" },
-  { label: "Clients", href: "#clients", meta: "Northfield Studio and 3 others" },
-  { label: "Northfield Studio", href: "#northfield", meta: "Leeds, client since 2023" },
-  { label: "Billing", href: "#billing", meta: "Invoices, credit notes and statements" },
-  { label: "Invoices 2026", href: "#invoices", meta: "12 invoices, 2 due" },
-  { label: "INV-2041", meta: "£4,800.00, due 14 Dec" },
-];
-
-const short = [deep[0]!, deep[1]!, { label: "Northfield Studio", meta: "Leeds, client since 2023" }];
+const list = (labels: string[]) => labels.map((label) => ({ label, href: `#${label.toLowerCase().replace(/\W+/g, "-")}` }));
+const CLIENTS = list(["Ferrow & Co.", "Harbour & Lane", "Northfield Studio", "Okafor Studio", "Quay Architects"]);
+const PAPERS = list(["Invoices", "Credit notes", "Statements"]);
+const INVOICES = list(["INV-2044", "INV-2043", "INV-2042", "INV-2041", "INV-2040", "INV-2039", "INV-2038"]);
+const PLACES: Record<string, string> = { "Ferrow & Co.": "Bath", "Harbour & Lane": "Bristol", "Northfield Studio": "Leeds", "Okafor Studio": "London", "Quay Architects": "Rotterdam" };
 
 const narrowQuery = "(max-width: 479px)";
 function useNarrow() {
@@ -31,93 +26,134 @@ function useNarrow() {
   );
 }
 
-/** A record header: the trail above the title. Crumbs "navigate" within the demo. */
-function Proof({ state }: { state: string }) {
-  const path = state === "short" ? short : deep;
-  const [depth, setDepth] = useState(path.length);
+/** An invoice's page. The next client, or the invoice before, is one press away; nobody has to climb up and down again. */
+function Record() {
+  const [client, setClient] = useState("Northfield Studio");
+  const [paper, setPaper] = useState("Invoices");
+  const [no, setNo] = useState("INV-2041");
   const narrow = useNarrow();
+  const box = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => setDepth(path.length), [path.length]);
-  const trail = path.slice(0, depth);
-  const page = trail[trail.length - 1]!;
-  const items = trail.map((c, i) => (i === trail.length - 1 ? { label: c.label } : { label: c.label, href: c.href }));
+  const hrefOf = (label: string) => `#${label.toLowerCase().replace(/\W+/g, "-")}`;
+  const n = Number(no.slice(4));
+  const amount = (((n * 7919) % 97) * 85 + 420).toLocaleString("en-GB", { style: "currency", currency: "GBP" });
+  // opened once to be seen, round the invoice's own number
+  const theirs = useArrival(() => {
+    const slashes = box.current?.querySelectorAll<HTMLElement>("[data-slot=moon-breadcrumb-neighbours]");
+    slashes?.[slashes.length - 1]?.click();
+  }, 700);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const watch = new MutationObserver(() => setOpen(!!document.querySelector(".moon-breadcrumb-fold")));
+    watch.observe(document.body, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, []);
+  useShown(open, theirs, () => document.querySelector(".moon-breadcrumb-fold")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  const mine = () => (theirs.current = true);
+  const go = (href: string) => {
+    const at = (all: { label: string; href: string }[]) => all.find((x) => x.href === href)?.label;
+    const c = at(CLIENTS);
+    const p = at(PAPERS);
+    const i = at(INVOICES);
+    if (c) setClient(c);
+    if (p) setPaper(p);
+    if (i) setNo(i);
+  };
   return (
     <div
-      className="mx-auto w-full max-w-[520px]"
-      onClick={(e) => {
-        // crumbs in the demo walk back up the path instead of leaving the page
+      ref={box}
+      onPointerDownCapture={(e) => e.nativeEvent.isTrusted && mine()}
+      onKeyDownCapture={mine}
+      onClickCapture={(e) => {
+        // the demo stays on its page
         const a = (e.target as HTMLElement).closest("a");
         if (!a) return;
         e.preventDefault();
-        const i = path.findIndex((c) => c.href === a.getAttribute("href"));
-        if (i < 0) return;
-        setDepth(i + 1);
-        // as a route change would: the new page's title takes focus
-        requestAnimationFrame(() => title.current?.focus());
+        go(a.getAttribute("href") ?? "");
       }}
+      className="mx-auto min-h-[360px] w-full max-w-[560px] pt-24"
     >
       <div className="rounded-[14px] bg-card px-5 pt-4 pb-5 shadow-(--moon-elevation-sheet)">
-        <BreadcrumbTrail items={items} max={narrow ? 3 : 4} />
-        <h3 ref={title} tabIndex={-1} className="mt-3 truncate outline-none text-[24px]/[28px] tracking-[-0.02em] text-foreground">{page.label}</h3>
-        <p className="mt-1 text-[13px]/[18px] text-muted-foreground">{page.meta}</p>
-      </div>
-      <div className="mt-3 flex h-8 items-center justify-center">
-        {depth < path.length && (
-          <Button variant="ghost" size="sm" onClick={() => setDepth(path.length)}>
-            Back to {path[path.length - 1]!.label}
-          </Button>
-        )}
+        <BreadcrumbTrail
+          max={narrow ? 3 : 5}
+          items={[
+            { label: "Clients", href: "#clients" },
+            { label: client, href: hrefOf(client), siblings: CLIENTS },
+            { label: paper, href: hrefOf(paper), siblings: PAPERS },
+            { label: no, siblings: INVOICES },
+          ]}
+          linkRender={(c) => <a href={c.href} onClick={(e) => (e.preventDefault(), go(c.href ?? ""))} />}
+        />
+        <h3 ref={title} tabIndex={-1} className="mt-3 truncate text-[24px]/[28px] tracking-[-0.02em] text-foreground outline-none">
+          {no}
+        </h3>
+        <p aria-live="polite" className="mt-1 text-[13px]/[18px] text-muted-foreground">
+          {client}, {PLACES[client]}. {amount}
+        </p>
       </div>
     </div>
   );
 }
 
-/** Tile: the "…" opens, and the folded levels hang from it, stepped in. */
+const deep: BreadcrumbCrumb[] = [
+  { label: "Workspace", href: "#workspace" },
+  { label: "Clients", href: "#clients" },
+  { label: "Northfield Studio", href: "#northfield" },
+  { label: "Billing", href: "#billing" },
+  { label: "Invoices 2026", href: "#invoices" },
+  { label: "INV-2041" },
+];
+
+/** Longer than there is room for: the middle folds up. */
+function Deep() {
+  const narrow = useNarrow();
+  return (
+    <div className="mx-auto w-full max-w-[560px]" onClickCapture={(e) => (e.target as HTMLElement).closest("a") && e.preventDefault()}>
+      <div className="rounded-[14px] bg-card px-5 pt-4 pb-5 shadow-(--moon-elevation-sheet)">
+        <BreadcrumbTrail items={deep} max={narrow ? 3 : 4} />
+        <h3 className="mt-3 truncate text-[24px]/[28px] tracking-[-0.02em] text-foreground">INV-2041</h3>
+        <p className="mt-1 text-[13px]/[18px] text-muted-foreground">£4,800.00, due 14 Dec</p>
+      </div>
+    </div>
+  );
+}
+
+const Proof = ({ state }: { state: string }) => (state === "deep" ? <Deep /> : <Record />);
+
+const TILE = ["INV-2042", "INV-2041", "INV-2040"];
+
+/** Tile: the list unfolds round its crumb, and folds back onto the next one. */
 function Tile({ run }: { run: number }) {
-  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(1);
+  const [open, setOpen] = useState(true);
   useEffect(() => {
     if (!run) return;
-    setOpen(true);
-    const t = setTimeout(() => setOpen(false), 1800);
-    return () => clearTimeout(t);
+    setOpen(false);
+    const next = window.setTimeout(() => setAt((n) => (n + 1) % 3), 420);
+    const again = window.setTimeout(() => setOpen(true), 760);
+    return () => {
+      clearTimeout(next);
+      clearTimeout(again);
+    };
   }, [run]);
-  const slash = (
-    <svg aria-hidden viewBox="0 0 14 14" className="size-3.5 shrink-0 text-(--moon-subtle-foreground)" fill="none">
-      <path d="M9.25 2.5 4.75 11.5" stroke="currentColor" strokeWidth={1} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
+  const slot = at;
   return (
-    <div aria-hidden className="relative -mt-14 w-[236px]">
-      <div className="flex items-center gap-1.5 text-[13px]/[18px] text-muted-foreground">
-        <span>Workspace</span>
-        {slash}
-        <span
-          className={cn(
-            "inline-flex h-6 w-7 items-center justify-center rounded-md transition-[background-color,color] duration-(--moon-tempo-hover) ease-(--moon-ease-quiet)",
-            open && "bg-foreground/[0.06] text-foreground",
-          )}
-        >
-          <svg viewBox="0 0 16 16" className="size-4" fill="currentColor">
-            <circle cx="3.5" cy="8" r="1" />
-            <circle cx="8" cy="8" r="1" />
-            <circle cx="12.5" cy="8" r="1" />
-          </svg>
-        </span>
-        {slash}
-        <span className="text-foreground">INV-2041</span>
-      </div>
+    <div aria-hidden className="relative h-[120px] w-[236px] text-[13px]/[18px] text-muted-foreground">
+      <p className="absolute top-[51px] left-2 flex items-center gap-2">
+        Northfield
+        <svg viewBox="0 0 14 14" className="size-3.5 shrink-0" fill="none">
+          <path d="M9.25 2.5 4.75 11.5" stroke="currentColor" strokeWidth={1} strokeLinecap="round" />
+        </svg>
+        <span className="text-foreground">{TILE[slot]}</span>
+      </p>
       <div
-        className={cn(
-          "absolute top-full left-[78px] mt-1.5 w-44 origin-top-left rounded-[10px] bg-popover py-1 pr-1 pl-1.5 text-popover-foreground shadow-(--moon-elevation-float)",
-          "transition-[opacity,scale] duration-(--moon-tempo-close) ease-(--moon-ease-quiet)",
-          open ? "scale-100 opacity-100 duration-(--moon-tempo-open)" : "scale-[0.97] opacity-0",
-        )}
+        className="absolute left-[91px] w-[104px] rounded-[9px] bg-popover py-1 shadow-(--moon-elevation-float) transition-[clip-path,opacity] duration-(--moon-tempo-swap) ease-(--moon-ease-quiet) motion-reduce:transition-none"
+        style={{ top: 60 - 4 - slot * 30 - 15, clipPath: open ? "inset(-40px -40px -40px -40px round 9px)" : `inset(${4 + slot * 30}px -2px ${4 + (2 - slot) * 30}px -2px round 7px)`, opacity: open ? 1 : 0 }}
       >
-        {["Clients", "Northfield Studio", "Billing", "Invoices 2026"].map((l, i) => (
-          <div key={l} className={cn("relative flex h-7 items-center truncate rounded-md text-[13px]", i === 0 && "bg-foreground/[0.045]")} style={{ paddingInlineStart: 8 + i * 14 }}>
-            {i > 0 && <span className="moon-breadcrumb-elbow" style={{ ["--elbow-x" as string]: `${8 + (i - 1) * 14 + 3}px`, top: 2, height: 11 }} />}
-            {l}
-          </div>
+        {TILE.map((no, i) => (
+          <p key={no} className={cn("flex h-[30px] items-center px-3", i === slot && "text-foreground")}>
+            {no}
+          </p>
         ))}
       </div>
     </div>
@@ -125,7 +161,7 @@ function Tile({ run }: { run: number }) {
 }
 
 function Default({ state }: { state: string }) {
-  const path = state === "short" ? short : deep;
+  const path = state === "deep" ? deep : deep.slice(0, 3);
   return (
     <nav className="flex justify-center text-sm text-gray-500">
       {path.map((c, i) => (
