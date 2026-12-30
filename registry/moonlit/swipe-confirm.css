@@ -88,6 +88,14 @@
     color: var(--moon-destructive-text, var(--destructive));
   }
 
+  /* on a small phone a sum of money still stands on one line */
+  @container (max-width: 340px) {
+    .moon-swipe-facts { padding-inline: 12px calc(var(--knob) + 6px); }
+    .moon-swipe-facts > div { padding-inline-end: 5px; }
+    .moon-swipe-facts dt { font-size: 11px; }
+    .moon-swipe-facts dd { font-size: 12px; line-height: 16px; letter-spacing: -0.015em; }
+  }
+
   /* the door runs into the wall on the far side */
   .moon-swipe-door {
     position: absolute;
