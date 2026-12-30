@@ -173,6 +173,8 @@
   font-variant-numeric: tabular-nums;
   font-kerning: none;
   white-space: pre;
+  /* a number is read from the left on every page: these are its digits, each in a cell of its own */
+  direction: ltr;
   pointer-events: none;
 }
 @media (pointer: coarse) {

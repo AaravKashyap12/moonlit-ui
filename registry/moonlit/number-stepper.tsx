@@ -134,6 +134,7 @@ export function NumberStepper({
   id: idProp,
   sums = true,
   "aria-label": ariaLabel,
+  "aria-labelledby": labelledBy,
   ...props
 }: NumberStepperProps) {
   const autoId = useId();
@@ -297,7 +298,8 @@ export function NumberStepper({
           <NumberField.Input
             ref={inputRef}
             render={<Entry onWritten={() => changed((n) => n + 1)} />}
-            aria-label={label ? undefined : ariaLabel}
+            aria-label={label || labelledBy ? undefined : ariaLabel}
+            aria-labelledby={labelledBy}
             data-slot="moon-number-stepper-input"
             data-typing={typing ? "" : undefined}
             data-counter={text ? "" : undefined}
