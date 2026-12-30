@@ -71,3 +71,28 @@ test("the hands can be stopped", async ({ page }) => {
   await page.waitForTimeout(2500);
   await expect(page.locator("[data-by-hand]")).toHaveCount(0);
 });
+
+test("a hand that loses its part goes nowhere, and not to the corner of the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1470, height: 804 });
+  await open(page, "/");
+  // every pointer, at every moment for a while, as parts wake and are taken from under it
+  const stray = await page.evaluate(async () => {
+    let near = 0;
+    const until = performance.now() + 9000;
+    let taken = false;
+    while (performance.now() < until) {
+      await new Promise(requestAnimationFrame);
+      for (const h of document.querySelectorAll("[data-cell] svg[data-here]")) {
+        const r = h.getBoundingClientRect();
+        if (Math.abs(r.left) < 12 && Math.abs(r.top) < 12) near++;
+      }
+      const stars = document.querySelector("[data-cell=rating][data-by-hand] [data-slot=moon-rating]");
+      if (stars && !taken) {
+        taken = true;
+        stars.replaceWith(stars.cloneNode(true));
+      }
+    }
+    return near;
+  });
+  expect(stray).toBe(0);
+});

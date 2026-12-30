@@ -147,6 +147,8 @@ export class Hand {
   /** A point in something, as parts of its width and height, in the cell's own pixels. */
   at = (el: Element, fx = 0.5, fy = 0.5): At => {
     const r = el.getBoundingClientRect(), c = this.cell.getBoundingClientRect();
+    // the part has been put in the place of its printed self since the hand set out: there is nothing there to go to
+    if (!r.width && !r.height) throw new Stopped();
     return [r.left - c.left + r.width * fx, r.top - c.top + r.height * fy];
   };
   /** Goes there, unhurried, on a slight curve. */

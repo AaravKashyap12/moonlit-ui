@@ -77,6 +77,7 @@ export function Cell({ id, act, rest = 2600, name, className, children }: {
           } catch (e) {
             if (!(e instanceof Stopped)) throw e;
           } finally {
+            hand?.stop();
             delete el.dataset.byHand;
             hand = null;
           }
