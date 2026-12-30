@@ -1,0 +1,139 @@
+/* scroll area: what is past the edge is said at the edge. */
+@layer components {
+  .moon-scroll {
+    position: relative;
+    overflow: clip;
+  }
+  .moon-scroll-view {
+    height: 100%;
+    max-height: inherit;
+    overscroll-behavior: contain;
+    outline: none;
+    scrollbar-width: none;
+  }
+  .moon-scroll-view:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  /* it lies over the last row that is cut, and is gone when there is nothing more */
+  .moon-scroll-edge {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 2;
+    display: flex;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    overflow: hidden;
+    padding: 0 16px;
+    border: 0;
+    white-space: nowrap;
+    background: var(--moon-scroll-ground, var(--card));
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 520;
+    font-variant-numeric: tabular-nums;
+    line-height: 18px;
+    outline: none;
+    cursor: pointer;
+    visibility: hidden;
+    transition:
+      translate var(--moon-tempo-open) var(--moon-ease-quiet),
+      visibility var(--moon-tempo-open);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-scroll-edge[data-side="up"] {
+    top: 0;
+    border-bottom: 1px solid var(--border);
+    translate: 0 -101%;
+  }
+  .moon-scroll-edge[data-side="down"] {
+    bottom: 0;
+    border-top: 1px solid var(--border);
+    translate: 0 101%;
+  }
+  .moon-scroll-edge[data-shown] {
+    visibility: visible;
+    translate: 0 0;
+  }
+  .moon-scroll-edge:hover {
+    color: var(--foreground);
+  }
+  .moon-scroll-edge svg {
+    width: 14px;
+    height: 14px;
+    margin-inline-end: -4px;
+  }
+  .moon-scroll-wants {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--moon-destructive-text, var(--destructive));
+  }
+  .moon-scroll-wants::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .moon-scroll-wants[data-tone="brand"] {
+    color: var(--moon-brand-text, var(--moon-brand));
+  }
+  .moon-scroll-wants[data-tone="warning"] {
+    color: var(--moon-warning);
+  }
+
+  .moon-scroll-bar {
+    z-index: 3;
+    width: 13px;
+    padding: 3px;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) linear;
+  }
+  .moon-scroll:hover .moon-scroll-bar,
+  .moon-scroll:focus-within .moon-scroll-bar,
+  .moon-scroll-bar[data-scrolling] {
+    opacity: 1;
+    transition-duration: 100ms;
+  }
+  .moon-scroll-thumb {
+    width: 100%;
+    border-radius: 4px;
+    background: rgb(from var(--foreground) r g b / 0.24);
+  }
+  .moon-scroll-bar:hover .moon-scroll-thumb,
+  .moon-scroll-thumb:active {
+    background: rgb(from var(--foreground) r g b / 0.42);
+  }
+  .moon-scroll-mark {
+    position: absolute;
+    inset-inline: 2px;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 1.5px;
+    background: var(--destructive);
+    pointer-events: none;
+  }
+  .moon-scroll-mark[data-tone="brand"] {
+    background: var(--moon-brand);
+  }
+  .moon-scroll-mark[data-tone="warning"] {
+    background: var(--moon-warning);
+  }
+  @media (pointer: coarse) {
+    .moon-scroll-edge {
+      height: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-scroll-edge,
+  .moon-scroll-bar {
+    transition: none;
+  }
+}

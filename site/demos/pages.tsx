@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Ware } from "./snaps";
 
 /*
  * Small whole pages for the examples, laid out at 860 px and shown at about a third. Each has its own shape, so
@@ -61,7 +62,7 @@ export const ReadersPage = () => (
 );
 export const GuidePage = () => (
   <Frame>
-    <div className="h-[210px] overflow-clip rounded-[18px] bg-[#16203f]"><svg viewBox="0 0 750 210" className="w-full" aria-hidden><circle cx="560" cy="88" r="58" fill="#f1ecdd" />{Array.from({ length: 12 }, (_, i) => <path key={i} d={`M${120 + ((i * 53) % 130)} ${24 + i * 12}h${380 + ((i * 71) % 160)}`} stroke="#2c3d72" strokeWidth="2.500" />)}<circle cx="560" cy="88" r="58" fill="#f1ecdd" /><path d="M0 160c110-40 190-30 290-4 110 26 180 18 260-6 80-22 140-18 200 2v60H0Z" fill="#0a1024" /></svg></div>
+    <Ware of="fern" className="block h-[210px] w-full rounded-[18px]" />
     <p className="mt-8 text-[38px]/[44px] font-[580] tracking-[-0.03em]">How to print a page, slowly</p>
     <P className="mt-4">Everything after this depends on the paper. A smooth sheet holds a fine line and shows every fingerprint. A rough one drinks the ink and forgives you.</P>
   </Frame>

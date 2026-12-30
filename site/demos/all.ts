@@ -204,6 +204,22 @@ import { demo as d_plate } from "./plate";
 import { demo as d_proof } from "./proof";
 import { demo as d_skim } from "./skim";
 import { demo as d_album } from "./album";
+import { demo as d_pull_to_refresh } from "./pull-to-refresh";
+import { demo as d_swipe_cards } from "./swipe-cards";
+import { demo as d_shortcuts } from "./shortcuts";
+import { demo as d_canvas } from "./canvas";
+import { demo as d_bottom_bar } from "./bottom-bar";
+import { demo as d_share_sheet } from "./share-sheet";
+import { demo as d_account_menu } from "./account-menu";
+import { demo as d_announcement_bar } from "./announcement-bar";
+import { demo as d_find_in_page } from "./find-in-page";
+import { demo as d_explain } from "./explain";
+import { demo as d_nested_menu } from "./nested-menu";
+import { demo as d_scroll_area } from "./scroll-area";
+import { demo as d_undo_bar } from "./undo-bar";
+import { demo as d_side_form } from "./side-form";
+import { demo as d_overview } from "./overview";
+import { demo as d_side_by_side } from "./side-by-side";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -406,4 +422,20 @@ export const all: Record<string, Demo> = {
   proof: d_proof,
   skim: d_skim,
   album: d_album,
+  "pull-to-refresh": d_pull_to_refresh,
+  "swipe-cards": d_swipe_cards,
+  shortcuts: d_shortcuts,
+  canvas: d_canvas,
+  "bottom-bar": d_bottom_bar,
+  "share-sheet": d_share_sheet,
+  "account-menu": d_account_menu,
+  "announcement-bar": d_announcement_bar,
+  "find-in-page": d_find_in_page,
+  explain: d_explain,
+  "nested-menu": d_nested_menu,
+  "scroll-area": d_scroll_area,
+  "undo-bar": d_undo_bar,
+  "side-form": d_side_form,
+  overview: d_overview,
+  "side-by-side": d_side_by_side,
 };

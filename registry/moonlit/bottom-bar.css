@@ -1,0 +1,262 @@
+/* bottom bar: a dot for every page in, and the way back above the thumb. */
+@layer components {
+  .moon-bar {
+    position: relative;
+    z-index: 20;
+    border-top: 1px solid var(--border);
+    background: var(--moon-bar-ground, var(--card));
+    color: var(--muted-foreground);
+    padding-bottom: env(safe-area-inset-bottom);
+    font-size: 11px;
+    line-height: 14px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .moon-bar-tabs {
+    display: flex;
+    margin: 0;
+    padding: 0 4px;
+    list-style: none;
+  }
+  .moon-bar-tabs > li {
+    min-width: 0;
+    flex: 1;
+  }
+  .moon-bar-tab {
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: 68px;
+    justify-items: center;
+    align-content: start;
+    padding: 7px 2px 0;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 530;
+    outline: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-bar-tab[aria-current] {
+    color: var(--foreground);
+  }
+  .moon-bar-tab:focus-visible,
+  .moon-bar-page:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-bar-icon {
+    display: grid;
+    width: 52px;
+    height: 28px;
+    place-items: center;
+    border-radius: 10px;
+    /* going from tab to tab is done all day: it changes at once */
+  }
+  .moon-bar-icon svg {
+    width: 21px;
+    height: 21px;
+    stroke-width: 1.85;
+  }
+  .moon-bar-tab[aria-current] .moon-bar-icon svg {
+    stroke-width: 2.3;
+  }
+  .moon-bar-tab:active .moon-bar-icon,
+  .moon-bar-tab[data-held] .moon-bar-icon {
+    background: rgb(from var(--foreground) r g b / 0.075);
+  }
+  @media (hover: hover) {
+    .moon-bar-tab:hover {
+      color: var(--foreground);
+    }
+  }
+  .moon-bar-label {
+    max-width: 100%;
+    overflow: hidden;
+    margin-top: 1px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-bar-count {
+    position: absolute;
+    top: 5px;
+    inset-inline-start: calc(50% + 5px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--moon-brand);
+    box-shadow: 0 0 0 2px var(--moon-bar-ground, var(--card));
+    color: var(--moon-brand-foreground);
+    font-size: 10.5px;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+    line-height: 17px;
+    text-align: center;
+  }
+
+  /* always as tall, so the names never move */
+  .moon-bar-dots {
+    display: flex;
+    height: 5px;
+    margin-top: 4px;
+  }
+  .moon-bar-dots i {
+    width: 0;
+    height: 5px;
+    border-radius: 3px;
+    background: currentColor;
+    scale: 0;
+    transition:
+      width var(--moon-tempo-mark) var(--moon-ease-quiet),
+      margin var(--moon-tempo-mark) var(--moon-ease-quiet),
+      scale var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-bar-dots i[data-on] {
+    width: 5px;
+    margin-inline: 1.5px;
+    scale: 1;
+  }
+  .moon-bar-dots i[data-more] {
+    width: 13px;
+  }
+  /* once, the first time there is a way back: up towards where it will be, and down */
+  .moon-bar-dots[data-hint] i {
+    animation: moon-bar-rise 900ms calc(var(--moon-bar-n) * 110ms) var(--moon-ease-in-out) both;
+  }
+  .moon-bar-tab[aria-current] .moon-bar-dots {
+    color: var(--moon-brand);
+  }
+
+  .moon-bar-trail {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    display: grid;
+    width: max-content;
+    min-width: min(232px, calc(100% - 16px));
+    max-width: min(300px, calc(100% - 16px));
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-float);
+    color: var(--popover-foreground);
+    font-size: 14.5px;
+    line-height: 20px;
+    animation: moon-bar-in var(--moon-tempo-open) var(--moon-ease-quiet) both;
+  }
+  .moon-bar-trail[data-shut] {
+    opacity: 0;
+    scale: 0.97;
+    pointer-events: none;
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      scale var(--moon-tempo-close) var(--moon-ease-quiet);
+    animation: none;
+  }
+  .moon-bar-page {
+    position: relative;
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    gap: 13px;
+    padding: 6px 14px 6px 15px;
+    border: 0;
+    border-radius: 13px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 520;
+    text-align: start;
+    outline: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-bar-page[data-at] {
+    background: rgb(from var(--foreground) r g b / 0.07);
+  }
+  /* what would be left behind */
+  .moon-bar-page[data-past] > .moon-bar-name,
+  .moon-bar-page[data-past] > .moon-bar-here {
+    color: var(--muted-foreground);
+  }
+  .moon-bar-name {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .moon-bar-here {
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: 12.5px;
+    font-weight: 450;
+  }
+  /* the same dots as in the bar, joined up */
+  .moon-bar-step {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--moon-brand);
+    transition: scale var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-bar-page:first-child > .moon-bar-step {
+    background: none;
+    box-shadow: inset 0 0 0 2px var(--moon-brand);
+  }
+  .moon-bar-page:not(:first-child) > .moon-bar-step::before {
+    content: "";
+    position: absolute;
+    bottom: 12px;
+    left: 3.5px;
+    width: 2px;
+    height: 31px;
+    border-radius: 1px;
+    background: var(--moon-brand);
+    transform-origin: 50% 0;
+    transition: scale var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-bar-page[data-past] > .moon-bar-step {
+    scale: 0.55;
+    background: rgb(from var(--foreground) r g b / 0.3);
+  }
+  .moon-bar-page[data-past] > .moon-bar-step::before {
+    scale: 1 0;
+  }
+}
+
+@keyframes moon-bar-rise {
+  40%,
+  55% {
+    translate: 0 -4px;
+    scale: 1.4;
+  }
+}
+@keyframes moon-bar-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-bar-trail,
+  .moon-bar-trail[data-shut] {
+    animation: none;
+    transition: none;
+  }
+  .moon-bar-dots[data-hint] i {
+    animation: none;
+  }
+  .moon-bar-dots i,
+  .moon-bar-step,
+  .moon-bar-step::before {
+    transition: none !important;
+  }
+}

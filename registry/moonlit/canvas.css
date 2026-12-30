@@ -1,0 +1,151 @@
+/* canvas: a sheet larger than the screen, and names at the edge for what is past it. */
+@layer components {
+  .moon-canvas {
+    position: relative;
+    overflow: clip;
+    background-color: var(--moon-canvas-ground, var(--background));
+    background-image: radial-gradient(circle, var(--moon-border-strong) 1px, transparent 1.2px);
+    background-position: var(--moon-canvas-at, 0 0);
+    background-size: var(--moon-canvas-gap, 24px) var(--moon-canvas-gap, 24px);
+    color: var(--foreground);
+    font-size: 13.5px;
+    line-height: 20px;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-canvas[data-held] {
+    cursor: grabbing;
+  }
+  .moon-canvas:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-canvas-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+  }
+  .moon-canvas-item {
+    position: absolute;
+    width: max-content;
+  }
+
+  .moon-canvas-marks {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    /* left is left here, whichever way the words run */
+    direction: ltr;
+    pointer-events: none;
+  }
+  .moon-canvas-mark {
+    position: absolute;
+    display: inline-flex;
+    max-width: min(290px, 66%);
+    height: 30px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 11px 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--foreground);
+    /* a hairline, so it stands off a dark picture */
+    box-shadow: 0 0 0 1px rgb(from var(--background) r g b / 0.24);
+    color: var(--background);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 530;
+    white-space: nowrap;
+    outline: none;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  /* on the right the arrow is on the right, next to where it points */
+  .moon-canvas-mark[data-end] {
+    padding: 0 8px 0 11px;
+  }
+  .moon-canvas-mark[data-end] svg {
+    order: 1;
+  }
+  .moon-canvas-mark > span {
+    unicode-bidi: plaintext;
+  }
+  .moon-canvas-mark > span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .moon-canvas-mark svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .moon-canvas-far {
+    flex: none;
+    opacity: 0.66;
+    font-weight: 460;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (hover: hover) {
+    .moon-canvas-mark:hover {
+      background: var(--moon-brand);
+      color: var(--moon-brand-foreground);
+    }
+  }
+  .moon-canvas-mark:focus-visible,
+  .moon-canvas-tools button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .moon-canvas-tools {
+    position: absolute;
+    bottom: 12px;
+    inset-inline-start: 12px;
+    z-index: 3;
+    display: flex;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-sheet);
+    cursor: default;
+  }
+  .moon-canvas-tools button {
+    display: grid;
+    min-width: 32px;
+    height: 32px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-canvas-tools button.moon-canvas-size {
+    width: 48px;
+  }
+  .moon-canvas-tools button:hover {
+    background: rgb(from var(--foreground) r g b / 0.06);
+    color: var(--foreground);
+  }
+  .moon-canvas-tools svg {
+    width: 15px;
+    height: 15px;
+  }
+}

@@ -1,0 +1,163 @@
+/* find in page: what does not have the word folds away. */
+::highlight(moon-find) {
+  background-color: rgb(255 214 64 / 0.62);
+  color: inherit;
+}
+.dark ::highlight(moon-find) {
+  background-color: rgb(255 208 70 / 0.34);
+}
+::highlight(moon-find-now) {
+  background-color: #ffcf33;
+  color: #14161b;
+}
+
+@layer components {
+  .moon-find {
+    position: relative;
+  }
+  /* it holds no room, so the page does not move when it comes */
+  .moon-find-hold {
+    position: sticky;
+    top: 10px;
+    z-index: 5;
+    height: 0;
+  }
+  .moon-find-bar {
+    display: flex;
+    width: fit-content;
+    max-width: calc(100% - 20px);
+    height: 44px;
+    align-items: center;
+    gap: 1px;
+    margin-inline: auto 10px;
+    padding-inline: 13px 6px;
+    border-radius: 14px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-float);
+    color: var(--popover-foreground);
+    font-size: 14px;
+    line-height: 20px;
+    animation: moon-find-in var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-find-glass {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    margin-inline-end: 8px;
+    color: var(--muted-foreground);
+  }
+  .moon-find-bar input {
+    width: 168px;
+    min-width: 40px;
+    flex: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    /* 16 px under a finger, or the phone zooms in */
+    outline: none;
+  }
+  .moon-find-bar input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .moon-find-bar:has(input:focus-visible) {
+    box-shadow:
+      var(--moon-elevation-float),
+      0 0 0 1.5px var(--ring);
+  }
+  .moon-find-many {
+    flex: none;
+    margin-inline: 8px 6px;
+    color: var(--muted-foreground);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-find-many[data-none] {
+    color: var(--moon-destructive-text, var(--destructive));
+  }
+  .moon-find-bar button {
+    display: grid;
+    width: 30px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-find-bar button:hover:enabled {
+    background: rgb(from var(--foreground) r g b / 0.06);
+    color: var(--foreground);
+  }
+  .moon-find-bar button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-find-bar button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .moon-find-bar button svg {
+    width: 16px;
+    height: 16px;
+  }
+  .moon-find-fold svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+  .moon-find-fold path {
+    transform-origin: 8px 8px;
+    transition:
+      translate var(--moon-tempo-mark) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-find-fold [data-folded] path:nth-child(1) {
+    translate: 0 3.300px;
+  }
+  .moon-find-fold [data-folded] path:nth-child(4) {
+    translate: 0 -3.300px;
+  }
+  .moon-find-fold [data-folded] path:nth-child(2),
+  .moon-find-fold [data-folded] path:nth-child(3) {
+    opacity: 0;
+  }
+
+  .moon-find-page [data-find="line"] {
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .moon-find[data-folded] [data-find="line"]:hover {
+      background: rgb(from var(--foreground) r g b / 0.045);
+      box-shadow: 0 0 0 5px rgb(from var(--foreground) r g b / 0.045);
+      border-radius: 2px;
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-find-bar input {
+      font-size: 16px;
+    }
+  }
+}
+
+@keyframes moon-find-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-find-bar {
+    animation: none;
+  }
+  .moon-find-fold path {
+    transition: none;
+  }
+}

@@ -1,0 +1,155 @@
+/* pull to refresh: a band over the list that says what is new, and a line where the reader had got to. */
+@layer components {
+  .moon-pull {
+    position: relative;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+  .moon-pull:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-pull[data-phase="pull"] {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-pull-inner {
+    position: relative;
+    min-height: 100%;
+    background: var(--moon-pull-ground, var(--card));
+    transform: translateY(var(--moon-pull, 0));
+  }
+  .moon-pull-band {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    display: flex;
+    height: var(--moon-pull, 0);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    overflow: clip;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 520;
+    line-height: 18px;
+  }
+  .moon-pull-says {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    opacity: var(--moon-pull-way, 0);
+  }
+  .moon-pull-says[data-enough] {
+    color: var(--moon-brand-text, var(--moon-brand));
+  }
+  .moon-pull-says svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.6;
+    color: var(--moon-success);
+  }
+  .moon-pull[data-phase="busy"] .moon-pull-says,
+  .moon-pull[data-phase="done"] .moon-pull-says {
+    opacity: 1;
+  }
+  /* a small row for each new thing: they part as the band opens */
+  .moon-pull-rows {
+    position: relative;
+    display: grid;
+    width: 74px;
+    justify-items: stretch;
+  }
+  .moon-pull-rows:empty {
+    display: none;
+  }
+  .moon-pull-rows > span {
+    height: 5px;
+    margin-top: calc(var(--moon-pull-way, 0) * 5px - 4px);
+    border-radius: 2.5px;
+    background: var(--moon-brand);
+    opacity: calc(1 - var(--moon-pull-n) * 0.13);
+    scale: calc(1 - var(--moon-pull-n) * 0.09 * (1 - var(--moon-pull-way, 0))) 1;
+  }
+  .moon-pull-rows > span:first-child {
+    margin-top: 0;
+  }
+  .moon-pull[data-phase="busy"] .moon-pull-rows > span {
+    animation: moon-pull-busy 900ms var(--moon-ease-standard) calc(var(--moon-pull-n) * 90ms) infinite alternate;
+  }
+  .moon-pull[data-phase="done"] .moon-pull-rows {
+    display: none;
+  }
+
+  .moon-pull-line {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 2;
+    height: 0;
+    border-top: 1.5px solid var(--moon-brand);
+    pointer-events: none;
+    animation: moon-pull-line var(--moon-tempo-sheet) var(--moon-ease-quiet) 260ms backwards;
+  }
+  .moon-pull-line > span {
+    position: absolute;
+    top: -11px;
+    inset-inline-end: 14px;
+    padding: 0 9px;
+    border-radius: 7px;
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+    font-size: 11.5px;
+    font-weight: 540;
+    line-height: 21px;
+  }
+
+  .moon-pull-button {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    z-index: 3;
+    height: 34px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--foreground);
+    color: var(--background);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 540;
+    outline: none;
+    opacity: 0;
+    pointer-events: none;
+    translate: -50% 0;
+  }
+  .moon-pull-button:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes moon-pull-busy {
+  to {
+    opacity: 0.25;
+  }
+}
+@keyframes moon-pull-line {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-pull[data-phase="busy"] .moon-pull-rows > span,
+  .moon-pull-line {
+    animation: none;
+  }
+}

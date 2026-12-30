@@ -1,0 +1,322 @@
+/* side form: folded with something in it, it waits at the edge. */
+@layer components {
+  .moon-side {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 50;
+    width: min(376px, 100%);
+    border-inline-start: 1px solid var(--border);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    font-size: 14px;
+    line-height: 20px;
+    outline: none;
+    transition:
+      translate var(--moon-tempo-sheet) var(--moon-ease-drawer),
+      visibility var(--moon-tempo-sheet);
+  }
+  .moon-side[data-inside] {
+    position: absolute;
+  }
+  .moon-side[data-starting-style],
+  .moon-side[data-ending-style],
+  .moon-side[data-closed] {
+    visibility: hidden;
+    translate: 101% 0;
+  }
+  .moon-side:dir(rtl):is([data-starting-style], [data-ending-style], [data-closed]) {
+    translate: -101% 0;
+  }
+  .moon-side[hidden] {
+    display: block;
+  }
+  .moon-side-form {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+  .moon-side-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-block: 14px 8px;
+    padding-inline: 20px 12px;
+  }
+  .moon-side-title {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 570;
+    letter-spacing: -0.012em;
+    line-height: 32px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-side-close {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-side-close:hover {
+    background: rgb(from var(--foreground) r g b / 0.06);
+    color: var(--foreground);
+  }
+  .moon-side-close svg {
+    width: 17px;
+    height: 17px;
+  }
+  .moon-side-fields {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 7px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: 6px 20px 16px;
+  }
+
+  .moon-side-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .moon-side-field > label {
+    margin-bottom: 5px;
+    font-size: 13px;
+    font-weight: 540;
+    line-height: 18px;
+  }
+  .moon-side-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid var(--input);
+    border-radius: 11px;
+    background: var(--background);
+    color: inherit;
+    font: inherit;
+    line-height: 20px;
+    outline: none;
+    transition: border-color var(--moon-tempo-hover) linear;
+  }
+  select.moon-side-input {
+    appearance: none;
+    padding-inline-end: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23808690' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6.200 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 11px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+  }
+  select.moon-side-input:dir(rtl) {
+    background-position: left 11px center;
+  }
+  textarea.moon-side-input {
+    min-height: 82px;
+    resize: vertical;
+  }
+  .moon-side-field[data-changed] .moon-side-input {
+    border-color: var(--moon-brand);
+  }
+  .moon-side-input:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-side-was {
+    display: flex;
+    min-height: 22px;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 3px;
+    color: var(--muted-foreground);
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+  .moon-side-was > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-side-was b {
+    color: var(--foreground);
+    font-weight: 500;
+    text-decoration: line-through;
+    text-decoration-color: rgb(from var(--foreground) r g b / 0.45);
+  }
+  .moon-side-was button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--moon-brand-text, var(--moon-brand));
+    font: inherit;
+    font-weight: 540;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-side-was button svg {
+    width: 13px;
+    height: 13px;
+    align-self: center;
+  }
+  .moon-side-was button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .moon-side-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0 4px;
+    padding-block: 12px max(14px, env(safe-area-inset-bottom));
+    padding-inline: 20px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .moon-side-says {
+    flex: 1 0 100%;
+    font-size: 13px;
+  }
+  .moon-side-says[data-failed] {
+    padding-bottom: 10px;
+    color: var(--moon-destructive-text, var(--destructive));
+  }
+  .moon-side-back,
+  .moon-side-save {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-weight: 540;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-side-back:hover {
+    background: rgb(from var(--foreground) r g b / 0.055);
+    color: var(--foreground);
+  }
+  .moon-side-save {
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+  }
+  .moon-side-save:disabled {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    cursor: default;
+  }
+  .moon-side-was button:focus-visible,
+  .moon-side-close:focus-visible,
+  .moon-side-back:focus-visible,
+  .moon-side-save:focus-visible,
+  .moon-side-tab:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* what is left of it at the edge */
+  .moon-side-tab {
+    position: fixed;
+    bottom: 22px;
+    inset-inline-end: 0;
+    z-index: 49;
+    display: grid;
+    max-width: min(250px, 80%);
+    min-height: 52px;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    gap: 0 11px;
+    padding-block: 7px;
+    padding-inline: 14px 18px;
+    border: 0;
+    border-start-start-radius: 14px;
+    border-end-start-radius: 14px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-float);
+    color: var(--popover-foreground);
+    font: inherit;
+    font-size: 13.5px;
+    line-height: 18px;
+    text-align: start;
+    outline: none;
+    cursor: pointer;
+    transition:
+      translate var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      visibility var(--moon-tempo-sheet);
+  }
+  .moon-side-tab[data-inside] {
+    position: absolute;
+  }
+  .moon-side-tab:not([data-shown]) {
+    visibility: hidden;
+    translate: 104% 0;
+  }
+  .moon-side-tab:dir(rtl):not([data-shown]) {
+    translate: -104% 0;
+  }
+  .moon-side-tab svg {
+    width: 17px;
+    height: 17px;
+    grid-row: span 2;
+    color: var(--moon-brand);
+  }
+  .moon-side-name {
+    overflow: hidden;
+    font-weight: 560;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-side-many {
+    grid-column: 2;
+    color: var(--muted-foreground);
+    font-size: 12.5px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (hover: hover) {
+    .moon-side-tab:hover {
+      padding-inline-end: 24px;
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-side-input {
+      min-height: 44px;
+      font-size: 16px;
+    }
+    .moon-side-back,
+    .moon-side-save {
+      min-height: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-side,
+  .moon-side-tab {
+    transition: none;
+  }
+}

@@ -192,6 +192,22 @@ const FITS: Record<string, Fit> = {
   proof: "broad",
   skim: "broad",
   album: "broad",
+  "pull-to-refresh": "sheet",
+  "swipe-cards": "sheet",
+  shortcuts: "broad",
+  canvas: "broad",
+  "bottom-bar": "sheet",
+  "share-sheet": "sheet",
+  "account-menu": "sheet",
+  "announcement-bar": "broad",
+  "find-in-page": "broad",
+  explain: "broad",
+  "nested-menu": "sheet",
+  "scroll-area": "sheet",
+  "undo-bar": "sheet",
+  "side-form": "broad",
+  overview: "broad",
+  "side-by-side": "broad",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 

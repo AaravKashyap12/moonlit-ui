@@ -1,0 +1,260 @@
+/* shortcuts: a keyboard whose keys say what they do. */
+@layer components {
+  .moon-keys-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: var(--moon-scrim);
+    transition: opacity var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-keys {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    z-index: 71;
+    width: min(880px, calc(100% - 24px));
+    padding: 6px;
+    border-radius: 21px;
+    background: var(--muted);
+    color: var(--foreground);
+    box-shadow: var(--moon-elevation-float);
+    font-size: 13.5px;
+    line-height: 20px;
+    outline: none;
+    translate: -50% 0;
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      translate var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-keys-shade[data-inside],
+  .moon-keys[data-inside] {
+    position: absolute;
+  }
+  .moon-keys-shade[data-starting-style],
+  .moon-keys-shade[data-ending-style],
+  .moon-keys[data-starting-style],
+  .moon-keys[data-ending-style] {
+    opacity: 0;
+  }
+  .moon-keys[data-starting-style],
+  .moon-keys[data-ending-style] {
+    translate: -50% 22px;
+  }
+  .moon-keys-head {
+    display: flex;
+    height: 40px;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 12px 4px;
+  }
+  .moon-keys-head h2 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 570;
+  }
+  .moon-keys-close {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-keys-close svg {
+    width: 16px;
+    height: 16px;
+  }
+  .moon-keys-close:hover {
+    background: rgb(from var(--foreground) r g b / 0.07);
+  }
+  .moon-keys-close:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+
+  .moon-keys-board {
+    /* a keyboard is never the other way round */
+    direction: ltr;
+    display: grid;
+    gap: 5px;
+    padding: 4px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* in the dark the ones that do something stand up by being lighter */
+  .dark .moon-keys-board {
+    --moon-keys-key: color-mix(in oklab, var(--card) 80%, var(--foreground));
+  }
+  .moon-keys-row {
+    display: flex;
+    gap: 5px;
+  }
+  .moon-keys-cap {
+    position: relative;
+    display: flex;
+    width: 0;
+    height: 56px;
+    min-width: 0;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    padding: 5px;
+    border: 0;
+    border-radius: 9px;
+    background: rgb(from var(--foreground) r g b / 0.045);
+    color: var(--muted-foreground);
+    font: inherit;
+    text-align: start;
+    outline: none;
+  }
+  .moon-keys-row:last-child .moon-keys-cap {
+    height: 48px;
+  }
+  .moon-keys-cap[data-blank] {
+    background: none;
+  }
+  .moon-keys-glyph {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+  }
+  .moon-keys-label {
+    font-size: 10.5px;
+    font-weight: 540;
+    letter-spacing: -0.022em;
+    line-height: 12px;
+    animation: moon-keys-in var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  /* it does something: a real key, that can be pressed */
+  .moon-keys-cap[data-does],
+  .moon-keys-cap[data-mod] {
+    background: var(--moon-keys-key, var(--card));
+    color: var(--foreground);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1.5px 0 rgb(from var(--foreground) r g b / 0.13);
+  }
+  .moon-keys-cap[data-mod] {
+    cursor: pointer;
+  }
+  /* nothing behind this one */
+  .moon-keys-cap[data-empty] {
+    background: rgb(from var(--foreground) r g b / 0.045);
+    color: var(--muted-foreground);
+    box-shadow: none;
+  }
+  .moon-keys-cap[data-mod]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-keys-cap[data-on] {
+    background: var(--foreground);
+    color: var(--background);
+    translate: 0 1.5px;
+    box-shadow: none;
+  }
+  .moon-keys-cap[data-at] {
+    box-shadow:
+      0 0 0 1.5px var(--moon-brand),
+      0 1.5px 0 var(--moon-brand);
+  }
+  .moon-keys-cap[data-hit] {
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+    translate: 0 1.5px;
+    box-shadow: none;
+  }
+  .moon-keys-more {
+    align-self: flex-end;
+    padding: 0 5px;
+    border-radius: 7px;
+    background: var(--moon-brand-soft);
+    color: var(--moon-brand-text, var(--moon-brand));
+    font-size: 11px;
+    font-weight: 570;
+    font-variant-numeric: tabular-nums;
+    line-height: 16px;
+  }
+
+  .moon-keys-says {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    gap: 11px;
+    margin: 0;
+    padding: 0 12px;
+    font-size: 16px;
+    font-weight: 540;
+    letter-spacing: -0.01em;
+  }
+  .moon-keys-says kbd,
+  .moon-keys-list kbd {
+    padding: 0 9px;
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 540;
+    line-height: 27px;
+  }
+  .moon-keys-says [data-none] {
+    color: var(--muted-foreground);
+    font-size: 13.5px;
+    font-weight: 460;
+    letter-spacing: 0;
+  }
+
+  .moon-keys-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-height: min(60vh, 420px);
+    margin: 0;
+    overflow: auto;
+    padding: 2px 14px;
+    border-radius: 15px;
+    background: var(--card);
+    box-shadow: var(--moon-elevation-sheet);
+    list-style: none;
+  }
+  .moon-keys-list > li {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow-wrap: anywhere;
+  }
+  .moon-keys-list > li + li {
+    border-top: 1px solid var(--border);
+  }
+  .moon-keys-list kbd {
+    flex: none;
+    background: var(--muted);
+    box-shadow: none;
+    font-size: 12.5px;
+    line-height: 24px;
+    white-space: nowrap;
+  }
+}
+
+@keyframes moon-keys-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-keys,
+  .moon-keys-shade {
+    transition: none;
+  }
+  .moon-keys-label {
+    animation: none;
+  }
+}

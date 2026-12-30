@@ -1,0 +1,228 @@
+/* swipe cards: a pack in the middle, and both piles in sight. */
+@layer components {
+  .moon-cards {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--foreground);
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  .moon-cards-table {
+    position: relative;
+    min-height: 280px;
+    flex: 1;
+    border-radius: 14px;
+    outline: none;
+  }
+  .moon-cards-table:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* where the piles will lie: there from the start, so the way out of the pack is plain */
+  .moon-cards-tray {
+    position: absolute;
+    left: 2px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--moon-border-strong);
+    border-radius: 13px;
+    color: rgb(from var(--foreground) r g b / 0.3);
+    pointer-events: none;
+    transition:
+      border-color var(--moon-tempo-hover) linear,
+      color var(--moon-tempo-hover) linear;
+  }
+  .moon-cards-tray[data-side="right"] {
+    right: 2px;
+    left: auto;
+  }
+  .moon-cards-tray svg {
+    width: 17px;
+    height: 17px;
+  }
+  .moon-cards-tray[data-going] {
+    border-color: var(--foreground);
+    color: var(--foreground);
+  }
+  .moon-cards-tray[data-side="right"][data-going] {
+    border-color: var(--moon-success);
+    color: var(--moon-success);
+  }
+  .moon-cards-place {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    outline: none;
+    transform-origin: 0 0;
+    transition:
+      transform var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-cards-place[data-top] {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* in the hand: no lag at all */
+  .moon-cards-place[data-pulled] {
+    cursor: grabbing;
+    transition: none;
+  }
+  button.moon-cards-place {
+    cursor: pointer;
+  }
+  .moon-cards-card {
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+    border-radius: inherit;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 3px rgb(0 0 0 / 0.1);
+  }
+  .moon-cards-place[data-pile] .moon-cards-card {
+    /* drawn small, so its edge has to be thicker to be the same */
+    box-shadow:
+      0 0 0 4px var(--card),
+      0 0 0 7px var(--moon-border-strong);
+  }
+  .moon-cards-place[data-pile]:hover .moon-cards-card,
+  .moon-cards-place[data-pile]:focus-visible .moon-cards-card {
+    box-shadow:
+      0 0 0 4px var(--card),
+      0 0 0 10px var(--moon-brand);
+  }
+  .moon-cards-word {
+    position: absolute;
+    top: 14px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 14px;
+    font-weight: 570;
+    line-height: 32px;
+  }
+  .moon-cards-word[data-side="right"] {
+    left: 14px;
+    background: var(--moon-success);
+    color: var(--moon-success-foreground);
+  }
+  .moon-cards-word[data-side="left"] {
+    right: 14px;
+  }
+  .moon-cards-end {
+    position: absolute;
+    inset: 0 0 126px;
+    display: grid;
+    place-items: center;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+
+  .moon-cards-foot {
+    display: grid;
+    /* each answer under its own pile, whichever way the words run */
+    direction: ltr;
+    grid-template-columns: minmax(92px, 1fr) minmax(0, auto) minmax(92px, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+  .moon-cards-left {
+    overflow-wrap: anywhere;
+    text-align: center;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* on a small phone both answers keep their words, and the number goes under them */
+  @container (width < 340px) {
+    .moon-cards-foot {
+      grid-template-columns: minmax(0, auto) minmax(0, auto);
+    }
+  }
+  .moon-cards-side {
+    display: flex;
+    min-width: 0;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 13px;
+    background: var(--card);
+    color: inherit;
+    box-shadow: var(--moon-elevation-sheet);
+    font: inherit;
+    font-weight: 540;
+    outline: none;
+    cursor: pointer;
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @container (width < 340px) {
+    .moon-cards-left {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+    .moon-cards-side {
+      gap: 6px;
+      padding: 0 8px;
+    }
+  }
+  .moon-cards-side > span:first-of-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-cards-side svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    stroke-width: 2.3;
+  }
+  .moon-cards-side[data-side="right"] svg {
+    color: var(--moon-success);
+  }
+  .moon-cards-side:active,
+  .moon-cards-side[data-going] {
+    scale: 0.97;
+    transition-duration: 90ms;
+  }
+  .moon-cards-side:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .moon-cards-side:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-cards-many {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--muted);
+    font-size: 12px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-cards-place {
+    transition: none;
+  }
+}

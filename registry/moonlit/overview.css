@@ -1,0 +1,105 @@
+/* overview: a step back from the page. */
+@layer components {
+  .moon-over {
+    position: relative;
+    overflow: clip;
+    background: var(--moon-over-ground, var(--muted));
+    color: var(--foreground);
+  }
+  .moon-over-table {
+    /* 1 on a page; a third or less when stepped back */
+    --moon-over-k: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    direction: ltr;
+  }
+  .moon-over-place {
+    position: absolute;
+  }
+  .moon-over-page {
+    width: 100%;
+    height: 100%;
+    overflow: hidden auto;
+    outline: none;
+    background: var(--moon-over-paper, var(--background));
+    /* the corners are square on the page, and round once it is one of many */
+    border-radius: calc((1 - var(--moon-over-k)) * 11px / var(--moon-over-k));
+    box-shadow: 0 0 0 calc((1 - var(--moon-over-k)) * 1.3px / var(--moon-over-k)) var(--moon-border-strong);
+  }
+  .moon-over[data-open] .moon-over-page {
+    overflow: clip;
+  }
+  .moon-over-go {
+    position: absolute;
+    /* the whole sheet and its name */
+    inset: 0 0 calc(-30px / var(--moon-over-k));
+    padding: 0;
+    border: 0;
+    border-radius: calc(11px / var(--moon-over-k));
+    background: none;
+    color: inherit;
+    outline: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-over-go::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(30px / var(--moon-over-k));
+    border-radius: inherit;
+  }
+  .moon-over-go:focus-visible::before {
+    box-shadow: 0 0 0 calc(2.5px / var(--moon-over-k)) var(--ring);
+  }
+  .moon-over-place[data-here] > .moon-over-go::before {
+    box-shadow: 0 0 0 calc(2.5px / var(--moon-over-k)) var(--moon-brand);
+  }
+  .moon-over-name {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    height: calc(30px / var(--moon-over-k));
+    align-items: center;
+    justify-content: center;
+    gap: calc(7px / var(--moon-over-k));
+    overflow: hidden;
+    font-size: calc(13px / var(--moon-over-k));
+    font-weight: 540;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .moon-over-name > span {
+    color: var(--moon-brand-text, var(--moon-brand));
+    font-weight: 500;
+  }
+  /* no room for both: the edge says it, and a screen reader is told by aria-current */
+  .moon-over[data-tight] .moon-over-name > span {
+    display: none;
+  }
+  /* on the way in and out the names are not there yet */
+  .moon-over-name {
+    opacity: 0;
+    transition: opacity var(--moon-tempo-close) linear;
+  }
+  .moon-over[data-open] .moon-over-name {
+    opacity: 1;
+    transition: opacity var(--moon-tempo-open) linear 180ms;
+  }
+  .moon-over:not([data-open]) .moon-over-go::before {
+    box-shadow: none;
+  }
+  @media (hover: hover) {
+    .moon-over-place:not([data-here]) > .moon-over-go:hover::before {
+      box-shadow: 0 0 0 calc(2.5px / var(--moon-over-k)) rgb(from var(--foreground) r g b / 0.36);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-over .moon-over-name {
+    transition: none;
+  }
+}

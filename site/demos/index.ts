@@ -209,6 +209,22 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   proof: () => import("./proof"),
   skim: () => import("./skim"),
   album: () => import("./album"),
+  "pull-to-refresh": () => import("./pull-to-refresh"),
+  "swipe-cards": () => import("./swipe-cards"),
+  shortcuts: () => import("./shortcuts"),
+  canvas: () => import("./canvas"),
+  "bottom-bar": () => import("./bottom-bar"),
+  "share-sheet": () => import("./share-sheet"),
+  "account-menu": () => import("./account-menu"),
+  "announcement-bar": () => import("./announcement-bar"),
+  "find-in-page": () => import("./find-in-page"),
+  explain: () => import("./explain"),
+  "nested-menu": () => import("./nested-menu"),
+  "scroll-area": () => import("./scroll-area"),
+  "undo-bar": () => import("./undo-bar"),
+  "side-form": () => import("./side-form"),
+  overview: () => import("./overview"),
+  "side-by-side": () => import("./side-by-side"),
 };
 
 export const demos: Record<string, Demo> = Object.fromEntries(Object.entries(files).map(([id, load]) => [id, lazyDemo(partById[id], load)]));

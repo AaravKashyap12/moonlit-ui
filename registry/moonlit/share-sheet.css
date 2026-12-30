@@ -1,0 +1,438 @@
+/* share sheet: what goes along is tied to the picture, and can be taken off. */
+@layer components {
+  .moon-share-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--moon-scrim);
+    transition: opacity var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-share-shade[data-inside] {
+    position: absolute;
+  }
+  .moon-share-shade[data-starting-style],
+  .moon-share-shade[data-ending-style] {
+    opacity: 0;
+  }
+  .moon-share {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 61;
+    width: 100%;
+    max-width: 420px;
+    max-height: 100%;
+    margin-inline: auto;
+    overflow: hidden auto;
+    padding: 14px 18px max(18px, env(safe-area-inset-bottom));
+    border-radius: 26px 26px 0 0;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-float);
+    color: var(--popover-foreground);
+    font-size: 14px;
+    line-height: 20px;
+    outline: none;
+    transition: translate var(--moon-tempo-sheet) var(--moon-ease-drawer);
+  }
+  .moon-share[data-inside] {
+    position: absolute;
+  }
+  .moon-share[data-starting-style],
+  .moon-share[data-ending-style] {
+    translate: 0 102%;
+  }
+  .moon-share[data-ending-style] {
+    transition-duration: 320ms;
+  }
+  .moon-share-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .moon-share-title {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 570;
+    line-height: 32px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-share-close {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-share-close svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .moon-share-thing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1.22fr);
+    align-items: center;
+    margin-top: 12px;
+  }
+  .moon-share-thing[data-alone] {
+    grid-template-columns: minmax(0, 260px);
+    justify-content: center;
+  }
+  .moon-share-picture {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    border: 5px solid #fff;
+    border-radius: 5px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(12 13 16 / 0.1),
+      0 1px 3px rgb(12 13 16 / 0.18);
+    rotate: -1.4deg;
+  }
+  .moon-share-picture > :first-child {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 1px;
+    object-fit: cover;
+  }
+  /* the hole the threads go through */
+  .moon-share-eye {
+    position: absolute;
+    top: calc(50% - 5.5px);
+    inset-inline-end: -2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #23262d;
+    box-shadow:
+      0 0 0 2.5px #d5d8de,
+      0 0 0 3.2px rgb(12 13 16 / 0.28);
+  }
+  .moon-share-threads {
+    position: relative;
+    z-index: 1;
+    display: block;
+    overflow: visible;
+    margin-inline-start: -8px;
+    fill: none;
+    stroke: var(--moon-brand);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .moon-share-threads:dir(rtl) {
+    transform: scaleX(-1);
+  }
+  .moon-share-threads path {
+    stroke-dasharray: 1 1;
+    transition: stroke-dashoffset 420ms var(--moon-ease-quiet);
+  }
+  .moon-share-threads path[data-off] {
+    stroke-dashoffset: 0.999;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 360ms var(--moon-ease-quiet),
+      opacity 0s 300ms;
+  }
+
+  .moon-share-tags {
+    container-type: inline-size;
+    display: grid;
+    gap: 6px;
+  }
+  .moon-share-tag {
+    display: block;
+    width: 100%;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    outline: none;
+    cursor: pointer;
+    transform-origin: 10px 50%;
+    transition:
+      translate var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      rotate var(--moon-tempo-sheet) var(--moon-ease-quiet);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-share-paper {
+    --moon-share-cut: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 calc(100% - 11px), 0 11px);
+    position: relative;
+    display: flex;
+    height: 100%;
+    align-items: center;
+    gap: 7px;
+    padding-inline: 20px 9px;
+    border-radius: 6px;
+    background: var(--moon-share-edge, rgb(from var(--foreground) r g b / 0.22));
+    clip-path: var(--moon-share-cut);
+    isolation: isolate;
+  }
+  .moon-share-paper:dir(rtl) {
+    --moon-share-cut: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
+  }
+  .moon-share-paper::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    border-radius: 5px;
+    background: var(--moon-share-tag, var(--popover));
+    clip-path: var(--moon-share-cut);
+  }
+  /* its own hole */
+  .moon-share-paper::after {
+    content: "";
+    position: absolute;
+    top: calc(50% - 3.5px);
+    inset-inline-start: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--moon-brand);
+    transition: background-color var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-share-paper svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+  }
+  /* on a small phone what it says matters more than its drawing */
+  @container (width < 138px) {
+    .moon-share-paper > svg:first-child {
+      display: none;
+    }
+  }
+  .moon-share-value {
+    display: -webkit-box;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 13px;
+    font-weight: 520;
+    line-height: 16px;
+    overflow-wrap: anywhere;
+  }
+  .moon-share-paper .moon-share-turn {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.4;
+    color: var(--muted-foreground);
+  }
+  /* let go of: it lies where it fell */
+  .moon-share-tag[aria-checked="false"] {
+    rotate: var(--moon-share-lean, 2deg);
+    translate: 5px 2px;
+  }
+  .moon-share-tag[aria-checked="false"]:dir(rtl) {
+    translate: -5px 2px;
+  }
+  .moon-share-tag[aria-checked="false"] .moon-share-paper {
+    color: var(--muted-foreground);
+  }
+  .moon-share-tag[aria-checked="false"] .moon-share-paper::before {
+    background: var(--muted);
+  }
+  .moon-share-tag[aria-checked="false"] .moon-share-paper::after {
+    background: var(--popover);
+    box-shadow: inset 0 0 0 1px rgb(from var(--foreground) r g b / 0.3);
+  }
+  .moon-share-tag[aria-checked="false"] .moon-share-value {
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+  @media (hover: hover) {
+    .moon-share-tag:hover:enabled .moon-share-paper {
+      --moon-share-edge: rgb(from var(--foreground) r g b / 0.45);
+    }
+    .moon-share-tag:hover:enabled .moon-share-turn,
+    .moon-share-close:hover {
+      color: var(--foreground);
+    }
+  }
+  .moon-share-tag:focus-visible,
+  .moon-share-close:focus-visible,
+  .moon-share-send:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* gone: the picture and all that is tied to it. What was taken off is still there. */
+  .moon-share-picture,
+  .moon-share-threads {
+    transition:
+      translate 620ms var(--moon-ease-in-out),
+      opacity 260ms 300ms linear;
+  }
+  .moon-share[data-phase="gone"] :is(.moon-share-picture, .moon-share-threads, .moon-share-tag[aria-checked="true"]) {
+    translate: 0 -330px;
+    opacity: 0;
+  }
+  .moon-share[data-phase="gone"] .moon-share-tag[aria-checked="true"] {
+    transition:
+      translate 620ms var(--moon-ease-in-out),
+      opacity 260ms 300ms linear;
+  }
+
+  /* two lines are kept for it, so the faces below never move */
+  .moon-share-line {
+    display: grid;
+    min-height: 42px;
+    align-content: center;
+    margin: 13px 0 12px;
+    color: var(--foreground);
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .moon-share[data-phase="failed"] .moon-share-line {
+    color: var(--moon-destructive-text, var(--destructive));
+  }
+
+  .moon-share-people {
+    display: flex;
+    min-width: 0;
+    margin: 0 -18px;
+    overflow-x: auto;
+    padding: 4px 12px 8px;
+    border: 0;
+    scrollbar-width: none;
+  }
+  .moon-share-person {
+    display: grid;
+    min-width: 64px;
+    flex: 1;
+    justify-items: center;
+    align-content: start;
+    gap: 6px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-share-face {
+    position: relative;
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 50%;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+  .moon-share-face > :first-child {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    overflow: clip;
+    border-radius: 50%;
+  }
+  .moon-share-tick {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--moon-brand);
+    box-shadow: 0 0 0 2px var(--popover);
+    color: var(--moon-brand-foreground);
+    scale: 0;
+    transition: scale var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-share-tick svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 3.2;
+  }
+  .moon-share-person:has(:checked) .moon-share-tick {
+    scale: 1;
+  }
+  .moon-share-person:has(:checked) .moon-share-face {
+    outline-color: var(--moon-brand);
+  }
+  .moon-share-person:has(:focus-visible) .moon-share-face {
+    outline: 2px solid var(--ring);
+    outline-offset: 5px;
+  }
+  .moon-share-name {
+    max-width: 78px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .moon-share-person:has(:checked) .moon-share-name {
+    color: var(--foreground);
+  }
+
+  .moon-share-send {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 15px;
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 560;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-share-send svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2.6;
+  }
+  .moon-share-send:disabled {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    cursor: default;
+  }
+  .moon-share[data-phase="gone"] .moon-share-send {
+    background: var(--moon-success);
+    color: var(--moon-success-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-share,
+  .moon-share-shade,
+  .moon-share-tag,
+  .moon-share-picture,
+  .moon-share-threads,
+  .moon-share-threads path,
+  .moon-share-tick {
+    transition: none !important;
+  }
+}

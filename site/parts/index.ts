@@ -199,6 +199,22 @@ import { part as p_plate } from "./plate";
 import { part as p_proof } from "./proof";
 import { part as p_skim } from "./skim";
 import { part as p_album } from "./album";
+import { part as p_pull_to_refresh } from "./pull-to-refresh";
+import { part as p_swipe_cards } from "./swipe-cards";
+import { part as p_shortcuts } from "./shortcuts";
+import { part as p_canvas } from "./canvas";
+import { part as p_bottom_bar } from "./bottom-bar";
+import { part as p_share_sheet } from "./share-sheet";
+import { part as p_account_menu } from "./account-menu";
+import { part as p_announcement_bar } from "./announcement-bar";
+import { part as p_find_in_page } from "./find-in-page";
+import { part as p_explain } from "./explain";
+import { part as p_nested_menu } from "./nested-menu";
+import { part as p_scroll_area } from "./scroll-area";
+import { part as p_undo_bar } from "./undo-bar";
+import { part as p_side_form } from "./side-form";
+import { part as p_overview } from "./overview";
+import { part as p_side_by_side } from "./side-by-side";
 
 /**
  * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
@@ -209,11 +225,11 @@ export const partGroups = [
   { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice, p_suggestions, p_artifact, p_research, p_task_queue, p_rewind, p_memory, p_variations, p_answer_compare, p_steer] },
   { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing, p_team_members, p_calendar_app, p_questions, p_call_to_action, p_onboarding, p_features, p_not_found, p_chat_app, p_search_results, p_quotes, p_checkout, p_order_tracking, p_invoice, p_billing, p_file_library, p_booking, p_nights, p_replies, p_spending, p_subscriptions, p_keep_in_touch, p_meetings, p_home_energy, p_bookshelf] },
   { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle, p_swipe, p_reactions] },
-  { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty, p_live_pill, p_notifications] },
+  { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty, p_live_pill, p_notifications, p_announcement_bar, p_undo_bar] },
   { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_dial, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload, p_colour, p_time, p_curve, p_password, p_range, p_shortcut, p_crop, p_wheel, p_phone, p_money, p_size, p_transfer, p_segmented, p_search, p_mention, p_emoji, p_quantity] },
-  { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command, p_sidebar, p_dock, p_contents, p_radial_menu, p_workspace_switcher, p_swipe_list, p_tab_strip, p_mega_menu] },
-  { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox, p_bottom_sheet, p_tour, p_consent, p_action_sheet, p_floating_toolbar] },
-  { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable, p_window] },
+  { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command, p_sidebar, p_dock, p_contents, p_radial_menu, p_workspace_switcher, p_swipe_list, p_tab_strip, p_mega_menu, p_pull_to_refresh, p_swipe_cards, p_bottom_bar, p_account_menu, p_find_in_page, p_nested_menu, p_overview] },
+  { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox, p_bottom_sheet, p_tour, p_consent, p_action_sheet, p_floating_toolbar, p_shortcuts, p_share_sheet, p_explain, p_side_form] },
+  { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable, p_window, p_canvas, p_scroll_area, p_side_by_side] },
   { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd, p_kanban, p_uptime, p_gantt, p_log_viewer, p_trend_table, p_org_chart, p_workflow, p_event_calendar] },
   { id: "charts", title: "Charts", parts: [p_bar_chart, p_donut, p_flow, p_surface, p_network, p_scatter, p_waterfall, p_treemap] },
   { id: "media", title: "Pictures, sound and objects", parts: [p_turntable, p_picture, p_weather, p_loupe, p_music_box, p_globe, p_clock, p_gift_card, p_woodblock, p_loop_disc, p_ensemble, p_gallery_wall, p_sampler, p_rubbing, p_countdown, p_brass, p_plate, p_album] },

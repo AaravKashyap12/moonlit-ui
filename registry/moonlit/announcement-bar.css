@@ -1,0 +1,232 @@
+/* announcement bar: the wait, the length and now, drawn to scale on one line. */
+@layer components {
+  .moon-announce {
+    position: relative;
+    border-bottom: 1px solid var(--border);
+    background: var(--moon-announce-ground, var(--card));
+    color: var(--card-foreground);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .moon-announce-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--moon-tempo-swap) var(--moon-ease-quiet),
+      visibility var(--moon-tempo-swap),
+      opacity var(--moon-tempo-close) linear;
+  }
+  .moon-announce[data-open] .moon-announce-fold {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+  }
+  .moon-announce-words {
+    display: flex;
+    min-height: 0;
+    align-items: center;
+    gap: 14px;
+    overflow: clip;
+    padding-inline: 16px 10px;
+  }
+  .moon-announce-words > p {
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+    padding: 10px 0 4px;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .moon-announce-say {
+    margin-inline-end: 6px;
+    font-weight: 550;
+  }
+  .moon-announce-when {
+    display: inline-block;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-announce-when[data-ready] {
+    animation: moon-announce-in var(--moon-tempo-open) linear;
+  }
+  .moon-announce-act {
+    min-width: 0;
+    max-width: 40%;
+    flex: none;
+    overflow-wrap: anywhere;
+    padding-top: 6px;
+    font-weight: 530;
+  }
+  .moon-announce-shut {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    place-items: center;
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-announce-shut:hover {
+    background: rgb(from var(--foreground) r g b / 0.06);
+    color: var(--foreground);
+  }
+  .moon-announce-shut svg {
+    width: 17px;
+    height: 17px;
+  }
+  .moon-announce-shut:focus-visible,
+  .moon-announce-strip:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  .moon-announce-strip {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 28px;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  button.moon-announce-strip {
+    cursor: pointer;
+  }
+  button.moon-announce-strip:hover {
+    background: rgb(from var(--foreground) r g b / 0.035);
+  }
+  .moon-announce-line {
+    position: relative;
+    display: block;
+    height: 100%;
+    /* time runs to the right, whichever way the words do */
+    direction: ltr;
+    font-size: 11.5px;
+    font-weight: 540;
+    font-variant-numeric: tabular-nums;
+    line-height: 18px;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-open) linear;
+  }
+  .moon-announce-line[data-ready] {
+    opacity: 1;
+  }
+  .moon-announce-line::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% - 0.75px);
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--moon-border-strong);
+  }
+  .moon-announce-hour {
+    position: absolute;
+    top: calc(50% - 3.5px);
+    width: 1px;
+    height: 7px;
+    background: rgb(from var(--foreground) r g b / 0.24);
+  }
+  .moon-announce-span,
+  .moon-announce-past {
+    position: absolute;
+    top: calc(50% - 9px);
+    display: grid;
+    min-width: 6px;
+    height: 18px;
+    place-items: center;
+    overflow: clip;
+    border-radius: 5px;
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+    white-space: nowrap;
+  }
+  /* what is over is used up */
+  .moon-announce-past {
+    min-width: 0;
+    border-radius: 5px 0 0 5px;
+    background: color-mix(in oklab, var(--moon-brand) 26%, var(--moon-announce-ground, var(--card)));
+  }
+  .moon-announce[data-phase="after"] .moon-announce-span {
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--muted-foreground);
+  }
+  .moon-announce-gap {
+    position: absolute;
+    top: calc(50% - 9px);
+    display: grid;
+    height: 18px;
+    place-items: center;
+    white-space: nowrap;
+  }
+  .moon-announce-gap > span {
+    padding-inline: 8px;
+    background: var(--moon-announce-ground, var(--card));
+  }
+  button.moon-announce-strip:hover .moon-announce-gap > span {
+    background: color-mix(in srgb, var(--moon-announce-ground, var(--card)) 96.5%, var(--foreground));
+  }
+  .moon-announce-gap[data-in] {
+    color: var(--moon-brand-foreground);
+  }
+  .moon-announce-gap[data-in] > span,
+  .moon-announce-gap[data-past] > span,
+  button.moon-announce-strip:hover .moon-announce-gap:is([data-in], [data-past]) > span {
+    background: none;
+  }
+  .moon-announce-now {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--foreground);
+    box-shadow: 0 0 0 1.5px var(--moon-announce-ground, var(--card));
+  }
+  .moon-announce-now::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: -2.5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--foreground);
+  }
+  @media (pointer: coarse) {
+    /* the strip alone is a button: tall enough for a finger */
+    button.moon-announce-strip::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 -16px;
+    }
+  }
+}
+
+@keyframes moon-announce-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-announce-fold,
+  .moon-announce-line {
+    transition: none;
+  }
+  .moon-announce-when[data-ready] {
+    animation: none;
+  }
+}
