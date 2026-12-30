@@ -318,7 +318,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
               const inside = (
                 <>
                   <span className={cn("block text-[12.5px]/[18px] font-[560] tabular-nums", now?.date === d && "text-destructive")}>
-                    {say.short(d)} <span className={cn(narrow && dates.length > 5 && "block")}>{say.num(d)}</span>
+                    <span className="whitespace-nowrap">{say.short(d)}</span> <span className={cn("whitespace-nowrap", narrow && dates.length > 5 && "block")}>{say.num(d)}</span>
                   </span>
                   <span className={cn("block truncate text-[12px]/[17px] tabular-nums", narrow && dates.length > 5 && "text-[10.5px] tracking-[-0.03em]", change > 0 ? "text-(--moon-success)" : change < 0 ? "text-(--moon-destructive-text)" : "text-muted-foreground")}>
                     {off(d) ? "Off" : s ? lasting(s) : "None"}
@@ -330,7 +330,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
                 </>
               );
               return narrow ? (
-                <button key={d} type="button" aria-pressed={i === picked} onClick={() => setPicked(i)} className={cn(dates.length > 5 && "px-1", "my-1.5 min-w-0 rounded-[9px] px-1.5 py-1.5 text-start outline-none focus-visible:outline-2 focus-visible:outline-ring", i === picked && "bg-(--moon-well)")}>
+                <button key={d} type="button" aria-pressed={i === picked} onClick={() => setPicked(i)} className={cn("my-1.5 min-w-0 rounded-[9px] py-1.5 text-start outline-none focus-visible:outline-2 focus-visible:outline-ring", dates.length > 5 ? "px-[3px]" : "px-1.5", i === picked && "bg-(--moon-well)")}>
                   {inside}
                 </button>
               ) : (

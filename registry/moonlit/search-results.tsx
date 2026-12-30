@@ -212,7 +212,7 @@ export function SearchResults({ items = LAMPS, defaultQuery = "brass reading lam
                   </a>
                   {i.text && <span className="mt-0.5 line-clamp-2 text-[12.5px]/[17px] text-muted-foreground">{marked(i.text)}</span>}
                   <span className="mt-1 flex items-center gap-2">
-                    {i.price !== undefined && <span className="font-[540] tabular-nums">{money.format(i.price)}</span>}
+                    {i.price !== undefined && <span className="shrink-0 font-[540] whitespace-nowrap tabular-nums">{money.format(i.price)}</span>}
                     {ghost && <span className="truncate text-[12px] text-(--moon-brand-text)">if not {named(looking)}</span>}
                   </span>
                 </span>
