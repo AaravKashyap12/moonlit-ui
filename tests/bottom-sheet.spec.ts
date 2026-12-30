@@ -37,8 +37,10 @@ test("the grip by keyboard, and Tab below the fold brings it up", async ({ page,
   await expect(grip(page)).toHaveAttribute("aria-valuetext", "Steps");
 });
 
-test("one scroll carries the sheet up and then its contents", async ({ page, isMobile }) => {
+test("one scroll carries the sheet up and then its contents", async ({ page, isMobile, browserName }) => {
   test.skip(!!isMobile);
+  // Safari's engine built for Linux, which no phone or Mac has, doesn't scroll a box like this by wheel: 60 turns, and nothing is drawn again
+  test.skip(browserName === "webkit" && process.platform === "linux", "the wheel does nothing there");
   await open(page, "/preview/bottom-sheet?state=half");
   const half = await top(page);
   const box = (await page.locator("[data-slot=moon-sheet-body]").boundingBox())!;

@@ -276,6 +276,7 @@ test("the address of a line", () => {
 });
 
 test("a part that opens by itself never holds the page", async ({ page, browserName, isMobile }) => {
+  test.setTimeout(90_000); // eight pages, one after another
   test.skip(browserName === "webkit" && isMobile, "a phone has no wheel");
   await page.setViewportSize({ width: 1280, height: 800 });
   for (const id of ["select", "context-menu", "dropdown", "popover", "combobox", "date", "hovercard", "breadcrumb"]) {

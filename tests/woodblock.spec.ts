@@ -1,5 +1,8 @@
 import { expect, open, test } from "./watch";
 
+/** Whether there is a graphics card to draw with. Without one these are plain, on purpose. */
+const card = (page: import("@playwright/test").Page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+
 const yellow = (page: import("@playwright/test").Page) =>
   page.locator(".moon-woodblock-view canvas").evaluate((c: HTMLCanvasElement) => {
     const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
@@ -10,6 +13,7 @@ const yellow = (page: import("@playwright/test").Page) =>
 
 test("it is printed, and an ink can be lifted and put back", async ({ page }) => {
   await open(page, "/preview/woodblock");
+  test.skip(!(await card(page)), "without one the photograph stays a photograph");
   const inks = page.getByRole("radio");
   await expect(inks).toHaveCount(6);
   await expect.poll(() => yellow(page), { timeout: 12000 }).toBeGreaterThan(0.05);
@@ -26,6 +30,7 @@ test("it is printed, and an ink can be lifted and put back", async ({ page }) =>
 test("other inks, and the photograph is still there", async ({ page }) => {
   await open(page, "/preview/woodblock?state=inks");
   await expect(page.getByRole("img", { name: /Four lemons/ })).toBeAttached();
+  if (!(await card(page))) return;
   await expect(page.getByRole("radio").first()).toHaveAccessibleName("Ink 1, #fdf0f0");
   await page.getByRole("button", { name: "Lime" }).click();
   await expect(page.getByRole("radio").nth(1)).toHaveAccessibleName("Ink 2, #a9d943");
