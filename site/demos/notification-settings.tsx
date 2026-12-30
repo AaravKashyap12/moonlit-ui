@@ -40,7 +40,7 @@ function Tile({ run }: { run: number }) {
           <span key={d} className="contents">
             <span className="moon-pings-day" style={{ "--day": d } as React.CSSProperties} />
             {day.map((x, i) => (
-              <i key={i} className="moon-pings-mark" data-as={quiet && x < 0.33 ? "kept" : "now"} style={{ "--x": quiet && x < 0.33 ? 0.33 : x, "--day": d } as React.CSSProperties} />
+              <i key={i} className="moon-pings-mark" data-open={(i + d) % 3 === 0 ? "" : undefined} data-as={quiet && x < 0.33 ? "kept" : "now"} style={{ "--x": quiet && x < 0.33 ? 0.33 : x, "--day": d } as React.CSSProperties} />
             ))}
             <b className="moon-pings-sum" data-empty={quiet ? undefined : ""} style={{ "--x": 0.33, "--day": d } as React.CSSProperties}>
               {day.filter((x) => x < 0.33).length}

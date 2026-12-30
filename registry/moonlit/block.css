@@ -39,6 +39,20 @@
       0 1px 2px var(--moon-panel-shade),
       inset 0 1px 0 var(--moon-panel-lip);
   }
+  /* what a mark was, said beside it */
+  .moon-say {
+    width: max-content;
+    min-width: 116px;
+    padding: 6px 10px 7px;
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--card-foreground);
+    box-shadow: var(--moon-elevation-float);
+    font-size: 12px;
+    line-height: 16px;
+    text-wrap: pretty;
+    pointer-events: none;
+  }
   /* something that closes up when it isn't needed: its height is always its own */
   .moon-fold {
     display: grid;

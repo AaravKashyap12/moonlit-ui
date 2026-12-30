@@ -1,13 +1,14 @@
 "use client";
 
 import { Slider } from "@base-ui/react/slider";
-import NumberFlow from "@number-flow/react";
 import { useReducedMotion } from "motion/react";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
+import { Count } from "./count";
 import { Radio, RadioGroup } from "./radio-group";
 import { Switch } from "./switch";
+import { Tabs, TabsList, TabsTab } from "./tabs";
 import "./moonlit.css";
 import "./block.css";
 import "./notification-settings.css";
@@ -16,15 +17,16 @@ import "./notification-settings.css";
  * Notification settings, set against last week.
  *
  * Every other page of switches asks you to guess. This one shows the week you have just had, a mark for each time it
- * called you, and moves the marks to where your settings would have put them. What you turn off sinks to a stub.
- * What you put off gathers into one message a day. Take hold of the quiet hours and the night's marks are swept
- * along to the morning. The number at the top is what would have been left.
+ * called you: tall and blue if you opened it, short and pale if you didn’t. So it can be seen what was worth it. Point
+ * at one and it says what it was; draw across several and it says what they were together. Then make it quieter. What
+ * will not come any more leaves, what can wait goes to the hour it will wait for, and the number is what would have
+ * been left. It says as well how many of the ones you opened you would still have had, because that is the price.
  */
 
 export type NotificationWhen = "now" | "daily" | "never";
-export type NotificationKind = { id: string; label: string; note?: string };
+export type NotificationKind = { id: string; label: string; note?: string; /** One word for it, beside the picture. */ short?: string };
 /** One time it called you: the day (0 is the first shown), the minute of that day, and what about. */
-export type NotificationPing = { day: number; minute: number; kind: string };
+export type NotificationPing = { day: number; minute: number; kind: string; /** You opened it. */ opened?: boolean; /** What it said. */ text?: string };
 export type NotificationChoice = {
   on: boolean;
   when: Record<string, NotificationWhen>;
@@ -41,10 +43,12 @@ export type NotificationSettingsProps = Omit<React.ComponentProps<"section">, "c
   value?: NotificationChoice;
   defaultValue?: NotificationChoice;
   onValueChange?: (value: NotificationChoice) => void;
-  /** What “Make it quieter” chooses. null leaves the button out. */
+  /** What “Make it quieter” chooses. Left out, it is worked out from what they opened. null leaves the button out. */
   quieter?: NotificationChoice | null;
   /** The hour the daily message comes. */
   dailyAt?: number;
+  /** Which way the week is drawn to begin with. */
+  defaultView?: "day" | "kind";
 };
 
 const WHENS: { id: NotificationWhen; label: string }[] = [
@@ -52,64 +56,161 @@ const WHENS: { id: NotificationWhen; label: string }[] = [
   { id: "daily", label: "Daily" },
   { id: "never", label: "Never" },
 ];
-const clock = (h: number) => (h === 0 || h === 24 ? "midnight" : `${String(Math.floor(h)).padStart(2, "0")}:${h % 1 ? "30" : "00"}`);
-const ROLL = { duration: 620, easing: "cubic-bezier(0.2, 0.8, 0.12, 1)" };
+const clock = (h: number) => (h === 0 || h === 24 ? "midnight" : h === 12 ? "midday" : `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`);
+const minute = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+
+/**
+ * The quietest that would have cost them little: what they mostly open comes at once, what they sometimes open comes
+ * once a day, and what they hardly ever open doesn’t come. Quiet from the hour after which they opened next to nothing.
+ */
+export function quieterFrom(kinds: NotificationKind[], week: NotificationPing[]): NotificationChoice {
+  const when = Object.fromEntries(
+    kinds.map((k) => {
+      const all = week.filter((p) => p.kind === k.id);
+      const share = all.length ? all.filter((p) => p.opened).length / all.length : 1;
+      return [k.id, share > 0.5 ? "now" : share > 0.08 ? "daily" : "never"] as const;
+    }),
+  );
+  return { on: true, when, quiet: [8, 20] };
+}
+
+type Reach = { from: number; to: number; top: number; end: number };
 
 /** A page of notification choices, each shown against the week you have just had. */
-export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], value, defaultValue, onValueChange, quieter = QUIETER, dailyAt = 17, className, ...props }: NotificationSettingsProps) {
+export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], value, defaultValue, onValueChange, quieter: quieterProp, dailyAt = 17, defaultView = "day", className, ...props }: NotificationSettingsProps) {
   const reduced = useReducedMotion();
   const id = useId();
   const [first] = useState<NotificationChoice>(() => value ?? defaultValue ?? { on: true, when: Object.fromEntries(kinds.map((k) => [k.id, "now"])), quiet: null });
   const [own, setOwn] = useState(first);
   const [held, setHeld] = useState(false);
+  const [view, setView] = useState(defaultView);
+  /** “Make it quieter” is played slowly enough to be followed. Anything else simply settles. */
+  const [play, setPlay] = useState(false);
+  const [near, setNear] = useState<{ row: number; x: number } | null>(null);
+  const [reach, setReach] = useState<Reach | null>(null);
+  const [kind, setKind] = useState<string | null>(null);
+  const field = useRef<HTMLDivElement>(null);
+  const drawn = useRef<{ x: number; row: number; on: boolean } | null>(null);
   const choice = value ?? own;
   const set = (next: NotificationChoice) => {
     if (value === undefined) setOwn(next);
     onValueChange?.(next);
   };
+  useEffect(() => {
+    if (!play) return;
+    const t = setTimeout(() => setPlay(false), 2300);
+    return () => clearTimeout(t);
+  }, [play]);
 
+  const known = useMemo(() => week.some((p) => p.opened !== undefined), [week]);
+  const quieter = useMemo(() => (quieterProp === undefined ? (known ? quieterFrom(kinds, week) : null) : quieterProp), [quieterProp, known, kinds, week]);
   const count = useMemo(() => {
-    const c: Record<string, number> = {};
-    for (const p of week) c[p.kind] = (c[p.kind] ?? 0) + 1;
+    const c: Record<string, [all: number, opened: number]> = {};
+    for (const p of week) {
+      c[p.kind] ??= [0, 0];
+      c[p.kind][0]++;
+      if (p.opened) c[p.kind][1]++;
+    }
     return c;
   }, [week]);
+  const opened = useMemo(() => week.filter((p) => p.opened).length, [week]);
+  const rows = view === "day" ? days : kinds.map((k) => k.short ?? k.label);
 
   /** Where each ping would have gone: it stays, waits for the morning, waits for the day's message, or is never sent. */
-  const { marks, sums, left, total } = useMemo(() => {
-    const morning = Array<number>(8).fill(0);
-    const evening = Array<number>(8).fill(0);
-    const left = Array<number>(7).fill(0);
+  const { marks, sums, left, total, still } = useMemo(() => {
     const [until, from] = choice.quiet ?? [0, 24];
     // the daily message keeps to the hours that aren't quiet
     const posted = Math.max(until, Math.min(from, dailyAt));
+    const order = new Map(kinds.map((k, i) => [k.id, i]));
+    const rowOf = (day: number, p: NotificationPing) => (view === "day" ? day : (order.get(p.kind) ?? 0));
+    const piles = new Map<string, { row: number; x: number; n: number }>();
+    // however it is drawn, a day’s worth is one message
+    const sent = Array.from({ length: 9 }, () => ({ now: 0, morning: 0, daily: 0 }));
+    const byRow = Array<number>(view === "day" ? days.length : kinds.length).fill(0);
+    let still = 0;
     const marks = week.map((p) => {
       const when = choice.on ? (choice.when[p.kind] ?? "now") : "never";
       const h = p.minute / 60;
-      if (when === "never") return { x: h / 24, day: p.day, as: "never" };
-      if (when === "daily") {
-        evening[p.day]++;
-        return { x: posted / 24, day: p.day, as: "kept" };
-      }
-      if (choice.quiet && (h < until || h >= from)) {
-        // after the last hour it waits for the next day's morning; Sunday night's goes off the end of the week
-        const day = h < until ? p.day : p.day + 1;
-        morning[day]++;
-        return { x: day > 6 ? 1 : until / 24, day: Math.min(6, day), as: "kept" };
-      }
-      left[p.day]++;
-      return { x: h / 24, day: p.day, as: "now" };
+      const at = { x: h / 24, row: rowOf(p.day, p), home: h / 24 };
+      if (when === "never") return { ...at, as: "never" };
+      if (p.opened) still++;
+      const wait = (day: number, hour: number, what: "morning" | "daily") => {
+        const last = Math.min(days.length - 1, day);
+        const row = rowOf(last, p);
+        const x = day > last ? 1 : hour / 24;
+        const key = `${row}-${what}`;
+        piles.set(key, { row, x: what === "morning" ? hour / 24 : x, n: (piles.get(key)?.n ?? 0) + 1 });
+        sent[Math.min(8, day)][what]++;
+        return { x, row, home: at.home, as: "kept" };
+      };
+      if (when === "daily") return wait(p.day, posted, "daily");
+      // after the last hour it waits for the next day's morning; the last night's goes off the end of the week
+      if (choice.quiet && (h < until || h >= from)) return wait(h < until ? p.day : p.day + 1, until, "morning");
+      sent[p.day].now++;
+      byRow[at.row]++;
+      return { ...at, as: "now" };
     });
-    for (let d = 0; d < 7; d++) left[d] += Number(morning[d] > 0) + Number(evening[d] > 0);
-    const sums = left.flatMap((_, day) => [
-      { key: `m${day}`, day, x: until / 24, n: morning[day] },
-      { key: `e${day}`, day, x: posted / 24, n: evening[day] },
-    ]);
-    return { marks, sums, left, total: left.reduce((a, b) => a + b, 0) };
-  }, [week, choice, dailyAt]);
+    const total = sent.reduce((n, d) => n + d.now + Number(d.morning > 0) + Number(d.daily > 0), 0);
+    if (view === "day") sent.slice(0, days.length).forEach((d, i) => (byRow[i] += Number(d.morning > 0) + Number(d.daily > 0)));
+    const sums = byRow.flatMap((_, row) =>
+      (["morning", "daily"] as const).map((what) => {
+        const p = piles.get(`${row}-${what}`);
+        return { key: `${what}${row}`, row, x: p?.x ?? (what === "morning" ? until : posted) / 24, n: p?.n ?? 0 };
+      }),
+    );
+    return { marks, sums, left: byRow, total, still };
+  }, [week, choice, dailyAt, view, days, kinds]);
 
   const same = (a: NotificationChoice) => choice.on === a.on && String(choice.quiet) === String(a.quiet) && kinds.every((k) => (choice.when[k.id] ?? "now") === (a.when[k.id] ?? "now"));
   const changed = !same(first);
-  const [until, from] = choice.quiet ?? [8, 22];
+  const [until, from] = choice.quiet ?? [0, 24];
+
+  /* what is under the pointer, or in the stretch that was drawn */
+  const pick = useMemo(() => {
+    const shown = marks.map((m, i) => ({ ...m, ping: week[i], i }));
+    if (reach) return shown.filter((m) => m.row >= reach.top && m.row <= reach.end && m.home >= reach.from && m.home <= reach.to);
+    if (!near) return [];
+    const width = field.current?.clientWidth || 600;
+    const row = shown.filter((m) => m.row === near.row && m.as !== "never").map((m) => ({ ...m, off: Math.abs(m.x - near.x) * width }));
+    const closest = row.reduce((a, m) => Math.min(a, m.off), 15);
+    // two that stand on the same spot are spoken of together
+    return closest < 15 ? row.filter((m) => m.off <= closest + 1.5) : [];
+  }, [marks, week, near, reach]);
+  const picked = new Set(pick.map((m) => m.i));
+  const label = (k: string) => kinds.find((x) => x.id === k)?.label ?? k;
+  const say = (() => {
+    if (!pick.length) return reach ? { title: "Nothing came then", text: "" } : null;
+    if (pick.length === 1) {
+      const p = pick[0].ping;
+      return { title: p.text ?? label(p.kind), text: `${p.text ? `${label(p.kind)}. ` : ""}${days[p.day]} ${minute(p.minute)}${known ? (p.opened ? ", opened" : ", not opened") : ""}` };
+    }
+    const by = Object.entries(pick.reduce<Record<string, number>>((c, m) => ({ ...c, [m.ping.kind]: (c[m.ping.kind] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
+    const what = by.slice(0, 3).map(([k, n]) => `${n} ${(kinds.find((x) => x.id === k)?.short ?? label(k)).toLowerCase()}`);
+    const more = by.slice(3).reduce((n, [, c]) => n + c, 0);
+    const seen = pick.filter((m) => m.ping.opened).length;
+    const span = reach ? `${pick.length} came ${reach.from < 0.004 && reach.to > 0.996 ? "in all" : `from ${minute(Math.round((reach.from * 1440) / 15) * 15)} to ${minute(Math.round((reach.to * 1440) / 15) * 15)}`}` : `${pick.length} ${pick.every((m) => m.as === "kept") ? "together" : "at once"}`;
+    return { title: `${span}${known ? `, ${seen ? `${seen} opened` : "none opened"}` : ""}`, text: [...what, ...(more ? [`${more} more`] : [])].join(", ") };
+  })();
+  const spot = reach ? { x: (reach.from + reach.to) / 2, row: reach.top, end: reach.end } : pick.length ? { x: pick[0].x, row: pick[0].row, end: pick[0].row } : near && { x: near.x, row: near.row, end: near.row };
+
+  const where = (e: React.PointerEvent) => {
+    const r = field.current!.getBoundingClientRect();
+    return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), row: Math.min(rows.length - 1, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * rows.length))) };
+  };
+  const key = (e: React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget) return;
+    if (e.key === "Escape") return setReach(null), setNear(null);
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    setReach(null);
+    const row = Math.min(rows.length - 1, Math.max(0, (near?.row ?? 0) + step[1]));
+    const line = [...new Set(marks.filter((m) => m.row === row && m.as !== "never").map((m) => m.x))].sort((a, b) => a - b);
+    const x = near?.x ?? -1;
+    const next = step[1] ? line.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a), line[0]) : step[0] > 0 ? line.find((v) => v > x + 1e-6) : line.findLast((v) => v < x - 1e-6);
+    setNear({ row, x: next ?? near?.x ?? 0.5 });
+  };
+  const ms = held || reduced ? 0 : play ? 1500 : 620;
 
   return (
     <section data-slot="moon-notification-settings" aria-label="Notification settings" className={cn("moon-tray @container min-w-0 [overflow-wrap:anywhere] text-[13px]/[19px] tracking-[-0.006em] text-foreground", className)} {...props}>
@@ -119,83 +220,181 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
       </header>
 
       {/* last week. On a narrow screen it stays in sight while the choices go by under it */}
-      <div className="moon-panel sticky top-1.5 z-10 px-4 pt-3.5 pb-2.5 @[720px]:static">
+      <div className="moon-panel sticky top-1.5 z-10 px-4 pt-3.5 pb-3 @[720px]:static">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="flex flex-1 basis-[180px] items-center gap-2.5" role="status" aria-label={`${total} would have reached you last week, instead of ${week.length}`}>
-            <span aria-hidden className="text-[32px]/[36px] font-[580] tracking-[-0.035em] tabular-nums">
-              <NumberFlow value={total} animated={!reduced} transformTiming={ROLL} spinTiming={ROLL} />
+          <div className="flex min-w-0 flex-1 basis-[190px] items-center gap-3" role="status" aria-label={`${total} would have reached you last week, instead of ${week.length}.${known ? ` Of the ${opened} you opened, ${still} still come.` : ""}`}>
+            <span aria-hidden className="min-w-[1.72em] text-[38px]/[42px] font-[580] tracking-[-0.045em] tabular-nums">
+              <Count to={total} ms={ms} />
             </span>
-            <span aria-hidden className="text-[12.5px]/[16px] text-pretty text-muted-foreground">
-              {total === week.length ? "reached you last week" : `would have reached you last week, instead of ${week.length}`}
+            <span aria-hidden className="text-[12.5px]/[17px] text-pretty text-muted-foreground">
+              {total === week.length ? "reached you last week." : `would have reached you, instead of ${week.length}.`}
+              {known && (
+                <span className="block">
+                  {total !== week.length ? (
+                    <>
+                      Of the {opened} you opened, <span className="font-[560] text-foreground">{still === opened ? "all" : <Count to={still} ms={ms} />} still come.</span>
+                    </>
+                  ) : (
+                    <>
+                      You opened <span className="font-[560] text-(--moon-brand-text)">{opened}</span>.
+                    </>
+                  )}
+                </span>
+              )}
             </span>
-          </p>
+          </div>
           {quieter && (changed || !same(quieter)) && (
-            <Button size="sm" className="h-auto min-h-8 max-w-full shrink [&>span]:py-1.5" variant={changed ? "secondary" : "primary"} register={false} disabled={!choice.on} onClick={() => set(changed ? first : quieter)}>
+            <Button
+              size="sm"
+              className="h-auto min-h-9 max-w-full shrink [&>span]:py-1.5"
+              variant={changed ? "secondary" : "primary"}
+              register={false}
+              disabled={!choice.on}
+              onClick={() => {
+                setReach(null);
+                setPlay(true);
+                set(changed ? first : quieter);
+              }}
+            >
               {changed ? "Put it back" : "Make it quieter"}
             </Button>
           )}
         </div>
 
-        <div className="mt-3.5 grid grid-cols-[30px_minmax(0,1fr)_26px]" aria-hidden={!choice.quiet || undefined}>
+        <div className="mt-3 grid grid-cols-[52px_minmax(0,1fr)_26px]">
           <ul className="text-[11.5px] text-(--moon-subtle-foreground)" aria-hidden>
-            {days.map((d) => (
-              <li key={d} className="flex h-[21px] items-center">
+            {rows.map((d, i) => (
+              <li key={`${view}${d}`} className={cn("moon-pings-name flex items-center truncate pe-2", spot?.row === i && "text-foreground")} style={{ height: `${154 / rows.length}px` }}>
                 {d}
               </li>
             ))}
           </ul>
-          <div className="moon-pings" data-held={held ? "" : undefined}>
-            <span aria-hidden className="moon-pings-quiet" style={{ left: 0, width: `${(until / 24) * 100}%`, opacity: choice.quiet ? 1 : 0 }} />
-            <span aria-hidden className="moon-pings-quiet" style={{ right: 0, width: `${(1 - from / 24) * 100}%`, opacity: choice.quiet ? 1 : 0 }} />
-            {days.map((d, i) => (
-              <span key={d} aria-hidden className="moon-pings-day" style={{ "--day": i } as React.CSSProperties} />
+          <div
+            ref={field}
+            role="group"
+            tabIndex={0}
+            aria-label="Last week, with a mark for each time. The arrow keys go from one to the next."
+            className="moon-pings"
+            data-held={held ? "" : undefined}
+            data-play={play ? "" : undefined}
+            data-looking={pick.length || kind ? "" : undefined}
+            style={{ "--row": `${154 / rows.length}px` } as React.CSSProperties}
+            onKeyDown={key}
+            onBlur={() => (setNear(null), setReach(null))}
+            onPointerDown={(e) => {
+              if (e.button || (e.target as Element).closest(".moon-pings-edge")) return;
+              const at = where(e);
+              drawn.current = { ...at, on: false };
+              setReach(null);
+              setNear(at);
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (held) return;
+              const at = where(e);
+              const d = drawn.current;
+              if (d && (d.on || Math.abs(at.x - d.x) * e.currentTarget.clientWidth > 5)) {
+                d.on = true;
+                setReach({ from: Math.min(d.x, at.x), to: Math.max(d.x, at.x), top: Math.min(d.row, at.row), end: Math.max(d.row, at.row) });
+              } else if (e.pointerType === "mouse" || d) setNear((e.target as Element).closest(".moon-pings-edge") ? null : at);
+            }}
+            onPointerUp={() => (drawn.current = null)}
+            onPointerCancel={() => ((drawn.current = null), setReach(null), setNear(null))}
+            onPointerLeave={(e) => e.pointerType === "mouse" && !drawn.current && setNear(null)}
+          >
+            <span aria-hidden className="moon-pings-quiet" style={{ left: 0, width: `${(until / 24) * 100}%` }} />
+            <span aria-hidden className="moon-pings-quiet" style={{ right: 0, width: `${(1 - from / 24) * 100}%` }} />
+            {rows.map((_, i) => (
+              <span key={i} aria-hidden className="moon-pings-day" style={{ "--day": i } as React.CSSProperties} />
             ))}
+            {reach && <span aria-hidden className="moon-pings-reach" style={{ left: `${reach.from * 100}%`, width: `${(reach.to - reach.from) * 100}%`, "--day": reach.top, "--days": reach.end - reach.top + 1 } as React.CSSProperties} />}
             {marks.map((m, i) => (
-              <i key={i} aria-hidden className="moon-pings-mark" data-as={m.as} style={{ "--x": m.x.toFixed(4), "--day": m.day } as React.CSSProperties} />
+              <i
+                key={i}
+                aria-hidden
+                className="moon-pings-mark"
+                data-as={m.as}
+                data-open={week[i].opened || !known ? "" : undefined}
+                data-lit={picked.has(i) || kind === week[i].kind ? "" : undefined}
+                style={{ "--x": m.x.toFixed(4), "--day": m.row, "--late": `${Math.round(m.as === "never" ? m.home * 620 : 240 + Math.abs(m.x - m.home) * 720)}ms` } as React.CSSProperties}
+              />
             ))}
             {sums.map((s) => (
-              <b key={s.key} aria-hidden className="moon-pings-sum" data-empty={s.n ? undefined : ""} style={{ "--x": s.x.toFixed(4), "--day": s.day } as React.CSSProperties}>
-                {s.n || ""}
+              <b key={s.key} aria-hidden className="moon-pings-sum" data-empty={s.n ? undefined : ""} style={{ "--x": s.x.toFixed(4), "--day": s.row } as React.CSSProperties}>
+                <Count to={s.n} ms={play && !reduced ? 1000 : 0} delay={500} />
               </b>
             ))}
-            {choice.quiet && (
-              <Slider.Root
-                value={choice.quiet}
-                min={0}
-                max={24}
-                step={0.5}
-                minStepsBetweenValues={4}
-                onValueChange={(v) => (setHeld(true), set({ ...choice, quiet: [...v] as [number, number] }))}
-                onValueCommitted={() => setHeld(false)}
-                className="pointer-events-none absolute inset-0 [direction:ltr]"
-              >
-                <Slider.Control className="size-full">
-                  <Slider.Track className="relative size-full">
-                    <Slider.Thumb index={0} className="moon-pings-edge pointer-events-auto" aria-label="Quiet until" getAriaValueText={(_, v) => clock(v)}>
-                      <span aria-hidden>{clock(until)}</span>
-                    </Slider.Thumb>
-                    <Slider.Thumb index={1} className="moon-pings-edge pointer-events-auto" aria-label="Quiet from" getAriaValueText={(_, v) => clock(v)}>
-                      <span aria-hidden>{clock(from)}</span>
-                    </Slider.Thumb>
-                  </Slider.Track>
-                </Slider.Control>
-              </Slider.Root>
+            {/* the quiet hours are always there to be pulled in from midnight, at either end */}
+            <Slider.Root
+              value={[until, from]}
+              min={0}
+              max={24}
+              step={0.5}
+              minStepsBetweenValues={4}
+              disabled={!choice.on}
+              onValueChange={(v) => {
+                const [a, b] = v as unknown as [number, number];
+                setHeld(true);
+                setNear(null);
+                setReach(null);
+                set({ ...choice, quiet: a === 0 && b === 24 ? null : [a, b] });
+              }}
+              onValueCommitted={() => setHeld(false)}
+              className="pointer-events-none absolute inset-0 [direction:ltr]"
+            >
+              <Slider.Control className="size-full">
+                <Slider.Track className="relative size-full">
+                  <Slider.Thumb index={0} className="moon-pings-edge pointer-events-auto" data-side="start" data-rest={until === 0 ? "" : undefined} aria-label="Quiet until" getAriaValueText={(_, v) => clock(v)}>
+                    <span aria-hidden>{clock(until)}</span>
+                  </Slider.Thumb>
+                  <Slider.Thumb index={1} className="moon-pings-edge pointer-events-auto" data-side="end" data-rest={from === 24 ? "" : undefined} aria-label="Quiet from" getAriaValueText={(_, v) => clock(v)}>
+                    <span aria-hidden>{clock(from)}</span>
+                  </Slider.Thumb>
+                </Slider.Track>
+              </Slider.Control>
+            </Slider.Root>
+            {say && spot && (
+              <span aria-hidden className="moon-say moon-pings-say" data-under={spot.end < rows.length / 2 ? "" : undefined} style={{ "--x": spot.x, "--top": spot.row, "--end": spot.end + 1 } as React.CSSProperties}>
+                <span className="block font-[560] text-foreground">{say.title}</span>
+                {say.text && <span className="block text-muted-foreground tabular-nums">{say.text}</span>}
+              </span>
             )}
           </div>
           <ul className="text-end text-[11.5px] text-muted-foreground tabular-nums" aria-hidden>
             {left.map((n, i) => (
-              <li key={days[i]} className={cn("flex h-[21px] items-center justify-end", !n && "opacity-45")}>
-                {n}
+              <li key={i} className={cn("flex items-center justify-end", !n && "opacity-45")} style={{ height: `${154 / rows.length}px` }}>
+                <Count to={n} ms={ms} />
               </li>
             ))}
           </ul>
-          <div aria-hidden className="pointer-events-none relative col-start-2 mt-1.5 h-[18px] text-[11px]/[16px] text-(--moon-subtle-foreground) tabular-nums">
-            {["midnight", "06:00", "midday", "18:00", "midnight"].map((t, i) => (
-              <span key={i} className={cn("absolute", i && "-translate-x-1/2", i === 4 && "-translate-x-full", "whitespace-nowrap", i % 2 && (choice.quiet ? "hidden" : "@max-[420px]:hidden"), choice.quiet && "@max-[560px]:hidden")} style={{ left: `${i * 25}%` }}>
-                {t}
+          <div aria-hidden className="pointer-events-none relative col-start-2 mt-1.5 h-[20px] text-[11px]/[20px] text-(--moon-subtle-foreground) tabular-nums">
+            {[6, 12, 18].map((h) => (
+              <span key={h} className={cn("absolute -translate-x-1/2 whitespace-nowrap transition-opacity duration-300", (Math.abs(until - h) < 3.4 || Math.abs(from - h) < 3.4) && "opacity-0", (h !== 12 || choice.quiet) && "@max-[480px]:opacity-0")} style={{ left: `${(h / 24) * 100}%` }}>
+                {clock(h)}
               </span>
             ))}
           </div>
+        </div>
+        <p className="sr-only" aria-live="polite">
+          {say ? `${say.title}. ${say.text}` : ""}
+        </p>
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[12px]/[16px] text-muted-foreground">
+          {known && (
+            <p className="flex items-center gap-x-4">
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className="h-3 w-[2.5px] rounded-full bg-(--moon-brand)" /> Opened
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className="moon-pings-pale h-[7px] w-[2.5px] rounded-full" /> Not opened
+              </span>
+            </p>
+          )}
+          <Tabs value={view} onValueChange={(v) => (setView(v as "day" | "kind"), setNear(null), setReach(null))} className="ms-auto gap-0">
+            <TabsList aria-label="How the week is drawn">
+              <TabsTab value="day">By day</TabsTab>
+              <TabsTab value="kind">By kind</TabsTab>
+            </TabsList>
+          </Tabs>
         </div>
       </div>
 
@@ -204,7 +403,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
         <div className="flex items-center gap-4 border-b py-3">
           <label htmlFor={id} className="min-w-0 flex-1">
             <span className="font-[560]">Quiet hours</span>
-            <span className="block text-[12.5px]/[18px] text-muted-foreground tabular-nums">{choice.quiet ? `From ${clock(from)} until ${clock(until)}. What came in the night waits for the morning, as one.` : "Keep the night’s for the morning, as one message."}</span>
+            <span className="block text-[12.5px]/[18px] text-muted-foreground tabular-nums">{choice.quiet ? `From ${clock(from)} until ${clock(until)}. What came in the night waits for the morning, as one.` : "Pull midnight in from either end. The night’s will wait for the morning, as one."}</span>
           </label>
           <Switch id={id} size="sm" disabled={!choice.on} checked={!!choice.quiet} onCheckedChange={(on) => set({ ...choice, quiet: on ? [8, 22] : null })} />
         </div>
@@ -216,6 +415,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
         </div>
         {kinds.map((k) => {
           const when = choice.when[k.id] ?? "now";
+          const [all, seen] = count[k.id] ?? [0, 0];
           return (
             <RadioGroup
               key={k.id}
@@ -223,13 +423,19 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
               disabled={!choice.on}
               aria-label={k.label}
               onValueChange={(v) => set({ ...choice, when: { ...choice.when, [k.id]: v as NotificationWhen } })}
-              className="grid-cols-[minmax(0,1fr)_repeat(3,48px)] items-center gap-0 border-b py-2.5 last:border-b-0 @[560px]:grid-cols-[minmax(0,1fr)_repeat(3,68px)]"
+              onPointerEnter={(e) => e.pointerType === "mouse" && setKind(k.id)}
+              onPointerLeave={() => setKind(null)}
+              onFocus={(e) => e.target.matches(":focus-visible") && setKind(k.id)}
+              onBlur={() => setKind(null)}
+              className={cn("-mx-2 grid-cols-[minmax(0,1fr)_repeat(3,48px)] items-center gap-0 rounded-[9px] px-2 py-2.5 transition-colors duration-200 @[560px]:grid-cols-[minmax(0,1fr)_repeat(3,68px)]", (kind === k.id || (pick.length > 0 && pick.every((m) => m.ping.kind === k.id))) && "bg-(--moon-well)")}
             >
               <p className="min-w-0 pe-3">
                 <span className={cn("font-[530] transition-colors duration-(--moon-tempo-swap)", (when === "never" || !choice.on) && "text-(--moon-subtle-foreground)")}>{k.label}</span>
                 <span className="block text-[12.5px]/[18px] text-muted-foreground">
-                  <span className="tabular-nums">{count[k.id] ?? 0} last week</span>
-                  {k.note && <span className="hidden @[560px]:inline">. {k.note}</span>}
+                  <span className="tabular-nums">
+                    {all} last week{known && all > 0 && <>, {seen === all ? "all opened" : seen ? `${seen} opened` : "none opened"}</>}
+                  </span>
+                  {k.note && <span className="hidden @[620px]:inline">. {k.note}</span>}
                 </span>
               </p>
               {WHENS.map((w) => (
@@ -238,6 +444,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
             </RadioGroup>
           );
         })}
+        <div className="h-1.5" />
       </div>
     </section>
   );
@@ -245,19 +452,27 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
 
 /* ---- a sample week in a busy team ---- */
 const KINDS: NotificationKind[] = [
-  { id: "mentions", label: "Someone names you", note: "In a comment, a note or a release" },
-  { id: "assigned", label: "Something is yours to do", note: "Given to you, or due today" },
-  { id: "replies", label: "Replies", note: "To anything you wrote" },
-  { id: "follows", label: "Things you follow", note: "Any change to them at all" },
-  { id: "status", label: "Builds and checks", note: "When one starts, passes or fails" },
-  { id: "marks", label: "Marks and thanks", note: "Someone liked what you said" },
+  { id: "mentions", label: "Someone names you", short: "Names", note: "In a comment, a note or a release" },
+  { id: "assigned", label: "Something is yours to do", short: "Yours", note: "Given to you, or due today" },
+  { id: "replies", label: "Replies", short: "Replies", note: "To anything you wrote" },
+  { id: "follows", label: "Things you follow", short: "Follows", note: "Any change to them at all" },
+  { id: "status", label: "Builds and checks", short: "Builds", note: "When one starts, passes or fails" },
+  { id: "marks", label: "Marks and thanks", short: "Marks", note: "Someone liked what you said" },
 ];
-const QUIETER: NotificationChoice = { on: true, when: { mentions: "now", assigned: "now", replies: "daily", follows: "daily", status: "never", marks: "never" }, quiet: [8, 20] };
+const TEXTS: Record<string, string[]> = {
+  mentions: ["Ines asked you about the harbour film", "Tomas named you in Release notes", "Noor asked if you agree", "Ines wants a second pair of eyes"],
+  assigned: ["The opening page is yours by Friday", "Check the captions, due today", "Tomas gave you the budget"],
+  replies: ["Noor answered under your note", "Tomas said yes to Thursday", "Ines answered, with a picture", "Noor has a question back"],
+  follows: ["The site plan changed", "Somebody moved Launch to June", "Two lines changed in Prices", "The site plan changed again"],
+  status: ["Build 812 started", "Build 812 passed", "Checks passed on main", "Build 813 started", "Nightly checks passed"],
+  marks: ["Noor liked your answer", "Tomas said thank you", "Two people liked your note"],
+};
 const WEEK: NotificationPing[] = (() => {
   let seed = 7;
   const chance = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  const often: [string, number, number][] = [["mentions", 4, 0.1], ["assigned", 2.6, 0.05], ["replies", 7, 0.16], ["follows", 11, 0.2], ["status", 15, 0.38], ["marks", 6, 0.3]];
-  return Array.from({ length: 7 }, (_, day) =>
+  // how many a day, how many of them at night, and how often they are worth opening
+  const often: [string, number, number, number][] = [["mentions", 4, 0.1, 0.92], ["assigned", 2.6, 0.05, 0.86], ["replies", 7, 0.16, 0.3], ["follows", 11, 0.2, 0.1], ["status", 15, 0.38, 0.02], ["marks", 6, 0.3, 0.04]];
+  const week = Array.from({ length: 7 }, (_, day) =>
     often.flatMap(([kind, a, late]) =>
       Array.from({ length: Math.round(a * (day > 4 ? 0.3 : 0.75 + chance() * 0.5)) }, () => {
         const night = chance() < late;
@@ -266,4 +481,8 @@ const WEEK: NotificationPing[] = (() => {
       }),
     ),
   ).flat();
+  return week.map((p, i) => {
+    const worth = often.find(([k]) => k === p.kind)![3];
+    return { ...p, opened: chance() < (p.minute < 450 ? worth * 0.4 : worth), text: TEXTS[p.kind][i % TEXTS[p.kind].length] };
+  });
 })();
