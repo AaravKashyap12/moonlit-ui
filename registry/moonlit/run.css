@@ -424,7 +424,7 @@
     filter: grayscale(1);
   }
   .moon-run-step[data-state="failed"] .moon-run-note {
-    color: var(--destructive);
+    color: var(--moon-destructive-text);
   }
   .moon-run-detail {
     margin-inline: calc(var(--run-pad) + 32px) var(--run-pad);

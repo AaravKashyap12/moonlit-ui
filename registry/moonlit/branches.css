@@ -31,7 +31,7 @@
     letter-spacing: inherit;
     text-align: inherit;
     border-radius: 7px;
-    color: color-mix(in oklab, var(--moon-brand) 78%, var(--foreground));
+    color: var(--moon-brand-text);
     background: var(--card);
     box-shadow:
       0 0 0 1px var(--border),

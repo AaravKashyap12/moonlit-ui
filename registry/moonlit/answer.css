@@ -101,6 +101,8 @@
 
   /* the wet end: a word lands in colour and dries to ink */
   .moon-answer-word {
+    /* the space after the last word counts already, so that word doesn't shift when the next one comes */
+    white-space: pre-wrap;
     animation:
       moon-answer-lay 260ms var(--moon-ease-quiet) backwards,
       moon-answer-dry 1100ms var(--moon-ease-standard) backwards;
@@ -140,7 +142,6 @@
     gap: 12px;
     min-height: 44px;
     margin-top: 6px;
-    background: var(--background);
   }
   .moon-answer-foot[data-live] {
     position: sticky;
@@ -151,10 +152,14 @@
     content: "";
     position: absolute;
     inset: -28px 0 100%;
-    background: linear-gradient(transparent, var(--background));
+    background: linear-gradient(transparent, var(--answer-ground, var(--background)));
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* it only needs a ground while there are words going by behind it, and then it has the one it lies on */
+  .moon-answer-foot[data-below] {
+    background: var(--answer-ground, var(--background));
   }
   .moon-answer-foot[data-below]::before {
     opacity: 1;
@@ -209,7 +214,45 @@
     }
   }
   .moon-answer[data-state="failed"] .moon-answer-said {
-    color: var(--destructive);
+    color: var(--moon-destructive-text);
+  }
+  /* beside a narrow answer the list of sources is one line, until it's asked for */
+  .moon-answer-sources {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    margin-inline-start: -8px;
+    padding-inline: 8px 6px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-answer-sources:hover {
+    color: var(--foreground);
+  }
+  .moon-answer-sources:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-answer-sources > svg {
+    width: 14px;
+    height: 14px;
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-answer-sources[aria-expanded="true"] > svg {
+    rotate: 180deg;
+  }
+  .moon-answer-icons {
+    display: flex;
+    gap: 5px;
+  }
+  .moon-answer-icons > * {
+    width: 14px;
+    height: 14px;
   }
   .moon-answer-nib {
     width: 6px;
@@ -245,6 +288,19 @@
 }
 .moon-answer .moon-witness-prose > * + * {
   margin-top: 12px;
+}
+.moon-answer .moon-witness[data-narrow] .moon-answer-sources {
+  display: inline-flex;
+}
+.moon-answer .moon-witness[data-narrow] .moon-witness-margin {
+  margin-top: 10px;
+  animation: moon-answer-lay var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+.moon-answer:not([data-listed]) .moon-witness[data-narrow] .moon-witness-margin {
+  display: none;
+}
+.moon-answer .moon-witness-prose > .moon-answer-sources {
+  margin-top: 0;
 }
 .moon-answer .moon-witness-prose > .moon-answer-end {
   margin-top: 0;

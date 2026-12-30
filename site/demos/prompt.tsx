@@ -66,7 +66,7 @@ function Fails() {
 function State({ state }: { state: string }) {
   switch (state) {
     case "lit":
-      return <Ask defaultValue="Compare today’s exchange rate with the one on invoice 2039, and write a query for the rest">Point at a switch to see which words are its own.</Ask>;
+      return <Ask defaultValue="Compare the exchange rate today with the one on invoice 2039, and write a query for the rest">Point at a switch to see which words are its own.</Ask>;
     case "files":
       return <Ask defaultValue="Which of these is the final cover?" defaultFiles={[file("cover-final.pdf", "application/pdf", 2_400_000), file("cover-final-2.png", "image/png", 860_000), file("notes-from-the-meeting-about-the-spring-list-cover.txt", "text/plain", 4_200)]} />;
     case "busy":

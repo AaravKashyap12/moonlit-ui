@@ -115,7 +115,7 @@
     text-underline-offset: 4px;
   }
   .moon-voice-word[data-held] {
-    color: color-mix(in oklab, var(--moon-brand) 72%, var(--foreground));
+    color: var(--moon-brand-text);
   }
   .moon-voice-word[data-held]::before,
   .moon-voice-word[data-held][role="button"]:hover::before {
@@ -135,7 +135,7 @@
     color: var(--muted-foreground);
   }
   .moon-voice-word[data-now] {
-    color: color-mix(in oklab, var(--moon-brand) 78%, var(--foreground));
+    color: var(--moon-brand-text);
     transition-duration: 80ms;
   }
 

@@ -65,7 +65,7 @@
     color: var(--muted-foreground);
   }
   .moon-tool-call[data-state="failed"] .moon-tool-result {
-    color: var(--destructive);
+    color: var(--moon-destructive-text);
   }
   .moon-tool-time {
     font-size: 12.5px;
@@ -78,7 +78,7 @@
   .moon-tool-value,
   .moon-tool-place[data-said] > :first-child {
     border-radius: 5px;
-    color: color-mix(in oklab, var(--moon-brand) 72%, var(--foreground));
+    color: var(--moon-brand-text);
     background: var(--moon-brand-soft);
   }
   .moon-tool-place[data-said] > :first-child {

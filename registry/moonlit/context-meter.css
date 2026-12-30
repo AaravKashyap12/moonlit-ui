@@ -43,7 +43,7 @@
     color: var(--moon-warning);
   }
   .moon-context[data-over] .moon-context-status {
-    color: var(--destructive);
+    color: var(--moon-destructive-text);
   }
   .moon-context-size {
     font-variant-numeric: tabular-nums;
@@ -183,7 +183,7 @@
     color: var(--moon-warning);
   }
   .moon-context [data-state="kept"] .moon-context-state {
-    color: var(--moon-brand);
+    color: var(--moon-brand-text);
   }
   .moon-context [data-state="gone"] .moon-context-label {
     color: var(--muted-foreground);

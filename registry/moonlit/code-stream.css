@@ -49,7 +49,7 @@
     color: var(--moon-success);
   }
   .moon-stream-tally b + b {
-    color: var(--destructive);
+    color: var(--moon-destructive-text);
   }
   .moon-stream-stop:not(:hover, :focus-visible) {
     opacity: 0.72;

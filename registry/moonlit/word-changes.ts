@@ -1,11 +1,12 @@
 /** A piece of a text, and whether it's one of the words that were changed. */
 export type ChangedPiece = { text: string; changed?: boolean };
 
-/** The words of `now` that aren't in `was`, in order. */
-export function changedWords(was: string, now: string): ChangedPiece[] {
+/** The words of `now` that aren't in `was`, in order. `as` says what a word counts as, for differences that don't matter. */
+export function changedWords(was: string, now: string, as: (word: string) => string = (w) => w): ChangedPiece[] {
   if (was === now) return [{ text: now }];
-  const a = was.split(/(\s+)/);
-  const b = now.split(/(\s+)/);
+  const words = now.split(/(\s+)/);
+  const a = was.split(/(\s+)/).map(as);
+  const b = words.map(as);
   let head = 0;
   while (head < a.length && head < b.length && a[head] === b[head]) head++;
   let foot = 0;
@@ -24,5 +25,13 @@ export function changedWords(was: string, now: string): ChangedPiece[] {
       } else if (table[i + 1]![j]! >= table[i]![j + 1]!) i++;
       else j++;
   }
-  return b.map((text, i) => ({ text, changed: i >= head && i < b.length - foot && !same.has(i - head) && text.trim() !== "" }));
+  const changed = words.map((text, i) => i >= head && i < b.length - foot && !same.has(i - head) && text.trim() !== "");
+  // changed words with only a space between them are one change
+  return words.reduce<ChangedPiece[]>((out, text, i) => {
+    const on = changed[i] || (text.trim() === "" && !!changed[i - 1] && !!changed[i + 1]);
+    const last = out[out.length - 1];
+    if (last && !!last.changed === on) last.text += text;
+    else out.push(on ? { text, changed: true } : { text });
+    return out;
+  }, []);
 }

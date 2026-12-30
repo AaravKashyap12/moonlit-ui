@@ -25,6 +25,6 @@
     color: var(--moon-success);
   }
   .moon-code[data-kind="removed"] {
-    color: var(--destructive);
+    color: var(--moon-destructive-text);
   }
 }

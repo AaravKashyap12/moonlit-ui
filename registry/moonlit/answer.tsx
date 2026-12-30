@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, Square } from "lucide-react";
+import { ArrowDown, ChevronDown, Square } from "lucide-react";
 import { Fragment, memo, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { readBlocks, wholeWords, type Block, type Run } from "./answer-text";
@@ -46,6 +46,8 @@ type Words = {
   mark: (n: number, found: boolean) => string;
   marks: string;
   sources: string;
+  /** The list of sources, folded to one line. */
+  count: (n: number) => string;
 };
 const WORDS: Words = {
   writing: "Writing",
@@ -60,6 +62,7 @@ const WORDS: Words = {
   mark: (n, found) => `Claim ${n}: ${found ? "its quotation is in the source" : "not in the source"}`,
   marks: "What it rests on",
   sources: "Sources",
+  count: (n) => `${n} ${n === 1 ? "source" : "sources"}`,
 };
 
 export type AnswerProps = Omit<React.ComponentProps<"div">, "children"> & {
@@ -140,7 +143,7 @@ function Words({ run, wet, src }: { run: Run; wet: number; src: string }) {
       at += word.length;
       return (
         <span key={key} className="moon-answer-word">
-          {word}
+          {word.replace(/\s+/g, " ")}
         </span>
       );
     });
@@ -378,6 +381,24 @@ export function Answer({ parts, sources = [], state = "done", reason, onStop, on
     return () => io.disconnect();
   }, []);
 
+  // while words go by behind the foot, it's painted with whatever the answer lies on
+  const [ground, setGround] = useState<string>();
+  useEffect(() => {
+    if (!live || !below) return;
+    const read = () => {
+      for (let el: HTMLElement | null = root.current; el; el = el.parentElement) {
+        const colour = getComputedStyle(el).backgroundColor;
+        if (!/^(transparent|rgba\(.*, 0\))$/.test(colour)) return setGround(colour);
+      }
+      setGround(undefined);
+    };
+    read();
+    const theme = new MutationObserver(read);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+    return () => theme.disconnect();
+  }, [live, below]);
+  const [listed, setListed] = useState(false);
+
   // nothing has come for a while: say so, quietly, where the next word will be
   const [idle, setIdle] = useState(false);
   useEffect(() => {
@@ -392,7 +413,7 @@ export function Answer({ parts, sources = [], state = "done", reason, onStop, on
   const plain = () => src.replace(/\*\*|__|`/g, "").trim();
 
   return (
-    <div ref={root} data-slot="moon-answer" data-state={going ? "writing" : state} aria-busy={going || undefined} className={cn("moon-answer", className)} {...props}>
+    <div ref={root} data-slot="moon-answer" data-state={going ? "writing" : state} data-listed={listed || undefined} aria-busy={going || undefined} className={cn("moon-answer", className)} {...props}>
       <Witness sources={sources} claim={claim} onClaimChange={setClaim} layout={sources.length ? layout : "inset"} label={words.sources}>
         {blocks.map((b) => (
           <Piece key={b.from} block={b} set={set} copy={words.copy} />
@@ -401,7 +422,7 @@ export function Answer({ parts, sources = [], state = "done", reason, onStop, on
         {/* in the column of words, so that it moves by whole lines and never with the sources beside it */}
         {state === "failed" && reason && !going && <p className="moon-answer-reason">{reason}</p>}
         <span ref={end} aria-hidden className="moon-answer-end" />
-        <div className="moon-answer-foot" data-live={live || undefined} data-below={(live && below) || undefined}>
+        <div className="moon-answer-foot" style={ground ? ({ "--answer-ground": ground } as React.CSSProperties) : undefined} data-live={live || undefined} data-below={(live && below) || undefined}>
           <div className="moon-answer-tally">
             {claims.length > 0 && (
               <div ref={marks} role="group" aria-label={words.marks} className="moon-answer-marks">
@@ -454,6 +475,15 @@ export function Answer({ parts, sources = [], state = "done", reason, onStop, on
             )}
           </div>
         </div>
+        {sources.length > 0 && (
+          <button type="button" className="moon-answer-sources" aria-expanded={listed} onClick={() => setListed(!listed)}>
+            <span aria-hidden className="moon-answer-icons">
+              {sources.slice(0, 4).map((s) => s.icon && <span key={s.id} className="grid *:size-full">{s.icon}</span>)}
+            </span>
+            {words.count(sources.length)}
+            <ChevronDown aria-hidden />
+          </button>
+        )}
       </Witness>
       <span id={`${uid}-said`} role="status" className="sr-only">
         {going ? "" : [status, tally].filter(Boolean).join(". ")}

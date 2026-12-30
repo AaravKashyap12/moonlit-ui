@@ -7,11 +7,11 @@ const at = (page: Page, state: string) => open(page, `/preview/answer?state=${st
 const finished = (page: Page) => expect(page.locator(".moon-answer").first()).toHaveAttribute("data-state", "done", { timeout: 25000 });
 
 /**
- * Follows every eighth letter from the frame it appears, and says how far any of them ever moved. Under a pixel is let
- * be: Safari's engine rounds the last word of a line afresh when the next one comes, while that word is still clear.
+ * Follows every eighth letter from the frame it appears, and says how far any of them ever moved. WebKit begins each run
+ * of text on a rounded place, so a letter there can shift by up to a pixel when a mark is put round it; not up or down.
  */
-const follow = (page: Page) =>
-  page.evaluate(async () => {
+const follow = (page: Page, side: number) =>
+  page.evaluate(async (side) => {
     const seen = new Map<string, { x: number; y: number; text: string }>();
     const moved: string[] = [];
     const range = document.createRange();
@@ -22,7 +22,7 @@ const follow = (page: Page) =>
     while (performance.now() < until && after < 40) {
       const o = root.getBoundingClientRect();
       [...root.children].forEach((block, b) => {
-        if (block.matches(".moon-answer-foot, .moon-answer-end, .moon-answer-idle")) return;
+        if (block.matches(".moon-answer-foot, .moon-answer-end, .moon-answer-idle, .moon-answer-sources")) return;
         const cells = block.querySelector("td, th, li") ? [...block.querySelectorAll("td, th, li")] : [block];
         cells.forEach((cell, c) => {
           const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
@@ -38,7 +38,7 @@ const follow = (page: Page) =>
               const at = { x: r.left - o.left, y: r.top - o.top, text: node.data[i]! };
               const was = seen.get(key);
               if (!was) seen.set(key, at);
-              else if (Math.abs(was.x - at.x) > 0.8 || Math.abs(was.y - at.y) > 0.8 || was.text !== at.text) {
+              else if (Math.abs(was.x - at.x) > side || Math.abs(was.y - at.y) > 0.5 || was.text !== at.text) {
                 moved.push(`${key} "${was.text}"→"${at.text}" by ${(at.x - was.x).toFixed(1)}, ${(at.y - was.y).toFixed(1)}`);
                 seen.set(key, at);
               }
@@ -50,19 +50,19 @@ const follow = (page: Page) =>
       await new Promise((r) => setTimeout(r, 40));
     }
     return { letters: seen.size, moved: moved.slice(0, 12) };
-  });
+  }, side);
 
-test("no letter moves once it's on the page, from the first to well after the last", async ({ page }) => {
+test("no letter moves once it's on the page, from the first to well after the last", async ({ page, browserName }) => {
   await at(page, "writing");
-  const { letters, moved } = await follow(page);
+  const { letters, moved } = await follow(page, browserName === "webkit" ? 1.05 : 0.3);
   expect(letters).toBeGreaterThan(45);
   expect(moved).toEqual([]);
 });
 
-test("and none does on a phone, where the lines are short", async ({ page }) => {
+test("and none does on a phone, where the lines are short", async ({ page, browserName }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await at(page, "inset");
-  const { letters, moved } = await follow(page);
+  const { letters, moved } = await follow(page, browserName === "webkit" ? 1.05 : 0.3);
   expect(letters).toBeGreaterThan(45);
   expect(moved).toEqual([]);
 });
@@ -121,6 +121,24 @@ test("stopped, it keeps what it had and carries on from there; so does one that 
 
 sound("answer", ["done", "code", "unsourced", "stopped", "long", "rtl"], async (page, state) => {
   if (state === "done") await page.getByRole("button", { name: "Claim 1:" }).click().then(() => page.waitForTimeout(1200));
+});
+
+test("beside a narrow answer the sources are one line that opens, and the foot has the ground it lies on", async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 420 });
+  await at(page, "inset");
+  const list = page.getByRole("button", { name: "3 sources" });
+  await finished(page);
+  await expect(page.getByRole("button", { name: /INV-2039/ })).toBeHidden();
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>("main")!.style.background = "rgb(10, 120, 200)";
+    document.documentElement.style.setProperty("--anything", "1");
+  });
+  await expect(page.locator(".moon-answer-foot[data-below]")).toHaveCSS("background-color", "rgb(10, 120, 200)");
+  await list.click();
+  await expect(page.getByRole("button", { name: /INV-2039/ })).toBeVisible();
+  // at its own end there's nothing behind it to cover
+  await page.locator(".moon-answer-end").scrollIntoViewIfNeeded();
+  await expect(page.locator(".moon-answer-foot")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 });
 
 const said = (src: string, blocks: Block[]) => {

@@ -8,6 +8,9 @@ test("words switch on the tool they need; a hand on the switch wins", async ({ p
   const search = page.getByRole("button", { name: "Search" });
   await box.fill("What’s the lat");
   await expect(search).toHaveAttribute("aria-pressed", "false");
+  // a thing that belongs to today isn't a question about today
+  await box.fill("Where is today’s paper, and today's post? What’s the lat");
+  await expect(search).toHaveAttribute("aria-pressed", "false");
   await box.pressSequentially("est on paper?");
   await expect(search).toHaveAttribute("aria-pressed", "true");
   await expect(search).toHaveAttribute("aria-description", "On because of “latest”");

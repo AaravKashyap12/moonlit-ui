@@ -23,7 +23,7 @@ export type PromptTool = {
   id: string;
   label: string;
   icon?: React.ReactNode;
-  /** Words that switch it on: "latest", "today", or a pattern. Whole words, in any case. */
+  /** Words that switch it on: "latest", "today", or a pattern. Whole words, in any case, and not as owners: "today's paper" isn't "today". */
   cues?: (string | RegExp)[];
 };
 export type PromptModel = { id: string; label: string; /** When to choose it, in a few words. */ note?: string };
@@ -76,7 +76,7 @@ function cuesIn(text: string, tools: PromptTool[]): Lit[] {
   const all: Lit[] = [];
   for (const tool of tools)
     for (const cue of tool.cues ?? []) {
-      const shape = typeof cue === "string" ? new RegExp(`(?<![\\p{L}\\p{N}])${cue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])`, "giu") : new RegExp(cue.source, [...new Set(`${cue.flags}g`)].join(""));
+      const shape = typeof cue === "string" ? new RegExp(`(?<![\\p{L}\\p{N}])${cue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}]|['’]\\p{L})`, "giu") : new RegExp(cue.source, [...new Set(`${cue.flags}g`)].join(""));
       for (const m of text.matchAll(shape)) if (m[0]) all.push({ from: m.index, to: m.index + m[0].length, tools: [tool.id] });
     }
   // where two switches want the same words, the words belong to both

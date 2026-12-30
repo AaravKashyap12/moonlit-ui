@@ -2,6 +2,12 @@ import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { expect, open, test } from "./watch";
 
+/** Opens a state, whether or not there's anything in it to press. */
+async function see(page: Page, url: string) {
+  await page.goto(url);
+  await expect(page.locator("main > div > *").first()).toBeVisible();
+}
+
 /** Every state named, in light and dark: nothing for axe to find, and nothing past the edge at 320 px. */
 export function sound(id: string, states: string[], ready?: (page: Page, state: string) => Promise<unknown>) {
   for (const colorScheme of ["light", "dark"] as const)
@@ -11,7 +17,7 @@ export function sound(id: string, states: string[], ready?: (page: Page, state: 
       // the site opens in light whatever the computer says, so dark is asked for as a reader would
       await page.addInitScript((theme) => localStorage.setItem("theme", theme), colorScheme);
       for (const state of states) {
-        await open(page, `/preview/${id}?state=${state}`);
+        await see(page, `/preview/${id}?state=${state}`);
         await ready?.(page, state);
         await page.waitForTimeout(500);
         const { violations } = await new AxeBuilder({ page }).include("main").disableRules(["region", "page-has-heading-one", "landmark-one-main"]).analyze();
@@ -21,7 +27,7 @@ export function sound(id: string, states: string[], ready?: (page: Page, state: 
   test(`${id}: fits 320 px`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 760 });
     for (const state of states) {
-      await open(page, `/preview/${id}?state=${state}`);
+      await see(page, `/preview/${id}?state=${state}`);
       await ready?.(page, state);
       await page.waitForTimeout(300);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), state).toBeLessThanOrEqual(320);
