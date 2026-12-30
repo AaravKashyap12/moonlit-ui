@@ -1,4 +1,4 @@
-<a href="https://moonlit-ui.me"><img src="app/opengraph-image.jpg" alt="Moonlit UI. Small things, made beautifully." width="100%"></a>
+<a href="https://moonlit-ui.me"><img src="app/opengraph-image.jpg" alt="Moonlit UI. Try it before you copy it." width="100%"></a>
 
 # Moonlit UI
 

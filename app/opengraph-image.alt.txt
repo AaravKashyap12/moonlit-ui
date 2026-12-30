@@ -1,1 +1,1 @@
-Small things, made beautifully. An engraved winter night: a lit house, bare trees, and a hare on a hill in front of a very large moon.
+Moonlit UI. Try it before you copy it. Around the words lie working components: a weather panel with a hare on a hill, a globe at night, a turntable, a magnifying glass over a row of houses, and a theatre seat map.
