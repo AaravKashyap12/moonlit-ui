@@ -53,6 +53,8 @@ const CUT = { type: "spring", stiffness: 190, damping: 27 } as const;
 const START = { yaw: -0.6, pitch: 0.46 };
 /** How thick the ground is, so that it is a block and not a sheet. */
 const THICK = 0.17;
+/** How high the hills stand, beside a block two wide. */
+const TALL = 0.86;
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** A smooth curve through four neighbours, so a few rows still make a landscape. Never below zero. */
@@ -125,7 +127,7 @@ export function Surface({
   const figure = useRef<HTMLElement>(null);
   const seen = useInView(figure, { once: true, amount: 0.35 });
   const [stage, w] = useWidth<HTMLDivElement>();
-  const height = w ? Math.min(tallest, Math.max(180, Math.round(w * 0.7))) : tallest; // narrow, a tall frame would only hold air
+  const height = w ? Math.min(tallest, Math.max(190, Math.round(w * 0.8))) : tallest; // narrow, a tall frame would only hold air
   const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
   const many = rows.length;
   const n = columns.length;
@@ -185,24 +187,36 @@ export function Surface({
     const pitch = Math.max(0, turned.pitch * (1 - f));
     const t = clamp(f, 0, 1);
     // measured where it stands: the whole block, cut or not, always fills the frame and never leaves it
-    const plain: View = { yaw, pitch, tall: 0.86, scale: 1, cx: 0, base: 0 };
-    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
     const n = heights[0]?.length ?? 0;
-    const see = (x: number, y: number, z: number) => {
-      const [px, py] = place(plain, x, y, z);
-      x0 = Math.min(x0, px);
-      x1 = Math.max(x1, px);
-      y0 = Math.min(y0, py);
-      y1 = Math.max(y1, py);
+    const measure = (tall: number) => {
+      const plain: View = { yaw, pitch, tall, scale: 1, cx: 0, base: 0 };
+      const out = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+      const see = (x: number, y: number, z: number) => {
+        const [px, py] = place(plain, x, y, z);
+        out.x0 = Math.min(out.x0, px);
+        out.x1 = Math.max(out.x1, px);
+        out.y0 = Math.min(out.y0, py);
+        out.y1 = Math.max(out.y1, py);
+      };
+      heights.forEach((row, r) => row.forEach((v, c) => see(n < 2 ? 0 : (c / (n - 1)) * 2 - 1, v, depth[r]!)));
+      for (const x of [-1, 1]) for (const z of [-DEEP, DEEP]) see(x, (-THICK * TALL) / tall, z);
+      return out;
     };
-    heights.forEach((row, r) => row.forEach((v, c) => see(n < 2 ? 0 : (c / (n - 1)) * 2 - 1, v, depth[r]!)));
-    for (const x of [-1, 1]) for (const z of [-DEEP, DEEP]) see(x, -THICK, z);
-    const fit = Math.min((w - 20) / (x1 - x0), (height - 4) / (y1 - y0));
+    // where the width is what limits it, the hills are drawn higher until the frame is full
+    const wide = (w - 20) / (measure(TALL).x1 - measure(TALL).x0);
+    let tallNow = TALL;
+    for (let step = 0; step < 10 && tallNow < 1.9; step++) {
+      const m = measure(tallNow + 0.1);
+      if ((m.y1 - m.y0) * wide > height - 4) break;
+      tallNow += 0.1;
+    }
+    const { x0, x1, y0, y1 } = measure(tallNow);
+    const fit = Math.min(wide, (height - 4) / (y1 - y0));
     const flatTall = ((height - 10) * 2) / plot;
     return {
       yaw,
       pitch,
-      tall: mix(0.86, flatTall, t) * up,
+      tall: mix(tallNow, flatTall, t) * up,
       scale: mix(fit, plot / 2, t),
       cx: mix(w / 2 - ((x0 + x1) / 2) * fit, plot / 2, t),
       base: mix(height / 2 - ((y0 + y1) / 2) * fit, height - 1, t),
@@ -219,7 +233,7 @@ export function Surface({
   const xOf = (c: number) => (n < 2 ? 0 : (c / (n - 1)) * 2 - 1);
   const edge = profile.map((v, c) => place(view, xOf(c), v, zCut));
   const foot = [place(view, 1, 0, zCut), place(view, -1, 0, zCut)];
-  const floor = -THICK * (1 - clamp(f, 0, 1)) * (0.86 / Math.max(0.05, view.tall));
+  const floor = -THICK * (1 - clamp(f, 0, 1)) * (TALL / Math.max(0.05, view.tall));
   const near = view.yaw > 0 ? -1 : 1; // the end of the block that faces you
   const side = useMemo(() => {
     const c = near > 0 ? n - 1 : 0;

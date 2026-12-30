@@ -1,46 +1,43 @@
 import type { Page } from "@playwright/test";
 import { expect, open, test } from "./watch";
 
-// a trace takes a picture between two moves of the mouse, and a flick becomes a slow drag
-test.use({ trace: "off" });
-
 const cards = (page: Page, column: string) => page.getByRole("list", { name: column }).locator(".moon-kanban-grip");
 const names = (page: Page, column: string) => cards(page, column).evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")));
-/** Picks a card up, and lets go of it while it is moving. On a busy machine that can come out as a slow drag, so the tries go through several speeds. */
-let tries = 0;
+/**
+ * Picks a card up, and lets go of it while it is moving. It is done inside the page: sent one by one from
+ * outside, the moves arrive slowly on a busy machine, and a flick turns into a drag.
+ */
 async function flick(page: Page, card: string, dx: number) {
-  const box = (await page.getByRole("button", { name: card, exact: true }).boundingBox())!;
-  const x = box.x + box.width / 2, y = box.y + 20;
-  const [steps, rest] = [[6, 12], [4, 6], [3, 4], [4, 0], [3, 9]][tries++ % 5];
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  for (let i = 1; i <= steps; i++) {
-    await page.mouse.move(x + (dx * i) / steps, y);
-    if (rest) await page.waitForTimeout(rest);
-  }
-  await page.mouse.up();
+  await page.getByRole("button", { name: card, exact: true }).evaluate(async (grip, dx) => {
+    const box = grip.getBoundingClientRect();
+    const [x, y] = [box.x + box.width / 2, box.y + 20];
+    const send = (on: EventTarget, type: string, at: number) => on.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: "mouse", button: 0, clientX: at, clientY: y }));
+    const start = performance.now();
+    send(grip, "pointerdown", x);
+    // where a hand going at a steady speed would be by now, however late "now" is
+    for (let now = 0; now < 90; now = performance.now() - start) {
+      send(window, "pointermove", x + (dx * now) / 90);
+      await new Promise((done) => setTimeout(done, 8));
+    }
+    const end = x + (dx * (performance.now() - start)) / 90;
+    send(window, "pointermove", end);
+    send(window, "pointerup", end);
+  }, dx);
 }
-test.beforeEach(() => void (tries = 0));
 
 test("a flicked card flies on to another column, and can be brought back", async ({ page }) => {
-  // on a busy machine a flick can come out as a slow drag, and the card is put back: it is flicked again
-  await expect(async () => {
-    await open(page, "/preview/kanban?state=release");
-    await flick(page, "Welcome email in five languages", 90);
-    await expect.poll(() => names(page, "Done"), { timeout: 1500 }).toContain("Welcome email in five languages");
-  }).toPass();
+  await open(page, "/preview/kanban?state=release");
+  await flick(page, "Welcome email in five languages", 90);
+  await expect.poll(() => names(page, "Done")).toContain("Welcome email in five languages");
   await page.getByRole("button", { name: "Undo" }).click();
   await expect.poll(() => names(page, "In review")).toEqual(["Welcome email in five languages"]);
   await expect.poll(() => names(page, "Done")).toHaveLength(2);
 });
 
 test("a full column sends a card back and says why", async ({ page }) => {
-  await expect(async () => {
-    // on a new board each time: one thrown too hard goes right over the full column, and into the next
-    await open(page, "/preview/kanban?state=own");
-    await flick(page, "Post the parcels", 84);
-    await expect(page.getByText("Today is full. Finish one of its 2 first.").first()).toBeVisible({ timeout: 1500 });
-  }).toPass();
+  await open(page, "/preview/kanban?state=own");
+  await flick(page, "Post the parcels", 84);
+  await expect(page.getByText("Today is full. Finish one of its 2 first.").first()).toBeVisible();
   await expect.poll(() => names(page, "To do")).toHaveLength(2);
   expect(await names(page, "Today")).toHaveLength(2);
 });
@@ -63,4 +60,28 @@ test("a whole move by keyboard, keeping the focus", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect.poll(() => names(page, "Doing")).toHaveLength(3);
   await expect(card).toBeFocused();
+});
+
+test("a long column scrolls by itself, and then the page goes on", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 420 });
+  await open(page, "/preview/kanban?state=tall");
+  // the page that shows one part alone never scrolls, so here it is let
+  await page.addStyleTag({ content: "html { overflow: auto !important }" });
+  const list = page.getByRole("list", { name: "Next" });
+  const box = (await list.boundingBox())!;
+  await page.mouse.move(box.x + 40, Math.min(380, box.y + 90));
+  for (let i = 0; i < 14; i++) await page.mouse.wheel(0, 120);
+  await expect.poll(() => list.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)).toBeLessThan(2);
+  // Firefox waits a second and a half before it lets the page have the wheel; the others do so at once
+  await expect(async () => {
+    await page.waitForTimeout(1700);
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 120);
+    await expect.poll(() => page.evaluate(() => scrollY), { timeout: 800 }).toBeGreaterThan(20);
+  }).toPass({ timeout: 9000 });
+  // by keyboard, a card out of sight is brought in and can still be carried across
+  await page.getByRole("button", { name: "Show what changed since Monday", exact: true }).focus();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Space");
+  await expect.poll(() => names(page, "Doing")).toContain("Show what changed since Monday");
 });

@@ -12,6 +12,7 @@ export const part: PartMeta = {
   states: [
     { id: "release", label: "A release" },
     { id: "own", label: "Your own cards" },
+    { id: "tall", label: "A long column" },
   ],
   checklist: [
     "Carry a card and the rest make room where it would land",
@@ -22,6 +23,7 @@ export const part: PartMeta = {
     "Each card also has a menu that moves it, for anyone who would rather not drag",
     "On a phone, rest a finger on a card to lift it; the page still scrolls",
     "Near an edge, the board slides along under the card",
+    "A long column scrolls by itself, and at its end the page scrolls on",
     "What moved, and where to, is read out",
     "Reduced motion: cards change place at once, with no flight and no bounce",
   ],
@@ -40,6 +42,7 @@ export const part: PartMeta = {
     ["children", "(card) => ReactNode", "Your own card face"],
     ["onOpen", "(card) => void", "A click, or Enter"],
     ["onAdd", "(column) => void", "Puts an Add button on each column"],
+    ["maxHeight", "number | string", "How tall a column may be before its cards scroll"],
     ["hint", "ReactNode | false", "The line under the board; false hides it, and Undo with it"],
   ],
   motion: [

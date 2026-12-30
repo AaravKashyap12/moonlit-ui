@@ -97,6 +97,33 @@ export function useGlide(to: number[], { still = false, spring = SCALE }: { stil
   return now.length === to.length ? now : to;
 }
 
+/**
+ * The same for things with names. What was there travels to its new numbers, what is new starts from `born`,
+ * and what has gone is gone. Sending it somewhere else on the way starts from where everything is.
+ */
+export function useGlideMap(to: Map<string, number[]>, { still = false, spring = SCALE, born }: { still?: boolean; spring?: Transition; born?: (to: number[], key: string) => number[] } = {}) {
+  const [now, setNow] = useState(to);
+  const at = useRef(to);
+  const key = [...to].map(([k, v]) => `${k}:${v.map((n) => n.toFixed(3)).join()}`).join("|");
+  const last = useRef(key);
+  const birth = useRef(born);
+  birth.current = born;
+  useLayoutEffect(() => {
+    const put = (next: Map<string, number[]>) => {
+      at.current = next;
+      setNow(next);
+    };
+    if (last.current === key && at.current.size === to.size && [...to].every(([k, v]) => at.current.get(k)?.every((n, i) => n === v[i]))) return;
+    last.current = key;
+    if (still) return put(to);
+    const from = new Map([...to].map(([k, v]) => [k, at.current.get(k) ?? birth.current?.(v, k) ?? v]));
+    const run = animate(0, 1, { ...spring, onUpdate: (t) => put(new Map([...to].map(([k, v]) => [k, v.map((n, i) => from.get(k)![i]! + (n - from.get(k)![i]!) * t)]))), onComplete: () => put(to) } as Transition);
+    return () => run.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, still]);
+  return now;
+}
+
 /** Which of the labelled points to print: no two closer than `room` pixels, counted back from the last. */
 export function thin(labelled: number[], width: number, room = 72) {
   if (!width || !labelled.length) return [];

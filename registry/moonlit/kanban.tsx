@@ -70,6 +70,8 @@ export type KanbanProps<T extends KanbanCard> = Omit<React.ComponentProps<"secti
   onOpen?: (card: T) => void;
   /** Puts an Add button at the foot of each column. */
   onAdd?: (column: KanbanColumn) => void;
+  /** The most a column takes up before its cards scroll by themselves: a number of pixels, or any CSS length. */
+  maxHeight?: number | string;
   /** The line under the board before anything has moved. false hides the row. */
   hint?: React.ReactNode | false;
 };
@@ -154,6 +156,7 @@ export function Kanban<T extends KanbanCard>({
   children,
   onOpen,
   onAdd,
+  maxHeight = "min(620px, 74svh)",
   hint = "Drag a card, or flick it at a column",
   className,
   ...props
@@ -202,7 +205,7 @@ export function Kanban<T extends KanbanCard>({
     const limit = columns.find((c) => c.id === column)?.limit;
     return limit !== undefined && inColumn(column, without).length >= limit;
   };
-  /** An element's place in the board's coordinates, whatever its glide is doing. */
+  /** An element's place in the board's coordinates as it is seen, whatever its glide is doing. */
   const spot = (el: HTMLElement) => {
     const board = scroller.current!;
     let x = 0;
@@ -210,6 +213,7 @@ export function Kanban<T extends KanbanCard>({
     for (let e: HTMLElement | null = el; e && e !== board; e = e.offsetParent as HTMLElement | null) {
       x += e.offsetLeft;
       y += e.offsetTop;
+      if (e !== el) y -= e.scrollTop; // a tall column scrolls by itself
     }
     return { x, y };
   };
@@ -302,8 +306,15 @@ export function Kanban<T extends KanbanCard>({
     if (el) reveal(el);
     flyTo(() => (el ? spot(el) : null), p.how, p.speed);
   });
-  /** Slides the board so a column can be seen. */
+  /** Slides the board so a column can be seen, and the column so a card in it can. */
   const reveal = (el: HTMLElement) => {
+    const list = el.closest("ul");
+    if (list && list.scrollHeight > list.clientHeight + 1) {
+      // at once: whatever flies there needs a place that keeps still
+      const over = el.offsetTop + el.offsetHeight + 6 - list.scrollTop - list.clientHeight;
+      if (over > 0) list.scrollTop += over;
+      else if (el.offsetTop - 6 < list.scrollTop) list.scrollTop = el.offsetTop - 6;
+    }
     const board = scroller.current;
     if (!board || board.scrollWidth <= board.clientWidth + 1) return;
     const x = spot(el).x;
@@ -437,13 +448,19 @@ export function Kanban<T extends KanbanCard>({
       const y = clamp(push(g.at.y, 40, innerHeight - 40), -12, 12);
       const before = [board.scrollLeft, scrollY];
       if (x) board.scrollLeft += x;
-      if (y) scrollBy(0, y);
-      if (board.scrollLeft !== before[0] || scrollY !== before[1]) trackRef.current();
+      // a column under the card scrolls first; the page when it has no further to go
+      const under = lists.current.get(heldRef.current?.to?.column ?? "");
+      const edge = under?.getBoundingClientRect();
+      const pull = edge && under!.scrollHeight > under!.clientHeight + 1 ? clamp(push(g.at.y, edge.top + 34, edge.bottom - 34), -10, 10) : 0;
+      const was = under?.scrollTop;
+      if (pull) under!.scrollTop += pull;
+      else if (y) scrollBy(0, y);
+      if (board.scrollLeft !== before[0] || scrollY !== before[1] || under?.scrollTop !== was) trackRef.current();
     });
     return () => cancelAnimationFrame(frame);
   }, [pulling]);
 
-  const drop = (cancelled: boolean) => {
+  const drop = (cancelled: boolean, now = 0) => {
     const g = grab.current;
     grab.current = null;
     window.clearTimeout(g?.timer);
@@ -457,7 +474,7 @@ export function Kanban<T extends KanbanCard>({
     const end = g.trail[g.trail.length - 1];
     const start = g.trail.find((p) => end && end.t - p.t < 90) ?? end;
     const ms = end && start ? end.t - start.t : 0;
-    const speed = ms > 8 && performance.now() - end!.t < 70 ? { x: ((end!.x - start!.x) / ms / zoomOf()) * 1000, y: ((end!.y - start!.y) / ms / zoomOf()) * 1000 } : { x: 0, y: 0 };
+    const speed = ms > 8 && now - end!.t < 70 ? { x: ((end!.x - start!.x) / ms / zoomOf()) * 1000, y: ((end!.y - start!.y) / ms / zoomOf()) * 1000 } : { x: 0, y: 0 };
     let to = h.to ?? h.from;
     const thrown = Math.abs(speed.x) > (g.touch ? FINGER_FLICK : FLICK) && Math.abs(speed.x) > Math.abs(speed.y) * 0.8;
     const here = columnAt(cx.get() + h.w / 2).id;
@@ -513,7 +530,8 @@ export function Kanban<T extends KanbanCard>({
         else return;
       }
       if (grab.current !== g) return;
-      g.trail.push({ t: performance.now(), x: ev.clientX, y: ev.clientY });
+      // when the hand moved, not when a busy page got round to it
+      g.trail.push({ t: ev.timeStamp, x: ev.clientX, y: ev.clientY });
       if (g.trail.length > 24) g.trail.shift();
       trackRef.current();
     };
@@ -521,7 +539,7 @@ export function Kanban<T extends KanbanCard>({
       if (ev.pointerId !== g.pointer) return;
       off();
       if (heldRef.current?.via === "hand") swallow.current = true;
-      dropRef.current(false);
+      dropRef.current(false, ev.timeStamp);
     };
     const onCancel = (ev: PointerEvent) => {
       if (ev.pointerId !== g.pointer) return;
@@ -550,6 +568,20 @@ export function Kanban<T extends KanbanCard>({
     return () => el?.removeEventListener("touchmove", stop);
   }, []);
   useEffect(() => () => flight.current?.stop(), []);
+
+  /** Marks a column that has more above or below, so its edge can fade. */
+  const mark = (list: HTMLUListElement) => {
+    list.toggleAttribute("data-above", list.scrollTop > 2);
+    list.toggleAttribute("data-below", list.scrollHeight - list.scrollTop - list.clientHeight > 2);
+  };
+  useLayoutEffect(() => {
+    for (const list of lists.current.values()) mark(list);
+  });
+  useEffect(() => {
+    const watch = new ResizeObserver((all) => all.forEach((e) => mark(e.target as HTMLUListElement)));
+    for (const list of lists.current.values()) watch.observe(list);
+    return () => watch.disconnect();
+  }, [columns]);
 
   /* ---- by keyboard ---- */
   const [current, setCurrent] = useState<string | null>(null);
@@ -647,7 +679,7 @@ export function Kanban<T extends KanbanCard>({
   return (
     <section data-slot="moon-kanban" aria-label={label} className={cn("moon-kanban", className)} {...props}>
       <div ref={root} className="relative" data-carrying={held && held.via !== "air" ? held.via : undefined}>
-        <div ref={scroller} className="moon-kanban-board" onScroll={(e) => slid.set(e.currentTarget.scrollLeft)}>
+        <div ref={scroller} className="moon-kanban-board" style={{ "--tall": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as React.CSSProperties} onScroll={(e) => slid.set(e.currentTarget.scrollLeft)}>
           {columns.map((column, c) => {
             const own = inColumn(column.id);
             const target = held?.to?.column === column.id;
@@ -742,6 +774,7 @@ export function Kanban<T extends KanbanCard>({
                   }}
                   aria-label={column.title}
                   className="moon-kanban-list"
+                  onScroll={(e) => mark(e.currentTarget)}
                 >
                   {list}
                   {!own.length && !target && <li className="moon-kanban-empty">Nothing here</li>}

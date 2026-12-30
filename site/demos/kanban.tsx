@@ -49,8 +49,19 @@ function Shell({ title, note, children, className }: { title: string; note: stri
   );
 }
 
+const backlog: KanbanCard[] = [
+  ...["Remember the last search", "Say why a file was refused", "Bigger targets on phones", "Undo for deleted folders", "Print without the sidebar", "A quieter new message sound", "Dates in the reader's own order", "Keep drafts for a month", "Let two people share a list", "Faster first photo", "Sort by who replied last", "Show what changed since Monday"].map((title, i) => ({ id: `b${i}`, column: "next", title, tag: [search, billing, email, docs][i % 4] })),
+  ...cards.filter((c) => c.column !== "next"),
+];
+
 function Proof({ state }: { state: string }) {
   const [list, setList] = useState(chores);
+  if (state === "tall")
+    return (
+      <Shell title="Release 4.3" note="Everything anybody asked for" className="max-w-[960px]">
+        <Kanban label="Release 4.3" columns={columns} defaultCards={backlog} maxHeight={420} />
+      </Shell>
+    );
   if (state === "own")
     return (
       <Shell title="Studio" note="Two things a day is plenty" className="max-w-[720px]">

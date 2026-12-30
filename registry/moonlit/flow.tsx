@@ -304,7 +304,7 @@ export function Flow({
                 )}
               </>
             );
-            const place = { top: p.y + p.h / 2, [end ? "right" : "left"]: end ? w - x + 8 : x + BAR + 8, maxWidth: Math.max(60, (w / Math.max(1, columns - 1)) * (end || p.column === 0 ? 0.52 : 0.6)) };
+            const place = { top: p.y + p.h / 2, [end ? "right" : "left"]: end ? w - x + 3 : x + BAR + 3, maxWidth: Math.max(60, (w / Math.max(1, columns - 1)) * (end || p.column === 0 ? 0.52 : 0.6)) };
             const seenBy = { onPointerEnter: (e: React.PointerEvent) => e.pointerType === "mouse" && setOver(i), onFocus: () => setOver(i), onBlur: () => setOver(null) };
             return (
               <div key={p.node.id} className="contents">

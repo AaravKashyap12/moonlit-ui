@@ -5,7 +5,7 @@ import { AlignLeft, CircleDashed } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Format } from "@number-flow/react";
 import { cn } from "@/lib/utils";
-import { clamp, PlotTable, useGlide, useStill, useWidth } from "./plot";
+import { clamp, PlotTable, useGlideMap, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./donut.css";
 
@@ -57,6 +57,8 @@ const DEFAULT_FORMAT: Format = { maximumFractionDigits: 1 };
 const BAR = 16;
 /** The whole journey, ring to rows, in seconds. */
 const OPEN = 1.15;
+/** Parts taking new sizes. */
+const RESHAPE = { duration: 0.64, ease: [0.2, 0.8, 0.12, 1] } as const;
 const DRAW = { duration: 1, ease: [0.5, 0, 0.12, 1] } as const;
 /** Soft at both ends: something with weight being unrolled. */
 const roll = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -123,7 +125,12 @@ export function Donut({
   const percent = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }), [locale]);
   const total = data.reduce((sum, d) => sum + Math.max(0, d.value), 0);
   const empty = total <= 0;
-  const shares = useGlide(data.map((d) => (empty ? 0 : Math.max(0, d.value) / total)), { still });
+  // a part keeps its key, so when the period changes it grows or shrinks where it is, and a new one opens out of its seam
+  const gliding = useGlideMap(
+    useMemo(() => new Map(data.map((d) => [d.key, [empty ? 0 : Math.max(0, d.value) / total]])), [data, empty, total]),
+    { still, spring: RESHAPE, born: () => [0] },
+  );
+  const shares = data.map((d) => gliding.get(d.key)?.[0] ?? 0);
 
   /* ---- open and shut ---- */
   const [own, setOwn] = useState(defaultFlat);
@@ -175,7 +182,11 @@ export function Donut({
     if (activeProp === undefined) setOwnActive(i);
     if (i !== raw) onActiveChange?.(i);
   };
-  const shown = active === null ? undefined : data[active];
+  const [pinned, setPinned] = useState<string | null>(null);
+  const pinnedAt = pinned === null ? -1 : data.findIndex((d) => d.key === pinned);
+  /** The part that is lit: the one pointed at, or else the one that was picked. */
+  const lit = active ?? (pinnedAt < 0 ? null : pinnedAt);
+  const shown = lit === null ? undefined : data[lit];
   const say = (d: DonutDatum) => `${d.label}: ${written.format(d.value)}, ${percent.format(empty ? 0 : d.value / total)}`;
 
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -187,9 +198,10 @@ export function Donut({
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       turn(!flat);
-    } else if (e.key === "Escape" && active !== null) {
+    } else if (e.key === "Escape" && lit !== null) {
       e.preventDefault();
       read(null);
+      setPinned(null);
     }
   };
 
@@ -231,13 +243,15 @@ export function Donut({
   return (
     <figure ref={figure} data-slot="moon-donut" className={cn("moon-plot moon-donut m-0 min-w-0", className)} aria-label={label} {...props}>
       <div className="moon-donut-body" style={{ "--row": `${ROW}px` } as React.CSSProperties}>
-        <ul className="moon-donut-list" aria-hidden onPointerLeave={() => read(null)}>
+        <ul className="moon-donut-list" onPointerLeave={() => read(null)}>
           {data.map((d, i) => (
-            <li key={d.key} data-active={active === i || undefined} data-dim={(active !== null && active !== i) || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && read(i)}>
-              <i style={{ background: d.color ?? ink(i, n) }} />
-              <span className="moon-donut-name">{d.label}</span>
-              <span className="moon-donut-value">{written.format(d.value)}</span>
-              <span className="moon-donut-share">{percent.format(empty ? 0 : d.value / total)}</span>
+            <li key={d.key} data-dim={(lit !== null && lit !== i) || undefined} onPointerEnter={(e) => e.pointerType === "mouse" && read(i)}>
+              <button type="button" aria-pressed={pinned === d.key} disabled={empty} onClick={() => setPinned((p) => (p === d.key ? null : d.key))}>
+                <i aria-hidden style={{ background: d.color ?? ink(i, n) }} />
+                <span className="moon-donut-name">{d.label}</span>
+                <span className="moon-donut-value">{written.format(d.value)}</span>
+                <span className="moon-donut-share">{percent.format(empty ? 0 : d.value / total)}</span>
+              </button>
             </li>
           ))}
         </ul>
@@ -251,7 +265,7 @@ export function Donut({
           aria-label={`${label}. Arrow keys read each part, Enter ${flat ? "rolls it up" : "lines them up"}.`}
           aria-valuemin={0}
           aria-valuemax={n}
-          aria-valuenow={active === null ? 0 : active + 1}
+          aria-valuenow={lit === null ? 0 : lit + 1}
           aria-valuetext={shown ? say(shown) : `${totalLabel} ${written.format(total)}, in ${n} parts`}
           onKeyDown={onKeyDown}
           onBlur={() => read(null)}
@@ -305,8 +319,8 @@ export function Donut({
                     key={d.key}
                     data-piece={i}
                     className="moon-donut-piece"
-                    data-active={active === i || undefined}
-                    data-dim={(active !== null && active !== i) || undefined}
+                    data-active={lit === i || undefined}
+                    data-dim={(lit !== null && lit !== i) || undefined}
                     d={p.d}
                     transform={p.move}
                     style={{ fill: colour, stroke: colour, "--round": `${(p.round * 2).toFixed(2)}px` } as React.CSSProperties}
@@ -315,8 +329,9 @@ export function Donut({
               })}
           </svg>
           <div aria-hidden className="moon-donut-middle" style={{ opacity: clamp(1 - t / 0.22, 0, 1), maxWidth: hole, fontSize: clamp(hole / 5.2, 12, 20) }}>
-            <strong>{shown ? percent.format(shown.value / total) : written.format(total)}</strong>
-            {hole > 84 && <span>{shown ? shown.label : totalLabel}</span>}
+            {hole > 96 && <span>{shown ? shown.label : totalLabel}</span>}
+            <strong>{written.format(shown ? shown.value : total)}</strong>
+            {shown && hole > 60 && <span>{percent.format(shown.value / total)}</span>}
           </div>
         </div>
       </div>
