@@ -68,13 +68,16 @@ const written = (v: Json) => {
 const like = (was: Json, typed: string): Json => (typeof was === "number" && typed.trim() !== "" && !Number.isNaN(Number(typed)) ? Number(typed) : typeof was === "boolean" ? /^(true|yes|1)$/i.test(typed.trim()) : typeof was === "object" ? was : typed);
 const clock = (ms: number) => (ms < 9950 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 1000)} s`);
 
+/** A number or a name with no spaces stays whole at the end of a line, unless it is too long to. */
+const whole = (text: string) => (/^\S{1,16}$/.test(text) ? "" : undefined);
+
 /** A value in the sentence. Pressed, it's a field exactly where it stood. */
 function Value({ name, text, onChange, label }: { name: string; text: string; onChange?: (next: string) => void; label: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   const word = useRef<HTMLSpanElement>(null);
   if (!onChange)
     return (
-      <span className="moon-tool-value" data-value={name}>
+      <span className="moon-tool-value" data-value={name} data-whole={whole(text)}>
         {text}
       </span>
     );
@@ -87,6 +90,7 @@ function Value({ name, text, onChange, label }: { name: string; text: string; on
         tabIndex={0}
         className="moon-tool-value"
         data-value={name}
+        data-whole={whole(text)}
         aria-label={label}
         onClick={() => setDraft(text)}
         onKeyDown={(e) => {
@@ -204,9 +208,11 @@ export function ToolCall({ name, say, saying, input, output, result, state = "do
           </p>
         </div>
         {state === "failed" && onRun && (
-          <Button size="sm" variant="secondary" register={false} onClick={() => onRun(input)}>
-            {words.retry}
-          </Button>
+          <span className="moon-tool-again">
+            <Button size="sm" variant="secondary" register={false} onClick={() => onRun(input)}>
+              {words.retry}
+            </Button>
+          </span>
         )}
         {ms !== undefined && !running && <span className="moon-tool-time">{clock(ms)}</span>}
         <button type="button" className="moon-tool-toggle moon-target" aria-expanded={open} aria-controls={`${uid}-call`} aria-label={open ? words.shut : words.open} onClick={toggle}>
