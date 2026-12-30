@@ -18,7 +18,7 @@ const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"],
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: `${LIBRARY_NAME} · ${TAGLINE}`,
-  description: "Free, open-source React components, finished like a well-made book. They drop straight into shadcn and Tailwind projects.",
+  description: "Free, open-source React components, and whole screens made from them. Use one, then copy it into your shadcn and Tailwind project.",
   openGraph: { siteName: LIBRARY_NAME, type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
   ...(!LAUNCHED && { robots: { index: false, follow: false } }),

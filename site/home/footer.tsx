@@ -24,7 +24,7 @@ const links = (
  * It is pale ink, so it is always on a dark ground. On a paper page night comes
  * just before it (`dusk`); the home page has had its own by then.
  */
-export function HomeFooter({ dusk = true }: { dusk?: boolean }) {
+export function HomeFooter({ dusk = true, picture = true }: { dusk?: boolean; /** Off where the page has ended on a picture of its own. */ picture?: boolean }) {
   return (
     <footer>
       {/* out of sight on an ink page, but still there: the footer mustn't move when the theme is turned over in it */}
@@ -34,7 +34,7 @@ export function HomeFooter({ dusk = true }: { dusk?: boolean }) {
         </div>
       )}
       <div className="dark relative overflow-clip bg-background text-foreground">
-        <picture>
+        {picture && <picture>
           <source media="(max-width: 700px)" srcSet="/art/night-small.avif" width={1500} height={1218} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -46,8 +46,8 @@ export function HomeFooter({ dusk = true }: { dusk?: boolean }) {
             className="block h-auto w-full select-none max-sm:-mx-[14%] max-sm:w-[128%] max-sm:max-w-none"
             draggable={false}
           />
-        </picture>
-        <div className="mx-auto -mt-[clamp(0px,2.2vw,44px)] flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-x-10 gap-y-7 px-6 pt-6 pb-9 sm:px-10 sm:pb-11">
+        </picture>}
+        <div className={`mx-auto ${picture ? "-mt-[clamp(0px,2.2vw,44px)]" : "mt-0"} flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-x-10 gap-y-7 px-6 ${picture ? "pt-6" : "pt-24 sm:pt-32"} pb-9 sm:px-10 sm:pb-11`}>
           <div>
             <p className="display text-[34px] sm:text-[42px]">{LIBRARY_NAME}</p>
             <p className="mt-2 font-editorial text-[17px] leading-6 text-muted-foreground italic">Made slowly by{" "}

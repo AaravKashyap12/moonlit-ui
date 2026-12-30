@@ -1,5 +1,5 @@
-import { HeroFrame } from "@/site/hero/hero-frame";
+import { Front } from "@/site/front/front";
 
 export default function Home() {
-  return <HeroFrame />;
+  return <Front />;
 }

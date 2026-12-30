@@ -53,7 +53,7 @@ const JUMP = 96;
  * hit boxes stay at y=16 throughout. A faint veil just above the capsule
  * catches text sliding under it. Once settled, scrolling writes no styles.
  */
-export function Nav({ current, night = false, wide = false }: { current?: Current; /** The page opens at night: dark until `data-morning` has gone by. */ night?: boolean; /** As wide as the page under it, for one that starts at the left. */ wide?: boolean }) {
+export function Nav({ current, night = false, wide = false }: { current?: Current; /** The page opens at night: dark until `data-morning` has gone by. */ night?: boolean; /** From the middle of the sheet's first column to the middle of its last (site/sheet), at any width. */ wide?: boolean }) {
   const root = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const mod = useModKey();
@@ -167,7 +167,7 @@ export function Nav({ current, night = false, wide = false }: { current?: Curren
     <header ref={root} className={cn("site-nav text-foreground pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-center px-2 pt-4 [--d:0] [--o:0] min-[360px]:px-3", night && "dark")}>
       {/* the veil: paper just above the capsule, so a line sliding under it fades once instead of showing a second sliver */}
       <div aria-hidden className="nav-veil" />
-      <div className={cn("pointer-events-auto relative flex h-12 w-full max-w-[760px] items-center pr-1 pl-1 sm:pl-2", wide && "max-w-[1208px]")}>
+      <div className={cn("pointer-events-auto relative flex h-12 w-full max-w-[760px] items-center pr-1 pl-1 sm:pl-2", wide && "max-w-[1208px] min-[1101px]:max-w-[calc(83.34vw+8px)]")}>
         {/* the capsule: only a surface, so the content never re-lays out */}
         <div aria-hidden className="nav-capsule" />
         <a

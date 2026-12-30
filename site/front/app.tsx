@@ -141,13 +141,17 @@ export function App({ className }: { className?: string }) {
     const el = frame.current;
     if (!el || theirs || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let hand: Hand | null = null, over = false;
-    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) hand?.stop(); });
+    // it begins once most of the window can be seen, and stops when it has gone
+    let begin = () => {};
+    const seen = new Promise<void>((ok) => (begin = ok));
+    const io = new IntersectionObserver(([e]) => (e.intersectionRatio > 0.55 ? begin() : e.isIntersecting || hand?.stop()), { threshold: [0, 0.56] });
+    io.observe(el);
     (async () => {
-      await new Promise((ok) => setTimeout(ok, 2600));
+      await seen;
+      await new Promise((ok) => setTimeout(ok, 1500));
       if (over) return;
       el.dataset.byHand = "";
       hand = new Hand(el, inside.current!, pointer.current);
-      io.observe(el);
       try {
         await hand.click(hand.all("[data-slot=moon-approval-allow]").find((b) => b.offsetParent), 0.6, 0.6);
         await hand.wait(4600);

@@ -43,9 +43,9 @@ test("a turning leaf keeps slivers of its pages, not a whole page for every stri
   expect(kept, "pages' worth of picture held by one leaf").toBeLessThan(16);
 });
 
-test("the home page lets go of its graphics once it is still", async ({ page }) => {
+test("the winter page lets go of its graphics once it is still", async ({ page }) => {
   const contexts = await countContexts(page);
-  await open(page, "/");
+  await open(page, "/winter");
   await page.waitForTimeout(1500); // the seal has been printed once by then, or is about to be
   await expect.poll(contexts, { timeout: 15_000 }).toBe(0);
 });
@@ -72,7 +72,7 @@ test.describe("before any script has run", () => {
 
 test("a seal is ready when it comes into view, and puts its press away when it leaves", async ({ page }) => {
   const contexts = await countContexts(page);
-  await open(page, "/");
+  await open(page, "/winter");
   const seal = page.locator('#pieces [data-slot="moon-peel"]').first();
   // the live seal takes the place of the printed one as the page wakes, so look again if it changes under us
   await expect(async () => {

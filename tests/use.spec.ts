@@ -2,12 +2,12 @@ import { expect, open, test } from "./watch";
 
 /* Parts used the way people use them. The first group keep their own value, as in each part's example. */
 
-test.describe("the small parts on the home page", () => {
+test.describe("the small parts on the winter page", () => {
   // the ink behind the headline is drawn once and left alone
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
   test.beforeEach(async ({ page }) => {
-    await open(page, "/");
+    await open(page, "/winter");
     await page.getByRole("heading", { name: "Start small." }).scrollIntoViewIfNeeded();
     // the page sends them as markup and wakes them in a quiet moment
     await expect(page.locator("[data-slot=moon-tabs-list][aria-label=Period][data-ready]")).toBeVisible();
@@ -85,8 +85,8 @@ test("the theme changes and is remembered", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
 
-test("night falls on the home page, and lifts again", async ({ page }) => {
-  await open(page, "/");
+test("night falls on the winter page, and lifts again", async ({ page }) => {
+  await open(page, "/winter");
   const night = page.getByText("Drawn again for the dark.");
   const top = await page.locator("#everyday").evaluate((e) => e.getBoundingClientRect().top + scrollY);
   const covered = () => night.evaluate((e) => getComputedStyle(e.closest(".dark")!).clipPath);

@@ -114,22 +114,22 @@ const LARGE: { id: string; state?: string; w: number; h: number; bare?: boolean;
   { id: "table", state: "select", w: 4, h: 4, bare: true },
 ];
 
-/** `part`: it is one stretch of a longer page, whose heading and links are elsewhere. */
-export function Sheet({ part = false }: { part?: boolean }) {
-  const Paper = part ? "section" : "main", Head = part ? "h2" : "h1";
+/** `front`: it is the first stretch of the home page, with the site's own header lying along the top of it. */
+export function Sheet({ front = false }: { front?: boolean }) {
+  const Paper = front ? "section" : "main";
   const [still, setStill] = useState(false);
   return (
     <Quiet value={still}>
-      <Paper id={part ? "sheet" : "main"} data-still={still || undefined} className={styles.sheet}>
+      <Paper id={front ? "sheet" : "main"} data-still={still || undefined} data-front={front || undefined} className={styles.sheet}>
         <div className={styles.grid}>
           <Controls />
           <div className={styles.words}>
-            {!part && <p className="flex items-center gap-2 text-[15px] font-[620] tracking-[-0.03em]"><Mark small className="size-[21px]" />Moonlit UI</p>}
-            <Head className={cn(styles.head, !part && "mt-5")}>Everything on this page works.</Head>
-            <p className={cn(styles.sub, "mt-4 max-w-[440px] text-balance")}>{part ? "The hands are only showing you. Reach in and it’s yours, then copy it into your project." : "Free, open-source React components. Use one, then copy it into your project."}</p>
+            {!front && <p className="flex items-center gap-2 text-[15px] font-[620] tracking-[-0.03em]"><Mark small className="size-[21px]" />Moonlit UI</p>}
+            <h1 className={cn(styles.head, !front && "mt-5")}>Everything on this page works.</h1>
+            <p className={cn(styles.sub, "mt-4 max-w-[440px] text-balance")}>Free, open-source React components. Use one, then copy it into your project.</p>
             <div className="mt-7 flex flex-wrap justify-center gap-2.5">
               <a href="/components" className={cn(styles.go, styles.main)}>Browse components<ArrowRight aria-hidden className="size-4" /></a>
-              <a href={part ? "#ask" : "/agents"} className={cn(styles.go, styles.plain)}>Ask your agent</a>
+              <a href={front ? "#ask" : "/agents"} className={cn(styles.go, styles.plain)}>Ask your agent</a>
             </div>
             <button type="button" aria-pressed={still} onClick={() => setStill(!still)} className={cn(styles.still, "mt-4")}>
               {still ? <Play aria-hidden className="size-3.5" /> : <Pause aria-hidden className="size-3.5" />}

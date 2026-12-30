@@ -19,7 +19,7 @@ const edges = (page: Page) =>
 for (const [w, h] of [[1920, 1080], [1470, 804], [1024, 768], [820, 1180], [390, 844]]) {
   test(`the drawing meets the cover at ${w} by ${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
-    await open(page, "/");
+    await open(page, "/winter");
     await expect.poll(async () => (await edges(page)).loaded).toBe(true);
     await page.waitForTimeout(300);
     const e = await edges(page);
@@ -30,7 +30,7 @@ for (const [w, h] of [[1920, 1080], [1470, 804], [1024, 768], [820, 1180], [390,
 
 test("the light leaves the moon when the cover opens, and comes back when it shuts", async ({ page }) => {
   await page.setViewportSize({ width: 1470, height: 804 });
-  await open(page, "/");
+  await open(page, "/winter");
   const light = page.locator('#folio img[src="/art/moonlight.avif"]');
   await expect(light).toHaveCSS("opacity", "0.6");
   await page.evaluate(() => scrollTo({ top: 520, behavior: "instant" }));

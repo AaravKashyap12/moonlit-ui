@@ -71,6 +71,15 @@
   --moon-plate-m: rgb(241 242 246 / 0.22);
   --moon-elevation-sheet: 0 0 0 1px rgb(225 232 255 / 0.09), 0 1px 2px rgb(0 0 0 / 0.4);
 }
+/* on the home page the header has a row of its own, and the first screen is the rest of the window */
+.sheet[data-front] {
+  --head: 80px;
+  --row: max(138px, calc((100svh - var(--head)) / 5));
+  padding-top: var(--head);
+}
+.sheet[data-front] > .grid:first-child {
+  box-shadow: 0 -1px 0 var(--rule);
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
@@ -253,16 +262,18 @@
 }
 
 @media (max-width: 1100px) {
-  .sheet { --cols: 4; --row: 172px; }
+  .sheet, .sheet[data-front] { --cols: 4; --row: 172px; }
   .grid { grid-auto-flow: dense; }
   .grid > * { grid-area: auto; grid-column: span var(--w, 1); grid-row: span var(--h, 1); }
   .words { order: -1; grid-column: 1 / -1; grid-row: span 3; }
+  .head { font-size: clamp(40px, 7vw, 68px); }
+  .cell[data-placed] > .inside { padding-inline: 12px; }
   /* here the larger ones are as tall as they are */
   .large { grid-auto-rows: auto; }
   .large > .wide { grid-row: auto; padding-block: 44px 52px; }
 }
 @media (max-width: 640px) {
-  .sheet { --cols: 2; --row: 160px; }
+  .sheet, .sheet[data-front] { --cols: 2; --row: 160px; }
   .grid > *, .large > .wide { grid-column: span min(2, var(--w, 1)); }
   .words { grid-column: 1 / -1; grid-row: span 3; padding: 40px 20px 24px; }
   .wide > .inside > div { padding-inline: 16px; }

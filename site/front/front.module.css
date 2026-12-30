@@ -1,25 +1,17 @@
 /* the night: our own engraving, and the sky it was cut from */
 .night {
-  --sill: 384px;
+  --sill: 484px;
   position: relative;
   isolation: isolate;
-  background: var(--background);
+  background: rgb(9 14 28);
 }
 .scene {
   position: absolute;
   z-index: -2;
   inset: 0 0 auto;
-  height: 700px;
+  height: 800px;
   overflow: clip;
-  background: linear-gradient(#0a1122, #101d3a 46%, #0a1020 84%, rgb(9 14 28));
-}
-/* quiet sky behind the header */
-.scene::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 96px;
-  background: linear-gradient(rgb(10 17 34 / 0.92) 40%, transparent);
+  background: linear-gradient(rgb(9 14 28), #101d3a 46%, #0a1020 84%, rgb(9 14 28));
 }
 /* hung so that the crest of the hill lies along the top of the window: the hare sits on the app */
 .scene img {
@@ -27,6 +19,7 @@
   top: calc(var(--sill) - 467px);
   left: calc(50% - 741px);
   width: 1500px;
+  height: auto;
   max-width: none;
   opacity: 0.94;
   mask-image: linear-gradient(to right, transparent 700px, #000 900px calc(100% - 60px), transparent), linear-gradient(#000 560px, transparent 700px);
@@ -38,21 +31,7 @@
   mask-image: linear-gradient(to right, #000 700px, transparent 900px), linear-gradient(#000 268px, transparent 300px);
   mask-composite: intersect;
 }
-.dawn {
-  position: absolute;
-  z-index: -1;
-  inset: 640px 0 0;
-  width: 100%;
-  height: calc(100% - 640px);
-}
-
-/* where the top of the page has got light, for the header */
-.morning {
-  position: absolute;
-  top: 1000px;
-}
-
-/* ---- the window: as morning reaches it, its colours go over from night to day together. In sixteen steps, not on
+/* ---- the window: as night reaches it, its colours go over from day to night together. In sixteen steps, not on
    every frame: each step sets the colours of everything inside, and no eye can tell */
 .hour {
   transition: --background 900ms steps(16), --foreground 900ms steps(16), --card 900ms steps(16), --popover 900ms steps(16), --primary 900ms steps(16), --primary-foreground 900ms steps(16), --secondary 900ms steps(16), --muted 900ms steps(16), --muted-foreground 900ms steps(16), --subtle-foreground 900ms steps(16), --accent 900ms steps(16), --border 900ms steps(16), --input 900ms steps(16), --brand 900ms steps(16), --brand-soft 900ms steps(16);
@@ -142,8 +121,6 @@
 @media (max-width: 760px) {
   .night { --sill: 566px; }
   .scene { height: 900px; }
-  .dawn { inset: 840px 0 0; height: calc(100% - 840px); }
-  .morning { top: 1190px; }
   .scene img {
     top: calc(var(--sill) - 280px);
     right: auto;
@@ -223,7 +200,7 @@
   height: 620px;
 }
 .end footer > :global(.dark) {
-  background: linear-gradient(rgb(9 14 28), #0f1b36 34%, #0a1020 78%, #070a10);
+  background: rgb(9 14 28);
 }
 .end footer :global(img) {
   opacity: 0.94;
