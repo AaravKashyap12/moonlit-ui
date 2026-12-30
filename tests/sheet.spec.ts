@@ -30,26 +30,31 @@ test("the hands use the parts, and keep off what is the reader's", async ({ page
   expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
-test("a hand never pulls at what the reader is dragging", async ({ page }) => {
-  await page.setViewportSize({ width: 1470, height: 804 });
-  await open(page, "/sheet");
-  await page.waitForTimeout(3500);
-  const track = (await page.locator("[data-cell=slider] [data-slot=moon-slider-track]").boundingBox())!;
-  const input = page.locator("[data-cell=slider] input");
-  // away from where a hand may have left the thumb: taken hold of off its middle, it would rightly stay off
-  await page.mouse.move(track.x + track.width * 0.06, track.y + 14);
-  await page.waitForTimeout(150);
-  await page.mouse.down();
-  for (let i = 0; i <= 30; i++) {
-    const k = 0.06 + (0.6 * i) / 30;
-    await page.mouse.move(track.x + track.width * k, track.y + 14);
-    await page.waitForTimeout(50);
-    // pulled away, it would stay away until the next move
-    await expect.poll(async () => Math.abs(Number(await input.inputValue()) - k * 100), { timeout: 1000 }).toBeLessThan(6);
-  }
-  await page.mouse.up();
-  await expect(input).toHaveValue("66");
-});
+for (const [when, ready] of [
+  ["the hands are busy elsewhere", null],
+  ["another hand is holding something", "[data-cell=dial] svg[data-holding]"],
+  ["its own hand is holding it", "[data-cell=slider] svg[data-holding]"],
+] as const)
+  test(`the reader's drag is theirs, when ${when}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1470, height: 804 });
+    await open(page, "/sheet");
+    if (ready) await page.waitForSelector(ready, { state: "attached", timeout: 60_000 });
+    else await page.waitForTimeout(3500);
+    const track = (await page.locator("[data-cell=slider] [data-slot=moon-slider-track]").boundingBox())!;
+    const input = page.locator("[data-cell=slider] input");
+    // away from where a hand may have left the thumb: taken hold of off its middle, it would rightly stay off
+    await page.mouse.move(track.x + track.width * 0.06, track.y + 14);
+    await page.mouse.down();
+    for (let i = 0; i <= 30; i++) {
+      const k = 0.06 + (0.6 * i) / 30;
+      await page.mouse.move(track.x + track.width * k, track.y + 14);
+      await page.waitForTimeout(40);
+      // pulled away, it would stay away until the next move
+      await expect.poll(async () => Math.abs(Number(await input.inputValue()) - k * 100), { timeout: 1000 }).toBeLessThan(3);
+    }
+    await page.mouse.up();
+    await expect(input).toHaveValue("66");
+  });
 
 test("the hands can be stopped", async ({ page }) => {
   await open(page, "/sheet");

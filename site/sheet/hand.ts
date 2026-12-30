@@ -11,7 +11,7 @@ let nextId = 9000;
 const holding = new Map<number, Element>();
 let taught = false;
 /** The hand that has something held. Parts listen to the whole page while they are dragged, so while one holds, no other is heard. */
-let holder: object | null = null;
+let holder: { stop(): void } | null = null;
 /** A real button or finger is down somewhere: until it is up, no hand says anything. */
 let person = false;
 
@@ -19,9 +19,13 @@ let person = false;
 function teach() {
   if (taught) return;
   taught = true;
-  const real = (now: boolean) => (e: PointerEvent) => void (e.isTrusted && (person = now));
-  addEventListener("pointerdown", real(true), true);
-  for (const t of ["pointerup", "pointercancel"] as const) addEventListener(t, real(false), true);
+  addEventListener("pointerdown", (e) => {
+    if (!e.isTrusted) return;
+    // first of all, before the press reaches anything: letting go any later would end the reader's own drag as well
+    holder?.stop();
+    person = true;
+  }, true);
+  for (const t of ["pointerup", "pointercancel"] as const) addEventListener(t, (e) => void (e.isTrusted && (person = false)), true);
   addEventListener("pointermove", (e) => e.isTrusted && !e.buttons && (person = false), { capture: true, passive: true });
   const el = Element.prototype;
   const { setPointerCapture, releasePointerCapture, hasPointerCapture } = el;
@@ -69,20 +73,21 @@ export class Hand {
 
   private show() {
     if (this.el) Object.assign(this.el.dataset, { x: this.x, y: this.y });
+    this.el?.toggleAttribute("data-holding", this.down);
     if (this.el) this.el.style.transform = `translate(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px) scale(${this.down ? 0.86 : 1})`;
   }
   private check() {
-    // someone has pressed something while this was holding: let go, and leave it
-    if (person && this.down) this.stop();
     if (this.stopped) throw new Stopped();
   }
   /** Lets go of whatever it has, and is gone. */
   stop() {
     if (this.stopped) return;
     if (this.down) this.fire("pointercancel", 0);
+    this.down = false;
     if (holder === this) holder = null;
     if (this.over) this.cross(null, 0, 0);
     this.stopped = true;
+    this.show();
     holding.delete(this.id);
   }
 
