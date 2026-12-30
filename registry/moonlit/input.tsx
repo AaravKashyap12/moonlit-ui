@@ -210,10 +210,12 @@ export function Textarea({ className, ...props }: React.ComponentProps<"textarea
   const origin = useRuleOrigin();
   return (
     <span data-slot="moon-textarea-frame" className={cn("moon-proof-field min-h-20 items-stretch", className)} {...origin}>
-      <textarea
+      {/* the field's own control, drawn as a textarea, so its label, note and error are said with it */}
+      <BaseInput
         data-slot="moon-textarea"
         className="field-sizing-content min-h-20 w-full resize-y bg-transparent px-3 py-2 text-inherit outline-none disabled:cursor-not-allowed"
-        {...props}
+        render={<textarea />}
+        {...(props as unknown as React.ComponentProps<typeof BaseInput>)}
       />
       <span aria-hidden data-slot="moon-input-rule" />
     </span>

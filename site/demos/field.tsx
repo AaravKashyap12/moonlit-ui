@@ -5,7 +5,7 @@ import { Form } from "@base-ui/react/form";
 import { Search } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/registry/moonlit/field";
-import { Input, InputAddon, InputGroup } from "@/registry/moonlit/input";
+import { Input, InputAddon, InputGroup, Textarea } from "@/registry/moonlit/input";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
@@ -85,6 +85,24 @@ function SignUp() {
   );
 }
 
+function Message() {
+  return (
+    <div className="mx-auto w-full max-w-[420px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet)">
+      <Form onFormSubmit={() => {}}>
+        <Field name="message" validate={(v) => (String(v ?? "").trim() ? null : "Write a line or two first.")}>
+          <FieldLabel>What should the printer know?</FieldLabel>
+          <Textarea rows={3} defaultValue="The blue on page four is a little darker than in the proof. Could you match it to the cover?" />
+          <FieldDescription>It grows as you write. The person at the press reads it.</FieldDescription>
+          <FieldError />
+        </Field>
+        <Button type="submit" className="mt-4 pointer-coarse:h-11">
+          Send it
+        </Button>
+      </Form>
+    </div>
+  );
+}
+
 function States() {
   return (
     <div className="mx-auto grid w-full max-w-[560px] gap-x-8 gap-y-6 sm:grid-cols-2">
@@ -136,7 +154,7 @@ function States() {
 }
 
 function Proof({ state }: { state: string }) {
-  return state === "states" ? <States /> : <SignUp />;
+  return state === "states" ? <States /> : state === "message" ? <Message /> : <SignUp />;
 }
 
 /** Tile: the rule inks out from the centre, then the red pencil draws under the typo. */

@@ -206,7 +206,7 @@ export function Slider({
         ) : (
           <span />
         )}
-        <BaseSlider.Value data-slot="moon-slider-value" className="text-sm font-medium text-foreground tabular-nums">
+        <BaseSlider.Value data-slot="moon-slider-value" className="shrink-0 text-sm font-medium whitespace-nowrap text-foreground tabular-nums">
           {(formatted) => (
             <>
               {formatted[0]}

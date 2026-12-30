@@ -11,6 +11,7 @@ export const part: PartMeta = {
   states: [
     { id: "signup", label: "Sign-up form" },
     { id: "states", label: "States" },
+    { id: "message", label: "Longer writing" },
   ],
   checklist: [
     "Label, hint and error wired by Field (aria-describedby, aria-invalid)",
@@ -31,7 +32,7 @@ export const part: PartMeta = {
     ["Input", "Base UI Input props", "className styles the frame; inputClassName the <input>"],
     ["InputGroup · InputAddon", "div · span", "Prefix, suffix or a button on one rule"],
     ["FieldError", "Base UI Field.Error", "Without children it shows the validate message"],
-    ["Textarea", "textarea props", "Same rule, no wave"],
+    ["Textarea", "textarea props", "For longer writing: it grows with the words. Same rule, no wave; in a Field its label, hint and error are said with it"],
   ],
   motion: [
     ["Focus rule", "2 px, scaleX 0 → 1 from the click point · 640 ms · cubic-bezier(.2,.8,.12,1), most of it in the first 160; dries off in 440 ms"],
