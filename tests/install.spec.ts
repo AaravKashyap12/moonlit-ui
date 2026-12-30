@@ -28,8 +28,8 @@ test("an agent can find a part and read only that one", async ({ request }) => {
     expect(doc, part.id).toContain(`/r/${part.id}.json`);
     expect(doc.length, `${part.id}, in characters`).toBeLessThan(12_000);
   }
-  // the two an agent is told to read first stay short
-  expect(index.length).toBeLessThan(12_000);
-  expect((await (await request.get("/agents.md")).text()).length).toBeLessThan(24_000);
+  // the two an agent is told to read first stay short: a line or two for each part, however many there are
+  expect(index.length / partList.length).toBeLessThan(160);
+  expect((await (await request.get("/agents.md")).text()).length / partList.length).toBeLessThan(300);
   expect((await request.get("/components/nothing.md")).status()).toBe(404);
 });

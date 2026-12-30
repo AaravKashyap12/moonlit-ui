@@ -141,9 +141,9 @@ test("it says it's trying again, and counts down", async ({ page }) => {
   await expect(line(page)).toHaveText(/Payments didn’t answer\. Again in [12] s/, { timeout: 8000 });
 });
 
-test("a finger reads the strip without opening it", async ({ browser, browserName }) => {
+test("a finger reads the strip without opening it", async ({ browser, browserName, baseURL }) => {
   test.skip(browserName === "firefox", "Playwright has no touch in Firefox");
-  const page = await browser.newPage({ hasTouch: true, viewport: { width: 760, height: 700 }, baseURL: "http://localhost:4406" });
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 760, height: 700 }, baseURL });
   await at(page, "done");
   const s = (await page.locator(".moon-run-strip").boundingBox())!;
   await page.touchscreen.tap(s.x + s.width * 0.5, s.y + s.height / 2);

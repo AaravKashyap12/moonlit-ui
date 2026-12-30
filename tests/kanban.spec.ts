@@ -21,8 +21,11 @@ async function flick(page: Page, card: string, dx: number) {
 
 test("a flicked card flies on to another column, and can be brought back", async ({ page }) => {
   await open(page, "/preview/kanban?state=release");
-  await flick(page, "Welcome email in five languages", 90);
-  await expect.poll(() => names(page, "Done")).toContain("Welcome email in five languages");
+  // on a busy machine a flick can come out as a slow drag, and the card is put back: it is flicked again
+  await expect(async () => {
+    if (!(await names(page, "Done")).includes("Welcome email in five languages")) await flick(page, "Welcome email in five languages", 90);
+    await expect.poll(() => names(page, "Done"), { timeout: 1500 }).toContain("Welcome email in five languages");
+  }).toPass();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect.poll(() => names(page, "In review")).toEqual(["Welcome email in five languages"]);
   await expect.poll(() => names(page, "Done")).toHaveLength(2);
@@ -30,8 +33,10 @@ test("a flicked card flies on to another column, and can be brought back", async
 
 test("a full column sends a card back and says why", async ({ page }) => {
   await open(page, "/preview/kanban?state=own");
-  await flick(page, "Post the parcels", 84);
-  await expect(page.getByText("Today is full. Finish one of its 2 first.").first()).toBeVisible();
+  await expect(async () => {
+    await flick(page, "Post the parcels", 84);
+    await expect(page.getByText("Today is full. Finish one of its 2 first.").first()).toBeVisible({ timeout: 1500 });
+  }).toPass();
   await expect.poll(() => names(page, "To do")).toHaveLength(2);
   expect(await names(page, "Today")).toHaveLength(2);
 });

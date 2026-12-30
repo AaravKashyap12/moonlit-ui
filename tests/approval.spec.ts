@@ -110,13 +110,13 @@ test("a wrong value stops the yes; a failure can be tried again", async ({ page 
   await expect(says(page, "Sent to Halden Press")).toBeVisible({ timeout: 8000 });
 });
 
-test("a finger sets the fader; arrow keys follow the reading direction", async ({ browser, browserName, page }) => {
+test("a finger sets the fader; arrow keys follow the reading direction", async ({ browser, browserName, page, baseURL }) => {
   await at(page, "rtl");
   await fader(page).focus();
   await page.keyboard.press("ArrowLeft");
   await expect(fader(page)).toHaveAttribute("aria-valuetext", /أي رسالة إلى هذا العنوان/);
   test.skip(browserName === "firefox", "Playwright has no touch in Firefox");
-  const phone = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, baseURL: "http://localhost:4406" });
+  const phone = await browser.newPage({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, baseURL });
   await at(phone);
   const g = (await phone.locator(".moon-approval-groove").boundingBox())!;
   await phone.touchscreen.tap(g.x + g.width * 0.66, g.y + g.height / 2);
