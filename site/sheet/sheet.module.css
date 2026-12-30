@@ -158,12 +158,12 @@
   }
 }
 
-/* the larger parts: laid by how many squares they take, and without cards of their own */
+/* the larger parts: laid by how many squares they take. The ones whose example lies on a plain card do without it: the sheet is their paper */
 .large > .wide {
   grid-column: span var(--w);
   grid-row: span var(--h);
 }
-.wide :global([class*="bg-card"][class*="shadow-"]) {
+.wide[data-bare] :global([class*="bg-card"][class*="shadow-"]) {
   background: transparent;
   box-shadow: none;
 }

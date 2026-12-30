@@ -28,7 +28,7 @@ const give = () => {
 export const Quiet = createContext(false);
 
 /** `w`, `h`: how much of the sheet it takes when the sheet is narrower and everything flows. */
-export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, className, children }: {
+export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, bare, className, children }: {
   id: string;
   at?: string;
   w?: number;
@@ -36,6 +36,8 @@ export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, className, 
   act?: Act;
   rest?: number;
   name?: string;
+  /** Without the card its example lies on. */
+  bare?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -117,6 +119,7 @@ export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, className, 
       data-cell={id}
       data-theirs={theirs || undefined}
       className={cn(styles.cell, className)}
+      data-bare={bare || undefined}
       data-placed={at ? "" : undefined}
       style={{ "--at": at, "--w": w, "--h": h } as React.CSSProperties}
       onPointerEnter={reach}
