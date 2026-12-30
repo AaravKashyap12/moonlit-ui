@@ -1,0 +1,98 @@
+/* album: pictures and dates, set in lines */
+@layer components {
+  .moon-album {
+    width: 100%;
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+  }
+  .moon-album-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 560;
+  }
+  .moon-album-bar > p { min-width: 0; overflow-wrap: anywhere; }
+  .moon-album-bar > div {
+    flex: none;
+    display: flex;
+    border-radius: 10px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border), var(--moon-elevation-control);
+  }
+  .moon-album-bar button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 32px;
+    cursor: pointer;
+    border-radius: 10px;
+    outline-offset: -2px;
+    transition: background-color var(--moon-tempo-hover), color var(--moon-tempo-hover);
+  }
+  .moon-album-bar button + button { box-shadow: -1px 0 0 var(--border); border-start-start-radius: 0; border-end-start-radius: 0; }
+  .moon-album-bar button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+  .moon-album-bar button:hover:not(:disabled) { background: var(--muted); }
+  .moon-album-bar button:disabled { color: color-mix(in oklab, var(--muted-foreground) 55%, transparent); cursor: default; }
+  .moon-album-bar svg { width: 15px; height: 15px; }
+  .moon-album-view { position: relative; touch-action: pan-y; }
+  .moon-album-picture {
+    position: absolute;
+    display: block;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--muted);
+    transform-origin: 0 0;
+  }
+  button.moon-album-picture { cursor: pointer; outline-offset: 2px; }
+  .moon-album-picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-album-picture::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(12 13 16 / 0.08);
+    transition: background-color var(--moon-tempo-hover);
+  }
+  .dark .moon-album-picture::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09); }
+  button.moon-album-picture:hover::after { background: rgb(255 255 255 / 0.12); }
+  /* a date stands on the line, as a word does */
+  .moon-album-day {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: 3px;
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+  .moon-album-day b {
+    color: var(--foreground);
+    font-size: 28px;
+    line-height: 31px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    font-variant-numeric: lining-nums;
+  }
+  .moon-album-day[data-small] { padding-bottom: 0; font-size: 10.5px; line-height: 12px; }
+  .moon-album-day[data-small] b { font-size: 18px; line-height: 19px; }
+  .moon-album-day[data-small] > span:first-child { display: none; }
+  @media (pointer: coarse) {
+    .moon-album-bar button { width: 48px; height: 44px; }
+  }
+}

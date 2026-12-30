@@ -196,6 +196,14 @@ import { demo as d_pad } from "./pad";
 import { demo as d_address } from "./address";
 import { demo as d_swatches } from "./swatches";
 import { demo as d_quantity } from "./quantity";
+import { demo as d_sampler } from "./sampler";
+import { demo as d_rubbing } from "./rubbing";
+import { demo as d_countdown } from "./countdown";
+import { demo as d_brass } from "./brass";
+import { demo as d_plate } from "./plate";
+import { demo as d_proof } from "./proof";
+import { demo as d_skim } from "./skim";
+import { demo as d_album } from "./album";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -390,4 +398,12 @@ export const all: Record<string, Demo> = {
   address: d_address,
   swatches: d_swatches,
   quantity: d_quantity,
+  sampler: d_sampler,
+  rubbing: d_rubbing,
+  countdown: d_countdown,
+  brass: d_brass,
+  plate: d_plate,
+  proof: d_proof,
+  skim: d_skim,
+  album: d_album,
 };

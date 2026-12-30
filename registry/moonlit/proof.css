@@ -1,0 +1,122 @@
+/* proof: the galley, with room between the lines for a pencil */
+@layer components {
+  .moon-proof {
+    /* a red pencil is red on white paper and on black */
+    --moon-proof-red: #d0261f;
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+    font-family: var(--moon-font-sans);
+  }
+  .dark .moon-proof { --moon-proof-red: #ff7f73; }
+  .moon-proof-text {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    padding-top: 0.5em;
+    font-size: 17px;
+    line-height: 2.35;
+    letter-spacing: -0.006em;
+    color: var(--foreground);
+  }
+  .moon-proof-word { position: relative; }
+  .moon-proof-mark {
+    cursor: pointer;
+    border-radius: 4px;
+    outline-offset: 3px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* a finger needs more than a caret to aim at */
+  .moon-proof-origin {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: baseline;
+  }
+  .moon-proof-origin::after {
+    content: "";
+    position: absolute;
+    inset: -34px -12px -10px;
+  }
+  .moon-proof-said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* a word that was taken out leaves a place to put it back */
+  .moon-proof-mark:empty { position: relative; }
+  .moon-proof-mark:empty::after {
+    content: "";
+    position: absolute;
+    inset: -0.1em -0.4em;
+    background: linear-gradient(var(--moon-proof-red), var(--moon-proof-red)) center / 1.5px 100% no-repeat;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover);
+  }
+  .moon-proof-mark:empty:is(:hover, :focus-visible)::after { opacity: 1; }
+  /* with nothing in the line, the ring goes round what is written above it */
+  .moon-proof-mark:not(:has(del, ins)):focus-visible { outline: none; }
+  .moon-proof-mark:not(:has(del, ins)):focus-visible .moon-proof-above { outline: 2px solid var(--ring, currentColor); outline-offset: 3px; border-radius: 4px; }
+  .moon-proof-mark del { text-decoration: none; color: color-mix(in oklab, var(--foreground) 66%, var(--background)); }
+  .moon-proof-mark ins { text-decoration: none; }
+  .moon-proof-mark ins[data-pencil] { color: var(--moon-proof-red); font-weight: 520; }
+  .moon-proof-pencil {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .moon-proof-pencil path {
+    fill: none;
+    stroke: var(--moon-proof-red);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .moon-proof-above {
+    position: absolute;
+    bottom: 0.98em;
+    white-space: nowrap;
+    color: var(--moon-proof-red);
+    font-size: 0.865em;
+    font-weight: 540;
+    line-height: 1.2;
+    opacity: 0;
+  }
+  /* marked as it is first seen, one after another, the way it was done */
+  .moon-proof[data-seen] {
+    .moon-proof-pencil path { stroke-dashoffset: 0; transition: stroke-dashoffset 420ms var(--moon-ease-pen) var(--moon-proof-turn); }
+    .moon-proof-above { opacity: 1; transition: opacity 260ms linear calc(var(--moon-proof-turn) + 200ms); }
+  }
+  .moon-proof-mark:hover .moon-proof-pencil path { stroke-width: 2.2; }
+  .moon-proof-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    min-height: 32px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .moon-proof-foot > div { display: flex; gap: 8px; }
+  @media (max-width: 480px) { .moon-proof-text { font-size: 16px; } }
+  @media (pointer: coarse) { .moon-proof-foot button { min-height: 44px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-proof[data-seen] :is(.moon-proof-pencil path, .moon-proof-above) { transition: none; }
+  }
+}

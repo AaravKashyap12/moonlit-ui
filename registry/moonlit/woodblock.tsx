@@ -36,8 +36,10 @@ export type WoodblockProps = Omit<React.ComponentProps<"figure">, "children"> & 
   onInks?: (inks: string[]) => void;
   /** The inks underneath, to look through, lift and change. */
   controls?: boolean;
-  /** Prints it as it comes into view. Otherwise it is printed already. */
+  /** Prints it ink by ink as it comes into view. Otherwise it is printed already. */
   reveal?: boolean;
+  /** Lifts one ink and puts it back, once, when it is first seen, so people know that it comes apart. */
+  hint?: boolean;
 };
 
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -87,7 +89,7 @@ function soften(data: Uint8Array, w: number, h: number) {
   pass(mid, data, w * 4, h, 4, w);
 }
 
-type Blocks = { inks: string[]; textures: GlTexture[] };
+type Blocks = { inks: string[]; textures: GlTexture[]; telling: number };
 
 function separate(img: HTMLImageElement, count: number): Blocks {
   const k = Math.min(1, 540 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -233,7 +235,11 @@ function separate(img: HTMLImageElement, count: number): Blocks {
     const strong = Math.hypot(a, b) * more;
     return [light + warm * 0.25, strong * Math.cos(hue - warm), strong * Math.sin(hue - warm)];
   });
-  return { inks: clean.map(fromLab), textures };
+  // the one to lift if only one is: a strong colour that covers a fair part, but not most of it
+  const cover = inks.map(() => 0);
+  for (let i = 0; i < n; i++) cover[which[i]] += 1 / n;
+  const worth = inks.map(([, a, b], i) => Math.hypot(a, b) * Math.min(cover[i], 0.12));
+  return { inks: clean.map(fromLab), textures, telling: worth.indexOf(Math.max(...worth)) };
 }
 
 /* ------------------------------------------------------------------ printing */
@@ -287,7 +293,7 @@ function hexOf(color: string) {
   return `#${[...g.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join("")}`;
 }
 
-export function Woodblock({ src, alt, width, height, count = 6, inks: given, onInks, controls = true, reveal = true, className, ...props }: WoodblockProps) {
+export function Woodblock({ src, alt, width, height, count = 6, inks: given, onInks, controls = true, reveal = false, hint = true, className, ...props }: WoodblockProps) {
   const many = Math.max(3, Math.min(MOST, Math.round(count)));
   const [found, setFound] = useState<string[] | null>(null);
   const [own, setOwn] = useState<Record<number, string>>({});
@@ -310,7 +316,7 @@ export function Woodblock({ src, alt, width, height, count = 6, inks: given, onI
     setOwn({});
   }
 
-  const m = useRef({ blocks: null as Blocks | null, begun: 0, printed: false, raf: 0, last: 0, laid: new Array(MOST).fill(0) as number[], lift: new Array(MOST).fill(0) as number[], dye: null as number[] | null, solo: -1, soloBy: 0, want: { inks: [] as string[], off: new Set() as ReadonlySet<number>, solo: -1 }, calm: false });
+  const m = useRef({ blocks: null as Blocks | null, begun: 0, printed: false, raf: 0, last: 0, laid: new Array(MOST).fill(0) as number[], lift: new Array(MOST).fill(0) as number[], dye: null as number[] | null, solo: -1, soloBy: 0, want: { inks: [] as string[], off: new Set() as ReadonlySet<number>, solo: -1 }, calm: false, touched: false });
 
   const paint = useCallback(() => {
     const s = m.current;
@@ -377,14 +383,18 @@ export function Woodblock({ src, alt, width, height, count = 6, inks: given, onI
     let ready = false;
     let seen = false;
     let started = false;
+    let timers: ReturnType<typeof setTimeout>[] = [];
     const start = () => {
       if (!ready || !seen || started) return;
       started = true;
       if (reveal && !s.calm) printIt();
-      else {
-        s.printed = true;
-        run();
-      }
+      if (!hint || s.calm || reveal || s.touched) return;
+      const one = s.blocks!.telling;
+      const only = new Set([one]);
+      timers = [
+        setTimeout(() => { if (!s.touched) { setChosen(one); setOff(only); } }, 900),
+        setTimeout(() => setOff((o) => (o === only ? new Set() : o)), 2700),
+      ];
     };
     const cut = () => {
       if (!live || ready) return;
@@ -395,6 +405,7 @@ export function Woodblock({ src, alt, width, height, count = 6, inks: given, onI
       }
       ready = true;
       s.dye = null;
+      s.printed = !reveal || s.calm;
       s.laid.fill(0);
       setFound(s.blocks.inks);
       tell.current?.(s.blocks.inks);
@@ -415,6 +426,7 @@ export function Woodblock({ src, alt, width, height, count = 6, inks: given, onI
     size.observe(view.current!);
     return () => {
       live = false;
+      timers.forEach(clearTimeout);
       i.removeEventListener("load", wait);
       i.removeEventListener("error", gone);
       eye.disconnect();
@@ -424,7 +436,7 @@ export function Woodblock({ src, alt, width, height, count = 6, inks: given, onI
       s.blocks?.textures.forEach(dropGl);
       s.blocks = null;
     };
-  }, [src, many, reveal, paint, printIt, run]);
+  }, [src, many, reveal, hint, paint, printIt, run]);
 
   useIsoLayout(() => {
     const s = m.current;
@@ -441,7 +453,7 @@ export function Woodblock({ src, alt, width, height, count = 6, inks: given, onI
   const now = inks[chosen];
 
   return (
-    <figure data-slot="moon-woodblock" className={cn("moon-woodblock", className)} data-bare={!controls || undefined} {...props}>
+    <figure data-slot="moon-woodblock" className={cn("moon-woodblock", className)} data-bare={!controls || undefined} onPointerDownCapture={() => (m.current.touched = true)} onKeyDownCapture={() => (m.current.touched = true)} {...props}>
       <div ref={view} className="moon-woodblock-view" data-plain={plain || undefined} style={{ aspectRatio: `${width} / ${height}` }}>
         <img ref={img} src={src} alt={alt} width={width} height={height} decoding="async" />
         <canvas ref={canvas} aria-hidden />

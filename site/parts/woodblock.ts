@@ -19,9 +19,9 @@ export const part: PartMeta = {
     "The inks are a radio group: arrow keys go along them, and show each block alone",
     "The inks it finds are handed to you: a palette from a picture",
     "The photograph is still there underneath, with your alt text, to save, drag and search for",
-    "Printed as it comes into view, and drawn only while something changes",
+    "Finished when you first see it. Then it lifts one ink by itself, once, and puts it back",
     "From a site that can't be read, or without WebGL, the photograph is shown as it is",
-    "Reduced motion: it is printed already",
+    "Drawn only while something changes. Reduced motion: nothing lifts by itself",
   ],
   keys: [
     ["→ ←", "The next · last ink, seen alone"],
@@ -33,7 +33,8 @@ export const part: PartMeta = {
     ["inks", "string[]", "Your own inks, palest first. Its own when left out"],
     ["onInks", "(inks) => void", "The inks found in it, as #rrggbb, palest first"],
     ["controls", "boolean = true", "The inks underneath"],
-    ["reveal", "boolean = true", "Prints it as it comes into view"],
+    ["reveal", "boolean = false", "Prints it ink by ink as it comes into view"],
+    ["hint", "boolean = true", "Lifts one ink and puts it back, once, when it is first seen"],
   ],
   motion: [
     ["Each ink", "rubbed on from a corner in 700 ms, the next 400 ms behind it"],

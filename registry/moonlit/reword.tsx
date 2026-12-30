@@ -28,6 +28,8 @@ export type RewordProps = Omit<React.ComponentProps<"span">, "children"> & {
   duration?: number;
   /** Times through the list before it rests on the first word. 0 goes on for ever. */
   rounds?: number;
+  /** The line under the word, as long as the word is, which says that this is the part that changes. */
+  rule?: boolean;
   /** Which word to show, if you change it yourself. */
   index?: number;
   onIndexChange?: (index: number) => void;
@@ -106,7 +108,7 @@ function pair(a: [number, number][], b: [number, number][], mid: number): { a: [
   return p.map((r, i) => ({ a: r, b: q[i] }));
 }
 
-export function Reword({ words, hold = 2100, duration = 980, rounds = 3, index, onIndexChange, className, style, ...props }: RewordProps) {
+export function Reword({ words, hold = 2100, duration = 980, rounds = 3, rule = true, index, onIndexChange, className, style, ...props }: RewordProps) {
   const [own, setOwn] = useState(0);
   const at = words.length ? clamp(index ?? own, 0, words.length - 1) : 0;
   const word = words[at] ?? "";
@@ -292,6 +294,7 @@ export function Reword({ words, hold = 2100, duration = 980, rounds = 3, index, 
     <span
       ref={slot}
       data-slot="moon-reword"
+      data-rule={rule ? undefined : "none"}
       className={cn("moon-reword", className)}
       style={style}
       onPointerEnter={(e) => {

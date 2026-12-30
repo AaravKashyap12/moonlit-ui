@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Changes one word in a headline: it thins to lines, and they slide along into the next word.",
   behaviour:
-    "The word becomes level lines, as in an engraving. They slide, stretch and part until they are where the next word needs them, and thicken into it, while the rest of the sentence makes room. Then it is ordinary text again.",
+    "The word becomes level lines, as in an engraving. They slide, stretch and part until they are where the next word needs them, and thicken into it, while the rest of the sentence makes room. Then it is ordinary text again, and one line stays under it.",
   file: "registry/moonlit/reword.tsx",
   deps: [],
   states: [
@@ -28,7 +28,8 @@ export const part: PartMeta = {
     ["hold", "number = 2100", "Milliseconds each word stays"],
     ["duration", "number = 980", "Milliseconds a change takes"],
     ["rounds", "number = 3", "Times through before it rests. 0 goes on for ever"],
-    ["--moon-reword-ink", "CSS colour", "What the lines are drawn in as they move. The live blue"],
+    ["rule", "boolean = true", "Leaves one line under the word, as long as the word is"],
+    ["--moon-reword-ink", "CSS colour", "What the lines are drawn in. The live blue"],
   ],
   motion: [
     ["A change", "980 ms: thins for a quarter, slides for a half, fills for a quarter, the top line a little ahead of the foot"],

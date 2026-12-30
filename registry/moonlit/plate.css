@@ -1,0 +1,136 @@
+/* plate: the picture, the lines, and the names. Everything is in the page's own ink. */
+@layer components {
+  .moon-plate {
+    width: 100%;
+    max-width: 860px;
+    margin-inline: auto;
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .moon-plate-sheet { position: relative; }
+  /* a place at the very edge may be pressed from outside, but never makes the page wider */
+  .moon-plate-picture { position: relative; overflow: clip; overflow-clip-margin: 13px; }
+  .moon-plate-picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+  .moon-plate-picture > .moon-plate-night { display: none; }
+  .dark .moon-plate-picture > .moon-plate-day { display: none; }
+  .dark .moon-plate-picture > .moon-plate-night { display: block; }
+
+  /* numbered on the picture, named underneath */
+  .moon-plate-spot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -22px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-plate-spot > i {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--foreground);
+    color: var(--background);
+    box-shadow: 0 0 0 2px var(--background);
+    font-size: 11.5px;
+    font-style: normal;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--moon-tempo-hover);
+  }
+  .moon-plate-spot[data-on] > i { background: var(--moon-brand); color: var(--moon-brand-foreground); }
+  .moon-plate-lines { display: none; }
+  .moon-plate-names {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moon-plate-names > li { overflow-wrap: anywhere; }
+  .moon-plate-names > li + li { border-top: 1px solid var(--border); }
+  .moon-plate-names button,
+  .moon-plate-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding-block: 11px;
+    text-align: start;
+    font-weight: 560;
+  }
+  .moon-plate-names button { cursor: pointer; border-radius: 6px; outline-offset: 2px; }
+  .moon-plate-number { flex: none; width: 1.6ch; color: var(--muted-foreground); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .moon-plate-names p {
+    padding: 0 0 12px calc(1.6ch + 10px);
+    color: var(--muted-foreground);
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  .moon-plate-names > li[data-on] :is(button, .moon-plate-name) { color: var(--moon-brand-text); }
+
+  /* and where there are margins, in the margins */
+  .moon-plate-sheet[data-wide] {
+    .moon-plate-picture { overflow: visible; width: calc(100% - 2 * clamp(150px, 25%, 210px)); margin-inline: auto; }
+    .moon-plate-spot > i { opacity: 0; }
+    .moon-plate-spot { width: 34px; height: 34px; margin: -17px; }
+    .moon-plate-lines {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+    .moon-plate-names { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+    .moon-plate-names > li {
+      position: absolute;
+      top: 0;
+      width: max-content;
+      max-width: clamp(134px, 23%, 192px);
+      border: 0;
+      pointer-events: auto;
+    }
+    .moon-plate-names > li[data-side="left"] { left: 0; text-align: right; }
+    .moon-plate-names > li[data-side="right"] { right: 0; }
+    .moon-plate-names :is(button, .moon-plate-name) { display: block; padding: 0; text-align: inherit; }
+    .moon-plate-names > li[data-side="left"] { inset-inline: auto; left: auto; right: calc(100% - clamp(134px, 23%, 192px)); }
+    .moon-plate-names > li[data-side="right"] { right: auto; left: calc(100% - clamp(134px, 23%, 192px)); }
+    .moon-plate-number { display: none; }
+    .moon-plate-names p { padding: 1px 0 0; font-size: 13px; line-height: 18px; text-wrap: pretty; }
+  }
+  .moon-plate-lines path {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 0.75;
+    opacity: 0.62;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke var(--moon-tempo-hover), opacity var(--moon-tempo-hover);
+  }
+  /* a little paper either side, so a line can be followed over a photograph */
+  .moon-plate-lines .moon-plate-clear { stroke: var(--background) !important; stroke-width: 2.75 !important; opacity: 0.85 !important; }
+  .moon-plate-ground { fill: var(--background); }
+  .moon-plate-dot { fill: var(--foreground); transition: fill var(--moon-tempo-hover); }
+  .moon-plate-lines g > circle { opacity: 0; }
+  .moon-plate-sheet[data-seen] {
+    .moon-plate-lines path { stroke-dashoffset: 0; transition: stroke-dashoffset 760ms var(--moon-ease-pen) var(--moon-plate-turn), stroke var(--moon-tempo-hover), opacity var(--moon-tempo-hover); }
+    .moon-plate-lines g > circle { opacity: 1; transition: opacity 160ms linear var(--moon-plate-turn), fill var(--moon-tempo-hover); }
+  }
+  .moon-plate-lines g[data-on] path { stroke: var(--moon-brand); stroke-width: 1.5; opacity: 1; }
+  .moon-plate-lines g[data-on] .moon-plate-dot { fill: var(--moon-brand); r: 3.4; }
+  .moon-plate-title { margin-top: 14px; text-align: center; color: var(--muted-foreground); font-size: 13px; line-height: 18px; }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-plate-sheet[data-seen] .moon-plate-lines :is(path, g > circle) { transition: none; }
+  }
+}

@@ -1,0 +1,87 @@
+/* countdown: the plate, the tool standing on it, and the figures */
+@layer components {
+  .moon-countdown {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .moon-countdown-view {
+    --moon-countdown-night: 0;
+    position: relative;
+    border-radius: 13px;
+    /* white paper and a blue-black ink; by night the lines are the light */
+    background: #fcfcfd;
+    color: #17234a;
+    box-shadow: 0 0 0 1px var(--moon-border-strong), 0 1px 2px rgb(12 13 16 / 0.08);
+  }
+  .dark .moon-countdown-view {
+    --moon-countdown-night: 1;
+    background: #10141f;
+    color: #dfe7fb;
+  }
+  .moon-countdown-view > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+  .moon-countdown-tool {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .moon-countdown-tool svg {
+    position: absolute;
+    left: 0;
+    top: -14px;
+    overflow: visible;
+    filter: drop-shadow(1px 4px 2px rgb(12 13 16 / 0.24));
+  }
+  .moon-countdown-steel { fill: #8d97a6; }
+  .moon-countdown-shine { fill: #d9dfe8; }
+  .moon-countdown-ring { fill: #d8a93f; }
+  .moon-countdown-wood { fill: #a4562c; }
+  .moon-countdown-foot {
+    /* as tall when it is over as it was before */
+    display: grid;
+    align-content: center;
+    min-height: 95px;
+    padding: 12px 12px 9px;
+  }
+  .moon-countdown-foot > * { min-width: 0; overflow-wrap: anywhere; }
+  .moon-countdown-label { font-weight: 560; color: var(--foreground); }
+  .moon-countdown-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    margin-top: 2px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+    line-height: 38px;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-countdown-left b {
+    margin-inline-end: 4px;
+    color: var(--foreground);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  @container (max-width: 340px) {
+    .moon-countdown-left { gap: 0 11px; font-size: 13px; }
+    .moon-countdown-left b { margin-inline-end: 3px; font-size: 24px; }
+  }
+  .moon-countdown-note { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .moon-countdown-done { font-size: 17px; line-height: 24px; font-weight: 580; letter-spacing: -0.01em; color: var(--foreground); }
+}

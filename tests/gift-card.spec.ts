@@ -3,6 +3,9 @@ import { expect, open, test } from "./watch";
 /** Whether there is a graphics card to draw with. Without one the card is plain, on purpose. */
 const drawn = (page: import("@playwright/test").Page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
 
+/** Without a graphics card there is no pattern, and the amount is printed. */
+const canPrint = (page: import("@playwright/test").Page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+
 /** How much the panel's figures stand out from its ground: the spread of its brightness, taken over whole lines. */
 const contrast = (page: import("@playwright/test").Page) =>
   page.locator(".moon-gift-card canvas").first().evaluate((c: HTMLCanvasElement) => {
@@ -22,6 +25,7 @@ const contrast = (page: import("@playwright/test").Page) =>
 
 test("the amount is hidden until the card is tilted, and hidden again after", async ({ page }) => {
   await open(page, "/preview/gift-card");
+  test.skip(!(await canPrint(page)), "no graphics card");
   await page.waitForTimeout(3200); // the hint has been and gone
   const card = page.getByRole("group", { name: "Gift card from Northfield Studio" });
   await expect(card).toHaveAccessibleDescription(/^£50\. Number 4821 7730 0516\./);
@@ -36,6 +40,7 @@ test("the amount is hidden until the card is tilted, and hidden again after", as
 
 test("two numbers make two patterns", async ({ page }) => {
   await open(page, "/preview/gift-card?state=pair");
+  test.skip(!(await canPrint(page)), "no graphics card");
   test.skip(!(await drawn(page)), "there is no pattern on a plain card");
   await page.waitForTimeout(800);
   const lace = (i: number) => page.locator(".moon-gift-card canvas").nth(i).evaluate((c: HTMLCanvasElement) => {

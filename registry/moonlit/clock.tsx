@@ -62,6 +62,10 @@ void main() {
   // a line does not jump to its width at a hand: it swells into it and tapers away, as the cut of a tool does
   light = mix(light, .90, smoothstep(.098, .030, hour));
   light = mix(light, .84, smoothstep(.066, .016, minute));
+  // when the two come together the hour hand goes a tone darker and a little wider, and the minute hand lies on it
+  float apart = abs(fract(hands.x - hands.y + .5) - .5), near = smoothstep(.055, .018, apart);
+  light = mix(light, .92, near * smoothstep(.125, .070, hour));
+  float under = near * smoothstep(.140, .080, hour) * smoothstep(.034, .058, minute);
   // the hours: twelve places where it thickens, four of them more
   float a = atan(p.x, -p.y) / 6.2831853 * 12.; float turn = floor(a + .5) / 12. * 6.2831853; float q = abs(mod(floor(a + .5), 3.));
   vec2 spot = vec2(sin(turn), -cos(turn)) * .845;
@@ -72,7 +76,7 @@ void main() {
   float line = p.y / pitch + .5 + (n(p.x * 3. + floor(p.y / pitch + .5) * 7.3) - .5) * .16;
   float f = abs(fract(line) - .5) * 2.; float w = px / pitch * 1.7;
   float on = smoothstep(-w, w, light - (1. - f));
-  vec3 c = mix(sky, chalk, on * .95);
+  vec3 c = mix(sky, mix(chalk, mix(sky, chalk, .42), under), on * .95);
   // the second is the one thing drawn across the lines
   c = mix(c, vec3(1., .82, .22), hands.w * smoothstep(.0085 + px, .0085 - px * .5, second));
 

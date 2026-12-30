@@ -1,0 +1,132 @@
+/* sampler: the cloth, the needle, and the name of whoever's stitch it is */
+@layer components {
+  .moon-sampler {
+    /* cotton: nearly white by day, a deep blue by night */
+    --moon-sampler-cotton: #fbfbfc;
+    width: 100%;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .dark .moon-sampler { --moon-sampler-cotton: #1a2236; }
+  .moon-sampler-cloth {
+    position: relative;
+    border-radius: 13px;
+    background: var(--moon-sampler-cotton);
+    box-shadow: 0 0 0 1px var(--moon-border-strong), 0 1px 2px rgb(12 13 16 / 0.08);
+    outline-offset: 3px;
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+  .moon-sampler-cloth > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+  .moon-sampler-needle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .moon-sampler-needle svg {
+    position: absolute;
+    left: -4px;
+    top: -58px;
+    overflow: visible;
+    filter: drop-shadow(1.5px 2px 1px rgb(12 13 16 / 0.28));
+  }
+  .moon-sampler-steel { fill: #c3c9d3; stroke: #6d7685; stroke-width: 0.5; }
+  .moon-sampler-eye { fill: none; stroke: #3b4250; stroke-width: 1.1; stroke-linecap: round; }
+  .moon-sampler-tail { fill: none; stroke: var(--moon-sampler-thread, currentColor); stroke-width: 1.7; stroke-linecap: round; }
+
+  .moon-sampler-mark {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--foreground);
+  }
+  .moon-sampler-mark > span {
+    position: absolute;
+    bottom: calc(100% + 9px);
+    left: 50%;
+    translate: -50% 0;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12.5px;
+    font-weight: 540;
+    line-height: 17px;
+  }
+  .moon-sampler-mark[data-low] > span { bottom: auto; top: calc(100% + 9px); }
+  .moon-sampler-mark[data-side="start"] > span { left: -6px; translate: none; }
+  .moon-sampler-mark[data-side="end"] > span { left: auto; right: -6px; translate: none; }
+
+  .moon-sampler-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 8px 9px 4px;
+  }
+  .moon-sampler-find {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 0 1 230px;
+    min-width: 0;
+  }
+  .moon-sampler-find > svg {
+    position: absolute;
+    inset-inline-start: 10px;
+    width: 14px;
+    height: 14px;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .moon-sampler-find > input {
+    width: 100%;
+    height: 34px;
+    padding-inline: 31px 10px;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 0 0 1px var(--border), var(--moon-elevation-control);
+    font-size: 13px;
+    outline-offset: 2px;
+    appearance: none;
+  }
+  .moon-sampler-find > input[data-asked] { padding-inline-end: 74px; }
+  .moon-sampler-find > input::placeholder { color: var(--muted-foreground); }
+  .moon-sampler-find > input::-webkit-search-cancel-button { display: none; }
+  .moon-sampler-hits {
+    position: absolute;
+    inset-inline-end: 10px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .moon-sampler-count {
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-sampler-count b { color: var(--foreground); font-weight: 560; }
+  @media (pointer: coarse) {
+    .moon-sampler-find { flex: 1 1 100%; }
+    .moon-sampler-find > input { height: 44px; font-size: 16px; }
+  }
+}

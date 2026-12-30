@@ -15,6 +15,7 @@ export const part: PartMeta = {
     { id: "one", label: "One" },
   ],
   checklist: [
+    "When the hands come together the hour hand goes a tone darker under the other, so there are always two to be seen",
     "Read out as the place and the time. Nothing is announced as it ticks",
     "The time in figures underneath, the reader's way, and how far ahead or behind them it is",
     "Any number on a page share one WebGL context",

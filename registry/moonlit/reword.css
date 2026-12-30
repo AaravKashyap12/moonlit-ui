@@ -9,6 +9,17 @@
     vertical-align: baseline;
   }
   .moon-reword-text { display: inline-block; }
+  /* one of the lines stays, under the word, as long as the word is: this is the one that changes */
+  .moon-reword::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.02em;
+    /* just clear of a g or a p, whatever the line height */
+    bottom: calc(0.5lh - 0.62em);
+    height: max(1.5px, 0.052em);
+    background: var(--moon-reword-ink);
+  }
+  .moon-reword[data-rule="none"]::after { content: none; }
   .moon-reword > canvas {
     position: absolute;
     pointer-events: none;

@@ -200,4 +200,12 @@
 @import "../registry/moonlit/segmented-control.css";
 @import "../registry/moonlit/swatch-picker.css";
 @import "../registry/moonlit/xy-pad.css";
+@import "../registry/moonlit/album.css";
+@import "../registry/moonlit/brass.css";
+@import "../registry/moonlit/countdown.css";
+@import "../registry/moonlit/plate.css";
+@import "../registry/moonlit/proof.css";
+@import "../registry/moonlit/rubbing.css";
+@import "../registry/moonlit/sampler.css";
+@import "../registry/moonlit/skim.css";
 @import "./demos/demos.css";

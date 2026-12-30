@@ -191,6 +191,14 @@ import { part as p_pad } from "./pad";
 import { part as p_address } from "./address";
 import { part as p_swatches } from "./swatches";
 import { part as p_quantity } from "./quantity";
+import { part as p_sampler } from "./sampler";
+import { part as p_rubbing } from "./rubbing";
+import { part as p_countdown } from "./countdown";
+import { part as p_brass } from "./brass";
+import { part as p_plate } from "./plate";
+import { part as p_proof } from "./proof";
+import { part as p_skim } from "./skim";
+import { part as p_album } from "./album";
 
 /**
  * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
@@ -208,8 +216,8 @@ export const partGroups = [
   { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable, p_window] },
   { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd, p_kanban, p_uptime, p_gantt, p_log_viewer, p_trend_table, p_org_chart, p_workflow, p_event_calendar] },
   { id: "charts", title: "Charts", parts: [p_bar_chart, p_donut, p_flow, p_surface, p_network, p_scatter, p_waterfall, p_treemap] },
-  { id: "media", title: "Pictures, sound and objects", parts: [p_turntable, p_picture, p_weather, p_loupe, p_music_box, p_globe, p_clock, p_gift_card, p_woodblock, p_loop_disc, p_ensemble, p_gallery_wall] },
-  { id: "text", title: "Words", parts: [p_highlighter, p_fitted, p_reword, p_running_total] },
+  { id: "media", title: "Pictures, sound and objects", parts: [p_turntable, p_picture, p_weather, p_loupe, p_music_box, p_globe, p_clock, p_gift_card, p_woodblock, p_loop_disc, p_ensemble, p_gallery_wall, p_sampler, p_rubbing, p_countdown, p_brass, p_plate, p_album] },
+  { id: "text", title: "Words", parts: [p_highlighter, p_fitted, p_reword, p_running_total, p_proof, p_skim] },
 ] satisfies { id: string; title: string; parts: PartMeta[] }[];
 
 export const partList: PartMeta[] = partGroups.flatMap((g) => g.parts);

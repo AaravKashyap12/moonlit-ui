@@ -184,6 +184,14 @@ const FITS: Record<string, Fit> = {
   address: "sheet",
   swatches: "sheet",
   quantity: "sheet",
+  sampler: "sheet",
+  rubbing: "sheet",
+  countdown: "sheet",
+  brass: "sheet",
+  plate: "broad",
+  proof: "broad",
+  skim: "broad",
+  album: "broad",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 

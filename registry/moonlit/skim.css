@@ -1,0 +1,87 @@
+/* skim: the text, and the text from across the room */
+@layer components {
+  .moon-skim {
+    width: 100%;
+    max-width: 620px;
+    margin-inline: auto;
+    font-family: var(--moon-font-sans);
+  }
+  .moon-skim-choose {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    margin-bottom: 22px;
+    border-radius: 11px;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-skim-choose > button {
+    height: 30px;
+    padding-inline: 12px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 540;
+    cursor: pointer;
+    outline-offset: 1px;
+    transition: color var(--moon-tempo-hover);
+  }
+  .moon-skim-choose > button:hover { color: var(--foreground); }
+  .moon-skim-choose > button[aria-pressed="true"] {
+    color: var(--foreground);
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border), 0 1px 1px rgb(12 13 16 / 0.05);
+  }
+  .moon-skim-choose span { margin-inline-start: 4px; font-weight: 450; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .moon-skim-body {
+    position: relative;
+    font-size: 16px;
+    line-height: 27px;
+    letter-spacing: -0.004em;
+    overflow-wrap: anywhere;
+    color: var(--foreground);
+  }
+  .moon-skim-body[data-moving] { overflow: clip; overflow-clip-margin: 30px; }
+  .moon-skim-page + .moon-skim-page { margin-top: 18px; }
+  .moon-skim-word { position: relative; }
+  .moon-skim-body[data-on] {
+    .moon-skim-key, .moon-skim-rest { display: block; }
+    .moon-skim-rest { color: var(--muted-foreground); margin-block: 5px; }
+    .moon-skim-page + .moon-skim-page { margin-top: 13px; }
+  }
+  .moon-skim-far {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding-block: 9px;
+    cursor: pointer;
+    border-radius: 5px;
+    outline-offset: 3px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-skim-far > svg {
+    display: block;
+    height: 2px;
+    overflow: hidden;
+    transform-origin: 0 50%;
+  }
+  .moon-skim-far path {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 2;
+    opacity: 0.46;
+    transition: opacity var(--moon-tempo-hover);
+  }
+  .moon-skim-far:hover path { opacity: 0.75; }
+  .moon-skim-ghost {
+    position: absolute;
+    transform-origin: 0 50%;
+    background: color-mix(in oklab, var(--foreground) 30%, transparent);
+    pointer-events: none;
+  }
+  @media (pointer: coarse) {
+    .moon-skim-choose > button { height: 44px; }
+    .moon-skim-far { min-height: 44px; justify-content: center; }
+  }
+}

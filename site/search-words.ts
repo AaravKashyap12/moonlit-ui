@@ -192,4 +192,12 @@ export const SEARCH_WORDS: Record<string, string> = {
   address: "postal address shipping form delivery checkout envelope zip code postcode autocomplete",
   swatches: "colour swatches paint finish fabric product options variant room lighting day and night",
   quantity: "quantity selector stepper number input cart basket bulk price volume discount price break",
+  sampler: "contributors donors supporters thank you wall sponsors progress fundraising cross stitch embroidery pixel art credits",
+  rubbing: "scratch card reveal spoiler hidden code voucher coupon pencil coin secret answer discount",
+  countdown: "timer launch coming soon days left teaser event clock deadline new year reveal",
+  brass: "popular most clicked menu lift buttons elevator panel heatmap plaque metal wear patina quick links help topics",
+  plate: "annotated image hotspots callouts labels diagram anatomy leader lines product features figure",
+  proof: "tracked changes diff edits suggestions copy editing grammar review corrections redline compare text",
+  skim: "summary tldr read more collapse text key points long article terms and conditions highlights reading mode",
+  album: "justified gallery masonry photo grid photo library timeline image gallery google photos camera roll picture wall",
 };
