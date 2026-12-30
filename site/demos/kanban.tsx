@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Kanban, type KanbanCard, type KanbanColumn } from "@/registry/moonlit/kanban";
+import { part } from "@/site/parts/kanban";
+import { cn } from "@/lib/utils";
+import type { Demo } from "./types";
+
+const blue = "#2f5bff", green = "#14935a", pink = "#d9407c", amber = "#c77d00";
+const amira = { name: "Amira Osei", tint: blue }, tom = { name: "Tom Lindqvist", tint: green }, priya = { name: "Priya Nair", tint: pink }, kit = { name: "Kit Marlow", tint: amber };
+const search = { label: "Search", color: blue }, billing = { label: "Billing", color: green }, email = { label: "Email", color: pink }, docs = { label: "Docs", color: amber };
+
+const columns: KanbanColumn[] = [
+  { id: "next", title: "Next" },
+  { id: "doing", title: "Doing", limit: 3 },
+  { id: "review", title: "In review" },
+  { id: "done", title: "Done" },
+];
+const cards: KanbanCard[] = [
+  { id: "118", column: "next", title: "Let people choose quiet hours", tag: email, due: "9 Jan", who: priya },
+  { id: "121", column: "next", title: "Export keeps the last row", tag: billing, who: tom },
+  { id: "124", column: "next", title: "Write the 4.2 release notes", tag: docs, due: "12 Jan", who: kit },
+  { id: "109", column: "doing", title: "Search as you type", tag: search, due: "5 Jan", who: amira },
+  { id: "113", column: "doing", title: "Retry failed payments once", tag: billing, due: "29 Dec", late: true, who: tom },
+  { id: "102", column: "review", title: "Welcome email in five languages", tag: email, due: "6 Jan", who: priya },
+  { id: "97", column: "done", title: "Faster first load", tag: search, who: amira },
+  { id: "95", column: "done", title: "Clearer error when a card is declined", tag: billing, who: tom },
+];
+
+const small: KanbanColumn[] = [
+  { id: "todo", title: "To do" },
+  { id: "today", title: "Today", limit: 2 },
+  { id: "done", title: "Done" },
+];
+const chores: KanbanCard[] = [
+  { id: "a", column: "todo", title: "Post the parcels" },
+  { id: "b", column: "todo", title: "Ring the framer about the two large prints and ask whether the glass is still on order" },
+  { id: "c", column: "today", title: "Order paper" },
+  { id: "d", column: "today", title: "Clean the rollers" },
+];
+
+function Shell({ title, note, children, className }: { title: string; note: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("mx-auto w-full rounded-[18px] bg-card p-5 shadow-(--moon-elevation-sheet) max-[420px]:p-3.5", className)}>
+      <h2 className="text-sm font-[560]">{title}</h2>
+      <p className="mt-0.5 mb-4 text-[13px]/[18px] text-muted-foreground">{note}</p>
+      {children}
+    </div>
+  );
+}
+
+function Proof({ state }: { state: string }) {
+  const [list, setList] = useState(chores);
+  if (state === "own")
+    return (
+      <Shell title="Studio" note="Two things a day is plenty" className="max-w-[720px]">
+        <Kanban
+          label="Studio jobs"
+          columns={small}
+          cards={list}
+          onCardsChange={setList}
+          onAdd={(c) => setList((l) => [...l, { id: `n${l.length}`, column: c.id, title: "Another job" }])}
+        >
+          {(card) => <span className="moon-kanban-title">{card.title}</span>}
+        </Kanban>
+      </Shell>
+    );
+  return (
+    <Shell title="Release 4.2" note="Out on 14 January" className="max-w-[960px]">
+      <Kanban label="Release 4.2" columns={columns} defaultCards={cards} />
+    </Shell>
+  );
+}
+
+const tileColumns = columns.slice(0, 3).map((c) => ({ ...c, limit: undefined }));
+const tileCards: KanbanCard[] = [
+  { id: "1", column: "next", title: "Quiet hours", tag: email },
+  { id: "2", column: "next", title: "Release notes", tag: docs },
+  { id: "3", column: "doing", title: "Search", tag: search },
+];
+/** Tile: a card is thrown across, by the board's own hand. */
+function Tile({ run }: { run: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!run) return;
+    const grip = box.current?.querySelector<HTMLElement>("[data-slot=moon-kanban-card] > button");
+    if (!grip) return;
+    const r = grip.getBoundingClientRect();
+    const at = (type: string, x: number, y: number) => (type === "pointerdown" ? grip : window).dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 77, pointerType: "mouse", button: 0, clientX: x, clientY: y }));
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    at("pointerdown", x, y);
+    let i = 0;
+    const id = window.setInterval(() => {
+      i++;
+      at("pointermove", x + i * i * 1.6, y - i);
+      if (i < 7) return;
+      window.clearInterval(id);
+      at("pointerup", x + i * i * 1.6, y - i);
+    }, 16);
+    return () => window.clearInterval(id);
+  }, [run]);
+  return (
+    <div className="relative h-[116px] w-[264px]">
+      <div ref={box} className="absolute top-0 left-0 w-[528px] origin-top-left scale-50">
+        <Kanban label="Board" columns={tileColumns} defaultCards={tileCards} hint={false} className="[&_.moon-kanban-column]:min-w-0! [&_.moon-kanban-list]:min-h-[150px]!" />
+      </div>
+    </div>
+  );
+}
+
+export const demo: Demo = { part, Proof, Tile };

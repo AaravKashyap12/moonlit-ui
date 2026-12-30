@@ -1,0 +1,528 @@
+/* time picker: large figures you can type into, over a tape of the day that is pulled under a line */
+
+@layer components {
+  .moon-time {
+    --time-lip: inset 0 1px 0 rgb(255 255 255 / 0.9);
+    container-type: inline-size;
+    width: 100%;
+    max-width: 344px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .dark .moon-time {
+    --time-lip: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+  .moon-time-panel {
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05),
+      var(--time-lip);
+  }
+
+  .moon-time-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 74px;
+    padding-inline: 14px 16px;
+  }
+  .moon-time-figures {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+  }
+  .moon-time-figures input {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0 6px;
+    margin-inline-start: -6px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(32px, 12.4cqw, 42px);
+    line-height: 52px;
+    font-weight: 540;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    outline: none;
+    cursor: text;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-time-figures input::selection {
+    background: rgb(from var(--foreground) r g b / 0.12);
+  }
+  .moon-time-figures[data-half] input {
+    font-size: clamp(27px, 10.4cqw, 38px);
+  }
+  .moon-time:dir(rtl) .moon-time-figures input {
+    text-align: right;
+  }
+  .moon-time-figures[data-typing] input {
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+  @media (hover: hover) {
+    .moon-time-figures input:hover:not(:focus) {
+      background: rgb(from var(--foreground) r g b / 0.045);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-time-figures input:focus-visible {
+    background: rgb(from var(--foreground) r g b / 0.045);
+  }
+  .moon-time-figures[data-lost] input {
+    box-shadow: inset 0 0 0 1.5px var(--moon-warning);
+  }
+  .moon-time-lost {
+    position: absolute;
+    inset-inline-start: 0;
+    top: calc(100% - 7px);
+    font-size: 12px;
+    line-height: 16px;
+    white-space: nowrap;
+    color: var(--moon-warning);
+  }
+  .moon-time-words {
+    display: grid;
+    justify-items: end;
+    flex: none;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .moon-time-words span:first-child {
+    font-weight: 530;
+  }
+  .moon-time-words span:last-child {
+    color: var(--muted-foreground);
+  }
+
+  /* the window the tape runs behind */
+  .moon-time-window {
+    position: relative;
+    height: 112px;
+    overflow: clip;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-time[data-pulling] .moon-time-window {
+    cursor: grabbing;
+  }
+  /* a lip of shade at the top and the ends: it is behind the panel, not on it */
+  .moon-time-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow:
+      inset 0 1px 0 rgb(0 0 0 / 0.12),
+      inset 0 5px 7px -5px rgb(0 0 0 / 0.16),
+      inset 12px 0 14px -12px rgb(0 0 0 / 0.16),
+      inset -12px 0 14px -12px rgb(0 0 0 / 0.16);
+  }
+  .moon-time-tape {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    will-change: transform;
+  }
+  .moon-time-star {
+    position: absolute;
+    width: 1.5px;
+    height: 1.5px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  /* paler toward the ground */
+  .moon-time-air {
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(transparent, #000 86%);
+  }
+  .dark .moon-time-tape {
+    filter: brightness(0.92);
+  }
+
+  .moon-time-hour {
+    --mark: rgb(18 30 62 / 0.5);
+    position: absolute;
+    bottom: 0;
+    width: 0;
+    height: 34px;
+    color: rgb(18 30 62 / 0.78);
+  }
+  /* the hour, and its three quarters */
+  .moon-time-hour::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -0.75px;
+    width: 1.5px;
+    height: 10px;
+    background: var(--mark);
+  }
+  .moon-time-hour i {
+    position: absolute;
+    bottom: 0;
+    left: 18px;
+    width: 38px;
+    height: 5px;
+    background: linear-gradient(to right, var(--mark) 1px, transparent 1px 18.5px, var(--mark) 18.5px 19.5px, transparent 19.5px 37px, var(--mark) 37px);
+  }
+  .moon-time-hour[data-night] {
+    --mark: rgb(214 226 255 / 0.5);
+    color: rgb(226 234 255 / 0.86);
+  }
+  .moon-time-hour b {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    translate: -50% 0;
+    font-size: 11.5px;
+    line-height: 14px;
+    font-weight: 540;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .moon-time-event {
+    position: absolute;
+    top: 29px;
+    display: flex;
+    align-items: center;
+    height: 36px;
+    border-radius: 8px;
+    background: #fff;
+    color: #14203f;
+    font-size: 11.5px;
+    line-height: 13.5px;
+    font-weight: 540;
+    letter-spacing: -0.01em;
+    box-shadow:
+      0 0 0 1px rgb(18 30 62 / 0.1),
+      0 1px 2px rgb(18 30 62 / 0.14);
+  }
+  .moon-time-event::before {
+    content: "";
+    position: absolute;
+    inset: 6px auto 6px 5px;
+    width: 2.5px;
+    border-radius: 2px;
+    background: #8593b5;
+  }
+  .moon-time-event > span {
+    display: -webkit-box;
+    overflow: clip;
+    padding-inline: 13px 4px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  /* two at once share the height */
+  .moon-time-event[data-lane] {
+    height: 17px;
+    border-radius: 6px;
+  }
+  .moon-time-event[data-lane="1"] {
+    top: 48px;
+  }
+  .moon-time-event[data-lane]::before {
+    inset-block: 4px;
+  }
+  .moon-time-event[data-lane] > span {
+    -webkit-line-clamp: 1;
+  }
+  /* too short for its name: the name stands beside it */
+  .moon-time-event > span[data-out] {
+    position: absolute;
+    left: calc(100% + 6px);
+    padding: 0;
+    width: max-content;
+    color: #14203f;
+  }
+  .moon-time-event[data-night] > span[data-out] {
+    color: #e6edff;
+  }
+
+  .moon-time-shut {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(-55deg, rgb(from var(--card) r g b / 0.74) 0 4px, rgb(from var(--card) r g b / 0.6) 4px 8px);
+  }
+  .moon-time-shut[data-day] {
+    background: rgb(4 8 20 / 0.42);
+  }
+  .moon-time-now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1.5px dotted rgb(18 30 62 / 0.55);
+  }
+  .moon-time-now[data-night] {
+    border-color: rgb(226 234 255 / 0.6);
+  }
+
+  /* The line, in two pieces, so that what is in the day passes between them and is never crossed out. Its head is
+     the sun or the moon. */
+  .moon-time-line {
+    --line: #2f5bff;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    margin-left: -1px;
+    pointer-events: none;
+  }
+  .moon-time-line::after {
+    content: "";
+    position: absolute;
+    inset: 71px 0 0;
+    border-radius: 1px 1px 0 0;
+    background: var(--line);
+    transition: background-color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-time-line::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    translate: -50% 0;
+    background: #ffcf3f;
+    box-shadow:
+      0 0 0 2px var(--line),
+      0 1px 3px 1px rgb(0 0 0 / 0.2),
+      inset 0 0 0 0 #8ea6ff;
+    transition:
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-time-line[data-night] {
+    --line: #8ea6ff;
+  }
+  .moon-time-line[data-night]::before {
+    background: #f4f6ff;
+    box-shadow:
+      0 0 0 2px var(--line),
+      0 1px 3px 1px rgb(0 0 0 / 0.3),
+      inset 5px -1.5px 0 0 #26345f;
+  }
+  .moon-time-range {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .moon-time-window:not([data-hand]):has(.moon-time-range:focus-visible)::after {
+    box-shadow: inset 0 0 0 2px var(--ring), inset 0 0 0 3.5px var(--card);
+    border-radius: 0 0 13px 13px;
+  }
+
+  /* on the tray: how it stands */
+  .moon-time-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 35px;
+    padding: 5px 11px 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-time-about {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .moon-time-about span {
+    min-width: 0;
+    overflow: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-time-about i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--moon-success);
+  }
+  .moon-time-about[data-busy] {
+    color: var(--moon-warning);
+  }
+  .moon-time-about[data-busy] i {
+    background: var(--moon-warning);
+  }
+  .moon-time-about svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
+  }
+  .moon-time-away {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* as a field */
+  .moon-time-field {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    height: 38px;
+    padding-inline: 9px 11px;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13.5px;
+    line-height: 18px;
+    letter-spacing: -0.008em;
+    text-align: start;
+    cursor: pointer;
+    box-shadow:
+      inset 0 0 0 1px var(--input),
+      0 1px 2px rgb(0 0 0 / 0.04);
+    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (pointer: coarse) {
+    .moon-time-field {
+      height: 44px;
+    }
+  }
+  .moon-time-field:hover,
+  .moon-time-field[data-popup-open] {
+    box-shadow:
+      inset 0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(0 0 0 / 0.04);
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-time-field:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-time-field[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .moon-time-field > svg {
+    width: 15px;
+    height: 15px;
+    color: var(--muted-foreground);
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-time-field[data-popup-open] > svg {
+    rotate: 180deg;
+  }
+  .moon-time-field-words {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: baseline;
+    gap: 8px;
+    font-weight: 530;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-time-field-words > span {
+    overflow: clip;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    font-weight: 450;
+    color: var(--muted-foreground);
+  }
+  .moon-time-chip {
+    position: relative;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  }
+  .moon-time-chip::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: #ffc52e;
+  }
+  .moon-time-chip[data-night]::after {
+    background: #f4f6ff;
+    box-shadow: inset 3px -1px 0 0 #3b4a78;
+  }
+  .moon-time-positioner {
+    z-index: 50;
+    width: min(344px, calc(100vw - 16px));
+    outline: none;
+  }
+  .moon-time-popup {
+    border-radius: 18px;
+    outline: none;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(0 0 0 / 0.06),
+      0 12px 28px -10px rgb(0 0 0 / 0.18);
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-time-popup[data-starting-style] {
+    opacity: 0;
+    scale: 0.97;
+  }
+  .moon-time-popup[data-ending-style] {
+    opacity: 0;
+    scale: 0.985;
+    transition-duration: var(--moon-tempo-close);
+  }
+  .moon-time-popup[data-instant] {
+    transition: opacity 80ms var(--moon-ease-out);
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-time-line::after,
+  .moon-time-line::before,
+  .moon-time-popup {
+    transition: none;
+  }
+}

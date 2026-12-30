@@ -1,0 +1,262 @@
+/* live pill: a small place for one job. The line round its edge is the progress, and then the tick. */
+@layer components {
+  .moon-live {
+    --moon-live-ink: var(--moon-brand);
+    /* measured against the place it is put in, so it never sticks out of it */
+    container-type: inline-size;
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    pointer-events: none;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--foreground);
+  }
+  .moon-live[data-status="waiting"] {
+    --moon-live-ink: var(--moon-warning);
+  }
+  .moon-live[data-status="done"] {
+    --moon-live-ink: var(--moon-success);
+  }
+  .moon-live[data-status="failed"] {
+    --moon-live-ink: var(--destructive);
+  }
+  .moon-live-box {
+    position: relative;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    overflow: clip;
+    border-radius: 20px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-float);
+    pointer-events: auto;
+    opacity: 0;
+    scale: 0.7;
+    visibility: hidden;
+    /* it draws in to a circle first, and then it goes */
+    transition:
+      opacity 200ms var(--moon-ease-quiet) 260ms,
+      scale 280ms var(--moon-ease-quiet) 240ms,
+      visibility 0s linear 500ms;
+  }
+  .moon-live[data-here] > .moon-live-box {
+    opacity: 1;
+    scale: 1;
+    visibility: visible;
+    transition:
+      opacity 120ms var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet),
+      visibility 0s;
+  }
+
+  .moon-live-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    pointer-events: none;
+  }
+  .moon-live-track {
+    stroke: rgb(from var(--foreground) r g b / 0.07);
+    stroke-width: 2.5;
+    transition: opacity var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  .moon-live-line {
+    stroke: var(--moon-live-ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-live[data-status="done"] .moon-live-track {
+    opacity: 0;
+  }
+
+  .moon-live-inner {
+    /* as wide as its words, up to the room there is */
+    width: max-content;
+    max-width: min(372px, 100cqw);
+  }
+  .moon-live-head {
+    display: flex;
+    height: 40px;
+    align-items: center;
+  }
+  .moon-live-main {
+    display: flex;
+    min-width: 0;
+    height: 40px;
+    flex: 1;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button.moon-live-main {
+    cursor: pointer;
+  }
+  .moon-live-main:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -5px;
+  }
+  .moon-live-icon {
+    display: grid;
+    width: 40px;
+    height: 40px;
+    flex: none;
+    place-items: center;
+    color: var(--moon-live-ink);
+    transition: color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-live-glyph {
+    display: grid;
+    animation: moon-live-in var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-live-glyph > svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2;
+  }
+  /* the line is on its way in to be the tick */
+  .moon-live[data-status="done"] .moon-live-glyph {
+    display: none;
+  }
+  .moon-live-words {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: baseline;
+    gap: 10px;
+    padding-inline-end: 16px;
+    white-space: nowrap;
+  }
+  .moon-live-label {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    font-weight: 540;
+    text-overflow: ellipsis;
+    animation: moon-live-in var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-live-detail {
+    flex: none;
+    color: var(--muted-foreground);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  /* where there is no room for both, the words stay: the line round the edge says the number too */
+  @container (max-width: 290px) {
+    .moon-live-detail {
+      display: none;
+    }
+  }
+  .moon-live-chevron {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    margin-inline: -8px 13px;
+    color: var(--moon-subtle-foreground);
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-live[data-open] .moon-live-chevron {
+    rotate: 180deg;
+  }
+
+  .moon-live-actions {
+    display: flex;
+    flex: none;
+    gap: 6px;
+    padding-inline-end: 6px;
+  }
+  .moon-live-action {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    height: 28px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: 14px;
+    background: rgb(from var(--foreground) r g b / 0.07);
+    color: var(--foreground);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 540;
+    white-space: nowrap;
+    outline: none;
+    cursor: pointer;
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-live-action[data-main] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  @media (hover: hover) {
+    .moon-live-action:hover {
+      background: rgb(from var(--foreground) r g b / 0.12);
+    }
+    .moon-live-action[data-main]:hover {
+      background: rgb(from var(--foreground) r g b / 0.86);
+    }
+  }
+  .moon-live-action:active {
+    scale: 0.96;
+    transition-duration: 90ms;
+  }
+  .moon-live-action:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .moon-live-ask {
+    padding: 0 16px 14px 40px;
+    animation: moon-live-in var(--moon-tempo-swap) var(--moon-ease-quiet) 60ms backwards;
+  }
+  .moon-live-ask > p {
+    overflow-wrap: anywhere;
+    margin: -4px 0 0;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+  .moon-live-ask > .moon-live-actions {
+    flex-wrap: wrap;
+    margin-top: 11px;
+    padding: 0;
+  }
+  .moon-live-panel {
+    padding: 0 16px 16px 40px;
+    animation: moon-live-in var(--moon-tempo-sheet) var(--moon-ease-quiet) 40ms backwards;
+  }
+}
+
+@keyframes moon-live-in {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-live-box,
+  .moon-live[data-here] > .moon-live-box,
+  .moon-live-line,
+  .moon-live-track,
+  .moon-live-chevron {
+    transition: none;
+  }
+  .moon-live-glyph,
+  .moon-live-label,
+  .moon-live-ask,
+  .moon-live-panel {
+    animation: none;
+  }
+}

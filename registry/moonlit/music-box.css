@@ -1,0 +1,136 @@
+/* music box: the bench it stands on, the crank and the words. The box itself is drawn in music-box.tsx. */
+@layer components {
+  .moon-music {
+    width: 100%;
+    max-width: 600px;
+    margin-inline: auto;
+    padding: 5px;
+    border-radius: 20px;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+  }
+  .moon-music-bench {
+    --moon-music-k: 1;
+    position: relative;
+    overflow: hidden;
+    padding-block: 22px 7px;
+    border-radius: 16px;
+    background: color-mix(in oklab, var(--muted) 97%, var(--foreground));
+    box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(12 13 16 / 0.04);
+  }
+  /* 13 above, 196 of paper, 104 of box and 17 of its shadow: the measures in music-box.tsx */
+  .moon-music-canvas {
+    display: block;
+    width: 100%;
+    height: calc(330px * var(--moon-music-k));
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-music-crank {
+    position: absolute;
+    left: calc((74px + 66px) * var(--moon-music-k));
+    top: calc(22px + 261px * var(--moon-music-k));
+    width: calc(116px * var(--moon-music-k));
+    height: calc(116px * var(--moon-music-k));
+    translate: -50% -50%;
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+  .moon-music-crank::before {
+    content: "";
+    position: absolute;
+    inset: 37%;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.24);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.3);
+  }
+  .moon-music-crank:active { cursor: grabbing; }
+  .moon-music-crank:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--moon-brand); }
+  .moon-music-arm {
+    position: absolute;
+    inset: 0;
+    filter: drop-shadow(1px 3px 2px rgb(4 8 20 / 0.42));
+  }
+  .moon-music-arm svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .moon-music-controls {
+    position: absolute;
+    left: calc(74px * var(--moon-music-k) + 132px * var(--moon-music-k) + 26px);
+    right: 20px;
+    bottom: 24px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .moon-music-write {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 6px;
+  }
+  .moon-music-write label {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+  }
+  .moon-music-write input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 11px;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px var(--input);
+    outline: none;
+    transition: box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-music-write input:focus-visible { box-shadow: inset 0 0 0 1.75px var(--moon-brand); }
+  .moon-music-play {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 86px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 11px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 14px;
+    font-weight: 540;
+    box-shadow: var(--moon-highlight);
+    cursor: pointer;
+    transition: translate var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-music-play:active {
+    translate: 0 1px;
+    transition-duration: 70ms;
+  }
+  .moon-music-play svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
+  /* too narrow to stand beside the crank: the words go under it */
+  @media (max-width: 520px) {
+    .moon-music-bench { padding-bottom: 0; }
+    .moon-music-controls {
+      position: static;
+      padding: 16px 14px 14px;
+    }
+    .moon-music-write input { height: 44px; font-size: 16px; }
+    .moon-music-play { height: 44px; }
+  }
+}

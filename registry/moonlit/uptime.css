@@ -1,0 +1,192 @@
+/* uptime: days, and one day open */
+
+.moon-uptime {
+  container-type: inline-size;
+  --uptime-fine: color-mix(in oklab, #17a567 42%, var(--plot-surface));
+  --uptime-slow: #eda100;
+  --uptime-down: var(--destructive);
+}
+.dark .moon-uptime:not(.light *) {
+  --uptime-fine: color-mix(in oklab, #2fc487 42%, var(--plot-surface));
+  --uptime-slow: #f0b13c;
+}
+.moon-uptime-stage {
+  cursor: pointer;
+}
+.moon-uptime-name {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.moon-uptime-share {
+  color: var(--foreground);
+  font-weight: 480;
+}
+.moon-uptime-share[data-full] {
+  color: var(--muted-foreground);
+}
+.moon-uptime-bars {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.moon-uptime-fine {
+  fill: var(--uptime-fine);
+}
+.moon-uptime-bad[data-kind="slow"] {
+  fill: var(--uptime-slow);
+}
+.moon-uptime-bad[data-kind="down"] {
+  fill: var(--uptime-down);
+}
+/* laid down from left to right, once */
+.moon-uptime-row {
+  clip-path: inset(0 100% 0 0);
+}
+.moon-uptime[data-seen] .moon-uptime-row {
+  clip-path: inset(0 -4px 0 -4px);
+  transition: clip-path 900ms var(--moon-ease-turn) calc(var(--i) * 70ms);
+}
+.moon-uptime-hour {
+  stroke: var(--plot-surface);
+  stroke-width: 1.5;
+  shape-rendering: crispEdges;
+}
+.moon-uptime-rule {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  background: var(--plot-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-uptime-rule[data-shown] {
+  opacity: 0.6;
+  transition-duration: 90ms;
+}
+.moon-uptime-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 99px;
+  background: var(--uptime-fine);
+}
+.moon-uptime-dot[data-kind="slow"] {
+  background: var(--uptime-slow);
+}
+.moon-uptime-dot[data-kind="down"] {
+  background: var(--uptime-down);
+}
+
+.moon-uptime-foot {
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 24px;
+}
+.moon-uptime-foot > * {
+  animation: moon-uptime-foot var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+@keyframes moon-uptime-foot {
+  from {
+    opacity: 0;
+  }
+}
+.moon-uptime-foot > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.moon-uptime-foot li {
+  text-wrap: pretty;
+}
+.moon-uptime-foot li i {
+  margin-inline-end: 8px;
+  translate: 0 -1px;
+}
+.moon-uptime-note::before {
+  content: ". ";
+}
+@container (max-width: 420px) {
+  .moon-uptime-foot > div {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .moon-uptime-foot > div li {
+    line-height: 19px;
+    padding-block: 3px;
+  }
+  .moon-uptime-note {
+    display: block;
+    padding-inline-start: 15px;
+  }
+  .moon-uptime-note::before {
+    content: none;
+  }
+}
+/* one of the latest, which opens its day */
+.moon-uptime-late {
+  position: relative;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+  text-align: start;
+  transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-uptime-late:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.moon-uptime-when {
+  display: inline-block;
+  min-width: 52px;
+}
+@media (hover: hover) {
+  .moon-uptime-late:hover {
+    color: var(--foreground);
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+@media (pointer: coarse) {
+  .moon-uptime-late {
+    padding-block: 6px;
+  }
+}
+.moon-uptime-foot b {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.moon-uptime-close {
+  flex: none;
+  border-radius: 4px;
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+  text-decoration-line: underline;
+  text-decoration-color: var(--moon-border-strong);
+  text-underline-offset: 3px;
+}
+.moon-uptime-close:focus-visible {
+  outline: 2px solid var(--ring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-uptime[data-seen] .moon-uptime-row {
+    transition: none;
+  }
+  .moon-uptime-foot > * {
+    animation: none;
+  }
+}

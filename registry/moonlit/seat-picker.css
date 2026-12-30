@@ -1,0 +1,278 @@
+/* seat picker: the view from the seat, over the plan it is worked out from */
+
+@layer components {
+  .moon-seats {
+    --seat-live: #2f5bff;
+    --seat-lip: inset 0 1px 0 rgb(255 255 255 / 0.9);
+    container-type: inline-size;
+    width: 100%;
+    max-width: 440px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dark .moon-seats {
+    --seat-live: #7f9bff;
+    --seat-lip: none;
+  }
+  .moon-seats-panel {
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-seats-view {
+    display: block;
+    width: 100%;
+    aspect-ratio: 430 / 206;
+    background: #0b0d16;
+  }
+  .moon-seats-about {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    padding: 10px 15px 9px;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-seats-about b {
+    font-weight: 550;
+  }
+  .moon-seats-about span {
+    color: var(--muted-foreground);
+  }
+
+  /* the plan */
+  .moon-seats-plan {
+    position: relative;
+    margin: 6px 10px 0;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-seats-plan > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .moon-seats-stage {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 0.07;
+    stroke-linecap: round;
+    opacity: 0.55;
+  }
+  .moon-seats-sight {
+    fill: var(--seat-live);
+    opacity: 0.09;
+  }
+  .moon-seats-name {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 11.5px;
+    line-height: 14px;
+    font-weight: 520;
+    color: var(--muted-foreground);
+  }
+  .moon-seats-row {
+    position: absolute;
+    translate: -50% -50%;
+    font-size: 10px;
+    line-height: 12px;
+    font-weight: 520;
+    color: var(--moon-subtle-foreground);
+    pointer-events: none;
+  }
+  .moon-seats-seat,
+  .moon-seats-swatch {
+    --tint: 40%;
+    background: color-mix(in oklab, var(--seat-live) var(--tint), var(--card));
+    box-shadow: inset 0 0 0 1px rgb(from var(--seat-live) r g b / 0.34);
+  }
+  .moon-seats-seat {
+    position: absolute;
+    width: var(--seat);
+    aspect-ratio: 1;
+    padding: 0;
+    /* a seat has a back: rounder toward the stage */
+    border-radius: 32% 32% 44% 44%;
+    translate: -50% -50%;
+    cursor: pointer;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  :is(.moon-seats-seat, .moon-seats-swatch)[data-band="1"] {
+    --tint: 22%;
+  }
+  :is(.moon-seats-seat, .moon-seats-swatch)[data-band="2"] {
+    --tint: 9%;
+  }
+  :is(.moon-seats-seat, .moon-seats-swatch)[data-band="3"] {
+    --tint: 0%;
+  }
+  /* somebody is sitting there */
+  :is(.moon-seats-seat, .moon-seats-swatch)[data-gone] {
+    border-radius: 50%;
+    scale: 0.56;
+    background: rgb(from var(--foreground) r g b / 0.24);
+    box-shadow: none;
+    cursor: default;
+  }
+  .moon-seats-seat[data-look] {
+    scale: 1.14;
+    background: color-mix(in oklab, var(--seat-live) 62%, var(--card));
+    box-shadow: inset 0 0 0 1.5px var(--seat-live);
+    transition-duration: 90ms;
+  }
+  .moon-seats-seat[aria-pressed="true"] {
+    scale: 1.14;
+    background: var(--seat-live);
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.12),
+      0 0 0 2px var(--card),
+      0 0 0 3.5px rgb(from var(--seat-live) r g b / 0.4);
+    transition-duration: 160ms;
+  }
+  .moon-seats-seat:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    z-index: 1;
+  }
+  .moon-seats-seat[data-gone]:focus-visible {
+    outline-offset: 5px;
+  }
+
+  .moon-seats-key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 16px;
+    padding: 8px 12px 13px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-seats-key > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .moon-seats-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+  }
+
+  .moon-seats-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 43px;
+    padding: 5px 3px 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-seats-party {
+    display: flex;
+    align-items: center;
+    color: var(--muted-foreground);
+  }
+  .moon-seats-party > span {
+    min-width: 78px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .moon-seats-party b,
+  .moon-seats-total b {
+    font-weight: 570;
+    color: var(--foreground);
+  }
+  .moon-seats-party button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    color: var(--foreground);
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+    cursor: pointer;
+  }
+  .moon-seats-party button:active {
+    scale: 0.95;
+  }
+  .moon-seats-party button:disabled {
+    color: var(--muted-foreground);
+    opacity: 0.5;
+    cursor: default;
+  }
+  .moon-seats-party svg {
+    width: 14px;
+    height: 14px;
+  }
+  .moon-seats-total {
+    display: flex;
+    gap: 10px;
+    padding-inline-end: 11px;
+    color: var(--muted-foreground);
+  }
+  .moon-seats-best {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding-inline: 11px;
+    border-radius: 10px;
+    font-weight: 540;
+    cursor: pointer;
+  }
+  .moon-seats-best svg {
+    width: 14px;
+    height: 14px;
+    color: var(--seat-live);
+  }
+  @media (hover: hover) {
+    .moon-seats-best:hover {
+      background: rgb(from var(--foreground) r g b / 0.06);
+    }
+  }
+  .moon-seats-foot button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .moon-seats-party button {
+      width: 44px;
+      height: 44px;
+    }
+    .moon-seats-best {
+      height: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-seats-seat {
+    transition: none;
+  }
+}

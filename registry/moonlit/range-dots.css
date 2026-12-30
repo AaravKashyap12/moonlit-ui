@@ -1,0 +1,290 @@
+/* range dots: a dot for each thing, standing at its value, over two handles */
+
+@layer components {
+  .moon-range {
+    --range-live: #2f5bff;
+    --range-lip: inset 0 1px 0 rgb(255 255 255 / 0.9);
+    container-type: inline-size;
+    width: 100%;
+    max-width: 400px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .dark .moon-range {
+    --range-live: #7f9bff;
+    --range-lip: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+  .moon-range-panel {
+    padding: 11px 16px 12px;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05),
+      var(--range-lip);
+  }
+  .moon-range-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 28px;
+  }
+  .moon-range-name {
+    font-weight: 550;
+  }
+  .moon-range-ends {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-inline-end: -4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-range-ends i {
+    font-style: normal;
+    color: var(--muted-foreground);
+  }
+  .moon-range-ends input {
+    height: 28px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 550;
+    text-align: center;
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--border);
+    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-range-ends input:hover {
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+  }
+  .moon-range-ends input:focus {
+    box-shadow: inset 0 0 0 1.5px var(--ring);
+  }
+  @media (pointer: coarse) {
+    .moon-range-ends input {
+      height: 44px;
+      font-size: 16px;
+    }
+  }
+
+  .moon-range-field {
+    position: relative;
+    margin-top: 10px;
+  }
+  .moon-range-dots {
+    --p: calc((100cqw - 42px) / var(--cols));
+    position: relative;
+    height: calc(var(--p) * var(--rows) + 3px);
+  }
+  .moon-range-dots > i {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--p);
+    height: var(--p);
+    translate: calc(var(--c) * var(--p)) calc(var(--r) * var(--p) * -1);
+    transition: translate 560ms var(--moon-ease-quiet);
+    animation: moon-range-land 460ms var(--moon-ease-quiet) backwards;
+    animation-delay: calc(var(--c) * 5ms + var(--r) * 14ms);
+  }
+  @keyframes moon-range-land {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+  }
+  .moon-range-dots > i::before {
+    content: "";
+    position: absolute;
+    inset: 9%;
+    border-radius: 50%;
+    background: rgb(from var(--foreground) r g b / 0.13);
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-range-dots > i[data-next]::before {
+    background: rgb(from var(--range-live) r g b / 0.14);
+    box-shadow: inset 0 0 0 1.25px var(--range-live);
+  }
+  .moon-range-dots > i[data-in]::before {
+    background: var(--range-live);
+    box-shadow: inset 0 0 0 0 var(--range-live);
+    transition-duration: 140ms;
+  }
+  .moon-range-dots > i[data-over]::before {
+    scale: 1.7;
+    box-shadow: 0 0 0 1.5px var(--card);
+    transition-duration: 90ms;
+  }
+  .moon-range-dots > i[data-over] {
+    z-index: 1;
+  }
+
+  .moon-range-tip {
+    --p: calc((100cqw - 42px) / 40);
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    gap: 7px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 480;
+    white-space: nowrap;
+    pointer-events: none;
+    translate: calc((var(--c) + 0.5) * var(--p) - 16px) calc((var(--r) + 1) * var(--p) * -1 - 7px);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  }
+  .moon-range-tip[data-end] {
+    left: auto;
+    right: 100%;
+    translate: calc((var(--c) + 0.5) * var(--p) + 16px) calc((var(--r) + 1) * var(--p) * -1 - 7px);
+  }
+  .moon-range-tip b {
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .moon-range-control {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .moon-range-track {
+    position: relative;
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: rgb(from var(--foreground) r g b / 0.1);
+  }
+  .moon-range-fill {
+    border-radius: 2px;
+    background: var(--range-live);
+  }
+  .moon-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: grab;
+    box-shadow:
+      0 0 0 1px rgb(12 13 16 / 0.12),
+      0 1px 3px rgb(12 13 16 / 0.24);
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-range-thumb::before {
+    content: "";
+    position: absolute;
+    inset: -11px;
+    border-radius: 50%;
+  }
+  .moon-range-thumb[data-dragging] {
+    cursor: grabbing;
+    scale: 1.12;
+    transition-duration: 100ms;
+  }
+  .moon-range-thumb:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .moon-range-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 8px;
+    min-height: 40px;
+    padding: 5px 0 0 12px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-range-count b {
+    font-weight: 570;
+    color: var(--foreground);
+  }
+  .moon-range-offer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding-inline: 11px;
+    border-radius: 10px;
+    font-weight: 520;
+    color: var(--range-live);
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-range-offer b {
+    font-weight: 600;
+  }
+  .moon-range-offer svg {
+    width: 14px;
+    height: 14px;
+    transition: translate var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-range-offer:hover {
+      background: rgb(from var(--range-live) r g b / 0.1);
+      transition-duration: var(--moon-tempo-hover);
+    }
+    .moon-range-offer:hover svg:last-child {
+      translate: 2px 0;
+    }
+    .moon-range-offer:hover svg:first-child {
+      translate: -2px 0;
+    }
+  }
+  .moon-range-offer:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  @media (pointer: coarse) {
+    .moon-range-offer {
+      height: 44px;
+    }
+  }
+  .moon-range-all {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-inline-end: 12px;
+  }
+  .moon-range-all svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.6;
+    color: var(--moon-success);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-range-dots > i,
+  .moon-range-dots > i::before,
+  .moon-range-thumb,
+  .moon-range-offer svg {
+    animation: none;
+    transition: none;
+  }
+}

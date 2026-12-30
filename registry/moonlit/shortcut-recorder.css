@@ -1,0 +1,333 @@
+/* shortcut recorder: a field for the keys, over a keyboard whose free keys stand up */
+
+@layer components {
+  .moon-shortcut {
+    --keys-live: #2f5bff;
+    --keys-gap: 3px;
+    container-type: inline-size;
+    width: 100%;
+    max-width: 430px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dark .moon-shortcut {
+    --keys-live: #6d8bff;
+  }
+  .moon-shortcut-panel {
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-shortcut-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 54px;
+    padding: 8px 10px 8px 16px;
+  }
+  .moon-shortcut-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .moon-shortcut-field {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 124px;
+    height: 36px;
+    padding-inline: 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--input);
+    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-shortcut-field:hover {
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-shortcut-field:focus-visible {
+    box-shadow: inset 0 0 0 1.5px var(--ring);
+  }
+  .moon-shortcut[data-on] .moon-shortcut-field {
+    box-shadow:
+      inset 0 0 0 1.5px var(--keys-live),
+      0 0 0 3px rgb(from var(--keys-live) r g b / 0.16);
+    transition-duration: 100ms;
+  }
+  @media (pointer: coarse) {
+    .moon-shortcut-field {
+      height: 44px;
+    }
+  }
+  .moon-shortcut-empty {
+    padding-inline: 4px;
+    color: var(--muted-foreground);
+  }
+  .moon-shortcut[data-on] .moon-shortcut-empty {
+    padding-inline-end: 14px;
+  }
+  .moon-shortcut-live {
+    position: absolute;
+    inset-inline-end: 10px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--keys-live);
+    animation: moon-shortcut-wait 1.4s var(--moon-ease-standard) infinite alternate;
+  }
+  @keyframes moon-shortcut-wait {
+    to {
+      opacity: 0.25;
+    }
+  }
+  .moon-shortcut-caps {
+    display: flex;
+    gap: 4px;
+  }
+  .moon-shortcut[data-on] .moon-shortcut-caps {
+    padding-inline-end: 14px;
+  }
+  .moon-shortcut-caps kbd {
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    padding-inline: 6px;
+    border-radius: 6.5px;
+    background: var(--card);
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1;
+    font-weight: 560;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1.5px 0 var(--moon-border-strong);
+  }
+  .moon-shortcut-caps[data-landed] kbd {
+    animation: moon-shortcut-land var(--moon-duration-thud) var(--moon-ease-thud) backwards;
+  }
+  .moon-shortcut-caps[data-landed] kbd:nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .moon-shortcut-caps[data-landed] kbd:nth-child(n + 3) {
+    animation-delay: 90ms;
+  }
+  @keyframes moon-shortcut-land {
+    from {
+      translate: 0 -9px;
+      opacity: 0;
+    }
+  }
+  .moon-shortcut-clear {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .moon-shortcut-clear svg {
+    width: 14px;
+    height: 14px;
+  }
+  .moon-shortcut-clear:hover {
+    color: var(--foreground);
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+
+  .moon-shortcut-say {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 38px;
+    padding: 4px 7px 4px 16px;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-shortcut-say[data-tone="taken"] {
+    color: var(--moon-warning);
+  }
+  .moon-shortcut-say[data-tone="free"] {
+    color: var(--moon-success);
+  }
+  .moon-shortcut-say button {
+    height: 28px;
+    padding-inline: 9px;
+    border-radius: 8px;
+    font-weight: 540;
+    color: var(--foreground);
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+  }
+  .moon-shortcut-say button:hover {
+    background: rgb(from var(--foreground) r g b / 0.05);
+  }
+  @media (pointer: coarse) {
+    .moon-shortcut-say button {
+      height: 44px;
+    }
+  }
+
+  /* the tray is the plate the keys stand on */
+  .moon-shortcut-board {
+    display: grid;
+    gap: var(--keys-gap);
+    padding: 8px 3px 4px;
+  }
+  .moon-shortcut-board > div {
+    display: flex;
+    gap: var(--keys-gap);
+  }
+  .moon-shortcut-key {
+    position: relative;
+    flex: var(--w) 1 0;
+    min-width: 0;
+    height: 27px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 540;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    background: rgb(from var(--card) r g b / 0.5);
+    box-shadow: 0 0 0 1px var(--border);
+    transition:
+      translate 260ms var(--moon-ease-quiet),
+      background-color 260ms var(--moon-ease-quiet),
+      color 260ms var(--moon-ease-quiet),
+      box-shadow 260ms var(--moon-ease-quiet);
+  }
+  .moon-shortcut-key[data-kind="still"] {
+    cursor: default;
+    color: var(--moon-subtle-foreground);
+    opacity: 0.55;
+  }
+  .moon-shortcut-key[data-key="space"] span {
+    display: none;
+  }
+  /* what can be had stands up */
+  .moon-shortcut-key[data-kind="mod"],
+  .moon-shortcut-board[data-ready] .moon-shortcut-key[data-kind="key"]:not([data-taken]) {
+    translate: 0 -1px;
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 2px 0 var(--moon-border-strong);
+  }
+  /* they rise outward from the modifiers */
+  .moon-shortcut[data-on] .moon-shortcut-board[data-ready] .moon-shortcut-key[data-kind="key"] {
+    transition-delay: calc(var(--d) * 9ms);
+  }
+  /* what is in use stays down, with a dot */
+  .moon-shortcut-key[data-taken] {
+    background: rgb(from var(--foreground) r g b / 0.045);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-shortcut-key[data-taken]::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    width: 3.5px;
+    height: 3.5px;
+    margin-left: -1.75px;
+    border-radius: 50%;
+    background: #e39a1b;
+  }
+  .moon-shortcut-key[data-taken] span {
+    position: relative;
+    top: -2px;
+  }
+  .moon-shortcut .moon-shortcut-board .moon-shortcut-key.moon-shortcut-key[data-kind][aria-pressed="true"] {
+    translate: 0 1px;
+    color: #fff;
+    background: var(--keys-live);
+    box-shadow:
+      0 0 0 1px rgb(from var(--keys-live) r g b / 0.9),
+      inset 0 1px 2px rgb(0 0 0 / 0.22);
+    transition-duration: 70ms;
+    transition-delay: 0ms;
+  }
+  .dark .moon-shortcut .moon-shortcut-board .moon-shortcut-key.moon-shortcut-key[data-kind][aria-pressed="true"] {
+    color: #0a0b0e;
+  }
+  .moon-shortcut .moon-shortcut-board .moon-shortcut-key.moon-shortcut-key[data-kind][aria-pressed="true"][data-clash] {
+    color: #1c1200;
+    background: #eba62c;
+    box-shadow:
+      0 0 0 1px #d18c14,
+      inset 0 1px 2px rgb(0 0 0 / 0.18);
+  }
+  .moon-shortcut-key:not([data-kind="still"]):active {
+    translate: 0 1px;
+    transition-duration: 60ms;
+  }
+  @media (hover: hover) {
+    .moon-shortcut-key[data-kind="key"]:hover {
+      color: var(--foreground);
+    }
+  }
+  .moon-shortcut :is(.moon-shortcut-clear, .moon-shortcut-say button):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  /* on a phone: letters, figures and modifiers, wide enough for a thumb */
+  @container (max-width: 380px) {
+    .moon-shortcut-key[data-extra] {
+      display: none;
+    }
+    .moon-shortcut-key[data-key="shift"] {
+      flex-grow: 1.4;
+    }
+    .moon-shortcut-key[data-key="space"] {
+      flex-grow: 2.4;
+    }
+    .moon-shortcut-field {
+      min-width: 108px;
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-shortcut {
+      --keys-gap: 3px;
+    }
+    .moon-shortcut-key {
+      height: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-shortcut-key,
+  .moon-shortcut[data-on] .moon-shortcut-board[data-ready] .moon-shortcut-key[data-kind="key"] {
+    transition: none;
+  }
+  .moon-shortcut-caps[data-landed] kbd,
+  .moon-shortcut-live {
+    animation: none;
+  }
+}

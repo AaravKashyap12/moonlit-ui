@@ -1,0 +1,227 @@
+/* weather: the words on the picture, and the hours under it. */
+@layer components {
+  .moon-weather {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 5px;
+    border-radius: 20px;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+  }
+  .moon-weather-view {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: 16px;
+    background: #14264f;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-weather-view:active { cursor: grabbing; }
+  .moon-weather-view[data-plain="day"] { background: linear-gradient(#1b54db, #6bb0fa); }
+  .moon-weather-view[data-plain="night"] { background: linear-gradient(#080d24, #132250); }
+  .moon-weather-view > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .moon-weather-view[data-plain] > canvas { display: none; }
+  .moon-weather-view::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(12 13 16 / 0.12);
+    pointer-events: none;
+  }
+  .moon-weather-words {
+    position: absolute;
+    inset-inline-start: 20px;
+    top: 16px;
+    max-width: calc(100% - 40px);
+    color: #fff;
+    pointer-events: none;
+  }
+  .moon-weather-place {
+    display: flex;
+    gap: 7px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 560;
+  }
+  .moon-weather-place b {
+    overflow: hidden;
+    font-weight: inherit;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-weather-place span {
+    flex: none;
+    font-weight: 480;
+    opacity: 0.86;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-weather-temp {
+    margin-top: 2px;
+    font-size: 60px;
+    line-height: 62px;
+    font-weight: 460;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-weather-temp sup {
+    margin-inline-start: 1px;
+    vertical-align: 25px;
+    font-size: 15px;
+    line-height: 0;
+    font-weight: 520;
+    letter-spacing: 0;
+    opacity: 0.86;
+  }
+  .moon-weather-kind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 520;
+  }
+  .moon-weather-kind svg { width: 16px; height: 16px; }
+  .moon-weather-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 14px;
+    padding: 11px 13px 10px;
+  }
+  .moon-weather-next {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 560;
+    letter-spacing: -0.005em;
+  }
+  .moon-weather-more {
+    display: flex;
+    gap: 14px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-weather-more span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .moon-weather-more svg { width: 14px; height: 14px; }
+  .moon-weather-hours {
+    padding: 14px 20px 10px;
+    border-radius: 15px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(12 13 16 / 0.04);
+  }
+  .moon-weather-strip {
+    position: relative;
+    height: 62px;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .moon-weather-strip::before {
+    content: "";
+    position: absolute;
+    inset: -14px -20px 0;
+  }
+  .moon-weather-strip svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .moon-weather-line {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+  }
+  .moon-weather-rain {
+    stroke: var(--moon-brand);
+    stroke-width: 7;
+    opacity: 0.85;
+  }
+  .moon-weather-rain[data-snow] { opacity: 0.38; }
+  .moon-weather-knob {
+    position: absolute;
+    top: -6px;
+    bottom: 0;
+    width: 0;
+    outline: none;
+  }
+  .moon-weather-knob::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: -0.75px;
+    width: 1.5px;
+    border-radius: 1px;
+    background: rgb(from var(--foreground) r g b / 0.22);
+  }
+  .moon-weather-knob::after {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: calc(6px + (100% - 6px) * var(--moon-weather-pc, 0));
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: 0 0 0 1.75px var(--foreground), 0 1px 2px rgb(12 13 16 / 0.18);
+  }
+  .moon-weather-knob:focus-visible::after { box-shadow: 0 0 0 1.75px var(--foreground), 0 0 0 5px rgb(from var(--moon-brand) r g b / 0.35); }
+  .moon-weather-ticks {
+    position: relative;
+    height: 34px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    line-height: 15px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-weather-ticks li {
+    position: absolute;
+    top: 0;
+    display: grid;
+    justify-items: center;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  .moon-weather-ticks li:first-child {
+    justify-items: start;
+    translate: 0 0;
+  }
+  .moon-weather-ticks b {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 540;
+    color: var(--foreground);
+  }
+  @media (max-width: 420px) {
+    .moon-weather-ticks li:nth-child(even) { display: none; }
+    .moon-weather-temp { font-size: 50px; line-height: 52px; }
+    .moon-weather-temp sup { vertical-align: 20px; }
+    .moon-weather-view { aspect-ratio: 16 / 11.4; }
+  }
+  @media (forced-colors: active) {
+    .moon-weather-line, .moon-weather-rain { stroke: CanvasText; }
+    .moon-weather-knob::after { border: 2px solid Highlight; }
+  }
+}

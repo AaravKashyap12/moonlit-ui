@@ -1,0 +1,410 @@
+/* log viewer: lines, sentences, strips */
+
+.moon-log {
+  --log-error: var(--destructive);
+  --log-warn: #935d00;
+  --log-info: var(--moon-brand);
+  --log-debug: var(--moon-subtle-foreground);
+  container-type: inline-size;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 18px;
+}
+.dark .moon-log:not(.light *) {
+  --log-warn: #f0b13c;
+}
+.moon-log-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.moon-log-find {
+  display: flex;
+  height: 32px;
+  min-width: 120px;
+  flex: 1 1 140px;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 10px;
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--input);
+  cursor: text;
+}
+.moon-log-find:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+}
+.moon-log-find svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted-foreground);
+}
+.moon-log-find input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  outline: none;
+}
+.moon-log-find input::placeholder {
+  color: var(--moon-subtle-foreground);
+}
+.moon-log-show,
+.moon-log-fold {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9px;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-log-show {
+  padding-inline: 8px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.moon-log-show i {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--log-ink);
+}
+.moon-log-show[aria-pressed="false"] {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.moon-log-fold {
+  padding-inline: 10px 12px;
+  font-weight: 500;
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    var(--moon-elevation-control);
+}
+.moon-log-fold:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.moon-log-fold svg {
+  width: 15px;
+  height: 15px;
+  color: var(--muted-foreground);
+}
+.moon-log-show:focus-visible,
+.moon-log-fold:focus-visible,
+.moon-log-new:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .moon-log-show:hover,
+  .moon-log-fold:hover {
+    background: var(--accent);
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+.moon-log [data-level="error"] {
+  --log-ink: var(--log-error);
+}
+.moon-log [data-level="warn"] {
+  --log-ink: var(--log-warn);
+}
+.moon-log [data-level="info"] {
+  --log-ink: var(--log-info);
+}
+.moon-log [data-level="debug"] {
+  --log-ink: var(--log-debug);
+}
+
+.moon-log-frame {
+  position: relative;
+  overflow: hidden;
+  margin-top: 10px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.moon-log-list {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-block: 6px;
+  border-radius: inherit;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--moon-border-strong) transparent;
+}
+.moon-log-list:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.moon-log-line {
+  height: 24px;
+  font-family: var(--moon-font-mono);
+  font-size: 12px;
+  contain-intrinsic-size: auto 24px;
+  content-visibility: auto;
+}
+.moon-log-line > * {
+  display: flex;
+  width: 100%;
+  min-height: 24px;
+  gap: 12px;
+  padding-inline: 12px;
+  outline: none;
+  cursor: default;
+  line-height: 24px;
+  text-align: start;
+}
+.moon-log-line[data-open] {
+  height: auto;
+  content-visibility: visible;
+}
+.moon-log-line[data-level="error"] > * {
+  background: color-mix(in oklab, var(--log-error) 7%, transparent);
+}
+.moon-log-time {
+  flex: none;
+  color: var(--moon-subtle-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.moon-log-level {
+  width: 5ch;
+  flex: none;
+  color: var(--log-ink);
+}
+.moon-log-text {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-log-line[data-open] .moon-log-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.moon-log mark {
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--moon-brand) 24%, transparent);
+  color: inherit;
+}
+.moon-log-line > button:focus-visible,
+.moon-log-kind > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .moon-log-line > button:hover,
+  .moon-log-kind > button:hover {
+    background: color-mix(in oklab, var(--foreground) 4%, transparent);
+  }
+}
+
+/* one sentence, however often it was said */
+.moon-log-kind + .moon-log-kind {
+  box-shadow: 0 -1px 0 var(--border);
+}
+.moon-log-kind > button {
+  display: grid;
+  width: 100%;
+  min-height: 40px;
+  grid-template-columns: 5ch minmax(0, 1fr) 132px 44px;
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 12px;
+  outline: none;
+  cursor: pointer;
+  font-family: var(--moon-font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: start;
+}
+.moon-log-sentence {
+  overflow-wrap: anywhere;
+}
+.moon-log-sentence em {
+  padding: 1px 5px 2px;
+  border-radius: 5px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-family: var(--moon-font-sans);
+  font-size: 11.5px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.moon-log-strip {
+  display: block;
+  width: 100%;
+  height: 14px;
+}
+.moon-log-strip path {
+  fill: none;
+  stroke: var(--log-ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.moon-log-times {
+  color: var(--foreground);
+  font-family: var(--moon-font-sans);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 520;
+  text-align: end;
+}
+.moon-log-each {
+  padding: 0 12px 10px;
+  padding-inline-start: calc(5ch + 24px);
+  color: var(--muted-foreground);
+  font-family: var(--moon-font-mono);
+  font-size: 12px;
+  line-height: 20px;
+  animation: moon-log-in var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-log-each li {
+  display: flex;
+  gap: 12px;
+}
+.moon-log-each .moon-log-text {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.moon-log-earlier {
+  font-family: var(--moon-font-sans);
+}
+@container (max-width: 520px) {
+  .moon-log-kind > button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+  }
+  .moon-log-kind > button > .moon-log-level {
+    display: none;
+  }
+  .moon-log-sentence {
+    grid-column: 1 / -1;
+  }
+  .moon-log-each {
+    padding-inline-start: 12px;
+  }
+  .moon-log-line .moon-log-level {
+    width: 7px;
+    height: 7px;
+    overflow: hidden;
+    align-self: center;
+    border-radius: 99px;
+    background: var(--log-ink);
+    color: transparent;
+  }
+}
+
+/* folding: the lines slide together, and the sentences come up as they arrive */
+.moon-log-moving {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.moon-log-moving > .moon-log-line {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  animation: moon-log-slide 600ms var(--moon-ease-in-out) both;
+}
+.moon-log-moving > [data-way="in"] {
+  --leave: 0;
+}
+.moon-log-moving > [data-way="out"] {
+  --leave: 1;
+}
+@keyframes moon-log-slide {
+  from {
+    transform: translateY(var(--from));
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: var(--leave);
+    transform: translateY(var(--to));
+  }
+}
+.moon-log-list[data-moving="in"] > .moon-log-kind {
+  animation: moon-log-in 420ms var(--moon-ease-quiet) 260ms backwards;
+}
+.moon-log-list[data-moving="out"] > .moon-log-line {
+  opacity: 0;
+}
+@keyframes moon-log-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.moon-log-new {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 12px 9px;
+  border-radius: 99px;
+  background: var(--moon-brand);
+  color: var(--moon-brand-foreground);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 520;
+  outline: none;
+  translate: -50% 0;
+  animation: moon-log-in var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-log-new svg {
+  width: 13px;
+  height: 13px;
+}
+.moon-log-empty {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: var(--muted-foreground);
+}
+.moon-log-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.moon-log-foot > span {
+  white-space: nowrap;
+}
+.moon-log-foot b {
+  color: var(--foreground);
+  font-weight: 540;
+}
+/* the two ends of every strip, under them */
+.moon-log-span {
+  display: flex;
+  width: 132px;
+  justify-content: space-between;
+  margin-inline-end: 68px;
+  font-size: 11px;
+}
+@container (max-width: 520px) {
+  .moon-log-span {
+    margin-inline-end: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-log-each,
+  .moon-log-new {
+    animation: none;
+  }
+}

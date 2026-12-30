@@ -1,0 +1,212 @@
+/* voice: a line of words with the sound of each one over it */
+
+@layer components {
+  .moon-voice {
+    width: 100%;
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    text-align: start;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-voice-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: flex-end;
+    gap: 10px 7px;
+    min-height: 124px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+    user-select: none;
+  }
+  .moon-voice-line:has(.moon-voice-empty) {
+    align-content: center;
+  }
+  .moon-voice-empty {
+    width: 100%;
+    font-size: 14px;
+    text-align: center;
+    color: var(--muted-foreground);
+  }
+  .moon-voice-word {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 100%;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 480;
+    letter-spacing: -0.008em;
+    border-radius: 6px;
+    outline: none;
+    transition:
+      color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-voice-word > span:last-child {
+    overflow-wrap: anywhere;
+    animation: moon-voice-heard var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-voice-word[role="button"] {
+    cursor: pointer;
+    touch-action: none;
+  }
+  /* the space round a word answers too */
+  .moon-voice-word[role="button"]::before {
+    content: "";
+    position: absolute;
+    inset: -5px -4px;
+    border-radius: 9px;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-voice-word[role="button"]:hover::before {
+    background: rgb(from var(--foreground) r g b / 0.05);
+    transition-duration: 80ms;
+  }
+  .moon-voice-word:focus-visible::before {
+    outline: 2px solid var(--ring);
+  }
+  .moon-voice-sound {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    min-width: 0;
+    height: 28px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .moon-voice-sound > i {
+    flex-shrink: 0;
+    width: 2px;
+    min-height: 2px;
+    border-radius: 1px;
+    background: color-mix(in oklab, var(--foreground) 42%, var(--card));
+    transition: background-color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  /* not made out yet */
+  .moon-voice-line > .moon-voice-sound {
+    justify-content: flex-start;
+    max-width: 100%;
+    margin-bottom: 27px;
+    overflow: hidden;
+  }
+  .moon-voice-line > .moon-voice-sound > i,
+  .moon-voice-word[data-said] i {
+    background: var(--moon-brand);
+  }
+  .moon-voice-word[data-unsure] {
+    color: var(--moon-warning);
+  }
+  .moon-voice-word[data-unsure] i {
+    background: oklch(from var(--moon-warning) 0.78 0.155 h);
+  }
+  .moon-voice-word[data-unsure] > span:last-child {
+    text-decoration: underline dotted 1.5px;
+    text-underline-offset: 4px;
+  }
+  .moon-voice-word[data-held] {
+    color: color-mix(in oklab, var(--moon-brand) 72%, var(--foreground));
+  }
+  .moon-voice-word[data-held]::before,
+  .moon-voice-word[data-held][role="button"]:hover::before {
+    background: var(--moon-brand-soft);
+  }
+  .moon-voice-word[data-held] > * {
+    position: relative;
+  }
+  .moon-voice-word[data-held] i {
+    background: var(--moon-brand);
+  }
+  .moon-voice-word[data-gone] {
+    opacity: 0.32;
+    text-decoration: line-through;
+  }
+  .moon-voice[data-state="speaking"] .moon-voice-word:not([data-said]) {
+    color: var(--muted-foreground);
+  }
+  .moon-voice-word[data-now] {
+    color: color-mix(in oklab, var(--moon-brand) 78%, var(--foreground));
+    transition-duration: 80ms;
+  }
+
+  .moon-voice-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 46px;
+    padding: 6px 5px 4px 12px;
+  }
+  [dir="rtl"] .moon-voice-foot {
+    padding: 6px 12px 4px 5px;
+  }
+  .moon-voice-status {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: var(--muted-foreground);
+  }
+  .moon-voice-status[data-unsure] {
+    color: var(--moon-warning);
+  }
+  .moon-voice-again {
+    min-width: 0;
+  }
+  .moon-voice-again span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-voice-mic {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    color: var(--primary-foreground);
+    background: var(--primary);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+    outline: none;
+    cursor: pointer;
+    transition: translate var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-voice-mic:active {
+    translate: 0 1px;
+    transition-duration: 70ms;
+  }
+  .moon-voice-mic:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-voice-mic svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@keyframes moon-voice-heard {
+  from {
+    opacity: 0;
+    translate: 0 -5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-voice-word > span:last-child {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .moon-voice-sound > i {
+    background: CanvasText;
+  }
+}

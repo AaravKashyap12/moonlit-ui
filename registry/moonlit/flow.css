@@ -1,0 +1,191 @@
+/* flow: ribbons in the colours of their sources, the places, the taps */
+
+.moon-flow {
+  /* told apart by hue alone, so they are set, not mixed from the theme */
+  --flow-1: var(--moon-brand);
+  --flow-2: #12a594;
+  --flow-3: #e0559a;
+  --flow-4: #eda100;
+  --flow-5: #7a6ff0;
+}
+.dark .moon-flow:not(.light *) {
+  --flow-2: #35c4b1;
+  --flow-3: #f07fb4;
+  --flow-4: #f0b84a;
+  --flow-5: #a49bff;
+}
+.moon-flow-stage {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-flow-ribbon {
+  opacity: 0.24;
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.dark .moon-flow-ribbon:not(.light *) {
+  opacity: 0.32;
+}
+.moon-flow .moon-flow-ribbon[data-lit] {
+  opacity: 0.52;
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-flow .moon-flow-ribbon[data-dim] {
+  opacity: 0.09;
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-flow-room {
+  fill: color-mix(in oklab, var(--plot-ink) 10%, var(--plot-surface));
+}
+.moon-flow-place {
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-flow-place[data-dim] {
+  opacity: 0.35;
+  transition-duration: var(--moon-tempo-hover);
+}
+
+.moon-flow-name {
+  position: absolute;
+  display: grid;
+  border-radius: 5px;
+  outline: none;
+  text-align: start;
+  translate: 0 -50%;
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+button.moon-flow-name {
+  cursor: default;
+}
+div.moon-flow-name {
+  pointer-events: none;
+}
+.moon-flow-name[data-end] {
+  justify-items: end;
+  text-align: end;
+}
+.moon-flow-name[data-dim] {
+  opacity: 0.4;
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-flow-name:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.moon-flow-label {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 520;
+  line-height: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-flow[data-tight] .moon-flow-label {
+  font-size: 12.5px;
+  line-height: 15px;
+  text-wrap: balance;
+  white-space: normal;
+}
+.moon-flow-value {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+.moon-flow-value em {
+  color: var(--destructive);
+  font-style: normal;
+}
+
+/* A tap: the whole source can be taken hold of, and the grip sits where it is turned to. */
+.moon-flow-tap {
+  position: absolute;
+  width: 10px;
+  border-radius: 3px;
+  outline: none;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.moon-flow-tap::before {
+  content: "";
+  position: absolute;
+  inset: -8px -10px -12px -14px;
+}
+.moon-flow-tap > i {
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 20px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--plot-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--tap),
+    0 1px 2px rgb(0 0 0 / 0.14);
+}
+.moon-flow-tap > i::after {
+  content: "";
+  position: absolute;
+  inset: 4px 6px;
+  border-radius: 1px;
+  background: var(--tap);
+}
+.moon-flow-tap[data-held] > i {
+  background: var(--tap);
+}
+.moon-flow-tap[data-held] > i::after {
+  background: var(--plot-surface);
+}
+.moon-flow-tap:focus-visible > i {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .moon-flow-tap:hover > i {
+    box-shadow:
+      inset 0 0 0 2px var(--tap),
+      0 1px 3px rgb(0 0 0 / 0.2);
+  }
+}
+
+.moon-flow-foot {
+  display: flex;
+  min-height: 24px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 14px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 20px;
+}
+.moon-flow-foot p {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.moon-flow-reset {
+  border-radius: 4px;
+  color: var(--foreground);
+  cursor: pointer;
+  opacity: 0;
+  outline: none;
+  visibility: hidden;
+  text-decoration-line: underline;
+  text-decoration-color: var(--moon-border-strong);
+  text-underline-offset: 3px;
+  transition:
+    opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+    visibility 0s linear var(--moon-tempo-close);
+}
+.moon-flow-reset[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+    visibility 0s;
+}
+.moon-flow-reset:focus-visible {
+  outline: 2px solid var(--ring);
+}

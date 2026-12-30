@@ -1,0 +1,434 @@
+/* turntable: the deck's own materials. Metal, vinyl and paper look the same in anyone's theme, so they are fixed, with a night version. */
+@layer components {
+  .moon-turntable {
+    --moon-deck-a: #fbfbfc;
+    --moon-deck-b: #eceef2;
+    --moon-deck-edge: rgb(12 13 16 / 0.1);
+    --moon-deck-well: #cfd3da;
+    --moon-steel-a: #ffffff;
+    --moon-steel-b: #c9cdd5;
+    --moon-steel-c: #8d929d;
+    --moon-steel-d: #6b707b;
+    --moon-deck-ink: #16181d;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 5px;
+    border-radius: 20px;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+  }
+  .dark .moon-turntable {
+    --moon-deck-a: #2b2e36;
+    --moon-deck-b: #1c1e24;
+    --moon-deck-edge: rgb(225 232 255 / 0.12);
+    --moon-deck-well: #101115;
+    --moon-steel-a: #eef0f5;
+    --moon-steel-b: #a4a9b5;
+    --moon-steel-c: #646975;
+    --moon-steel-d: #41454f;
+    --moon-deck-ink: #0c0d10;
+  }
+  .moon-turntable-deck {
+    position: relative;
+    aspect-ratio: 450 / 350;
+    border-radius: 16px;
+    background: linear-gradient(168deg, var(--moon-deck-a), var(--moon-deck-b));
+    box-shadow:
+      0 0 0 1px var(--moon-deck-edge),
+      0 1px 2px rgb(12 13 16 / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.85);
+    user-select: none;
+    -webkit-user-select: none;
+    container-type: inline-size;
+  }
+  .dark .moon-turntable-deck {
+    box-shadow:
+      0 0 0 1px var(--moon-deck-edge),
+      inset 0 1px 0 rgb(225 232 255 / 0.12);
+  }
+  .moon-turntable-draw {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .moon-turntable-well {
+    fill: var(--moon-deck-well);
+    stroke: rgb(255 255 255 / 0.7);
+    stroke-width: 0.8;
+  }
+  .dark .moon-turntable-well {
+    stroke: rgb(225 232 255 / 0.1);
+  }
+  .moon-turntable-rim-a { stop-color: #4a4e58; }
+  .moon-turntable-rim-b { stop-color: #23252b; }
+  .moon-turntable-rim-c { stop-color: #3a3d46; }
+  .moon-turntable-dots {
+    fill: none;
+    stroke: #d9dde6;
+    stroke-width: 2.1;
+  }
+  .moon-turntable-mat { fill: #17181c; }
+
+  /* the lamp by the platter: on while the motor is */
+  .moon-turntable-glow { stop-color: var(--moon-brand); }
+  .moon-turntable-beam {
+    opacity: 0;
+    transition: opacity var(--moon-tempo-sheet) var(--moon-ease-quiet);
+    mix-blend-mode: screen;
+  }
+  .moon-turntable-deck[data-on] .moon-turntable-beam { opacity: 1; }
+
+  .moon-turntable-record {
+    position: absolute;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, #0e0f12 0 95.8%, #24262b 97.4%, #0b0c0e 98.8%, #3a3d44 100%);
+    box-shadow: 0 0.35cqw 0.9cqw rgb(0 0 0 / 0.45);
+    cursor: grab;
+    touch-action: manipulation;
+  }
+  .moon-turntable-deck[data-on] .moon-turntable-record { touch-action: none; }
+  .moon-turntable-deck[data-grip] .moon-turntable-record { cursor: grabbing; }
+  .moon-turntable-rotor,
+  .moon-turntable-gloss,
+  .moon-turntable-grooves {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+  .moon-turntable-rotor { will-change: transform; }
+  /* light from the upper left falls on a record as two fans. Between them it is nearly black: this is the dark, laid over the grooves. */
+  .moon-turntable-gloss {
+    pointer-events: none;
+    background:
+      conic-gradient(
+        from -58deg,
+        rgb(7 8 10 / 0.0) 0deg,
+        rgb(7 8 10 / 0.24) 12deg,
+        rgb(7 8 10 / 0.53) 30deg,
+        rgb(7 8 10 / 0.62) 48deg,
+        rgb(7 8 10 / 0.59) 74deg,
+        rgb(7 8 10 / 0.48) 94deg,
+        rgb(7 8 10 / 0.59) 112deg,
+        rgb(7 8 10 / 0.62) 140deg,
+        rgb(7 8 10 / 0.5) 156deg,
+        rgb(7 8 10 / 0.21) 170deg,
+        rgb(7 8 10 / 0.03) 180deg,
+        rgb(7 8 10 / 0.26) 192deg,
+        rgb(7 8 10 / 0.54) 210deg,
+        rgb(7 8 10 / 0.62) 228deg,
+        rgb(7 8 10 / 0.59) 254deg,
+        rgb(7 8 10 / 0.5) 274deg,
+        rgb(7 8 10 / 0.59) 292deg,
+        rgb(7 8 10 / 0.62) 320deg,
+        rgb(7 8 10 / 0.48) 338deg,
+        rgb(7 8 10 / 0.18) 351deg,
+        rgb(7 8 10 / 0.0) 360deg
+      );
+    -webkit-mask: radial-gradient(circle closest-side, transparent 0 33.1%, #000 33.4%);
+    mask: radial-gradient(circle closest-side, transparent 0 33.1%, #000 33.4%);
+  }
+  .moon-turntable-label {
+    position: absolute;
+    inset: 33.44%;
+    overflow: hidden;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0.12cqw rgb(0 0 0 / 0.5);
+  }
+  .moon-turntable-label > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .moon-turntable-plain { font-family: var(--moon-font-sans); }
+  .moon-turntable-spindle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2.9%;
+    height: 2.9%;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 30%, #fff, #b6bbc5 45%, #5d626d);
+    box-shadow: 0 0.12cqw 0.35cqw rgb(0 0 0 / 0.6);
+  }
+
+  .moon-turntable-ring {
+    fill: none;
+    stroke: var(--moon-brand);
+    stroke-width: 1.3;
+    opacity: 0;
+    transition: opacity 160ms var(--moon-ease-quiet);
+  }
+  .dark .moon-turntable-ring,
+  .moon-turntable-ring { stroke: #6f8dff; }
+
+  /* the arm */
+  .moon-turntable-base {
+    fill: var(--moon-deck-a);
+    stroke: var(--moon-deck-edge);
+    stroke-width: 1;
+  }
+  .moon-turntable-collar { fill: var(--moon-deck-b); }
+  .moon-turntable-ticks {
+    fill: none;
+    stroke: var(--moon-steel-c);
+    stroke-width: 3.4;
+    opacity: 0.55;
+  }
+  .moon-turntable-prop { fill: var(--moon-deck-ink); }
+  .dark .moon-turntable-prop { fill: #4a4e59; }
+  .moon-turntable-steel-a { stop-color: var(--moon-steel-a); }
+  .moon-turntable-steel-b { stop-color: var(--moon-steel-b); }
+  .moon-turntable-steel-c { stop-color: var(--moon-steel-c); }
+  .moon-turntable-steel-d { stop-color: var(--moon-steel-d); }
+  .moon-turntable-steel { fill: var(--moon-steel-b); }
+  .moon-turntable-tube-edge {
+    fill: none;
+    stroke: var(--moon-steel-d);
+    stroke-width: 6.6;
+  }
+  .moon-turntable-tube {
+    fill: none;
+    stroke: var(--moon-steel-b);
+    stroke-width: 5.4;
+  }
+  .moon-turntable-shine {
+    fill: none;
+    stroke: var(--moon-steel-a);
+    stroke-width: 1.7;
+  }
+  .moon-turntable-edge {
+    stroke: var(--moon-steel-d);
+    stroke-width: 0.7;
+  }
+  .moon-turntable-knurl {
+    fill: none;
+    stroke: var(--moon-steel-d);
+    stroke-width: 0.8;
+    opacity: 0.7;
+  }
+  .moon-turntable-ink { fill: var(--moon-deck-ink); }
+  .moon-turntable-shell {
+    fill: #1b1d22;
+    stroke: rgb(255 255 255 / 0.22);
+    stroke-width: 0.6;
+  }
+  .moon-turntable-hole { fill: #7d828e; }
+  .moon-turntable-finger {
+    fill: none;
+    stroke: var(--moon-steel-b);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .moon-turntable-live { fill: #5b7cff; }
+  .moon-turntable-shade {
+    color: #000;
+    filter: blur(1.6px);
+  }
+  .moon-turntable-grip {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 34;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: stroke;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+  @media (pointer: coarse) {
+    .moon-turntable-grip { stroke-width: 56; }
+  }
+  .moon-turntable-grip:active { cursor: grabbing; }
+  .moon-turntable-grip:focus-visible { stroke: rgb(from var(--moon-brand) r g b / 0.28); }
+
+  .moon-turntable-tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: #101114;
+    color: #fff;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 520;
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 160ms var(--moon-ease-quiet);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+
+  /* the two buttons on the deck */
+  .moon-turntable-start,
+  .moon-turntable-speed {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(180deg, var(--moon-deck-a), var(--moon-deck-b));
+    color: var(--foreground);
+    box-shadow:
+      0 0 0 1px var(--moon-deck-edge),
+      0 1px 2px rgb(12 13 16 / 0.16),
+      inset 0 1px 0 rgb(255 255 255 / 0.9);
+    transition: translate var(--moon-tempo-release) var(--moon-ease-quiet), box-shadow var(--moon-tempo-release) var(--moon-ease-quiet);
+    cursor: pointer;
+  }
+  .dark .moon-turntable-start,
+  .dark .moon-turntable-speed {
+    box-shadow:
+      0 0 0 1px var(--moon-deck-edge),
+      0 1px 2px rgb(0 0 0 / 0.5),
+      inset 0 1px 0 rgb(225 232 255 / 0.14);
+  }
+  .moon-turntable-start:active,
+  .moon-turntable-speed:active {
+    translate: 0 1px;
+    transition-duration: 70ms;
+    box-shadow: 0 0 0 1px var(--moon-deck-edge), inset 0 1px 2px rgb(12 13 16 / 0.14);
+  }
+  .moon-turntable-start {
+    left: 2.4%;
+    bottom: 3%;
+    width: max(8.4cqw, 34px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .moon-turntable-start svg {
+    width: 52%;
+    fill: currentColor;
+  }
+  .moon-turntable-speed {
+    right: 2.4%;
+    bottom: 3%;
+    width: max(5.8cqw, 26px);
+    height: max(9.4cqw, 44px);
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    align-content: center;
+    gap: 2px;
+  }
+  .moon-turntable-speed span {
+    color: var(--moon-subtle-foreground);
+    transition: color var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-turntable-speed span[data-on] { color: var(--moon-brand); }
+
+  /* underneath: what is playing, and the side */
+  .moon-turntable-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 12px 11px;
+  }
+  .moon-turntable-now { min-width: 0; }
+  .moon-turntable-title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 560;
+    letter-spacing: -0.006em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-turntable-by {
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-turntable-time {
+    flex: none;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-turntable-time b {
+    font-weight: 520;
+    color: var(--foreground);
+  }
+  .moon-turntable-list {
+    border-radius: 15px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(12 13 16 / 0.04);
+    padding: 4px;
+  }
+  .moon-turntable-list button {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    line-height: 20px;
+    text-align: start;
+    color: var(--foreground);
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+    cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .moon-turntable-list button { min-height: 44px; }
+  }
+  @media (hover: hover) {
+    .moon-turntable-list button:hover {
+      background: var(--accent);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-turntable-list button:active { background: var(--accent); }
+  .moon-turntable-no {
+    width: 22px;
+    flex: none;
+    font-size: 12px;
+    color: var(--moon-subtle-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-turntable-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-turntable-long {
+    font-size: 12.5px;
+    color: var(--moon-subtle-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-turntable-list button[aria-current] { font-weight: 560; }
+  .moon-turntable-list button[aria-current] .moon-turntable-no,
+  .moon-turntable-list button[aria-current] .moon-turntable-long { color: var(--moon-brand); }
+  .moon-turntable-said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (forced-colors: active) {
+    .moon-turntable-start,
+    .moon-turntable-speed,
+    .moon-turntable-list { border: 1px solid ButtonText; }
+  }
+}

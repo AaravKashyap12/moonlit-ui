@@ -1,0 +1,130 @@
+/* bottom sheet: one scroll carries the sheet and then its contents; what is behind fits the room left. */
+@layer components {
+  .moon-sheet-stage {
+    position: relative;
+    overflow: clip;
+    isolation: isolate;
+  }
+  .moon-sheet-room {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+  .moon-sheet-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+    transform-origin: 0 0;
+  }
+
+  .moon-sheet-scroller {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden auto;
+    /* its own rounded top: at the highest stop the contents go out of sight under this edge */
+    border-radius: 22px 22px 0 0;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    /* above the sheet, what is behind can be used */
+    pointer-events: none;
+  }
+  .moon-sheet-scroller::-webkit-scrollbar {
+    display: none;
+  }
+  .moon-sheet-stop {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    scroll-snap-align: start;
+  }
+  .moon-sheet {
+    position: relative;
+    border-radius: 22px 22px 0 0;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 -1px 2px rgb(0 0 0 / 0.04),
+      0 -8px 24px -10px rgb(0 0 0 / 0.14);
+    pointer-events: auto;
+    /* taller than the screen it is in, so it may rest anywhere in its own contents */
+    scroll-snap-align: start;
+  }
+  .moon-sheet-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: inherit;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-sheet-scroller[data-held] .moon-sheet-head {
+    cursor: grabbing;
+  }
+  /* a line under the heading, once there is something above it */
+  .moon-sheet-head::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--border);
+    opacity: calc(var(--moon-sheet-up, 0) * 3);
+    pointer-events: none;
+  }
+  .moon-sheet-grip {
+    display: block;
+    width: 100%;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px 22px 0 0;
+    background: none;
+    outline: none;
+    cursor: inherit;
+  }
+  @media (pointer: coarse) {
+    .moon-sheet-grip::after {
+      content: "";
+      position: absolute;
+      inset: -12px 0 auto;
+      height: 44px;
+    }
+  }
+  .moon-sheet-grip::before {
+    content: "";
+    display: block;
+    width: 34px;
+    height: 4px;
+    margin: 0 auto;
+    border-radius: 2px;
+    background: rgb(from var(--foreground) r g b / 0.2);
+    transition:
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+      width var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-sheet-head:hover .moon-sheet-grip::before {
+      width: 44px;
+      background: rgb(from var(--foreground) r g b / 0.38);
+    }
+  }
+  .moon-sheet-grip:focus-visible::before {
+    width: 44px;
+    background: var(--foreground);
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-sheet-grip::before {
+    transition: none;
+  }
+}

@@ -1,0 +1,241 @@
+/* context meter: a strip as long as the memory, and the list of what's in it */
+
+@layer components {
+  .moon-context {
+    width: 100%;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: start;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-context-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 9px;
+    width: 100%;
+    padding: 11px 12px 9px 14px;
+    border-radius: 14px 14px 0 0;
+    text-align: start;
+    cursor: pointer;
+    outline: none;
+  }
+  .moon-context-head:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-context-title {
+    font-weight: 540;
+  }
+  .moon-context-status {
+    flex: 1;
+    min-width: 0;
+    color: var(--muted-foreground);
+    transition: color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-context[data-leaving] .moon-context-status {
+    color: var(--moon-warning);
+  }
+  .moon-context[data-over] .moon-context-status {
+    color: var(--destructive);
+  }
+  .moon-context-size {
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .moon-context-head > svg {
+    width: 15px;
+    height: 15px;
+    color: var(--muted-foreground);
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-context-head[aria-expanded="true"] > svg {
+    rotate: 180deg;
+  }
+
+  .moon-context-strip {
+    position: relative;
+    height: 16px;
+    margin: 0 14px 14px;
+    overflow: clip;
+    border-radius: 5px;
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+  .moon-context-strip > * {
+    position: absolute;
+    inset-block: 0;
+    border-inline-end: 1.5px solid var(--card);
+    background: color-mix(in oklab, var(--moon-brand) 34%, var(--card));
+    transition:
+      inset-inline-start var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      width var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  /* what's held lies over the rest, so what is pushed goes under it and away */
+  .moon-context-strip > :is([data-state="fixed"], [data-state="kept"]) {
+    z-index: 1;
+    background: var(--moon-brand);
+  }
+  .moon-context-strip > [data-state="fixed"] {
+    background: var(--foreground);
+  }
+  .moon-context-strip > [data-state="leaving"] {
+    /* the theme's amber is dark enough to read as text; a block of it wants to be lighter */
+    background: oklch(from var(--moon-warning) 0.78 0.155 h);
+  }
+  .moon-context-strip > [data-state="gone"] {
+    opacity: 0;
+  }
+  .moon-context-strip > [data-near]:not([data-state="fixed"], [data-state="kept"], [data-state="leaving"]) {
+    background: color-mix(in oklab, var(--moon-brand) 62%, var(--card));
+    transition-duration: var(--moon-tempo-sheet), var(--moon-tempo-sheet), 80ms;
+  }
+  .moon-context-strip > b {
+    z-index: 2;
+    border: 1.5px dashed var(--moon-brand);
+    border-radius: 5px;
+    background: var(--card);
+    opacity: 0;
+  }
+  .moon-context-strip > b[data-shown] {
+    opacity: 1;
+  }
+
+  .moon-context-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-context-fold[data-open] {
+    grid-template-rows: 1fr;
+  }
+  .moon-context-fold > div {
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-context-fold[data-open] > div {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-swap);
+  }
+  .moon-context ul {
+    max-height: 304px;
+    margin: 0;
+    padding: 0 6px 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    list-style: none;
+  }
+  .moon-context li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 32px;
+    padding-inline: 8px 2px;
+    border-radius: 8px;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-context li[data-near] {
+    background: var(--accent);
+    transition-duration: 80ms;
+  }
+  .moon-context-icon {
+    display: grid;
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+  .moon-context-icon > * {
+    width: 15px;
+    height: 15px;
+  }
+  .moon-context-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-context-state,
+  .moon-context-tokens {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-context-tokens {
+    min-width: 32px;
+    text-align: end;
+  }
+  .moon-context [data-state="leaving"] .moon-context-state {
+    color: var(--moon-warning);
+  }
+  .moon-context [data-state="kept"] .moon-context-state {
+    color: var(--moon-brand);
+  }
+  .moon-context [data-state="gone"] .moon-context-label {
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+  .moon-context-pin {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    color: var(--muted-foreground);
+    outline: none;
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-context-pin > svg {
+    width: 14px;
+    height: 14px;
+    transition: rotate var(--moon-duration-thud) var(--moon-ease-thud);
+  }
+  button.moon-context-pin {
+    cursor: pointer;
+  }
+  button.moon-context-pin > svg {
+    rotate: 38deg;
+  }
+  button.moon-context-pin:hover {
+    color: var(--foreground);
+  }
+  button.moon-context-pin[aria-pressed="true"] {
+    color: var(--moon-brand);
+  }
+  button.moon-context-pin[aria-pressed="true"] > svg {
+    rotate: 0deg;
+  }
+  .moon-context-pin:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}
+@media (max-width: 400px) {
+  .moon-context .moon-context-status {
+    flex-basis: 100%;
+    order: 4;
+  }
+  .moon-context .moon-context-size {
+    margin-inline-start: auto;
+  }
+}
+@media (forced-colors: active) {
+  .moon-context-strip > * {
+    forced-color-adjust: none;
+  }
+}

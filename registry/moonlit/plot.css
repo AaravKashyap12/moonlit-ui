@@ -1,0 +1,89 @@
+/* what the charts share: grid, ticks, the reading in the margin */
+
+.moon-plot {
+  --plot-surface: var(--card);
+  --plot-ink: var(--foreground);
+  --plot-live: var(--moon-brand);
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+.moon-plot-stage {
+  position: relative;
+  min-width: 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 6px;
+  outline: none;
+  overflow-x: clip;
+}
+.moon-plot-stage:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 6px;
+}
+.moon-plot-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.moon-plot-base {
+  stroke: var(--moon-border-strong);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+.moon-plot-tick {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  display: block;
+  height: 0;
+  color: var(--moon-subtle-foreground);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-plot-tick[data-faint] {
+  opacity: 0;
+}
+.moon-plot-tick > span {
+  display: block;
+  translate: 0 -50%;
+}
+.moon-plot-axis {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  color: var(--moon-subtle-foreground);
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.moon-plot-reading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  height: 20px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 1px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* hidden until it has been measured and seated, so it never jumps across on load */
+.moon-plot-reading:not([data-seated]) {
+  opacity: 0;
+}
+.moon-plot-reading strong {
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.moon-plot-table {
+  pointer-events: none;
+}

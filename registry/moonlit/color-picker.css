@@ -1,0 +1,563 @@
+/* color picker: a page of paint chips, a strip of hues, a field that takes words, and the words on the tray */
+
+@layer components {
+  .moon-color {
+    --color-pad: 14px;
+    container-type: inline-size;
+    --color-lip: inset 0 1px 0 rgb(255 255 255 / 0.9);
+    width: 100%;
+    max-width: 330px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dark .moon-color {
+    --color-lip: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+  .moon-color-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: var(--color-pad);
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05),
+      var(--color-lip);
+  }
+
+  /* the page: 14 by 10, a chip wherever a screen can show the colour */
+  .moon-color-page {
+    --pitch: calc(100% / var(--cols));
+    position: relative;
+    aspect-ratio: 14 / 10;
+    margin: -1px;
+    cursor: crosshair;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-color-chips {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 1fr);
+    grid-template-rows: repeat(var(--rows), 1fr);
+  }
+  .moon-color-chips > i {
+    margin: 1.5px;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.07);
+    transition: scale var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .dark .moon-color-chips > i {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  }
+  /* the hand goes faster than that, so the chips keep up with it */
+  .moon-color[data-moving="drag"] .moon-color-chips > i {
+    transition-duration: 180ms;
+  }
+
+  .moon-color-marker,
+  .moon-color-ghost {
+    position: absolute;
+    left: calc((var(--x) + 0.5) * var(--pitch));
+    top: calc((var(--y) + 0.5) * 100% / var(--rows));
+    width: 27px;
+    height: 27px;
+    margin: -13.5px 0 0 -13.5px;
+    border-radius: 9px;
+    pointer-events: none;
+  }
+  .moon-color-marker {
+    background: var(--c);
+    box-shadow:
+      inset 0 0 0 2.5px #fff,
+      inset 0 0 0 3.5px rgb(0 0 0 / 0.1),
+      0 0 0 1px rgb(0 0 0 / 0.16),
+      0 1px 3px rgb(0 0 0 / 0.28);
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-color[data-moving="drag"] .moon-color-marker {
+    scale: 1.16;
+    transition-duration: 120ms;
+  }
+  .moon-color-page:not([data-hand]):has(.moon-color-range:focus-visible) .moon-color-marker {
+    outline: 2px solid var(--ring);
+    outline-offset: 2.5px;
+  }
+  /* where the words would take it */
+  .moon-color-ghost {
+    background: var(--c);
+    box-shadow: 0 0 0 1.5px var(--card);
+    outline: 1.5px dashed var(--foreground);
+    outline-offset: 1.5px;
+    animation: moon-color-in var(--moon-tempo-open) var(--moon-ease-quiet) backwards;
+    transition:
+      left var(--moon-tempo-open) var(--moon-ease-quiet),
+      top var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  @keyframes moon-color-in {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+  .moon-color-range {
+    position: absolute;
+    left: calc(100% * 0);
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* the corner no page reaches */
+  .moon-color-note {
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    display: grid;
+    justify-items: end;
+    gap: 1px;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-color-name {
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 560;
+    letter-spacing: -0.012em;
+  }
+  .moon-color-ratio {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+  }
+  .moon-color-ratio svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2.8;
+    color: var(--moon-success);
+  }
+  .moon-color-ratio[data-faint] {
+    pointer-events: auto;
+    cursor: pointer;
+    color: var(--moon-warning);
+    text-decoration: underline dotted;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .moon-color-ratio[data-faint]:hover {
+    text-decoration-style: solid;
+  }
+
+  /* strips */
+  .moon-color-strip {
+    display: flex;
+    align-items: center;
+    height: 26px;
+    padding-inline: 5px;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .moon-color-bars {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    height: 14px;
+    margin-inline: -2px;
+  }
+  .moon-color-bars > i {
+    flex: 0 1 3.5px;
+    min-width: 0;
+    height: 100%;
+    margin-inline: -0.75px;
+    border-radius: 2px;
+  }
+  .moon-color-clear {
+    position: relative;
+    flex: 1;
+    height: 12px;
+    margin-inline: -4px;
+    border-radius: 6px;
+    background:
+      linear-gradient(to right, transparent, var(--c)),
+      repeating-conic-gradient(rgb(128 128 128 / 0.28) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  }
+  .moon-color-clear:dir(rtl) {
+    background:
+      linear-gradient(to left, transparent, var(--c)),
+      repeating-conic-gradient(rgb(128 128 128 / 0.28) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+  }
+  .moon-color-thumb {
+    width: 13px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--c);
+    box-shadow:
+      inset 0 0 0 2.5px #fff,
+      0 0 0 1px rgb(0 0 0 / 0.16),
+      0 1px 3px rgb(0 0 0 / 0.28);
+    transition: height var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-color-thumb[data-dragging] {
+    height: 32px;
+  }
+  .moon-color-thumb:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2.5px;
+  }
+  .moon-color-bars > .moon-color-hue-ghost {
+    position: absolute;
+    width: 0;
+    height: 28px;
+    margin: 0;
+    border-radius: 0;
+    border-inline-start: 1.5px dashed var(--foreground);
+    transition: inset-inline-start var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+
+  /* the field */
+  .moon-color-say {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    padding-inline: 9px 5px;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 1px var(--input);
+    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-color-say:hover {
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-color-say:has(input:focus) {
+    box-shadow: inset 0 0 0 1.5px var(--ring);
+    transition-duration: 80ms;
+  }
+  .moon-color-say[data-lost] {
+    box-shadow: inset 0 0 0 1.5px var(--moon-warning);
+  }
+  .moon-color-say input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding-inline: 9px 6px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 480;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .moon-color:dir(rtl) .moon-color-say input {
+    text-align: right;
+  }
+  .moon-color-say input[data-told] {
+    color: var(--muted-foreground);
+  }
+  .moon-color-say input::placeholder {
+    color: var(--moon-subtle-foreground);
+  }
+  @media (pointer: coarse) {
+    .moon-color-say {
+      height: 44px;
+    }
+    .moon-color-say input {
+      font-size: 16px;
+    }
+  }
+  .moon-color-now {
+    position: relative;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    overflow: clip;
+    border-radius: 6px;
+    background: repeating-conic-gradient(rgb(128 128 128 / 0.35) 0 25%, transparent 0 50%) 0 0 / 7px 7px;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  }
+  .moon-color-now::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--c);
+    opacity: var(--a, 1);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+    border-radius: inherit;
+  }
+  .moon-color-format {
+    height: 24px;
+    padding-inline: 7px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 540;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .moon-color-tool {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .moon-color-tool svg {
+    width: 15px;
+    height: 15px;
+  }
+  .moon-color-tool[data-done] {
+    color: var(--moon-success);
+  }
+  .moon-color-hint {
+    display: grid;
+    place-items: center;
+    height: 22px;
+    margin-inline-end: 3px;
+    padding-inline: 6px;
+    border-radius: 6px;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+  .moon-color-hint:empty {
+    display: none;
+  }
+  .moon-color-hint svg {
+    width: 13px;
+    height: 13px;
+  }
+  .moon-color-say[data-lost] .moon-color-hint {
+    background: var(--moon-warning-soft);
+    color: var(--moon-warning);
+  }
+
+  .moon-color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .moon-color-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--c);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+    cursor: pointer;
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-color-swatch:active {
+    scale: 0.92;
+    transition-duration: 90ms;
+  }
+  .moon-color-swatch[aria-pressed="true"] {
+    outline: 1.5px solid var(--foreground);
+    outline-offset: 2px;
+  }
+  @media (pointer: coarse) {
+    .moon-color-swatches {
+      gap: 14px 20px;
+    }
+  }
+
+  /* the words, on the tray */
+  .moon-color-words {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 5px 4px 0;
+  }
+  @container (max-width: 306px) {
+    .moon-color-words {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .moon-color-word {
+    height: 30px;
+    padding-inline: 5px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 520;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition:
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-color-word:hover,
+    .moon-color-tool:hover,
+    .moon-color-format:hover {
+      color: var(--foreground);
+      background: rgb(from var(--foreground) r g b / 0.06);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-color-word:active {
+    scale: 0.95;
+    color: var(--foreground);
+    transition-duration: 80ms;
+  }
+  @media (pointer: coarse) {
+    .moon-color-word {
+      height: 44px;
+    }
+  }
+  .moon-color :is(.moon-color-word, .moon-color-tool, .moon-color-format, .moon-color-ratio, .moon-color-swatch):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1.5px;
+  }
+
+  /* as a field */
+  .moon-color-field {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    height: 38px;
+    padding-inline: 9px 11px;
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13.5px;
+    line-height: 18px;
+    letter-spacing: -0.008em;
+    text-align: start;
+    cursor: pointer;
+    box-shadow:
+      inset 0 0 0 1px var(--input),
+      0 1px 2px rgb(0 0 0 / 0.04);
+    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (pointer: coarse) {
+    .moon-color-field {
+      height: 44px;
+    }
+  }
+  .moon-color-field:hover,
+  .moon-color-field[data-popup-open] {
+    box-shadow:
+      inset 0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(0 0 0 / 0.04);
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-color-field:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-color-field[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .moon-color-field > svg {
+    width: 15px;
+    height: 15px;
+    color: var(--muted-foreground);
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-color-field[data-popup-open] > svg {
+    rotate: 180deg;
+  }
+  .moon-color-field-words {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: baseline;
+    gap: 8px;
+    font-weight: 520;
+    white-space: nowrap;
+  }
+  .moon-color-field-words > bdi {
+    overflow: clip;
+    text-overflow: ellipsis;
+    font-size: 12.5px;
+    font-weight: 450;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-color-positioner {
+    z-index: 50;
+    width: min(330px, calc(100vw - 16px));
+    outline: none;
+  }
+  .moon-color-popup {
+    border-radius: 18px;
+    outline: none;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(0 0 0 / 0.06),
+      0 12px 28px -10px rgb(0 0 0 / 0.18);
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-color-popup[data-starting-style] {
+    opacity: 0;
+    scale: 0.97;
+  }
+  .moon-color-popup[data-ending-style] {
+    opacity: 0;
+    scale: 0.985;
+    transition-duration: var(--moon-tempo-close);
+  }
+  .moon-color-popup[data-instant] {
+    transition: opacity 80ms var(--moon-ease-out);
+    scale: 1;
+  }
+  .moon-color[data-bare] {
+    max-width: none;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .moon-color[data-bare] .moon-color-panel {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-color-chips > i,
+  .moon-color-marker,
+  .moon-color-ghost,
+  .moon-color-thumb,
+  .moon-color-popup {
+    transition: none;
+    animation: none;
+  }
+  .moon-color[data-moving="drag"] .moon-color-marker,
+  .moon-color-word:active,
+  .moon-color-swatch:active {
+    scale: none;
+  }
+}

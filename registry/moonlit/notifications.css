@@ -1,0 +1,475 @@
+/* notifications: rows on a tray. Under each is a ruler of time, and how far the row is pulled reads it. */
+@layer components {
+  .moon-notes {
+    /* a row pulled aside must not make the page wider; two px each side keep its shadow */
+    width: calc(100% + 4px);
+    margin-inline: -2px;
+    padding-inline: 2px;
+    overflow-x: clip;
+    color: var(--foreground);
+    font-size: 13.5px;
+    line-height: 19px;
+  }
+  .moon-notes-head {
+    display: flex;
+    min-height: 32px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 12px;
+    padding-inline: 10px 6px;
+    margin-bottom: 6px;
+  }
+  .moon-notes-head h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 15px;
+    font-weight: 580;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+  }
+  .moon-notes-list {
+    display: grid;
+    gap: 12px;
+  }
+  .moon-notes-group {
+    display: grid;
+  }
+  .moon-notes-group:not(:has(.moon-note)) {
+    display: none;
+  }
+  .moon-notes-group h3 {
+    padding: 0 10px 6px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+  .moon-notes-group ul {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moon-notes-empty {
+    display: none;
+    padding: 40px 10px 44px;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+  .moon-notes-list:not(:has(.moon-note)) .moon-notes-empty {
+    display: block;
+    animation: moon-note-in var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+
+  .moon-note {
+    position: relative;
+    border-radius: 13px;
+    /* it slides out of sight at the edge of its own place, with room left for its shadow */
+    clip-path: inset(-3px -2px -4px round 15px);
+    animation: moon-note-in var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-note-face {
+    position: relative;
+    z-index: 1;
+    border-radius: inherit;
+    background: var(--card);
+    box-shadow: var(--moon-elevation-sheet);
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-note[data-held] .moon-note-face {
+    cursor: grabbing;
+  }
+  .moon-note-main {
+    display: flex;
+    width: 100%;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    outline: none;
+    cursor: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-note-main:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-note-picture {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    place-items: center;
+  }
+  .moon-note-words {
+    display: grid;
+    grid-template-columns: minmax(58%, 1fr) auto;
+    min-width: 0;
+    flex: 1;
+    gap: 1px 10px;
+  }
+  .moon-note-lines {
+    position: relative;
+    grid-column: 1 / -1;
+    min-height: 18px;
+  }
+  .moon-note-title {
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .moon-note-title b,
+  .moon-note-title strong,
+  .moon-note-face[data-unread] .moon-note-title {
+    font-weight: 540;
+  }
+  .moon-note-more {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    transition: opacity 160ms var(--moon-ease-quiet);
+  }
+  .moon-note-will {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--moon-brand);
+    font-size: 13px;
+    font-weight: 560;
+    line-height: 18px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 160ms var(--moon-ease-quiet);
+  }
+  .moon-note-will svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.4;
+  }
+  .moon-note-will[data-on] {
+    opacity: 1;
+  }
+  .moon-note-lines:has(.moon-note-will[data-on]) .moon-note-more {
+    opacity: 0;
+  }
+  .moon-note-time {
+    display: inline-flex;
+    min-width: 0;
+    height: 19px;
+    align-self: start;
+    overflow: hidden;
+    white-space: nowrap;
+    align-items: center;
+    gap: 7px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-note-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--moon-brand);
+  }
+
+  /* the clock comes where the time was, under a pointer or the focus */
+  .moon-note-tools {
+    position: absolute;
+    inset-inline-end: 7px;
+    top: 6px;
+  }
+  .moon-note-tool {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-note-tool > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .moon-note-tool:hover {
+    background: rgb(from var(--foreground) r g b / 0.06);
+    color: var(--foreground);
+  }
+  .moon-note-tool:focus-visible {
+    outline: 2px solid var(--ring);
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .moon-note-face:hover .moon-note-tool {
+      opacity: 1;
+    }
+    .moon-note-face:hover .moon-note-time {
+      opacity: 0;
+    }
+  }
+  .moon-note-face:has(.moon-note-tool:focus-visible) .moon-note-time,
+  .moon-note[data-asking] .moon-note-time {
+    opacity: 0;
+  }
+  .moon-note[data-asking] .moon-note-tool {
+    opacity: 1;
+    background: rgb(from var(--foreground) r g b / 0.06);
+    color: var(--foreground);
+  }
+  /* a finger pulls instead; a screen reader still finds the button */
+  @media (hover: none) {
+    .moon-note-tool:not(:focus-visible) {
+      pointer-events: none;
+    }
+  }
+
+  .moon-note-times {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 5px;
+    padding: 0 12px 12px;
+    animation: moon-note-in var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-note-times button {
+    height: 30px;
+    min-width: 0;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--moon-brand-soft);
+    /* a little deeper than the blue itself, to be read on its own tint */
+    color: color-mix(in oklab, var(--moon-brand) 86%, var(--foreground));
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 540;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    outline: none;
+    cursor: pointer;
+  }
+  @media (pointer: coarse) {
+    .moon-note-times button {
+      height: 44px;
+    }
+  }
+  @media (max-width: 380px) {
+    .moon-note-times {
+      gap: 4px;
+      padding: 0 8px 8px;
+    }
+    .moon-note-times button {
+      padding: 0 1px;
+      font-size: 12px;
+      letter-spacing: -0.01em;
+    }
+  }
+  .moon-note-times button:hover {
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+  }
+  .moon-note-times button:focus-visible {
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* ---- under the row ---- */
+  .moon-note-under {
+    container-type: size;
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    border-radius: inherit;
+    background: var(--moon-brand-soft);
+    /* a little deeper than the blue itself, to be read on its own tint */
+    color: color-mix(in oklab, var(--moon-brand) 86%, var(--foreground));
+    opacity: 0;
+  }
+  .moon-note[data-way="later"] .moon-note-under,
+  .moon-note[data-way="clear"] .moon-note-under,
+  .moon-note[data-away] .moon-note-under {
+    opacity: 1;
+  }
+  .moon-note[data-way="clear"] .moon-note-under,
+  .moon-note[data-away="cleared"] .moon-note-under {
+    background: rgb(from var(--foreground) r g b / 0.06);
+    color: var(--muted-foreground);
+  }
+  /* the ruler: a tick and a word for each time, dark once the edge has passed */
+  .moon-note-ruler {
+    position: absolute;
+    inset: 0;
+    font-size: 11px;
+    font-weight: 520;
+    line-height: 14px;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-note-ruler > span {
+    position: absolute;
+    bottom: 15px;
+    white-space: nowrap;
+    opacity: 0.42;
+    translate: -50% 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-note-ruler > span:dir(rtl) {
+    translate: 50% 0;
+  }
+  .moon-note-ruler > span::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -15px;
+    width: 1.5px;
+    height: 8px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  .moon-note-ruler > span[data-on] {
+    opacity: 0.72;
+  }
+  .moon-note-ruler > span[data-now] {
+    opacity: 1;
+  }
+  .moon-note-ruler > span[data-now]::after {
+    height: 11px;
+    width: 2.5px;
+    translate: -0.5px 0;
+  }
+  /* finer marks between */
+  .moon-note-ruler::before {
+    content: "";
+    position: absolute;
+    inset-inline: 17% 16%;
+    bottom: 0;
+    height: 4px;
+    background: repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px calc(100% / 24));
+    opacity: 0.35;
+  }
+  /* in a narrow row there is only room for the one you are on */
+  @container (max-width: 340px) {
+    .moon-note-ruler > span:not([data-now]) {
+      font-size: 0;
+    }
+  }
+  .moon-note[data-away] .moon-note-ruler,
+  .moon-note[data-way="clear"] .moon-note-ruler {
+    opacity: 0;
+  }
+  .moon-note-says {
+    position: absolute;
+    top: calc(50% - 10px);
+    inset-inline-start: 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    font-weight: 560;
+    line-height: 20px;
+    white-space: nowrap;
+    animation: moon-note-in var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-note-far {
+    top: 10px;
+    font-size: 13px;
+    opacity: 0;
+    animation: none;
+    transition: opacity 160ms var(--moon-ease-quiet);
+  }
+  .moon-note-far[data-on] {
+    opacity: 1;
+  }
+  .moon-note-says svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.2;
+  }
+  .moon-note-clear {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 16px;
+    display: grid;
+    align-items: center;
+    margin: 0;
+    font-weight: 540;
+    opacity: 0;
+  }
+  .moon-note[data-way="clear"]:not([data-away]) .moon-note-clear {
+    opacity: 1;
+  }
+  .moon-note-undo {
+    position: absolute;
+    inset-inline-end: 9px;
+    top: calc(50% - 15px);
+    display: inline-flex;
+    height: 30px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 11px 0 9px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--moon-elevation-sheet);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 540;
+    outline: none;
+    cursor: pointer;
+    animation: moon-note-in var(--moon-tempo-swap) var(--moon-ease-quiet) 160ms backwards;
+  }
+  .moon-note-undo svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.4;
+  }
+  .moon-note-undo:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes moon-note-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-note,
+  .moon-note-times,
+  .moon-note-undo,
+  .moon-notes-list:not(:has(.moon-note)) .moon-notes-empty {
+    animation: none;
+  }
+  .moon-note-says {
+    animation: none;
+  }
+}

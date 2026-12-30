@@ -1,0 +1,227 @@
+/* thinking: one line on the page, and the same line upright beside the words when it's open */
+
+@layer components {
+  .moon-thinking {
+    /* blue is the thought that held; grey is what it gave up */
+    --thinking-line: var(--moon-brand);
+    --thinking-dead: color-mix(in oklab, var(--foreground) 32%, var(--background));
+    width: 100%;
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13.5px;
+    line-height: 20px;
+    text-align: start;
+  }
+  .moon-thinking-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    min-height: 32px;
+    border-radius: 8px;
+    text-align: start;
+    cursor: pointer;
+    outline: none;
+  }
+  .moon-thinking-line:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .moon-thinking-twig {
+    flex-shrink: 0;
+    width: 64px;
+    height: 22px;
+    fill: none;
+    stroke-linecap: round;
+  }
+  .moon-thinking-twig path {
+    stroke: var(--thinking-dead);
+    stroke-width: 1.5;
+    transition: d var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-thinking-twig circle {
+    fill: var(--thinking-dead);
+    transition: cx var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-thinking-twig g path {
+    stroke-dasharray: 1;
+    animation: moon-thinking-shoot var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  .moon-thinking-twig g circle {
+    animation: moon-thinking-arrive var(--moon-tempo-swap) var(--moon-ease-quiet) 240ms backwards;
+  }
+  .moon-thinking-twig path[data-held] {
+    stroke: var(--thinking-line);
+    stroke-width: 1.75;
+  }
+  .moon-thinking-twig circle[data-held] {
+    fill: var(--thinking-line);
+  }
+  [dir="rtl"] .moon-thinking-twig {
+    scale: -1 1;
+  }
+  .moon-thinking-said {
+    font-weight: 500;
+    animation: moon-thinking-arrive var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-thinking-now {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    animation: moon-thinking-arrive var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-thinking-line > svg:last-child {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    color: var(--muted-foreground);
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-thinking-line[aria-expanded="true"] > svg:last-child {
+    rotate: 180deg;
+  }
+
+  .moon-thinking-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-thinking-fold[data-open] {
+    grid-template-rows: 1fr;
+  }
+  .moon-thinking-fold > div {
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-thinking-fold[data-open] > div {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-swap);
+  }
+  .moon-thinking-box {
+    max-height: 340px;
+    margin-top: 4px;
+    padding-bottom: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border-radius: 8px;
+    outline: none;
+  }
+  .moon-thinking-box:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-thinking-box > ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moon-thinking-box li {
+    position: relative;
+    padding-block: 5px 6px;
+  }
+  .moon-thinking-box p {
+    /* room on the far side for the step aside, so a thought never breaks its lines again */
+    padding-inline: 24px 16px;
+    overflow-wrap: anywhere;
+    transition:
+      translate var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      color var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  .moon-thinking-box b {
+    font-weight: 600;
+  }
+  .moon-thinking-box [data-dropped] p {
+    translate: 14px 0;
+    color: var(--muted-foreground);
+  }
+  [dir="rtl"] .moon-thinking-box [data-dropped] p {
+    translate: -14px 0;
+  }
+  /* the line: straight on past everything */
+  .moon-thinking-box li::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 4px;
+    width: 1.5px;
+    background: var(--thinking-line);
+    transition: background-color var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  .moon-thinking-box li:first-child::before {
+    top: 15px;
+  }
+  .moon-thinking-box li:last-child::before {
+    bottom: auto;
+    height: 15px;
+  }
+  .moon-thinking-box li:only-child::before {
+    display: none;
+  }
+  /* where it has got to */
+  .moon-thinking-box li:last-child::after {
+    content: "";
+    position: absolute;
+    top: 11px;
+    inset-inline-start: 1px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--thinking-line);
+  }
+  /* a dead end: off the line, down beside its words, and stopped */
+  .moon-thinking-box li > i {
+    position: absolute;
+    top: 3px;
+    bottom: 7px;
+    inset-inline-start: 4px;
+    width: 15px;
+    border: 0 solid var(--thinking-dead);
+    border-block-start-width: 1.5px;
+    border-inline-end-width: 1.5px;
+    border-start-end-radius: 10px;
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transition:
+      opacity 80ms linear,
+      clip-path var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  .moon-thinking-box li > i::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    inset-inline-end: -4.25px;
+    width: 7px;
+    height: 1.5px;
+    background: var(--thinking-dead);
+  }
+  .moon-thinking-box [data-dropped] > i {
+    opacity: 1;
+    clip-path: inset(0 -6px 0 0);
+  }
+}
+
+@keyframes moon-thinking-shoot {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes moon-thinking-arrive {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-thinking-twig g > *,
+  .moon-thinking-said,
+  .moon-thinking-now {
+    animation: none;
+  }
+}

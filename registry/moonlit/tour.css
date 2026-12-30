@@ -1,0 +1,319 @@
+/* tour: shade with one live window in it, a blue pointer that shows the move, and the words beside it. */
+@layer components {
+  .moon-tour {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    overflow: clip;
+    pointer-events: none;
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--popover-foreground);
+    font-family: var(--moon-font-sans);
+  }
+  .moon-tour[data-inside] {
+    position: absolute;
+    border-radius: inherit;
+  }
+  .moon-tour-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: moon-tour-shade var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  /* only the shade is in the way; the window is the page itself */
+  .moon-tour-shade path {
+    fill: rgb(12 14 22 / 0.17);
+    pointer-events: fill;
+    transition: fill var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  .dark .moon-tour-shade path {
+    fill: rgb(0 0 0 / 0.5);
+  }
+  .moon-tour[data-over] .moon-tour-shade path {
+    fill: rgb(12 14 22 / 0);
+    pointer-events: none;
+  }
+  .moon-tour-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-shadow:
+      0 0 0 2px var(--moon-brand),
+      0 0 0 6px rgb(from var(--moon-brand) r g b / 0.18);
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-tour[data-over] .moon-tour-ring {
+    opacity: 0;
+  }
+  .moon-tour-ring > span {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 2px var(--moon-brand);
+    animation: moon-tour-look 900ms var(--moon-ease-quiet) forwards;
+  }
+
+  /* ---- the blue pointer ---- */
+  .moon-tour-ghost {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transition: opacity 320ms var(--moon-ease-quiet);
+  }
+  .moon-tour-ghost[data-on] {
+    opacity: 1;
+  }
+  .moon-tour-pointer {
+    position: absolute;
+    top: -4px;
+    left: -6px;
+    width: 27px;
+    height: 27px;
+    overflow: visible;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.28));
+    transform-origin: 6px 4px;
+    transition: scale 200ms var(--moon-ease-quiet);
+  }
+  .moon-tour-pointer path {
+    fill: var(--moon-brand);
+    stroke: #fff;
+    stroke-width: 1.9;
+    stroke-linejoin: round;
+  }
+  .moon-tour-ghost[data-down] .moon-tour-pointer {
+    scale: 0.84;
+    transition-duration: 110ms;
+  }
+  .moon-tour-tap {
+    position: absolute;
+    top: -17px;
+    left: -17px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgb(from var(--moon-brand) r g b / 0.26);
+    opacity: 0;
+    scale: 0.3;
+    transition:
+      opacity 520ms var(--moon-ease-quiet),
+      scale 520ms var(--moon-ease-quiet);
+  }
+  .moon-tour-ghost[data-down] .moon-tour-tap {
+    opacity: 1;
+    scale: 1;
+    transition-duration: 160ms;
+  }
+  /* letters it types, or the outline of what it carries */
+  .moon-tour-hint {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    overflow: hidden;
+    color: var(--moon-brand);
+    white-space: pre;
+    opacity: 0;
+    transition: opacity 280ms var(--moon-ease-quiet);
+  }
+  .moon-tour-hint[data-on] {
+    opacity: 1;
+  }
+  .moon-tour-hint[data-kind="type"]::after {
+    content: "";
+    width: 1.5px;
+    height: 1.2em;
+    margin-inline-start: 1px;
+    background: var(--moon-brand);
+  }
+  .moon-tour-hint[data-kind="drag"] {
+    background: rgb(from var(--moon-brand) r g b / 0.12);
+    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+  }
+
+  /* ---- the words ---- */
+  .moon-tour-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: min(286px, calc(100% - 20px));
+    padding: 14px 16px 10px;
+    border-radius: 15px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-float);
+    pointer-events: auto;
+    animation: moon-tour-card var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-tour-words {
+    animation: moon-tour-words var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-tour-words h2 {
+    overflow-wrap: anywhere;
+    margin: 0;
+    padding-inline-end: 26px;
+    font-size: 14.5px;
+    font-weight: 580;
+    letter-spacing: -0.01em;
+  }
+  .moon-tour-words > div {
+    margin-top: 3px;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+  .moon-tour-leave {
+    position: absolute;
+    inset-inline-end: 9px;
+    top: 9px;
+    z-index: 1;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--moon-subtle-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-tour-leave svg {
+    width: 15px;
+    height: 15px;
+  }
+  .moon-tour-foot {
+    display: flex;
+    min-height: 34px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-top: 10px;
+  }
+  .moon-tour-steps {
+    display: flex;
+    flex: none;
+    gap: 5px;
+  }
+  .moon-tour-steps > [data-state],
+  .moon-tour-steps > [aria-hidden] {
+    display: grid;
+    width: 15px;
+    height: 15px;
+    place-items: center;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--moon-border-strong);
+    transition: background-color var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-tour-steps > [data-state="now"] {
+    box-shadow: inset 0 0 0 4.5px var(--moon-brand);
+  }
+  .moon-tour-steps > [data-state="done"] {
+    background: var(--moon-success);
+    color: var(--moon-success-foreground);
+    box-shadow: none;
+  }
+  .moon-tour-steps svg {
+    width: 9px;
+    height: 9px;
+    stroke-width: 4;
+  }
+  .moon-tour-buttons {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-inline-end: -8px;
+  }
+  .moon-tour-button {
+    display: inline-flex;
+    height: 32px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 520;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-tour-button svg {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+  }
+  .moon-tour-button[data-main] {
+    padding: 0 14px;
+    background: var(--foreground);
+    color: var(--background);
+  }
+  @media (hover: hover) {
+    .moon-tour-button:not([data-main]):hover,
+    .moon-tour-leave:hover {
+      background: rgb(from var(--foreground) r g b / 0.06);
+      color: var(--foreground);
+    }
+  }
+  .moon-tour-button:focus-visible,
+  .moon-tour-leave:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .moon-tour-button {
+      height: 44px;
+    }
+  }
+}
+
+@keyframes moon-tour-shade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes moon-tour-card {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@keyframes moon-tour-words {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes moon-tour-look {
+  from {
+    opacity: 1;
+  }
+  to {
+    inset: -22px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-tour-shade,
+  .moon-tour-card,
+  .moon-tour-words,
+  .moon-tour-ring > span {
+    animation: none;
+  }
+  /* nothing plays, so there is nothing to ask for again */
+  .moon-tour-again {
+    display: none;
+  }
+}

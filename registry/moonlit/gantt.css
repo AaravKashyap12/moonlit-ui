@@ -1,0 +1,279 @@
+/* gantt: bars that push, room to spare, the finish */
+
+.moon-gantt-stage {
+  position: relative;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-gantt-weekend {
+  fill: color-mix(in oklab, var(--plot-ink) 2.6%, transparent);
+}
+.moon-gantt-side {
+  fill: var(--plot-surface);
+}
+.moon-gantt-name {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 18px;
+  pointer-events: none;
+}
+.moon-gantt-name[data-tight] {
+  max-width: 100%;
+  padding-inline-end: 6px;
+  background: var(--plot-surface);
+  font-size: 12.5px;
+  translate: 0 1px;
+}
+.moon-gantt-name[data-done] {
+  color: var(--muted-foreground);
+}
+
+.moon-gantt-link {
+  fill: none;
+  stroke: color-mix(in oklab, var(--plot-ink) 26%, var(--plot-surface));
+  stroke-width: 1.25;
+  transition: stroke var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+.moon-gantt-link[data-tied] {
+  stroke: color-mix(in oklab, var(--plot-live) 62%, var(--plot-surface));
+}
+.moon-gantt-today {
+  stroke: color-mix(in oklab, var(--plot-ink) 50%, transparent);
+  stroke-width: 1;
+}
+.moon-gantt-now {
+  color: var(--foreground);
+  font-weight: 540;
+}
+.moon-gantt-finish {
+  stroke: var(--plot-live);
+  stroke-width: 1.5;
+  transition: stroke var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-gantt-finish[data-late] {
+  stroke: var(--destructive);
+}
+.moon-gantt-agreed {
+  stroke: color-mix(in oklab, var(--plot-live) 60%, transparent);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+}
+.moon-gantt-flag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  background: var(--plot-live);
+  color: var(--moon-brand-foreground);
+  font-size: 11px;
+  font-weight: 540;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-gantt-flag[data-late] {
+  background: var(--destructive);
+  color: var(--moon-destructive-foreground);
+}
+
+.moon-gantt-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 22px;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-gantt-bar::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.moon-gantt-bar[data-held],
+.moon-gantt-bar[data-held] .moon-gantt-edge {
+  cursor: grabbing;
+}
+.moon-gantt-bar[data-done] {
+  cursor: default;
+}
+.moon-gantt-ink {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  padding-inline-start: 6px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--plot-live) 30%, var(--plot-surface));
+  transform-origin: left;
+  transition:
+    background-color var(--moon-tempo-mark) var(--moon-ease-quiet),
+    box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-gantt-bar[data-tied] > .moon-gantt-ink {
+  background: var(--plot-live);
+}
+.moon-gantt-bar[data-done] > .moon-gantt-ink {
+  background: color-mix(in oklab, #17a567 32%, var(--plot-surface));
+  color: color-mix(in oklab, #17a567 60%, var(--plot-ink));
+}
+.moon-gantt-ink > svg {
+  width: 12px;
+  height: 12px;
+}
+/* how much of it is done: a line along its foot */
+.moon-gantt-ink > i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: color-mix(in oklab, var(--plot-live) 70%, var(--plot-ink));
+}
+.moon-gantt-bar[data-tied] .moon-gantt-ink > i {
+  background: color-mix(in oklab, var(--plot-surface) 62%, transparent);
+}
+.moon-gantt-bar[data-held] > .moon-gantt-ink {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--plot-live) 24%, transparent);
+}
+.moon-gantt-bar:focus-visible > .moon-gantt-ink {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-gantt-bar[data-point] > .moon-gantt-ink {
+  inset: 4px -7px;
+  width: 14px;
+  border-radius: 3px;
+  rotate: 45deg;
+  transform-origin: center;
+}
+.moon-gantt-bar[data-point]::before {
+  inset: -6px -14px;
+}
+.moon-gantt-edge {
+  position: absolute;
+  inset-block: -5px;
+  right: -5px;
+  width: 13px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.moon-gantt-edge::after {
+  content: "";
+  position: absolute;
+  top: 11px;
+  right: 9px;
+  width: 2px;
+  height: 10px;
+  border-radius: 2px;
+  background: currentColor;
+  color: color-mix(in oklab, var(--plot-live) 70%, var(--plot-ink));
+  opacity: 0;
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-gantt-bar[data-tied] .moon-gantt-edge::after {
+  color: var(--moon-brand-foreground);
+}
+@media (hover: hover) {
+  .moon-gantt-bar:hover .moon-gantt-edge::after {
+    opacity: 0.85;
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+
+/* room to spare behind a bar */
+.moon-gantt-spare {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 22px;
+  border-radius: 5px;
+  background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--plot-live) 22%, transparent) 0 1px, transparent 1px 5px);
+  pointer-events: none;
+}
+/* where it was agreed */
+.moon-gantt-was {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--plot-ink) 6%, transparent);
+  pointer-events: none;
+}
+.moon-gantt-by {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--plot-surface) 86%, transparent);
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  font-weight: 520;
+  line-height: 22px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.moon-gantt-by[data-late] {
+  color: var(--destructive);
+}
+
+/* the bars are laid down in turn, once */
+.moon-gantt:not([data-seen]) .moon-gantt-bar > .moon-gantt-ink {
+  scale: 0 1;
+}
+.moon-gantt[data-seen] .moon-gantt-bar > .moon-gantt-ink {
+  animation: moon-gantt-lay 620ms var(--moon-ease-quiet) calc(var(--i) * 45ms) backwards;
+}
+@keyframes moon-gantt-lay {
+  from {
+    scale: 0 1;
+  }
+}
+
+.moon-gantt-foot {
+  display: flex;
+  min-height: 24px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 14px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 20px;
+}
+.moon-gantt-foot p {
+  flex: 1 1 200px;
+}
+.moon-gantt-back {
+  border-radius: 4px;
+  color: var(--foreground);
+  cursor: pointer;
+  opacity: 0;
+  outline: none;
+  visibility: hidden;
+  text-decoration-line: underline;
+  text-decoration-color: var(--moon-border-strong);
+  text-underline-offset: 3px;
+}
+.moon-gantt-back[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-gantt-back:focus-visible {
+  outline: 2px solid var(--ring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-gantt[data-seen] .moon-gantt-bar > .moon-gantt-ink {
+    animation: none;
+  }
+}

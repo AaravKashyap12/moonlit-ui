@@ -1,0 +1,285 @@
+/* tool call: a sentence, and the call it stands for under it. The values wear the same colour in both */
+
+@layer components {
+  .moon-tool-call {
+    width: 100%;
+    max-width: 620px;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13.5px;
+    line-height: 20px;
+    text-align: start;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-tool-head {
+    display: flex;
+    align-items: start;
+    gap: 11px;
+    padding: 12px;
+  }
+  .moon-tool-icon {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-top: 4px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    background: var(--background);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-tool-icon > :first-child {
+    width: 15px;
+    height: 15px;
+  }
+  .moon-tool-icon > svg:last-child:not(:first-child) {
+    position: absolute;
+    inset: -1px;
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: var(--moon-brand);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-dasharray: 26 74;
+    animation: moon-tool-round 1.6s linear infinite;
+  }
+  .moon-tool-said {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .moon-tool-said > p:first-child {
+    font-weight: 500;
+    line-height: 23px;
+  }
+  .moon-tool-result {
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+  }
+  .moon-tool-call[data-state="failed"] .moon-tool-result {
+    color: var(--destructive);
+  }
+  .moon-tool-time {
+    font-size: 12.5px;
+    line-height: 23px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .moon-tool-value,
+  .moon-tool-place[data-said] > :first-child {
+    border-radius: 5px;
+    color: color-mix(in oklab, var(--moon-brand) 72%, var(--foreground));
+    background: var(--moon-brand-soft);
+  }
+  .moon-tool-place[data-said] > :first-child {
+    padding-inline: 4px;
+    margin-inline-start: -4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .moon-tool-value {
+    padding: 1px 5px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .moon-tool-value[role="button"] {
+    cursor: text;
+    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-tool-value[role="button"]:hover {
+    box-shadow: 0 0 0 1.5px rgb(from var(--moon-brand) r g b / 0.4);
+    transition-duration: 80ms;
+  }
+  .moon-tool-value[role="button"]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-tool-value[data-editing] {
+    display: inline-grid;
+    max-width: 100%;
+    background: var(--card);
+    box-shadow: 0 0 0 1.5px var(--moon-brand);
+  }
+  .moon-tool-value[data-editing] > * {
+    grid-area: 1 / 1;
+    min-width: 24px;
+    white-space: pre;
+    overflow: hidden;
+  }
+  .moon-tool-value[data-editing] > span {
+    visibility: hidden;
+  }
+  .moon-tool-value input {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: var(--foreground);
+  }
+
+  .moon-tool-toggle {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: -3px -4px 0 -3px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    outline: none;
+    transition:
+      color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-tool-toggle:is(:hover, [aria-expanded="true"]) {
+    color: var(--foreground);
+    background: var(--accent);
+  }
+  .moon-tool-toggle:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-tool-toggle svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* the call. It's cut off below, where the card has yet to grow, and never above: its values are still on their way */
+  .moon-tool-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-tool-fold[data-open] {
+    grid-template-rows: 1fr;
+  }
+  .moon-tool-fold > div {
+    min-width: 0;
+    min-height: 0;
+    clip-path: inset(-400px -24px 0 -24px);
+  }
+  .moon-tool-call-itself {
+    margin: 0 4px 4px;
+    border-radius: 10px;
+    font-family: var(--moon-font-mono);
+    font-size: 12.5px;
+    line-height: 20px;
+  }
+  .moon-tool-call-itself pre {
+    margin: 0;
+    padding: 11px 13px 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    text-align: left;
+    border-radius: 10px;
+    outline: none;
+  }
+  .moon-tool-call-itself pre:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-tool-call-itself,
+  .moon-tool-rest,
+  .moon-tool-place:not([data-said]),
+  .moon-tool-out {
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-tool-call-itself {
+    background: color-mix(in oklab, var(--muted) 62%, transparent);
+    animation: moon-tool-tray var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-tool-rest,
+  .moon-tool-out {
+    animation: moon-tool-in var(--moon-tempo-swap) var(--moon-ease-quiet) 160ms backwards;
+  }
+  .moon-tool-fold:not([data-open]) :is(.moon-tool-rest, .moon-tool-place:not([data-said]), .moon-tool-out) {
+    opacity: 0;
+    transition-duration: 120ms;
+  }
+  .moon-tool-fold:not([data-open]) .moon-tool-call-itself {
+    background: transparent;
+  }
+  .moon-tool-rest {
+    color: var(--muted-foreground);
+  }
+  .moon-tool-rest b {
+    font-weight: 560;
+    color: var(--foreground);
+  }
+  .moon-tool-place {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+    white-space: pre-wrap;
+  }
+  .moon-tool-place[data-said] {
+    position: relative;
+    z-index: 1;
+  }
+  .moon-tool-place:not([data-said]) {
+    animation: moon-tool-in var(--moon-tempo-swap) var(--moon-ease-quiet) 160ms backwards;
+  }
+  .moon-tool-out {
+    border-top: 1px solid var(--border);
+  }
+  .moon-tool-out > p {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 13px 0;
+    font-family: var(--moon-font-sans);
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+  }
+  .moon-tool-out > p svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 3;
+    color: var(--moon-success);
+  }
+  .moon-tool-out pre {
+    max-height: 220px;
+    padding-top: 6px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@keyframes moon-tool-round {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes moon-tool-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes moon-tool-tray {
+  from {
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-tool-icon > svg:last-child:not(:first-child) {
+    animation-duration: 6s;
+  }
+  .moon-tool-rest,
+  .moon-tool-place:not([data-said]),
+  .moon-tool-out {
+    animation: none;
+  }
+}

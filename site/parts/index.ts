@@ -79,25 +79,64 @@ import { part as p_hero_live } from "./hero-live";
 import { part as p_changelog } from "./changelog";
 import { part as p_footer } from "./footer";
 import { part as p_pricing } from "./pricing";
+import { part as p_sidebar } from "./sidebar";
+import { part as p_prompt } from "./prompt";
+import { part as p_colour } from "./colour";
+import { part as p_time } from "./time";
+import { part as p_curve } from "./curve";
+import { part as p_password } from "./password";
+import { part as p_range } from "./range";
+import { part as p_seats } from "./seats";
+import { part as p_shortcut } from "./shortcut";
+import { part as p_crop } from "./crop";
+import { part as p_bar_chart } from "./bar-chart";
+import { part as p_kanban } from "./kanban";
+import { part as p_donut } from "./donut";
+import { part as p_uptime } from "./uptime";
+import { part as p_flow } from "./flow";
+import { part as p_gantt } from "./gantt";
+import { part as p_surface } from "./surface";
+import { part as p_log_viewer } from "./log-viewer";
+import { part as p_turntable } from "./turntable";
+import { part as p_highlighter } from "./highlighter";
+import { part as p_fitted } from "./fitted";
+import { part as p_picture } from "./picture";
+import { part as p_weather } from "./weather";
+import { part as p_loupe } from "./loupe";
+import { part as p_music_box } from "./music-box";
+import { part as p_globe } from "./globe";
+import { part as p_dock } from "./dock";
+import { part as p_live_pill } from "./live-pill";
+import { part as p_bottom_sheet } from "./bottom-sheet";
+import { part as p_notifications } from "./notifications";
+import { part as p_contents } from "./contents";
+import { part as p_tour } from "./tour";
+import { part as p_radial_menu } from "./radial-menu";
+import { part as p_thinking } from "./thinking";
+import { part as p_tool_call } from "./tool-call";
+import { part as p_code_stream } from "./code-stream";
+import { part as p_context } from "./context";
+import { part as p_branches } from "./branches";
+import { part as p_voice } from "./voice";
 
 /**
  * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
  * so pages, metadata and agents.md read from here. Generated from one spec; keep the order.
  */
 export const partGroups = [
-  { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints] },
-  { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer] },
+  { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints, p_seats] },
+  { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice] },
   { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing] },
   { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle] },
-  { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty] },
-  { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_dial, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload] },
-  { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command] },
-  { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox] },
+  { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty, p_live_pill, p_notifications] },
+  { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_dial, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload, p_colour, p_time, p_curve, p_password, p_range, p_shortcut, p_crop] },
+  { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command, p_sidebar, p_dock, p_contents, p_radial_menu] },
+  { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox, p_bottom_sheet, p_tour] },
   { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable] },
-  { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd] },
-  { id: "charts", title: "Charts", parts: [] },
-  { id: "media", title: "Pictures, sound and objects", parts: [] },
-  { id: "text", title: "Words", parts: [] },
+  { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd, p_kanban, p_uptime, p_gantt, p_log_viewer] },
+  { id: "charts", title: "Charts", parts: [p_bar_chart, p_donut, p_flow, p_surface] },
+  { id: "media", title: "Pictures, sound and objects", parts: [p_turntable, p_picture, p_weather, p_loupe, p_music_box, p_globe] },
+  { id: "text", title: "Words", parts: [p_highlighter, p_fitted] },
 ] satisfies { id: string; title: string; parts: PartMeta[] }[];
 
 export const partList: PartMeta[] = partGroups.flatMap((g) => g.parts);

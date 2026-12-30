@@ -1,0 +1,34 @@
+/* fitted: before it is set, an ordinary headline. Once set, every line has its own place. */
+@layer components {
+  .moon-fitted {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    font-size: clamp(32px, 11cqi, 120px);
+    line-height: 0.95;
+    text-wrap: balance;
+    font-kerning: normal;
+  }
+  /* set on each line, so it is in ems of that line's own letters */
+  .moon-fitted,
+  .moon-fitted-line,
+  .moon-fitted-probe { letter-spacing: var(--moon-fitted-tracking); }
+  .moon-fitted-line {
+    position: absolute;
+    display: block;
+    line-height: 1;
+    white-space: nowrap;
+    text-wrap: nowrap;
+  }
+  .moon-fitted-probe {
+    position: absolute;
+    visibility: hidden;
+    white-space: pre;
+    font-size: 100px;
+    line-height: 1;
+  }
+  .moon-fitted-word {
+    display: inline-block;
+    transform-origin: 0 0;
+  }
+}

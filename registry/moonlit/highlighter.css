@@ -1,0 +1,275 @@
+/* highlighter: four inks, fixed because ink is ink, with a set for dark paper where they lie as light instead of dye. */
+@layer components {
+  .moon-ink,
+  .moon-pen,
+  .moon-highlighter-dot {
+    --moon-ink-coat: #ffe838;
+    --moon-ink-pool: #f2bd00;
+  }
+  .moon-ink[data-color="green"], .moon-pen[data-color="green"], .moon-highlighter-dot[data-color="green"] { --moon-ink-coat: #9ff2a2; --moon-ink-pool: #35c766; }
+  .moon-ink[data-color="blue"], .moon-pen[data-color="blue"], .moon-highlighter-dot[data-color="blue"] { --moon-ink-coat: #a3e4ff; --moon-ink-pool: #38aef0; }
+  .moon-ink[data-color="pink"], .moon-pen[data-color="pink"], .moon-highlighter-dot[data-color="pink"] { --moon-ink-coat: #ffb9d9; --moon-ink-pool: #f4629f; }
+
+  .moon-ink {
+    position: absolute;
+    display: block;
+    max-width: none;
+    overflow: visible;
+    color: var(--moon-ink-pool);
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  .moon-ink-coat { fill: var(--moon-ink-coat); }
+  /* on dark paper the same four, as deep dyes that light letters still stand on */
+  .dark .moon-ink:not(.light *) {
+    --moon-ink-coat: #86660a;
+    --moon-ink-pool: #d9aa1c;
+    mix-blend-mode: normal;
+    opacity: 0.82;
+  }
+  .dark .moon-ink[data-color="green"]:not(.light *) { --moon-ink-coat: #1d6b41; --moon-ink-pool: #3fbf7a; }
+  .dark .moon-ink[data-color="blue"]:not(.light *) { --moon-ink-coat: #17598f; --moon-ink-pool: #45a0ea; }
+  .dark .moon-ink[data-color="pink"]:not(.light *) { --moon-ink-coat: #8d2f60; --moon-ink-pool: #e2689f; }
+  /* the tip is cut on a slant, so the edge that moves is too */
+  .moon-ink[data-run] {
+    animation: moon-ink-run var(--ink-long) var(--ink-wait) cubic-bezier(0.45, 0.05, 0.3, 1) both;
+  }
+  @keyframes moon-ink-run {
+    from { clip-path: polygon(-4px -4px, 0px -4px, -8px calc(100% + 4px), -12px calc(100% + 4px)); }
+    to { clip-path: polygon(-4px -4px, calc(100% + 12px) -4px, calc(100% + 4px) calc(100% + 4px), -12px calc(100% + 4px)); }
+  }
+
+  .moon-highlight {
+    position: relative;
+    z-index: 0;
+    background: none;
+    color: inherit;
+  }
+  .moon-highlight-zero {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    width: 0;
+    height: 0;
+    isolation: isolate;
+    text-decoration: none;
+  }
+
+  .moon-highlighter { font-family: var(--moon-font-sans); }
+  .moon-highlighter-page {
+    position: relative;
+    isolation: isolate;
+  }
+  .moon-highlighter-inks {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    isolation: isolate;
+    pointer-events: none;
+  }
+  .moon-highlighter-text {
+    outline: none;
+    overflow-wrap: break-word;
+  }
+  .moon-highlighter-text:focus-visible {
+    border-radius: 6px;
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+  }
+  .moon-highlighter-text[data-step]:focus-visible { outline-color: transparent; }
+  .moon-highlighter-page[data-pen] .moon-highlighter-text {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+  .moon-highlighter-here {
+    position: absolute;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+  }
+
+  /* the pen in the hand: it stands where the pointer is, and leans as a right hand holds it */
+  .moon-highlighter-held {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms var(--moon-ease-quiet);
+  }
+  .moon-highlighter-held[data-over] { opacity: 1; }
+  .moon-highlighter-held .moon-pen {
+    position: absolute;
+    left: -12px;
+    top: -94px;
+    width: 26px;
+    transform-origin: 46% 98%;
+    rotate: 33deg;
+    filter: drop-shadow(3px 5px 3px rgb(12 13 16 / 0.2));
+    transition: rotate var(--moon-tempo-release) var(--moon-ease-quiet), translate var(--moon-tempo-release) var(--moon-ease-quiet);
+    translate: 0 -5px;
+  }
+  .moon-highlighter-held[data-down] .moon-pen {
+    rotate: 37deg;
+    translate: 0 0;
+    transition-duration: 90ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .moon-highlighter-page[data-pen]:has(.moon-highlighter-held[data-over]),
+    .moon-highlighter-page[data-pen]:has(.moon-highlighter-held[data-over]) * { cursor: none; }
+  }
+  @media (pointer: coarse) {
+    .moon-highlighter-held { display: none; }
+  }
+
+  .moon-pen {
+    display: block;
+    overflow: visible;
+  }
+  .moon-pen-barrel, .moon-pen-end { fill: #fdfdfe; stroke: rgb(12 13 16 / 0.2); stroke-width: 0.8; }
+  .moon-pen-end { fill: var(--moon-ink-coat); }
+  .moon-pen-collar { fill: #2a2c33; }
+  .moon-pen-tip { fill: var(--moon-ink-pool); }
+  .moon-pen-band { fill: var(--moon-ink-coat); }
+  .moon-pen-cap { fill: var(--moon-ink-coat); stroke: rgb(from var(--moon-ink-pool) r g b / 0.9); stroke-width: 0.8; }
+  .moon-pen-clip { fill: var(--moon-ink-pool); opacity: 0.55; }
+  .moon-pen-light { fill: #fff; opacity: 0.6; }
+  .moon-pen-dim { fill: var(--moon-ink-pool); opacity: 0.28; }
+  .moon-pen-barrel ~ .moon-pen-dim { opacity: 0.22; }
+  .moon-pen-line { stroke: rgb(from var(--moon-ink-pool) r g b / 0.9); stroke-width: 0.8; fill: none; }
+
+  .moon-highlighter-tray {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+  }
+  .moon-highlighter-pens {
+    display: flex;
+    flex: none;
+    align-self: stretch;
+    height: 56px;
+    overflow: hidden;
+  }
+  .moon-highlighter-pens button {
+    position: relative;
+    width: 32px;
+    height: 56px;
+    cursor: pointer;
+    border-radius: 8px;
+    outline-offset: -3px;
+  }
+  @media (pointer: coarse) {
+    .moon-highlighter-pens button { width: 44px; }
+  }
+  .moon-highlighter-pens .moon-pen {
+    position: absolute;
+    left: 50%;
+    top: 13px;
+    width: 20px;
+    margin-left: -10px;
+    transition: translate var(--moon-tempo-open) var(--moon-ease-quiet), opacity 200ms var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-highlighter-pens button:hover .moon-pen { translate: 0 -4px; }
+  }
+  /* picked up: it stands proud of the others */
+  .moon-highlighter-pens button[aria-pressed="true"] .moon-pen,
+  .moon-highlighter-pens button[aria-pressed="true"]:hover .moon-pen {
+    translate: 0 -11px;
+  }
+  .moon-highlighter-count {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-highlighter-narrow { display: none; }
+  @media (max-width: 420px) {
+    .moon-highlighter-tray { justify-content: space-between; }
+    .moon-highlighter-count,
+    .moon-highlighter-wide { display: none; }
+    .moon-highlighter-narrow { display: inline; }
+  }
+  @media (pointer: coarse) {
+    .moon-highlighter-copy { min-height: 44px; }
+  }
+  .moon-highlighter-copy {
+    display: inline-flex;
+    flex: none;
+    white-space: nowrap;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 520;
+    color: var(--foreground);
+    box-shadow: inset 0 0 0 1px var(--border), 0 1px 1px rgb(12 13 16 / 0.04);
+    background: var(--card);
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet), color var(--moon-tempo-leave) var(--moon-ease-quiet), opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-highlighter-copy:hover { background: var(--accent); }
+  .moon-highlighter-copy:disabled { opacity: 0.45; pointer-events: none; }
+  .moon-highlighter-copy svg { width: 14px; height: 14px; }
+
+  .moon-highlighter-place { z-index: 50; }
+  .moon-highlighter-menu {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--moon-elevation-float);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition: opacity var(--moon-tempo-open) var(--moon-ease-quiet), scale var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-highlighter-menu[data-starting-style], .moon-highlighter-menu[data-ending-style] { opacity: 0; scale: 0.96; }
+  .moon-highlighter-menu[data-ending-style] { transition-duration: 120ms; }
+  .moon-highlighter-menu > i { width: 1px; height: 18px; margin: 0 4px; background: var(--border); }
+  .moon-highlighter-dot, .moon-highlighter-act {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (pointer: coarse) {
+    .moon-highlighter-dot, .moon-highlighter-act { width: 44px; height: 44px; }
+  }
+  .moon-highlighter-dot:hover, .moon-highlighter-act:hover { background: var(--accent); }
+  .moon-highlighter-dot::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--moon-ink-coat);
+    box-shadow: inset 0 0 0 1px rgb(from var(--moon-ink-pool) r g b / 0.8);
+  }
+  .moon-highlighter-dot[aria-pressed="true"]::before { box-shadow: inset 0 0 0 1px var(--moon-ink-pool), 0 0 0 2px var(--popover), 0 0 0 3.5px var(--foreground); }
+  .moon-highlighter-act svg { width: 15px; height: 15px; }
+  .moon-highlighter-said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-ink[data-run] { animation: none; }
+}
+@media (forced-colors: active) {
+  .moon-highlight { background: Mark; color: MarkText; }
+}

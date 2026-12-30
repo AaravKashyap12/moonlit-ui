@@ -1,0 +1,235 @@
+/* bar chart: bars, and the line they are measured from */
+
+.moon-bar-chart-stage {
+  cursor: pointer;
+}
+.moon-bar-chart-swatch {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 2.5px;
+  background: var(--plot-live);
+}
+.moon-bar-chart-swatch[data-quiet] {
+  background: color-mix(in oklab, var(--plot-ink) 26%, transparent);
+}
+
+.moon-bar-chart-bar {
+  fill: color-mix(in oklab, var(--plot-live) 34%, var(--plot-surface));
+  transition: fill var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-bar-chart-group[data-active] .moon-bar-chart-bar,
+.moon-bar-chart-bar[data-measured] {
+  fill: var(--plot-live);
+  transition-duration: var(--moon-tempo-hover);
+}
+[data-quiet] > .moon-bar-chart-bar {
+  fill: color-mix(in oklab, var(--plot-ink) 13%, var(--plot-surface));
+}
+.moon-bar-chart-group[data-active] [data-quiet] > .moon-bar-chart-bar,
+[data-quiet] > .moon-bar-chart-bar[data-measured] {
+  fill: color-mix(in oklab, var(--plot-ink) 38%, var(--plot-surface));
+}
+.moon-bar-chart-ghost {
+  fill: color-mix(in oklab, var(--plot-ink) 7%, var(--plot-surface));
+  transition: fill var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-bar-chart-group[data-active] .moon-bar-chart-ghost {
+  fill: color-mix(in oklab, var(--plot-ink) 14%, var(--plot-surface));
+  transition-duration: var(--moon-tempo-hover);
+}
+/* the one the rest are measured from */
+.moon-bar-chart-group .moon-bar-chart-ghost[data-level] {
+  fill: color-mix(in oklab, var(--plot-live) 24%, var(--plot-surface));
+}
+/* how far a bar falls short of the line */
+.moon-bar-chart-short {
+  stroke: color-mix(in oklab, var(--plot-ink) 30%, transparent);
+  stroke-width: 1;
+}
+/* a bar still filling up */
+.moon-bar-chart-partial {
+  stroke: color-mix(in oklab, var(--plot-surface) 62%, transparent);
+  stroke-width: 2;
+}
+
+.moon-bar-chart-gaps text {
+  fill: var(--muted-foreground);
+  font-size: 10.5px;
+  font-weight: 500;
+  text-anchor: middle;
+  animation: moon-bar-chart-gap var(--moon-tempo-open) var(--moon-ease-quiet) both;
+}
+.moon-bar-chart-gaps text[data-over] {
+  fill: var(--plot-live);
+}
+@keyframes moon-bar-chart-gap {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The line. It can be pulled from anywhere along it, so its box is taller than its ink. */
+.moon-bar-chart-line {
+  position: absolute;
+  top: -7px;
+  left: 0;
+  right: 0;
+  height: 15px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+@media (pointer: coarse) {
+  .moon-bar-chart-line {
+    top: -14px;
+    height: 29px;
+  }
+}
+.moon-bar-chart-line::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: calc(50% - 0.75px);
+  height: 1.5px;
+  background: var(--plot-live);
+  opacity: 0;
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-bar-chart-line[data-raised]::before,
+.moon-bar-chart-line[data-held]::before {
+  opacity: 1;
+  transition-duration: 90ms;
+}
+@media (hover: hover) {
+  .moon-bar-chart-line:hover::before {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+
+/* The knob at its end: a stub on the floor, and the value once it is off it. */
+.moon-bar-chart-knob {
+  position: absolute;
+  top: -10px;
+  left: 0;
+  display: flex;
+  height: 20px;
+  align-items: center;
+  outline: none;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-bar-chart-knob::before {
+  content: "";
+  position: absolute;
+  inset: -12px -8px -12px -12px;
+}
+.moon-bar-chart-knob > span {
+  display: block;
+  min-width: 9px;
+  height: 9px;
+  margin-inline-start: -4px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--plot-surface);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--plot-ink) 42%, var(--plot-surface));
+  color: transparent;
+  font-size: 11px;
+  font-weight: 540;
+  line-height: 18px;
+  white-space: nowrap;
+  max-width: 9px;
+  transition:
+    margin var(--moon-tempo-mark) var(--moon-ease-quiet),
+    box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet),
+    max-width var(--moon-tempo-mark) var(--moon-ease-quiet),
+    height var(--moon-tempo-mark) var(--moon-ease-quiet),
+    padding var(--moon-tempo-mark) var(--moon-ease-quiet),
+    background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+    color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-bar-chart-knob[data-raised] > span,
+.moon-bar-chart-knob[data-held] > span {
+  max-width: 64px;
+  height: 18px;
+  margin-inline-start: 0;
+  padding-inline: 5px;
+  background: var(--plot-live);
+  box-shadow: inset 0 0 0 1.5px var(--plot-live);
+  color: var(--moon-brand-foreground);
+}
+.moon-bar-chart-knob:focus-visible > span {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .moon-bar-chart-knob:hover > span,
+  .moon-plot-stage:has(.moon-bar-chart-line:hover) + div .moon-bar-chart-knob > span {
+    box-shadow: inset 0 0 0 1.5px var(--plot-live);
+  }
+}
+
+.moon-bar-chart-date {
+  color: var(--muted-foreground);
+  transition: color var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+[data-reading] > .moon-bar-chart-date {
+  color: var(--foreground);
+}
+.moon-bar-chart-gap {
+  font-weight: 500;
+}
+.moon-bar-chart-gap[data-over] {
+  color: var(--plot-live);
+}
+
+/* one line that is either the hint or the count, so nothing moves when it changes */
+.moon-bar-chart-status {
+  display: grid;
+  min-width: 0;
+}
+.moon-bar-chart-status > span {
+  display: block;
+  grid-area: 1 / 1;
+  line-height: 24px;
+  transition:
+    opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+    visibility 0s;
+}
+.moon-bar-chart-status > [aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  transition-duration: var(--moon-tempo-close), 0s;
+  transition-delay: 0s, var(--moon-tempo-close);
+}
+.moon-bar-chart-status b {
+  color: var(--foreground);
+  font-weight: 540;
+}
+.moon-bar-chart-level {
+  color: var(--foreground);
+}
+.moon-bar-chart-clear {
+  height: 24px;
+  margin-inline-start: 6px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  outline: none;
+  text-decoration-line: underline;
+  text-decoration-color: var(--moon-border-strong);
+  text-underline-offset: 3px;
+  transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-bar-chart-clear:focus-visible {
+  outline: 2px solid var(--ring);
+}
+@media (hover: hover) {
+  .moon-bar-chart-clear:hover {
+    color: var(--foreground);
+    transition-duration: var(--moon-tempo-hover);
+  }
+}

@@ -1,0 +1,153 @@
+/* loupe: a black ring round a piece of glass. The ring is the same in anyone's theme, as the tool is. */
+@layer components {
+  .moon-loupe {
+    width: 100%;
+    margin: 0 auto;
+    padding: 5px;
+    border-radius: 20px;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    font-family: var(--moon-font-sans);
+    color: var(--foreground);
+  }
+  .moon-loupe-view {
+    position: relative;
+    border-radius: 15px;
+    background: var(--card);
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-loupe-view > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1px var(--border);
+    -webkit-user-drag: none;
+  }
+  .moon-loupe-body {
+    position: absolute;
+    left: 0;
+    top: 0;
+    border-radius: 50%;
+    cursor: grab;
+    outline: none;
+    will-change: transform;
+  }
+  .moon-loupe-view[data-held],
+  .moon-loupe-view[data-held] .moon-loupe-body { cursor: grabbing; }
+  /* lying on the picture; picked up, its shadow falls further off */
+  .moon-loupe-body::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    border-radius: 50%;
+    box-shadow: 0 3px 5px rgb(5 8 20 / 0.4), 4px 10px 16px rgb(5 8 20 / 0.34);
+    transition: box-shadow var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-loupe-view[data-held] .moon-loupe-body::before { box-shadow: 0 6px 9px rgb(5 8 20 / 0.3), 9px 22px 30px rgb(5 8 20 / 0.36); }
+  .moon-loupe-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side, transparent calc(100% - 9.5px), #050608 calc(100% - 9px), #2f3239 calc(100% - 7.6px), #15171b calc(100% - 5px), #24272d calc(100% - 2.2px), #08090b 100%);
+  }
+  /* the grip: fine ribs round the outside, catching light at the upper left */
+  .moon-loupe-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      conic-gradient(from -45deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.06) 17%, rgb(255 255 255 / 0.02) 38%, rgb(255 255 255 / 0.26) 50%, rgb(255 255 255 / 0.02) 62%, rgb(255 255 255 / 0.06) 83%, rgb(255 255 255 / 0.62)),
+      repeating-conic-gradient(rgb(0 0 0 / 0.7) 0 0.9deg, transparent 0.9deg 2.4deg);
+    background-blend-mode: normal;
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4.6px), #000 calc(100% - 4.2px), #000 calc(100% - 0.6px), transparent 100%);
+    mask: radial-gradient(closest-side, transparent calc(100% - 4.6px), #000 calc(100% - 4.2px), #000 calc(100% - 0.6px), transparent 100%);
+  }
+  .moon-loupe-body:focus-visible .moon-loupe-ring { box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring); }
+  .moon-loupe-glass,
+  .moon-loupe-flat,
+  .moon-loupe-ruler {
+    position: absolute;
+    inset: 9px;
+    width: calc(100% - 18px);
+    height: calc(100% - 18px);
+    border-radius: 50%;
+  }
+  .moon-loupe-flat { background-repeat: no-repeat; box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.4); }
+  .moon-loupe-ruler { pointer-events: none; }
+  .moon-loupe-scale { fill: rgb(255 255 255 / 0.86); }
+  .moon-loupe-tick {
+    fill: none;
+    stroke: #0c0d10;
+    stroke-width: 1;
+  }
+  .moon-loupe-ruler text {
+    fill: #0c0d10;
+    font-size: 9.5px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .moon-loupe-foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 5px 4px 2px 12px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+  }
+  .moon-loupe-caption {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .moon-loupe-across {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-loupe-zoom {
+    display: flex;
+    flex: none;
+    align-items: center;
+    border-radius: 10px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border), 0 1px 1px rgb(12 13 16 / 0.04);
+  }
+  .moon-loupe-zoom button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    color: var(--foreground);
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet), opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (pointer: coarse) {
+    .moon-loupe-zoom button { width: 44px; height: 44px; }
+  }
+  .moon-loupe-zoom button:hover { background: var(--accent); }
+  .moon-loupe-zoom button:disabled { opacity: 0.35; pointer-events: none; }
+  .moon-loupe-zoom svg { width: 14px; height: 14px; }
+  .moon-loupe-zoom output {
+    min-width: 38px;
+    text-align: center;
+    font-weight: 540;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 420px) {
+    .moon-loupe-foot { flex-wrap: wrap; gap: 6px 12px; padding-block: 9px 4px; }
+    .moon-loupe-caption { flex-basis: 100%; padding-inline-end: 8px; }
+    .moon-loupe-across { flex: 1; }
+  }
+}

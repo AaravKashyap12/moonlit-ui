@@ -1,0 +1,232 @@
+/* branches: a question in its bubble, with the words that differ standing in it as a switch */
+
+@layer components {
+  .moon-branches {
+    width: 100%;
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 14.5px;
+    line-height: 23px;
+    letter-spacing: -0.004em;
+    text-align: start;
+  }
+  .moon-branches-ask {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .moon-branches-bubble {
+    max-width: min(82%, 520px);
+    padding: 9px 14px;
+    overflow-wrap: anywhere;
+    border-radius: 16px;
+    border-end-end-radius: 5px;
+    background: var(--muted);
+  }
+  .moon-branches-switch {
+    display: inline;
+    padding: 1px 3px 1px 6px;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    border-radius: 7px;
+    color: color-mix(in oklab, var(--moon-brand) 78%, var(--foreground));
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 1.5px rgb(from var(--foreground) r g b / 0.08);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    cursor: pointer;
+    outline: none;
+    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  [dir="rtl"] .moon-branches-switch {
+    padding: 1px 6px 1px 3px;
+  }
+  .moon-branches-switch:hover {
+    box-shadow:
+      0 0 0 1.5px rgb(from var(--moon-brand) r g b / 0.5),
+      0 1px 1.5px rgb(from var(--foreground) r g b / 0.08);
+    transition-duration: 80ms;
+  }
+  .moon-branches-switch:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-branches-said > span {
+    white-space: nowrap;
+  }
+  .moon-branches-switch svg {
+    display: inline;
+    width: 13px;
+    height: 13px;
+    margin-inline-start: 2px;
+    vertical-align: -2px;
+    opacity: 0.75;
+  }
+  .moon-branches-switch[data-moved] .moon-branches-said {
+    animation: moon-branches-turn var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+
+  .moon-branches-edit,
+  .moon-branches-steps button {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  :is(.moon-branches-edit, .moon-branches-steps button):hover {
+    color: var(--foreground);
+    background: var(--accent);
+  }
+  :is(.moon-branches-edit, .moon-branches-steps button):focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-branches-edit svg,
+  .moon-branches-steps svg {
+    width: 14px;
+    height: 14px;
+  }
+  .moon-branches-steps {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 2px;
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  [dir="rtl"] .moon-branches-steps svg {
+    scale: -1 1;
+  }
+
+  .moon-branches-form {
+    width: min(100%, 520px);
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--muted);
+  }
+  .moon-branches-field {
+    display: grid;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 0 0 1.5px var(--moon-brand);
+  }
+  .moon-branches-field > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    padding: 9px 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .moon-branches-field > span {
+    visibility: hidden;
+  }
+  .moon-branches-field > textarea {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  @media (pointer: coarse) {
+    /* 16 px, so iOS doesn't zoom the page */
+    .moon-branches-field > * {
+      font-size: 16px;
+    }
+  }
+  .moon-branches-acts {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 2px 2px 10px;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: var(--muted-foreground);
+  }
+  .moon-branches-acts > span {
+    flex: 1;
+  }
+
+  .moon-branches-answer {
+    margin-top: 18px;
+  }
+  .moon-branches-answer[data-moved] {
+    animation: moon-branches-answer var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+
+  .moon-branches-positioner {
+    z-index: 50;
+  }
+  .moon-branches-popup {
+    max-width: min(340px, calc(100vw - 24px));
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    font-family: var(--moon-font-sans);
+    box-shadow: var(--moon-elevation-float);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-branches-popup:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: 0.97;
+  }
+  .moon-branches-popup[data-ending-style] {
+    transition-duration: var(--moon-tempo-close);
+  }
+  .moon-branches-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    line-height: 20px;
+    outline: none;
+    cursor: default;
+    user-select: none;
+  }
+  .moon-branches-option[data-highlighted] {
+    background: var(--accent);
+  }
+  .moon-branches-option svg {
+    width: 14px;
+    height: 14px;
+    color: var(--moon-brand);
+  }
+}
+@keyframes moon-branches-turn {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes moon-branches-answer {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-branches-switch[data-moved] .moon-branches-said,
+  .moon-branches-answer[data-moved] {
+    animation: none;
+  }
+}

@@ -1,0 +1,299 @@
+/* dock: icons on a tray, swelling round the pointer, and a tag that says what each would do. */
+@layer components {
+  .moon-dock {
+    --moon-dock-pad: 8px;
+    --moon-dock-air: 8px;
+    container-type: inline-size;
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  @container (max-width: 400px) {
+    .moon-dock-bar {
+      --moon-dock-air: 5px;
+      --moon-dock-pad: 7px;
+    }
+  }
+  .moon-dock-bar {
+    /* the size asked for, or as large as the room allows */
+    --moon-dock-fit: min(var(--moon-dock-size), calc((100cqw - 22px) / var(--moon-dock-count) - var(--moon-dock-air)));
+    position: relative;
+    flex: none;
+    padding-block: var(--moon-dock-pad) calc(var(--moon-dock-pad) + 3px);
+    pointer-events: auto;
+    touch-action: none;
+  }
+  .moon-dock-tray {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    right: 0;
+    margin-inline: calc(var(--moon-dock-air) / 2 - var(--moon-dock-pad));
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: var(--moon-elevation-float);
+  }
+  .moon-dock-list {
+    position: relative;
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    height: var(--moon-dock-fit);
+  }
+  .moon-dock-cell {
+    position: relative;
+    /* half the gap on each side, so there is no dead ground between two icons */
+    padding-inline: calc(var(--moon-dock-air) / 2);
+    transform-origin: 50% 100%;
+  }
+  .moon-dock-item {
+    position: relative;
+    display: block;
+    width: var(--moon-dock-fit);
+    height: var(--moon-dock-fit);
+    padding: 0;
+    border: 0;
+    border-radius: 24%;
+    background: none;
+    color: inherit;
+    outline: none;
+    cursor: pointer;
+    transform-origin: 50% 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-dock-face {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    transform-origin: 50% 100%;
+    transition:
+      translate var(--moon-tempo-swap) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet),
+      filter var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-dock-item:active:not([aria-disabled]) .moon-dock-face {
+    scale: 0.93;
+    transition-duration: 90ms;
+  }
+  /* the ring is on the picture, so it rises with it */
+  .moon-dock-item:focus-visible .moon-dock-face {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* open: a dot; where you are now: a short bar */
+  .moon-dock-item::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    translate: -50% 0;
+    background: var(--muted-foreground);
+    opacity: 0;
+    transition:
+      opacity var(--moon-tempo-mark) var(--moon-ease-quiet),
+      width var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-dock-item[data-active]::after {
+    opacity: 1;
+  }
+  .moon-dock-item[aria-current]::after {
+    width: 14px;
+    background: var(--foreground);
+    opacity: 1;
+  }
+  .moon-dock-count {
+    position: absolute;
+    --moon-dock-badge: max(14px, calc(var(--moon-dock-fit) * 0.375));
+    top: calc(var(--moon-dock-badge) * -0.28);
+    right: calc(var(--moon-dock-badge) * -0.33);
+    min-width: var(--moon-dock-badge);
+    padding-inline: calc(var(--moon-dock-badge) * 0.26);
+    border-radius: 99px;
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+    box-shadow: 0 0 0 2px var(--card);
+    font-size: calc(var(--moon-dock-badge) * 0.62);
+    font-weight: 600;
+    line-height: var(--moon-dock-badge);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    pointer-events: none;
+  }
+  .moon-dock-gap {
+    position: relative;
+    width: 13px;
+    transform-origin: 50% 100%;
+  }
+  .moon-dock-gap::before {
+    content: "";
+    position: absolute;
+    inset-block: 12%;
+    left: 6px;
+    width: 1px;
+    background: var(--border);
+  }
+
+  /* something is being carried: those that can take it stand up, the rest sit back */
+  .moon-dock-item[data-offer="yes"] .moon-dock-face {
+    translate: 0 -7px;
+  }
+  .moon-dock-item[data-offer="no"] {
+    cursor: default;
+  }
+  .moon-dock-item[data-offer="no"] .moon-dock-face {
+    scale: 0.88;
+    opacity: 0.34;
+    filter: grayscale(0.7);
+  }
+  .moon-dock[data-holding] .moon-dock-count {
+    opacity: 0;
+  }
+
+  /* what it is called; what it would do; what it did */
+  .moon-dock-tag {
+    position: absolute;
+    max-width: calc(100cqw - 8px);
+    overflow: hidden;
+    left: 0;
+    bottom: calc(var(--moon-dock-pad) + 3px);
+    display: inline-flex;
+    height: 28px;
+    align-items: center;
+    gap: 5px;
+    padding-inline: 10px;
+    border-radius: 9px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12.5px;
+    font-weight: 540;
+    line-height: 28px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+      visibility 0s linear var(--moon-tempo-close);
+  }
+  .moon-dock-tag[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .moon-dock-tag[data-tone="offer"] {
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+  }
+  .moon-dock-tag[data-tone="done"] {
+    background: var(--moon-success);
+    color: var(--moon-success-foreground);
+  }
+  .moon-dock-tick {
+    width: 14px;
+    height: 14px;
+    margin-inline-start: -2px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .moon-dock-tick path {
+    stroke-dasharray: 1 1;
+    animation: moon-dock-tick 420ms var(--moon-ease-pen) 220ms backwards;
+  }
+
+  /* the thing itself */
+  .moon-dock-carry {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    outline: none;
+    cursor: grab;
+    touch-action: pan-x pan-y;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition:
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet),
+      translate var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-dock-carry:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .moon-dock-carry[data-away] {
+    opacity: 0.28;
+  }
+  .moon-dock-carry[data-up] {
+    translate: 0 -6px;
+    outline: 2px solid var(--moon-brand);
+    outline-offset: 3px;
+  }
+  .moon-dock-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    pointer-events: none;
+    rotate: var(--moon-dock-lean, 0deg);
+    transition: scale var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-dock-ghost > * {
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    transition: none;
+  }
+  .moon-dock-ghost[data-up] {
+    scale: 1.04;
+  }
+  .moon-dock-ghost[data-over] {
+    scale: 0.5;
+  }
+}
+
+@keyframes moon-dock-tick {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-dock-face,
+  .moon-dock-carry,
+  .moon-dock-ghost {
+    transition: none;
+  }
+  .moon-dock-item[data-offer="yes"] .moon-dock-face,
+  .moon-dock-carry[data-up] {
+    translate: none;
+  }
+  .moon-dock-tick path {
+    animation: none;
+  }
+}

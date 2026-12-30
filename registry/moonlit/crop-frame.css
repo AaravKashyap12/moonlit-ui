@@ -1,0 +1,340 @@
+/* crop frame: a loop drawn on the picture, and every shape cut to keep what is inside it */
+
+@layer components {
+  .moon-crop {
+    --crop-live: #2f5bff;
+    container-type: inline-size;
+    width: 100%;
+    max-width: 480px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-crop-panel {
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-crop-sheet {
+    position: relative;
+    overflow: clip;
+    background: var(--muted);
+    cursor: crosshair;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-crop-sheet > img,
+  .moon-crop-sheet > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+  .moon-crop-sheet > img {
+    object-fit: cover;
+  }
+  .moon-crop-sheet > svg {
+    pointer-events: none;
+    overflow: visible;
+  }
+  .moon-crop-dim {
+    fill: rgb(6 9 20 / 0.42);
+    transition: fill var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-crop-dim[data-frame] {
+    fill: rgb(6 9 20 / 0.62);
+  }
+  .moon-crop[data-drawing] .moon-crop-dim {
+    fill: rgb(6 9 20 / 0);
+  }
+  /* a line that reads on any picture: blue, on white */
+  .moon-crop :is(.moon-crop-loop, .moon-crop-pen) path {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-width: 5.5px;
+  }
+  .moon-crop :is(.moon-crop-loop, .moon-crop-pen) path + path {
+    stroke: var(--crop-live);
+    stroke-width: 2.75px;
+  }
+  .moon-crop-loop {
+    transition: opacity 160ms var(--moon-ease-quiet);
+  }
+  .moon-crop[data-drawing] .moon-crop-loop,
+  .moon-crop:not([data-drawing]) .moon-crop-pen {
+    opacity: 0;
+  }
+  .moon-crop-loop[data-wet] {
+    animation: moon-crop-close 300ms var(--moon-ease-quiet) backwards;
+  }
+  @keyframes moon-crop-close {
+    from {
+      opacity: 0.4;
+    }
+  }
+  .moon-crop-cut {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .moon-crop-grip {
+    position: absolute;
+    border-radius: 38%;
+    cursor: move;
+    outline: none;
+  }
+  .moon-crop[data-drawing] .moon-crop-grip {
+    visibility: hidden;
+  }
+  .moon-crop-grip i {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.2),
+      0 1px 3px rgb(0 0 0 / 0.35);
+    cursor: nwse-resize;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-crop-grip i:nth-child(2),
+  .moon-crop-grip i:nth-child(3) {
+    cursor: nesw-resize;
+  }
+  .moon-crop-grip i::after {
+    content: "";
+    position: absolute;
+    inset: -14px;
+  }
+  .moon-crop-sheet:hover .moon-crop-grip i,
+  .moon-crop-grip:focus i {
+    opacity: 1;
+  }
+  .moon-crop-grip:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 5px;
+    box-shadow: 0 0 0 9px rgb(0 0 0 / 0.35);
+  }
+  @media (pointer: coarse) {
+    .moon-crop-grip i {
+      opacity: 1;
+    }
+    .moon-crop-grip i::after {
+      inset: -17px;
+    }
+  }
+
+  /* the cuts, all as tall as each other so that their shapes can be compared */
+  .moon-crop-cuts {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 0;
+    padding: 14px 15px 11px;
+    list-style: none;
+  }
+  .moon-crop-cut-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: var(--r) 1 0;
+    min-width: 0;
+    gap: 7px;
+  }
+  .moon-crop-window {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--r);
+    overflow: clip;
+    border-radius: 8px;
+    background: var(--muted);
+    cursor: grab;
+    touch-action: none;
+  }
+  .moon-crop-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  }
+  .moon-crop-window[data-round] {
+    border-radius: 50%;
+  }
+  .moon-crop-window[data-pulling] {
+    cursor: grabbing;
+  }
+  .moon-crop-window:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-crop-cut-item[data-lost] .moon-crop-window::after {
+    box-shadow: inset 0 0 0 1.5px var(--moon-warning);
+  }
+  .moon-crop-window img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    transform-origin: 0 0;
+    transition: transform 760ms var(--moon-ease-quiet);
+    will-change: transform;
+  }
+  .moon-crop-window[data-pulling] img {
+    transition: none;
+  }
+  .moon-crop-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-crop-label svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 2.8;
+    color: var(--moon-success);
+  }
+  .moon-crop-window > b {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: 5px;
+    translate: -50% 0;
+    padding: 0 4px;
+    border-radius: 5px;
+    background: var(--card);
+    color: var(--moon-warning);
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 580;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .moon-crop-cut-item[data-lost] .moon-crop-label {
+    color: var(--moon-warning);
+  }
+  @container (max-width: 400px) {
+    .moon-crop-cuts {
+      gap: 13px;
+    }
+    .moon-crop-label > svg {
+      display: none;
+    }
+    .moon-crop-window > b {
+      bottom: 3px;
+      padding: 0 2px;
+      font-size: 10px;
+      line-height: 14px;
+    }
+  }
+  .moon-crop-label button {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .moon-crop-label button svg {
+    stroke-width: 2.2;
+    color: var(--foreground);
+  }
+
+  .moon-crop-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 10px;
+    min-height: 40px;
+    padding: 5px 2px 0 11px;
+    color: var(--muted-foreground);
+  }
+  .moon-crop-foot > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+  }
+  .moon-crop-foot > span[data-lost] {
+    color: var(--moon-warning);
+  }
+  .moon-crop-foot svg {
+    width: 14px;
+    height: 14px;
+  }
+  .moon-crop-room {
+    display: flex;
+    font-size: 12.5px;
+  }
+  .moon-crop-room label {
+    display: grid;
+    place-items: center;
+    height: 30px;
+    padding-inline: 9px;
+    border-radius: 9px;
+    font-weight: 520;
+    cursor: pointer;
+  }
+  .moon-crop-room label:hover {
+    color: var(--foreground);
+  }
+  .moon-crop-room label:has(:checked) {
+    color: var(--foreground);
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-crop-room label:has(:focus-visible),
+  .moon-crop-label button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .moon-crop-room label {
+      height: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-crop-window img,
+  .moon-crop-dim,
+  .moon-crop-loop {
+    transition: none;
+    animation: none;
+  }
+}

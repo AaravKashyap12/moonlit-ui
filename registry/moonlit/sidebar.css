@@ -1,0 +1,483 @@
+/*
+ * sidebar: everything is worked out from --moon-sidebar-fold, which is 0 when it is shut to icons and 1 when
+ * the words are all there. The part sets it, and the width, as the edge is dragged.
+ */
+@property --moon-sidebar-shown {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@layer components {
+  .moon-sidebar-layout {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    overflow: clip;
+    isolation: isolate;
+    container-type: inline-size;
+  }
+  .moon-sidebar-page {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+    overflow: auto;
+  }
+
+  .moon-sidebar {
+    /* the last stretch, where words have gone and a count turns into a dot */
+    --moon-sidebar-near: clamp(0, 1 - var(--moon-sidebar-fold) * 3, 1);
+    --moon-sidebar-said: clamp(0, var(--moon-sidebar-fold) * 2.4 - 0.5, 1);
+    position: relative;
+    z-index: 2;
+    flex: none;
+    width: var(--moon-sidebar-width);
+    color: var(--foreground);
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  .moon-sidebar-inner {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+  .moon-sidebar-list {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moon-sidebar-header,
+  .moon-sidebar-footer {
+    flex: none;
+    gap: 6px;
+    padding: 8px;
+  }
+  .moon-sidebar-body {
+    min-height: 0;
+    flex: 1;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    padding: 4px 8px 12px;
+    scrollbar-width: none;
+    /* rows leave softly at both ends */
+    mask-image: linear-gradient(transparent, #000 8px calc(100% - 20px), transparent);
+  }
+  .moon-sidebar-group + .moon-sidebar-group {
+    margin-top: 14px;
+  }
+
+  /* a title, or where there is no room for one, a line in the same place */
+  .moon-sidebar-title {
+    position: relative;
+    height: 26px;
+    padding-inline-start: 11px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .moon-sidebar-title > span {
+    opacity: var(--moon-sidebar-said);
+  }
+  .moon-sidebar-title::after {
+    content: "";
+    position: absolute;
+    inset-inline: 10px;
+    top: 12px;
+    height: 1px;
+    background: var(--moon-border-strong);
+    opacity: var(--moon-sidebar-near);
+  }
+
+  .moon-sidebar-row {
+    min-width: 0;
+  }
+  .moon-sidebar-item {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 32px;
+    align-items: center;
+    padding: 0;
+    padding-inline-start: 11px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-weight: 480;
+    text-align: start;
+    text-decoration: none;
+    outline: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (pointer: coarse) {
+    .moon-sidebar-item {
+      height: 44px;
+    }
+  }
+  .moon-sidebar-item[data-tall] {
+    height: 44px;
+  }
+  /* used a hundred times a day: no fading in */
+  @media (hover: hover) {
+    .moon-sidebar-item:hover {
+      background: rgb(from var(--foreground) r g b / 0.045);
+      color: var(--foreground);
+    }
+  }
+  .moon-sidebar-item[data-flagged] {
+    background: rgb(from var(--foreground) r g b / 0.045);
+    color: var(--foreground);
+  }
+  .moon-sidebar-item:active {
+    background: rgb(from var(--foreground) r g b / 0.085);
+  }
+  .moon-sidebar-item[aria-current] {
+    background: rgb(from var(--foreground) r g b / 0.075);
+    color: var(--foreground);
+    font-weight: 540;
+  }
+  .moon-sidebar-item:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-sidebar-item[data-field] {
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--input);
+    color: var(--muted-foreground);
+    font-weight: 420;
+  }
+
+  .moon-sidebar-icon {
+    display: grid;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    place-items: center;
+  }
+  .moon-sidebar-icon > svg {
+    width: 16.5px;
+    height: 16.5px;
+    stroke-width: 1.85;
+  }
+  /* the words fade where the edge meets them. Nothing is ever cut through the middle of a letter. */
+  .moon-sidebar-words {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    margin-inline-start: 10px;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: var(--moon-sidebar-said);
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
+  }
+  .moon-sidebar-words:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 calc(100% - 18px), transparent);
+  }
+  .moon-sidebar-words[data-bare] {
+    margin-inline-start: 28px;
+  }
+  .moon-sidebar-note {
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 440;
+    line-height: 15px;
+  }
+  .moon-sidebar-item[data-tall] .moon-sidebar-words {
+    line-height: 17px;
+  }
+  .moon-sidebar-end,
+  .moon-sidebar-chevron {
+    flex: none;
+    margin-inline-end: 9px;
+    color: var(--muted-foreground);
+    /* the first to go, before the words need their room */
+    opacity: clamp(0, var(--moon-sidebar-fold) * 4 - 2.6, 1);
+  }
+  .moon-sidebar-end {
+    display: grid;
+    font-size: 12px;
+  }
+  .moon-sidebar-end > svg,
+  .moon-sidebar-chevron {
+    width: 14px;
+    height: 14px;
+  }
+  .moon-sidebar-chevron {
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-sidebar-chevron:dir(rtl) {
+    scale: -1 1;
+  }
+  .moon-sidebar-row[data-expanded] > .moon-sidebar-item > .moon-sidebar-chevron {
+    rotate: 90deg;
+  }
+  .moon-sidebar-row[data-expanded] > .moon-sidebar-item > .moon-sidebar-chevron:dir(rtl) {
+    rotate: -90deg;
+  }
+
+  /* a count at the end of the row, which travels in and becomes a dot on the icon’s shoulder */
+  .moon-sidebar-count {
+    position: relative;
+    flex: none;
+    height: 18px;
+    margin-inline-end: 9px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 18px;
+  }
+  .moon-sidebar-count > span {
+    opacity: calc(1 - var(--moon-sidebar-near) * 2);
+  }
+  .moon-sidebar-count::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--moon-brand);
+    box-shadow: 0 0 0 2px var(--moon-sidebar-ground, var(--muted));
+    opacity: var(--moon-sidebar-near);
+    scale: calc(0.4 + 0.6 * var(--moon-sidebar-near));
+  }
+  .moon-sidebar[data-rail] .moon-sidebar-count,
+  .moon-sidebar[data-rail] .moon-sidebar-end,
+  .moon-sidebar[data-rail] .moon-sidebar-chevron {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 5px;
+  }
+
+  /* rows inside a row: their height is theirs times how open the row is, times how open the sidebar is */
+  .moon-sidebar-inside {
+    --moon-sidebar-shown: 0;
+    position: relative;
+    height: calc(var(--moon-sidebar-rows) * 33px * var(--moon-sidebar-shown) * var(--moon-sidebar-said));
+    overflow: clip;
+    opacity: calc(var(--moon-sidebar-said) * var(--moon-sidebar-shown));
+    transition:
+      --moon-sidebar-shown var(--moon-tempo-open) var(--moon-ease-quiet),
+      visibility 0s;
+  }
+  .moon-sidebar-inside[inert] {
+    visibility: hidden;
+    transition-delay: 0s, var(--moon-tempo-open);
+  }
+  @media (pointer: coarse) {
+    .moon-sidebar-inside {
+      height: calc(var(--moon-sidebar-rows) * 45px * var(--moon-sidebar-shown) * var(--moon-sidebar-said));
+    }
+  }
+  .moon-sidebar-row[data-expanded] > .moon-sidebar-inside {
+    --moon-sidebar-shown: 1;
+  }
+  .moon-sidebar-inside::before {
+    content: "";
+    position: absolute;
+    inset-block: 3px;
+    inset-inline-start: 19.5px;
+    width: 1px;
+    background: var(--border);
+  }
+  .moon-sidebar-inside > ul {
+    padding-top: 1px;
+  }
+
+  /* the edge you take hold of */
+  .moon-sidebar-edge {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -5px;
+    z-index: 3;
+    width: 11px;
+    outline: none;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .moon-sidebar-edge::before {
+    content: "";
+    position: absolute;
+    inset-block: 12px;
+    left: 4.5px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--foreground);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-sidebar-edge:hover::before {
+      opacity: 0.22;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-sidebar-edge[data-held]::before {
+    background: var(--moon-brand);
+    opacity: 1;
+    transition-duration: 80ms;
+  }
+  .moon-sidebar-edge:focus-visible::before {
+    background: var(--ring);
+    opacity: 1;
+  }
+
+  /* the flag beside the icons */
+  .moon-sidebar-flag {
+    position: absolute;
+    top: 0;
+    inset-inline-start: calc(100% - 2px);
+    z-index: 5;
+    padding-inline-start: 7px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      translate var(--moon-tempo-hover) var(--moon-ease-quiet),
+      opacity 160ms var(--moon-ease-quiet),
+      visibility 0s linear 160ms;
+  }
+  .moon-sidebar-flag[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .moon-sidebar-flag:not([data-items]) {
+    pointer-events: none;
+  }
+  .moon-sidebar-flag:not([data-items]) .moon-sidebar-flag-name {
+    height: 30px;
+    padding-inline: 11px;
+    border-radius: 9px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12.5px;
+    font-weight: 520;
+  }
+  .moon-sidebar-flag-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .moon-sidebar-flag-count {
+    opacity: 0.65;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-sidebar-flag[data-items] {
+    --moon-sidebar-fold: 1;
+    --moon-sidebar-said: 1;
+    --moon-sidebar-near: 0;
+    min-width: 192px;
+  }
+  .moon-sidebar-flag[data-items]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inset-inline-start: 7px;
+    z-index: -1;
+    border-radius: 13px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-float);
+  }
+  .moon-sidebar-flag[data-items] .moon-sidebar-flag-name {
+    padding: 8px 15px 4px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .moon-sidebar-flag[data-items] > ul {
+    padding: 0 4px 4px;
+  }
+  .moon-sidebar-flag .moon-sidebar-words[data-bare] {
+    margin-inline-start: 0;
+  }
+
+  .moon-sidebar-toggle {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-sidebar-toggle > svg {
+    width: 17px;
+    height: 17px;
+  }
+  .moon-sidebar-toggle > svg:dir(rtl) {
+    scale: -1 1;
+  }
+  @media (hover: hover) {
+    .moon-sidebar-toggle:hover {
+      background: rgb(from var(--foreground) r g b / 0.055);
+      color: var(--foreground);
+    }
+  }
+  .moon-sidebar-toggle:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+
+  /* in a narrow window: over the page */
+  @container (max-width: 639px) {
+    .moon-sidebar:not(.moon-sidebar-sheet) {
+      display: none;
+    }
+  }
+  .moon-sidebar-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    background: var(--moon-scrim);
+    transition: opacity var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-sidebar-scrim[data-starting-style],
+  .moon-sidebar-scrim[data-ending-style] {
+    opacity: 0;
+  }
+  .moon-sidebar-sheet {
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-start: 6px;
+    z-index: 10;
+    border-radius: 16px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-float);
+    outline: none;
+    transition: translate var(--moon-tempo-sheet) var(--moon-ease-drawer);
+  }
+  .moon-sidebar-sheet[data-ending-style] {
+    transition-duration: 320ms;
+  }
+  .moon-sidebar-sheet[data-starting-style],
+  .moon-sidebar-sheet[data-ending-style] {
+    translate: calc(-100% - 12px) 0;
+  }
+  .moon-sidebar-sheet:dir(rtl)[data-starting-style],
+  .moon-sidebar-sheet:dir(rtl)[data-ending-style] {
+    translate: calc(100% + 12px) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-sidebar-sheet,
+  .moon-sidebar-flag,
+  .moon-sidebar-chevron,
+  .moon-sidebar-inside {
+    transition: none;
+  }
+}

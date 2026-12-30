@@ -1,0 +1,425 @@
+/* curve editor: a graph and a puck on a rail, at the same height. Push the puck and the line is written. */
+
+@layer components {
+  .moon-curve {
+    --curve-live: #2f5bff;
+    --curve-lip: inset 0 1px 0 rgb(255 255 255 / 0.9);
+    container-type: inline-size;
+    width: 100%;
+    max-width: 344px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 12.5px;
+    line-height: 16px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dark .moon-curve {
+    --curve-live: #7f9bff;
+    --curve-lip: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+  .moon-curve-panel {
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05),
+      var(--curve-lip);
+  }
+  .moon-curve-board {
+    position: relative;
+    aspect-ratio: 334 / 250;
+  }
+  .moon-curve-board > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .moon-curve-rail {
+    fill: var(--muted);
+    stroke: var(--border);
+  }
+  .moon-curve-rules {
+    stroke: var(--moon-border-strong);
+  }
+  .moon-curve-ticks {
+    stroke: var(--moon-border-strong);
+  }
+  .moon-curve-marks {
+    stroke: var(--curve-live);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    opacity: 0.42;
+  }
+  .moon-curve-line {
+    stroke: var(--foreground);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+  .moon-curve-arms {
+    stroke: var(--curve-live);
+    stroke-width: 1.25;
+  }
+  .moon-curve-hand,
+  .moon-curve-pen {
+    stroke: var(--curve-live);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .moon-curve-hand {
+    stroke-width: 7;
+    opacity: 0.2;
+    animation: moon-curve-soften var(--moon-tempo-drift) var(--moon-ease-quiet) backwards;
+  }
+  @keyframes moon-curve-soften {
+    from {
+      stroke-width: 2.5;
+      opacity: 1;
+    }
+  }
+  .moon-curve-pen,
+  .moon-curve-dot,
+  .moon-curve-link {
+    opacity: 0;
+  }
+  .moon-curve-link {
+    stroke: var(--curve-live);
+    stroke-width: 1.25;
+    stroke-dasharray: 1 4;
+    stroke-linecap: round;
+  }
+  .moon-curve-link[data-on] {
+    opacity: 0.8;
+  }
+  .moon-curve-line,
+  .moon-curve-arms,
+  .moon-curve-marks,
+  .moon-curve-under,
+  .moon-curve-knob {
+    transition: opacity var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  /* while a hand is writing, the old curve steps back */
+  .moon-curve[data-state="writing"] {
+    .moon-curve-pen {
+      opacity: 1;
+    }
+    .moon-curve-line {
+      opacity: 0.13;
+    }
+    .moon-curve-arms,
+    .moon-curve-marks,
+    .moon-curve-under,
+    .moon-curve-knob {
+      opacity: 0;
+    }
+  }
+
+  .moon-curve-dot {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--curve-live);
+    box-shadow: 0 0 0 2.5px var(--card);
+    pointer-events: none;
+  }
+  .moon-curve-dot[data-on] {
+    opacity: 1;
+  }
+
+  .moon-curve-knob {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: grab;
+    touch-action: none;
+    box-shadow:
+      inset 0 0 0 3.5px var(--curve-live),
+      0 0 0 1.5px var(--card),
+      0 1px 3px 1px rgb(0 0 0 / 0.18);
+  }
+  .moon-curve-knob::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+  }
+  .moon-curve-knob[data-hand]:active {
+    cursor: grabbing;
+    scale: 1.2;
+  }
+  .moon-curve-knob input {
+    position: absolute;
+    inset: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .moon-curve-knob:not([data-hand]):has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* the thing that moves */
+  .moon-curve-puck {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    background: linear-gradient(#5b7dff, #2f5bff);
+    box-shadow:
+      0 0 0 1px #2447d8,
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 1px 2px rgb(0 0 0 / 0.25),
+      0 4px 8px -3px rgb(20 40 130 / 0.5);
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  /* two grooves for a thumb */
+  .moon-curve-puck::before {
+    content: "";
+    position: absolute;
+    inset: 14px 11px;
+    border-block: 1.5px solid rgb(255 255 255 / 0.75);
+  }
+  .moon-curve-puck::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+  }
+  .moon-curve-puck:active {
+    cursor: grabbing;
+    scale: 0.95;
+    transition-duration: 90ms;
+  }
+  .moon-curve-puck:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  .moon-curve-note {
+    position: absolute;
+    bottom: 11px;
+    inset-inline-start: 15px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 480;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  .moon-curve-note[data-short] {
+    color: var(--moon-warning);
+  }
+  .moon-curve-note i {
+    width: 14px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--curve-live);
+    opacity: 0.35;
+  }
+  .moon-curve-time {
+    position: absolute;
+    translate: -100% 0;
+    font-size: 11.5px;
+    line-height: 14px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  .moon-curve-values {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 7px 6px 9px;
+    border-top: 1px solid var(--border);
+  }
+  .moon-curve-values input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font-family: var(--moon-font-mono);
+    font-size: 12px;
+    letter-spacing: -0.035em;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .moon-curve-values input:focus-visible {
+    background: rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-curve-values input[aria-invalid] {
+    box-shadow: inset 0 0 0 1.5px var(--moon-warning);
+  }
+  .moon-curve-copy {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .moon-curve-copy svg {
+    width: 15px;
+    height: 15px;
+  }
+  .moon-curve-copy[data-done] {
+    color: var(--moon-success);
+  }
+  .moon-curve-play {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(color-mix(in oklab, var(--primary), white 14%), var(--primary));
+    color: var(--primary-foreground);
+    cursor: pointer;
+    box-shadow:
+      0 0 0 1px var(--primary),
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 1px 2px rgb(0 0 0 / 0.2);
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-curve-play svg {
+    width: 12px;
+    height: 12px;
+    margin-left: 2px;
+    fill: currentColor;
+  }
+  .moon-curve-play:active {
+    scale: 0.97;
+    transition-duration: 80ms;
+  }
+  .moon-curve-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 5px 0;
+  }
+  .moon-curve-ready {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .moon-curve-ready button {
+    height: 30px;
+    padding-inline: 7px;
+    border-radius: 8px;
+    font-weight: 520;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-curve-ready button[aria-pressed="true"] {
+    color: var(--foreground);
+  }
+  @media (hover: hover) {
+    .moon-curve-ready button:hover,
+    .moon-curve-copy:hover {
+      color: var(--foreground);
+      background: rgb(from var(--foreground) r g b / 0.06);
+    }
+  }
+  .moon-curve-ms {
+    display: flex;
+    align-items: center;
+    height: 26px;
+    margin-inline-end: 3px;
+    padding-inline: 7px;
+    border-radius: 7px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
+    cursor: text;
+  }
+  .moon-curve-ms input {
+    width: 4ch;
+    padding: 0;
+    margin-inline-end: 3px;
+    border: 0;
+    background: none;
+    color: var(--foreground);
+    font: inherit;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+  .moon-curve-ms:has(:focus-visible) {
+    box-shadow: 0 0 0 1.5px var(--ring);
+  }
+  .moon-curve :is(.moon-curve-copy, .moon-curve-play, .moon-curve-ready button):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1.5px;
+  }
+  @container (max-width: 312px) {
+    .moon-curve-values input {
+      font-family: var(--moon-font-sans);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .moon-curve-ready button {
+      padding-inline: 3px;
+    }
+    .moon-curve-foot {
+      padding-inline: 3px 0;
+    }
+    .moon-curve-ms {
+      padding-inline: 4px 6px;
+    }
+    .moon-curve-ms input {
+      width: 3.4ch;
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-curve-ready button,
+    .moon-curve-ms {
+      height: 44px;
+    }
+    .moon-curve-values input {
+      height: 44px;
+      font-size: 12.5px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-curve-hand {
+    animation: none;
+  }
+  .moon-curve-puck,
+  .moon-curve-play,
+  .moon-curve-line,
+  .moon-curve-knob {
+    transition: none;
+  }
+}

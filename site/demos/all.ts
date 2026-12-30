@@ -84,6 +84,45 @@ import { demo as d_hero_live } from "./hero-live";
 import { demo as d_changelog } from "./changelog";
 import { demo as d_footer } from "./footer";
 import { demo as d_pricing } from "./pricing";
+import { demo as d_sidebar } from "./sidebar";
+import { demo as d_prompt } from "./prompt";
+import { demo as d_colour } from "./colour";
+import { demo as d_time } from "./time";
+import { demo as d_curve } from "./curve";
+import { demo as d_password } from "./password";
+import { demo as d_range } from "./range";
+import { demo as d_seats } from "./seats";
+import { demo as d_shortcut } from "./shortcut";
+import { demo as d_crop } from "./crop";
+import { demo as d_bar_chart } from "./bar-chart";
+import { demo as d_kanban } from "./kanban";
+import { demo as d_donut } from "./donut";
+import { demo as d_uptime } from "./uptime";
+import { demo as d_flow } from "./flow";
+import { demo as d_gantt } from "./gantt";
+import { demo as d_surface } from "./surface";
+import { demo as d_log_viewer } from "./log-viewer";
+import { demo as d_turntable } from "./turntable";
+import { demo as d_highlighter } from "./highlighter";
+import { demo as d_fitted } from "./fitted";
+import { demo as d_picture } from "./picture";
+import { demo as d_weather } from "./weather";
+import { demo as d_loupe } from "./loupe";
+import { demo as d_music_box } from "./music-box";
+import { demo as d_globe } from "./globe";
+import { demo as d_dock } from "./dock";
+import { demo as d_live_pill } from "./live-pill";
+import { demo as d_bottom_sheet } from "./bottom-sheet";
+import { demo as d_notifications } from "./notifications";
+import { demo as d_contents } from "./contents";
+import { demo as d_tour } from "./tour";
+import { demo as d_radial_menu } from "./radial-menu";
+import { demo as d_thinking } from "./thinking";
+import { demo as d_tool_call } from "./tool-call";
+import { demo as d_code_stream } from "./code-stream";
+import { demo as d_context } from "./context";
+import { demo as d_branches } from "./branches";
+import { demo as d_voice } from "./voice";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -166,4 +205,43 @@ export const all: Record<string, Demo> = {
   changelog: d_changelog,
   footer: d_footer,
   pricing: d_pricing,
+  sidebar: d_sidebar,
+  prompt: d_prompt,
+  colour: d_colour,
+  time: d_time,
+  curve: d_curve,
+  password: d_password,
+  range: d_range,
+  seats: d_seats,
+  shortcut: d_shortcut,
+  crop: d_crop,
+  "bar-chart": d_bar_chart,
+  kanban: d_kanban,
+  donut: d_donut,
+  uptime: d_uptime,
+  flow: d_flow,
+  gantt: d_gantt,
+  surface: d_surface,
+  "log-viewer": d_log_viewer,
+  turntable: d_turntable,
+  highlighter: d_highlighter,
+  fitted: d_fitted,
+  picture: d_picture,
+  weather: d_weather,
+  loupe: d_loupe,
+  "music-box": d_music_box,
+  globe: d_globe,
+  dock: d_dock,
+  "live-pill": d_live_pill,
+  "bottom-sheet": d_bottom_sheet,
+  notifications: d_notifications,
+  contents: d_contents,
+  tour: d_tour,
+  "radial-menu": d_radial_menu,
+  thinking: d_thinking,
+  "tool-call": d_tool_call,
+  "code-stream": d_code_stream,
+  context: d_context,
+  branches: d_branches,
+  voice: d_voice,
 };
