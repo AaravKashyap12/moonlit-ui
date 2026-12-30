@@ -140,14 +140,17 @@ export function guessedIn(seconds: number) {
 }
 
 /** Makes one up: words picked at random by the browser, enough of them to be worth `digits`. */
-export function makePassword(digits = 13.5, between = "-") {
-  const count = Math.ceil(digits / log(LISTED));
-  const picked: string[] = [];
+export function makePassword(digits = 13.5, between = "-", own: string[] = []) {
   const buffer = new Uint32Array(1);
-  while (picked.length < count) {
+  const word = (): string => {
     crypto.getRandomValues(buffer);
     // throw away the few numbers at the top that would favour the first words
-    if (buffer[0] < Math.floor(2 ** 32 / LISTED) * LISTED) picked.push(WORDS[buffer[0] % LISTED]);
+    return buffer[0] < Math.floor(2 ** 32 / LISTED) * LISTED ? WORDS[buffer[0] % LISTED] : word();
+  };
+  const count = Math.ceil(digits / log(LISTED));
+  for (let tries = 0; ; tries++) {
+    // one with a word everybody tries, or the same word twice, may fall short: it is thrown away whole, and another made
+    const made = Array.from({ length: count + Math.floor(tries / 40) }, word).join(between);
+    if (worthOf(made, { own }).digits >= digits || tries > 400) return made;
   }
-  return picked.join(between);
 }

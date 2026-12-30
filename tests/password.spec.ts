@@ -1,3 +1,4 @@
+import { makePassword, worthOf } from "../registry/moonlit/password-worth";
 import { expect, open, test } from "./watch";
 
 test("says why it is weak without printing it while it is hidden", async ({ page }) => {
@@ -29,6 +30,14 @@ test("makes one that is strong enough, and different each time", async ({ page }
   await expect(field).not.toHaveValue(first);
   // and it is an ordinary field, that a form can send
   expect(await field.evaluate((el) => (el as HTMLInputElement).name)).toBe("password");
+});
+
+test("makes hundreds, and none of them short of its own mark", () => {
+  const own = ["Quill", "mara@quill.example", "winter"];
+  for (let i = 0; i < 400; i++) {
+    const made = makePassword(13.5, "-", own);
+    expect(worthOf(made, { own }).digits, made).toBeGreaterThanOrEqual(13.5);
+  }
 });
 
 test("for signing in it is a plain field with an eye", async ({ page }) => {

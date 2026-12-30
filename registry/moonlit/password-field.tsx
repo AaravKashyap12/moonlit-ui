@@ -163,7 +163,7 @@ export function PasswordField({ value: valueProp, defaultValue = "", onValueChan
               onClick={() => {
                 setMade((n) => n + 1);
                 setShown(true);
-                change(makePassword(enough));
+                change(makePassword(enough, "-", own));
               }}
             >
               <Shuffle aria-hidden /> Make one for me
