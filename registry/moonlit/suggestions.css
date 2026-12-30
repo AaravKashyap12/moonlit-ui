@@ -1,0 +1,123 @@
+/* suggestions: chips, some of which can be pulled longer */
+
+@layer components {
+  .moon-suggest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-family: var(--moon-font-sans);
+  }
+  /* a chip's own place in the row, which it leaves empty behind it when it's stretched */
+  .moon-suggest-place {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    height: 32px;
+  }
+  .moon-suggest-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    height: 32px;
+    padding-inline: 11px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.003em;
+    white-space: nowrap;
+    color: var(--foreground);
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 1.5px rgb(from var(--foreground) r g b / 0.05);
+    outline: none;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    transition:
+      min-width var(--moon-duration-snap) var(--moon-ease-snap),
+      translate var(--moon-tempo-open) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-suggest-chip:hover {
+    background: color-mix(in oklab, var(--accent) 60%, var(--card));
+    transition-duration: var(--moon-duration-snap), var(--moon-tempo-open), 80ms, 80ms;
+  }
+  .moon-suggest-chip:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-suggest-chip:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .moon-suggest-chip > svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: var(--muted-foreground);
+  }
+  .moon-suggest-chip[data-pulled] {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    z-index: 2;
+    max-width: none;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1.5px var(--moon-brand),
+      0 2px 5px rgb(from var(--foreground) r g b / 0.08);
+  }
+  .moon-suggest-chip[data-held] {
+    cursor: grabbing;
+    transition-duration: 0ms, 0ms, 80ms, 80ms;
+  }
+  .moon-suggest-chip[data-away] {
+    opacity: 0.6;
+  }
+  .moon-suggest-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .moon-suggest-chip[data-pulled] .moon-suggest-text {
+    animation: moon-suggest-turn var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-suggest-notches {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-end;
+    gap: 2.5px;
+    margin-inline-start: auto;
+    padding-inline-start: 1px;
+  }
+  .moon-suggest-notches > i {
+    width: 2.5px;
+    border-radius: 1.25px;
+    background: color-mix(in oklab, var(--foreground) 26%, var(--card));
+    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-suggest-notches > [data-on] {
+    background: var(--moon-brand);
+    transition-duration: 60ms;
+  }
+  @media (pointer: coarse) {
+    .moon-suggest-place,
+    .moon-suggest-chip {
+      height: 40px;
+    }
+  }
+}
+@keyframes moon-suggest-turn {
+  from {
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-suggest-chip[data-pulled] .moon-suggest-text {
+    animation: none;
+  }
+}

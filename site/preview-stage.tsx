@@ -119,6 +119,7 @@ const FITS: Record<string, Fit> = {
   features: "broad",
   "not-found": "broad",
   "chat-app": "broad",
+  suggestions: "broad",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 

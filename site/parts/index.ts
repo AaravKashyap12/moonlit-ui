@@ -126,6 +126,7 @@ import { part as p_onboarding } from "./onboarding";
 import { part as p_features } from "./features";
 import { part as p_not_found } from "./not-found";
 import { part as p_chat_app } from "./chat-app";
+import { part as p_suggestions } from "./suggestions";
 
 /**
  * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
@@ -133,7 +134,7 @@ import { part as p_chat_app } from "./chat-app";
  */
 export const partGroups = [
   { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints, p_seats] },
-  { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice] },
+  { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice, p_suggestions] },
   { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing, p_team_members, p_calendar_app, p_questions, p_call_to_action, p_onboarding, p_features, p_not_found, p_chat_app] },
   { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle] },
   { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty, p_live_pill, p_notifications] },

@@ -127,4 +127,5 @@ export const SEARCH_WORDS: Record<string, string> = {
   features: "feature section benefits toggle before after tabs product tour landing",
   "not-found": "404 error page missing broken link lost wrong address",
   "chat-app": "messages messenger team channels rooms thread conversation decisions",
+  suggestions: "chips follow-up questions quick replies starters prompt suggestions next steps tone length",
 };

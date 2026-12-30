@@ -131,6 +131,7 @@ import { demo as d_onboarding } from "./onboarding";
 import { demo as d_features } from "./features";
 import { demo as d_not_found } from "./not-found";
 import { demo as d_chat_app } from "./chat-app";
+import { demo as d_suggestions } from "./suggestions";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -260,4 +261,5 @@ export const all: Record<string, Demo> = {
   features: d_features,
   "not-found": d_not_found,
   "chat-app": d_chat_app,
+  suggestions: d_suggestions,
 };

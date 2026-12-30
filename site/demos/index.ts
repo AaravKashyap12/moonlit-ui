@@ -136,6 +136,7 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   features: () => import("./features"),
   "not-found": () => import("./not-found"),
   "chat-app": () => import("./chat-app"),
+  suggestions: () => import("./suggestions"),
 };
 
 export const demos: Record<string, Demo> = Object.fromEntries(Object.entries(files).map(([id, load]) => [id, lazyDemo(partById[id], load)]));
