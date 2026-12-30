@@ -28,6 +28,16 @@ const root = cva(
   ],
   {
     variants: {
+      // the ink is set here and the face takes it, so a colour in className reaches the words and the icon
+      variant: {
+        primary: "text-primary-foreground",
+        brand: "text-(--moon-brand-foreground)",
+        secondary: "text-foreground",
+        outline: "text-foreground",
+        ghost: "text-foreground",
+        link: "text-(--moon-brand)",
+        destructive: "text-(--moon-destructive-foreground)",
+      },
       size: {
         sm: "h-8 text-[13px]/[18px] [--btn-radius:8px]",
         md: "h-9 text-sm [--btn-radius:10px]",
@@ -37,7 +47,7 @@ const root = cva(
         "icon-lg": "size-11 [--btn-radius:12px]",
       },
     },
-    defaultVariants: { size: "md" },
+    defaultVariants: { variant: "primary", size: "md" },
   },
 );
 
@@ -59,16 +69,16 @@ const face = cva(
     variants: {
       variant: {
         primary:
-          "bg-primary text-primary-foreground shadow-(--moon-highlight)",
+          "bg-primary shadow-(--moon-highlight)",
         brand:
-          "bg-(--moon-brand) text-(--moon-brand-foreground) shadow-(--moon-highlight)",
+          "bg-(--moon-brand) shadow-(--moon-highlight)",
         secondary:
-          "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--moon-border-strong),var(--moon-elevation-control)] hover:bg-accent group-active/button:shadow-[inset_0_0_0_1px_var(--moon-border-strong)]",
-        outline: "text-foreground shadow-[inset_0_0_0_1px_var(--moon-border-strong)] hover:bg-accent",
-        ghost: "text-foreground hover:bg-accent",
-        link: "text-(--moon-brand) underline-offset-4 hover:underline",
+          "bg-card shadow-[inset_0_0_0_1px_var(--moon-border-strong),var(--moon-elevation-control)] hover:bg-accent group-active/button:shadow-[inset_0_0_0_1px_var(--moon-border-strong)]",
+        outline: "shadow-[inset_0_0_0_1px_var(--moon-border-strong)] hover:bg-accent",
+        ghost: "hover:bg-accent",
+        link: "underline-offset-4 hover:underline",
         destructive:
-          "bg-destructive text-(--moon-destructive-foreground) shadow-(--moon-highlight)",
+          "bg-destructive shadow-(--moon-highlight)",
       },
       size: {
         sm: "px-3",
@@ -105,9 +115,10 @@ export function buttonVariants({
 }: { variant?: ButtonProps["variant"]; size?: ButtonProps["size"]; className?: string } = {}) {
   // For links styled as buttons (no plate): a single flat element.
   return cn(
-    root({ size }),
+    root({ variant, size }),
     face({ variant, size }),
-    "w-auto items-center [--reg:0px]",
+    // the face's corners follow its parent's; here there is no parent, so the radius is given again
+    "w-auto items-center rounded-[var(--btn-radius)] [--reg:0px]",
     className,
   );
 }
@@ -130,7 +141,7 @@ export function Button({
       data-loading={loading ? "" : undefined}
       aria-busy={loading || undefined}
       disabled={disabled}
-      className={cn(root({ size }), variant === "secondary" && "[--reg:1.5px]", !plate && "[--reg:0px]", className)}
+      className={cn(root({ variant, size }), variant === "secondary" && "[--reg:1.5px]", !plate && "[--reg:0px]", className)}
       {...props}
     >
       {plate && (
