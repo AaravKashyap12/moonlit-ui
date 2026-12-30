@@ -1,6 +1,8 @@
 "use client";
 
 import { Dialog } from "@base-ui/react/dialog";
+import { mergeProps } from "@base-ui/react/merge-props";
+import { useRender } from "@base-ui/react/use-render";
 import { ChevronRight, PanelLeft } from "lucide-react";
 import { Children, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -107,9 +109,14 @@ export function SidebarLayout({ open: openProp, defaultOpen = true, onOpenChange
   );
 }
 
-/** The page beside the sidebar. */
-export function SidebarPage({ className, ...props }: React.ComponentProps<"main">) {
-  return <main data-slot="moon-sidebar-page" className={cn("moon-sidebar-page", className)} {...props} />;
+/** The page beside the sidebar: a `<main>`, or with `render={<div />}` something else, for an app shown inside another page. */
+export function SidebarPage({ render, className, ...props }: useRender.ComponentProps<"main">) {
+  return useRender({
+    defaultTagName: "main",
+    render,
+    props: mergeProps<"main">({ className: cn("moon-sidebar-page", className) }, props),
+    state: { slot: "moon-sidebar-page" },
+  });
 }
 
 /** Opens and shuts it. Put it in the page’s own header. */

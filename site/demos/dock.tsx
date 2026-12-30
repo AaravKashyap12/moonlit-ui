@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Dock, DockCarry, DockGap, DockItem } from "@/registry/moonlit/dock";
+import { useEffect, useRef, useState } from "react";
+import { Dock, DockCarry, DockGap, DockItem, type DockFile } from "@/registry/moonlit/dock";
 import { BinArt, CalendarArt, HomeArt, MailArt, NotesArt, PhotosArt, PressArt, VoiceArt } from "./dock-icons";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
@@ -46,20 +46,14 @@ function Sheet({ kind }: { kind: Thing["kind"] }) {
   );
 }
 
-const narrow = "(max-width: 480px)";
-const useNarrow = () =>
-  useSyncExternalStore(
-    (run) => {
-      const m = matchMedia(narrow);
-      m.addEventListener("change", run);
-      return () => m.removeEventListener("change", run);
-    },
-    () => matchMedia(narrow).matches,
-    () => false,
-  );
+/** A file from the computer, as one of ours. While it is still in the air only its type is known. */
+const fromFile = ([first]: DockFile[]): Thing => ({
+  name: first?.file?.name ?? "It",
+  kind: first?.type.startsWith("image") ? "picture" : first?.type.startsWith("audio") ? "sound" : "page",
+  size: "",
+});
 
 function Desk() {
-  const phone = useNarrow();
   const [open, setOpen] = useState("Notes");
   const [mail, setMail] = useState(2);
   const it = (name: string) => ({ label: name, active: open === name || name === "Mail", onClick: () => setOpen(name) });
@@ -69,7 +63,7 @@ function Desk() {
         <div className="flex h-11 items-center justify-between gap-3 border-b px-4 text-[13px]/[18px]">
           <span className="font-medium text-foreground">Desk</span>
           <span className="truncate text-muted-foreground">
-            <Tip touch="Tap a file, then an app.">Drag a file to the dock, or press it and choose.</Tip>
+            <Tip touch="Tap a file, then an app.">Drag a file to the dock, or one from your computer.</Tip>
           </span>
         </div>
         <div className="flex flex-1 flex-wrap items-center justify-center gap-x-10 gap-y-3 px-3 max-sm:gap-x-3">
@@ -89,7 +83,7 @@ function Desk() {
         </div>
       </div>
       <div className="mt-5">
-        <Dock label="Apps">
+        <Dock label="Apps" files={fromFile}>
           <DockItem {...it("Notes")} takes={(t: Thing) => (t.kind === "sound" ? "Write it out as text" : "Add to today’s note")} onTake={(t: Thing) => (t.kind === "sound" ? "Written out in Notes" : "Added to today’s note")}>
             <NotesArt />
           </DockItem>
@@ -104,11 +98,9 @@ function Desk() {
           >
             <MailArt />
           </DockItem>
-          {!phone && (
-            <DockItem {...it("Calendar")}>
-              <CalendarArt />
-            </DockItem>
-          )}
+          <DockItem {...it("Calendar")} detail="Wed 30">
+            <CalendarArt />
+          </DockItem>
           <DockItem {...it("Photos")} takes={(t: Thing) => t.kind === "picture" && "Keep in Photos"} onTake={() => "Kept in Photos"}>
             <PhotosArt />
           </DockItem>
@@ -118,7 +110,7 @@ function Desk() {
           <DockItem {...it("Printer")} takes={(t: Thing) => t.kind !== "sound" && "Print one copy"} onTake={() => "Printing one copy"}>
             <PressArt />
           </DockItem>
-          {!phone && <DockGap />}
+          <DockGap />
           <DockItem {...it("Bin")} takes={() => "Throw away"} onTake={() => "In the bin"}>
             <BinArt />
           </DockItem>
@@ -197,7 +189,7 @@ function Tile({ run }: { run: number }) {
       <Dock label="Apps" size={40}>
         <DockItem label="Notes" active><NotesArt /></DockItem>
         <DockItem label="Mail" active count={2}><MailArt /></DockItem>
-        <DockItem label="Calendar"><CalendarArt /></DockItem>
+        <DockItem label="Calendar" detail="Wed 30"><CalendarArt /></DockItem>
         <DockItem label="Photos"><PhotosArt /></DockItem>
         <DockItem label="Recorder"><VoiceArt /></DockItem>
       </Dock>

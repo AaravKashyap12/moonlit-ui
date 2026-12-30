@@ -48,8 +48,10 @@ export function MailArt() {
 export function CalendarArt({ day = 30, name = "Wed" }: { day?: number; name?: string }) {
   return (
     <TileArt top="#ffffff" bottom="#f3f4f7" shine={0}>
-      <text x="32" y="19.5" textAnchor="middle" fontSize="11.5" fontWeight="640" fill="#e0356f" fontFamily="var(--font-sans)">{name}</text>
-      <text x="32" y="49.5" textAnchor="middle" fontSize="33" fontWeight="460" letterSpacing="-1.6" fill="#0c0d10" fontFamily="var(--font-sans)">{day}</text>
+      <text textAnchor="middle" fontFamily="var(--font-sans)">
+        <tspan x="32" y="19.5" fontSize="11.5" fontWeight="640" fill="#e0356f">{name}</tspan>{" "}
+        <tspan x="32" y="49.5" fontSize="33" fontWeight="460" letterSpacing="-1.6" fill="#0c0d10">{day}</tspan>
+      </text>
     </TileArt>
   );
 }

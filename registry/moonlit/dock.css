@@ -60,13 +60,24 @@
     border: 0;
     border-radius: 24%;
     background: none;
+    touch-action: none;
     color: inherit;
     outline: none;
     cursor: pointer;
     transform-origin: 50% 100%;
     -webkit-tap-highlight-color: transparent;
   }
+  /* the whole of its place on the tray is it, up to the next one */
+  .moon-dock-item::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--moon-dock-pad) * -1) calc(var(--moon-dock-air) / -2);
+  }
+  .moon-dock-more .moon-dock-item::before {
+    inset: -4px 0;
+  }
   .moon-dock-face {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
@@ -142,6 +153,72 @@
     left: 6px;
     width: 1px;
     background: var(--border);
+  }
+
+  /* what doesn’t fit, in little, on the last tile */
+  .moon-dock-little {
+    display: grid;
+    height: 100%;
+    grid-template: 1fr 1fr / 1fr 1fr;
+    gap: 7%;
+    padding: 13%;
+    border-radius: inherit;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-dock-little > span {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 26%;
+  }
+  /* and full size, in the panel over it */
+  .moon-dock-more {
+    position: absolute;
+    right: calc(var(--moon-dock-air) / 2 - var(--moon-dock-pad));
+    bottom: calc(100% + 9px);
+    display: grid;
+    width: max-content;
+    max-width: calc(100cqw - 8px);
+    grid-auto-flow: column;
+    grid-template-rows: auto;
+    gap: 2px;
+    margin: 0;
+    padding: 12px 8px 10px;
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: var(--moon-elevation-float);
+    list-style: none;
+    transform-origin: calc(100% - 28px) 100%;
+    animation: moon-dock-more var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-dock-more .moon-dock-item {
+    width: 62px;
+    height: auto;
+    border-radius: 14px;
+  }
+  .moon-dock-more .moon-dock-face {
+    width: 46px;
+    height: 46px;
+    margin-inline: auto;
+    border-radius: 11px;
+  }
+  .moon-dock-more .moon-dock-item::after {
+    display: none;
+  }
+  .moon-dock-more .moon-dock-count {
+    right: 2px;
+  }
+  .moon-dock-under {
+    display: block;
+    overflow: hidden;
+    margin-top: 6px;
+    color: var(--muted-foreground);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 15px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* something is being carried: those that can take it stand up, the rest sit back */
@@ -273,6 +350,12 @@
   }
 }
 
+@keyframes moon-dock-more {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
 @keyframes moon-dock-tick {
   from {
     stroke-dashoffset: 1;
@@ -293,6 +376,7 @@
   .moon-dock-carry[data-up] {
     translate: none;
   }
+  .moon-dock-more,
   .moon-dock-tick path {
     animation: none;
   }

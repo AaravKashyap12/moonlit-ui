@@ -1,6 +1,6 @@
 "use client";
 
-import { Children, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Children, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./dock.css";
@@ -16,12 +16,16 @@ import "./dock.css";
  * Wrap anything in DockCarry and it can be picked up. The icons that can take
  * it stand up, the others sit back, and the one it is held over says what it
  * would do ("Send in a message") before you let go. By keyboard or by tap:
- * press the thing, choose an icon, press again.
+ * press the thing, choose an icon, press again. Files from the computer can be
+ * dragged in too.
+ *
+ * Icons never get too small for a finger. Where they don't all fit, the last
+ * ones move together behind one tile, which shows them in little.
  */
 
 /* ---- what is being carried ---- */
 
-type Carried = { thing: unknown; label: string; by: "hand" | "press"; from: HTMLElement };
+type Carried = { thing: unknown; label: string; by: "hand" | "press" | "files"; from: HTMLElement };
 type Handle = {
   /** Is this point over the dock? If so, it follows it. */
   over: (x: number, y: number) => boolean;
@@ -52,6 +56,13 @@ const abilities = new WeakMap<Element, React.RefObject<Can>>();
 const canTake = (el: Element | null) => (el && carried ? (abilities.get(el)?.current.says(carried.thing) ?? null) : null);
 
 const ITEM = "[data-slot='moon-dock-item']";
+/** The least room an icon is given, in px: a finger’s width. */
+const FINGER = 44;
+/** Tells an icon that it is in the panel behind the last tile. */
+const TuckedContext = createContext(false);
+
+/** A file dragged in from the computer. Until it is let go the browser only says what type it is. */
+export type DockFile = { type: string; file?: File };
 
 /* ---- the dock ---- */
 
@@ -62,6 +73,10 @@ export type DockProps = Omit<React.ComponentProps<"div">, "children"> & {
   size?: number;
   /** How much the icon under the pointer grows. 1 keeps them still. */
   grow?: number;
+  /** Takes files dragged in from the computer. Turn them into your own thing: it is asked while they are over the page, when only their types are known, and again when they are let go. */
+  files?: (files: DockFile[]) => unknown;
+  /** The name of the tile that holds what doesn’t fit. */
+  moreLabel?: string;
   children: React.ReactNode;
 };
 
@@ -71,13 +86,21 @@ type Said = { el: HTMLElement; text: string; tone: "name" | "offer" | "done" };
 const spread = (t: number) => (t <= -1 ? -0.5 : t >= 1 ? 0.5 : t / 2 + Math.sin(Math.PI * t) / (2 * Math.PI));
 
 /** A row of apps or links. Put DockItem and DockGap inside. */
-export function Dock({ label, size = 48, grow = 1.5, className, style, children, ...props }: DockProps) {
+export function Dock({ label, size = 48, grow = 1.5, files, moreLabel = "More", className, style, children, ...props }: DockProps) {
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const tray = useRef<HTMLSpanElement>(null);
   const tag = useRef<HTMLSpanElement>(null);
   const [said, setSaid] = useState<Said | null>(null);
-  const [count, setCount] = useState(() => Children.count(children));
+  const all = Children.toArray(children);
+  const isGap = (c: React.ReactNode) => isValidElement(c) && c.type === DockGap;
+  /** How many of them there is room for; the rest go behind the last tile. */
+  const [room, setRoom] = useState(Infinity);
+  const [open, setOpen] = useState(false);
+  const apps = all.filter((c) => !isGap(c)).length;
+  const shown = apps <= room ? all : all.filter((c) => !isGap(c)).slice(0, Math.max(1, room - 1));
+  const tucked = apps <= room ? [] : all.filter((c) => !isGap(c)).slice(Math.max(1, room - 1));
+  const count = shown.length + (tucked.length ? 1 : 0);
   const holding = useCarried();
 
   /** u: where the lens is. k: how strong. Both ease towards aim and goal. */
@@ -87,6 +110,7 @@ export function Dock({ label, size = 48, grow = 1.5, className, style, children,
   const quiet = useRef(0);
 
   const items = () => [...(list.current?.querySelectorAll<HTMLElement>(ITEM) ?? [])];
+  const inside = () => [...(root.current?.querySelectorAll<HTMLElement>(`.moon-dock-more ${ITEM}`) ?? [])];
   const say = useCallback((next: Said | null) => {
     const was = talk.current;
     if (was?.el === next?.el && was?.text === next?.text && was?.tone === next?.tone) return;
@@ -124,7 +148,13 @@ export function Dock({ label, size = 48, grow = 1.5, className, style, children,
     }
     const el = talk.current?.el;
     const cell = el?.closest<HTMLElement>("li");
-    if (cell && tag.current) {
+    if (cell && tag.current && !box.contains(cell)) {
+      // over an icon in the panel
+      const b = cell.getBoundingClientRect();
+      const half = tag.current.offsetWidth / 2;
+      const x = clamp(b.left + b.width / 2 - rest.left, frame.left - rest.left + half + 4, frame.right - rest.left - half - 4);
+      tag.current.style.transform = `translate(${(x - half).toFixed(2)}px, ${(b.top - rest.bottom - 4).toFixed(2)}px)`;
+    } else if (cell && tag.current) {
       const a = place(cell.offsetLeft);
       const b = place(cell.offsetLeft + cell.offsetWidth);
       const half = tag.current.offsetWidth / 2;
@@ -236,37 +266,125 @@ export function Dock({ label, size = 48, grow = 1.5, className, style, children,
     const handle: Handle = {
       over: (x, y) => {
         const r = list.current?.getBoundingClientRect();
-        const inside = !!r && x > r.left - 28 && x < r.right + 28 && y > r.top - r.height * 0.9 && y < r.bottom + 48;
-        if (inside) follow(x);
-        else if (now.current) rest();
-        return inside;
+        const panel = root.current?.querySelector(".moon-dock-more")?.getBoundingClientRect();
+        if (panel && x > panel.left - 6 && x < panel.right + 6 && y > panel.top - 6 && y < panel.bottom) {
+          const at = inside().find((el) => {
+            const b = el.getBoundingClientRect();
+            return x > b.left && x < b.right && y > b.top && y < b.bottom;
+          });
+          lens.current.goal = 0;
+          run();
+          name(at ?? null);
+          return true;
+        }
+        const near = !!r && x > r.left - 28 && x < r.right + 28 && y > r.top - r.height * 0.9 && y < r.bottom + 48;
+        if (near) {
+          follow(x);
+          // held over the last tile for a moment, it opens
+          const more = !!now.current?.matches("[data-more]");
+          if (!more) clearTimeout(spring.current), (spring.current = 0);
+          else if (!spring.current) spring.current = window.setTimeout(() => setOpen(true), 320);
+        } else {
+          clearTimeout(spring.current);
+          spring.current = 0;
+          if (now.current) rest();
+        }
+        return near;
       },
       leave: rest,
       give: () => give(now.current),
     };
     docks.add(handle);
     return () => void docks.delete(handle);
-  }, [follow, rest, give]);
+  }, [follow, rest, give, name, run]);
+  const spring = useRef(0);
 
   // picked up by a press: the choice moves to the first icon that can take it
   useEffect(() => {
     if (holding?.by !== "press") return;
-    items().find((el) => canTake(el))?.focus({ preventScroll: true });
+    [...inside(), ...items()].find((el) => canTake(el))?.focus({ preventScroll: true });
     const away = (e: PointerEvent) => {
       if (e.target instanceof Node && (root.current?.contains(e.target) || holding.from.contains(e.target))) return;
       carry(null);
     };
     window.addEventListener("pointerdown", away);
     return () => window.removeEventListener("pointerdown", away);
-  }, [holding]);
+  }, [holding, open]);
   useEffect(() => {
+    if (!holding) setOpen(false);
     if (now.current) name(now.current);
   }, [holding, name]);
 
   useLayoutEffect(() => {
-    setCount(list.current?.children.length ?? 0);
-    draw();
-  }, [children, draw]);
+    const el = root.current;
+    if (!el) return;
+    const look = () => {
+      const fits = Math.floor((el.clientWidth - 22) / FINGER);
+      const gaps = all.length - apps;
+      setRoom((el.clientWidth - 22 - gaps * 13) / FINGER >= apps ? Infinity : Math.max(2, fits));
+    };
+    look();
+    const o = new ResizeObserver(look);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [all.length, apps]);
+  useLayoutEffect(draw, [children, count, draw]);
+  useEffect(() => {
+    if (!tucked.length) setOpen(false);
+  }, [tucked.length]);
+  // the panel shuts when something else is pressed
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => !(e.target instanceof Node && root.current?.contains(e.target)) && setOpen(false);
+    window.addEventListener("pointerdown", away);
+    return () => window.removeEventListener("pointerdown", away);
+  }, [open]);
+
+  /* ---- files from the computer ---- */
+  const asThing = useRef(files);
+  asThing.current = files;
+  const takesFiles = !!files;
+  useEffect(() => {
+    if (!takesFiles) return;
+    const has = (e: DragEvent) => [...(e.dataTransfer?.types ?? [])].includes("Files");
+    const over = (e: DragEvent) => {
+      if (!has(e) || !asThing.current || e.defaultPrevented) return;
+      if (!carried) {
+        const list = [...(e.dataTransfer?.items ?? [])].filter((i) => i.kind === "file").map((i) => ({ type: i.type }));
+        carry({ thing: asThing.current(list.length ? list : [{ type: "" }]), label: "files", by: "files", from: document.body });
+      }
+      if (carried?.by !== "files") return;
+      // a file let go anywhere else must not open in place of the page
+      e.preventDefault();
+      let mine = false;
+      for (const d of docks) mine = d.over(e.clientX, e.clientY) || mine;
+      if (e.dataTransfer) e.dataTransfer.dropEffect = mine && canTake(now.current) ? "copy" : "none";
+    };
+    const end = () => {
+      if (carried?.by !== "files") return;
+      carry(null);
+      docks.forEach((d) => d.leave());
+    };
+    const drop = (e: DragEvent) => {
+      if (carried?.by !== "files" || e.defaultPrevented) return;
+      e.preventDefault();
+      const list = [...(e.dataTransfer?.files ?? [])].map((file) => ({ type: file.type, file }));
+      carried.thing = asThing.current?.(list);
+      if (!give(now.current)) end();
+    };
+    const out = (e: DragEvent) => e.relatedTarget === null && end();
+    window.addEventListener("dragenter", over);
+    window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", out);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", over);
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("dragleave", out);
+      window.removeEventListener("drop", drop);
+      end();
+    };
+  }, [takesFiles, give]);
   useLayoutEffect(draw, [said, draw]);
   useEffect(() => {
     const l = lens.current;
@@ -297,16 +415,18 @@ export function Dock({ label, size = 48, grow = 1.5, className, style, children,
             if (!touch.current) return;
             if (Math.abs(e.clientX - touch.current.x) > 8) touch.current.moved = true;
           }
-          if (carried?.by !== "hand") follow(e.clientX);
+          if ((e.target as HTMLElement).closest(".moon-dock-more")) return;
+          if (carried?.by !== "hand" && carried?.by !== "files") follow(e.clientX);
         }}
         onPointerLeave={(e) => e.pointerType !== "touch" && carried?.by !== "hand" && rest()}
         onPointerDown={(e) => {
           if (e.pointerType !== "touch") return;
+          if ((e.target as HTMLElement).closest(".moon-dock-more")) return;
           touch.current = { x: e.clientX, moved: false };
           follow(e.clientX);
         }}
         onPointerUp={(e) => {
-          if (e.pointerType !== "touch") return;
+          if (e.pointerType !== "touch" || !touch.current) return;
           // slide along to read the names, and let go on the one you want
           if (touch.current?.moved) now.current?.click();
           touch.current = null;
@@ -319,11 +439,16 @@ export function Dock({ label, size = 48, grow = 1.5, className, style, children,
         onFocus={(e) => {
           const el = (e.target as HTMLElement).closest<HTMLElement>(ITEM);
           if (!el?.matches(":focus-visible")) return;
+          if (el.closest(".moon-dock-more")) return name(el);
           const r = el.closest("li")!;
           follow(list.current!.getBoundingClientRect().left + r.offsetLeft + r.offsetWidth / 2);
         }}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && rest()}
         onKeyDown={(e) => {
+          if (e.key === "Escape" && open && !carried) {
+            setOpen(false);
+            return items().at(-1)?.focus();
+          }
           if (e.key === "Escape" && carried) {
             const { from } = carried;
             e.stopPropagation();
@@ -333,11 +458,12 @@ export function Dock({ label, size = 48, grow = 1.5, className, style, children,
           const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
           const by = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
           if (!by && e.key !== "Home" && e.key !== "End") return;
-          const all = items().filter((el) => !carried || canTake(el));
-          const i = all.indexOf(document.activeElement as HTMLElement);
-          if (!all.length) return;
+          const from = (e.target as HTMLElement).closest(".moon-dock-more") ? inside() : items();
+          const row = from.filter((el) => !carried || canTake(el));
+          const i = row.indexOf(document.activeElement as HTMLElement);
+          if (!row.length) return;
           e.preventDefault();
-          all[by ? (i + by + all.length) % all.length : e.key === "Home" ? 0 : all.length - 1].focus();
+          row[by ? (i + by + row.length) % row.length : e.key === "Home" ? 0 : row.length - 1].focus();
         }}
         onClickCapture={(e) => {
           if (!carried) return;
@@ -345,13 +471,43 @@ export function Dock({ label, size = 48, grow = 1.5, className, style, children,
           e.preventDefault();
           e.stopPropagation();
           const { from } = carried;
-          if (give((e.target as HTMLElement).closest<HTMLElement>(ITEM))) from.focus({ preventScroll: true });
+          const el = (e.target as HTMLElement).closest<HTMLElement>(ITEM);
+          if (el?.matches("[data-more]")) return setOpen(true);
+          if (give(el)) from.focus({ preventScroll: true });
         }}
       >
         <span ref={tray} aria-hidden className="moon-dock-tray" />
         <ul ref={list} className="moon-dock-list">
-          {children}
+          {shown}
+          {!!tucked.length && (
+            <DockItem
+              label={moreLabel}
+              data-more=""
+              aria-haspopup="true"
+              aria-expanded={open}
+              count={tucked.reduce<number>((n, c) => n + ((isValidElement<DockItemProps>(c) && c.props.count) || 0), 0)}
+              takes={(thing) => tucked.some((c) => isValidElement<DockItemProps>(c) && c.props.takes?.(thing)) && moreLabel}
+              onClick={() => setOpen(!open)}
+            >
+              <span className="moon-dock-little">
+                {tucked.slice(0, 4).map((c, i) => (
+                  <span key={i}>{isValidElement<DockItemProps>(c) ? c.props.children : null}</span>
+                ))}
+              </span>
+            </DockItem>
+          )}
         </ul>
+        {open && (
+          <TuckedContext value>
+            <ul
+              className="moon-dock-more"
+              onClick={(e) => (e.target as HTMLElement).closest(ITEM) && setOpen(false)}
+              onBlur={(e) => !carried && e.relatedTarget && !root.current?.contains(e.relatedTarget) && setOpen(false)}
+            >
+              {tucked}
+            </ul>
+          </TuckedContext>
+        )}
         <span ref={tag} aria-hidden data-tone={said?.tone} data-open={said ? "" : undefined} className="moon-dock-tag">
           {said?.tone === "done" && (
             <svg viewBox="0 0 16 16" className="moon-dock-tick">
@@ -379,6 +535,8 @@ export type DockItemProps = Omit<React.ComponentProps<"button">, "children" | "o
   active?: boolean;
   /** Something waiting there. */
   count?: number;
+  /** What the picture itself says, such as “Wed 30” on a calendar, for those who can’t see it. */
+  detail?: string;
   /** What it would do with a thing, in a few words, such as “Send in a message”. Return nothing if it can’t take it. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   takes?: (thing: any) => string | false | null | undefined;
@@ -388,7 +546,7 @@ export type DockItemProps = Omit<React.ComponentProps<"button">, "children" | "o
 };
 
 /** One app in the dock: a button, or a link if it has an `href`. */
-export function DockItem({ label, children, href, active, count, takes, onTake, className, ref, ...props }: DockItemProps) {
+export function DockItem({ label, children, href, active, count, detail, takes, onTake, className, ref, ...props }: DockItemProps) {
   const own = useRef<HTMLElement | null>(null);
   const holding = useCarried();
   const can = useRef<Can>({ label, says: () => null, take: () => undefined });
@@ -398,7 +556,9 @@ export function DockItem({ label, children, href, active, count, takes, onTake, 
     if (own.current) abilities.set(own.current, can);
   });
   const offer = holding ? says(holding.thing) : null;
-  const spoken = offer ? `${offer}: ${label}` : count ? `${label}, ${count} waiting` : label;
+  const tucked = useContext(TuckedContext);
+  const named = detail ? `${label}, ${detail}` : label;
+  const spoken = offer ? `${offer}: ${named}` : count ? `${named}, ${count} waiting` : named;
   const shared = {
     "data-slot": "moon-dock-item",
     "data-active": active ? "" : undefined,
@@ -412,6 +572,11 @@ export function DockItem({ label, children, href, active, count, takes, onTake, 
         {!!count && (
           <span aria-hidden className="moon-dock-count">
             {count > 99 ? "99+" : count}
+          </span>
+        )}
+        {tucked && (
+          <span aria-hidden className="moon-dock-under">
+            {label}
           </span>
         )}
       </>

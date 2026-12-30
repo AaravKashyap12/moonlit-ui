@@ -66,7 +66,7 @@ function App({ defaultOpen = true, page: first = "Releases" }: { defaultOpen?: b
           <SidebarItem label="Ada Okafor" note="ada@fieldnotes.example" icon={<Face tone={blue}>AO</Face>} end={<Settings2 />} className="text-foreground" />
         </SidebarFooter>
       </Sidebar>
-      <SidebarPage className="m-1.5 ms-0 rounded-[13px] bg-card shadow-(--moon-elevation-sheet) @max-[639px]:ms-1.5">
+      <SidebarPage render={<div />} className="m-1.5 ms-0 rounded-[13px] bg-card shadow-(--moon-elevation-sheet) @max-[639px]:ms-1.5">
         <header className="flex h-[49px] items-center gap-1.5 border-b px-2.5">
           <SidebarToggle />
           <h2 className="min-w-0 truncate text-[14px]/[20px] font-[560] tracking-[-0.005em]">{page}</h2>
@@ -134,7 +134,7 @@ function Tile({ run }: { run: number }) {
               </SidebarGroup>
             </SidebarBody>
           </Sidebar>
-          <SidebarPage className="mt-2 rounded-ss-[13px] bg-card shadow-(--moon-elevation-sheet)" />
+          <SidebarPage render={<div />} className="mt-2 rounded-ss-[13px] bg-card shadow-(--moon-elevation-sheet)" />
         </SidebarLayout>
       </div>
     </div>

@@ -45,3 +45,40 @@ test("the icon under the pointer grows and stays under it", async ({ page }) => 
   expect((x - grown.x) / grown.width).toBeGreaterThan(0.2);
   expect((x - grown.x) / grown.width).toBeLessThan(0.4);
 });
+
+test("on a phone what doesn’t fit is behind the last tile, and can still be given things", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "/preview/dock");
+  const more = item(page, /^More/);
+  const first = (await item(page, /^Notes/).locator("xpath=..").boundingBox())!;
+  expect(first.width).toBeGreaterThanOrEqual(43.9);
+  await expect(item(page, /^Bin/)).toHaveCount(0);
+  await more.click();
+  await item(page, /^Printer/).click();
+  await expect(item(page, /^Printer/)).toHaveCount(0);
+  // a press on the file, then the tile, then what is behind it
+  await page.getByRole("button", { name: "Cover.pdf" }).click();
+  await more.click();
+  await item(page, /Throw away/).click();
+  await expect(page.getByRole("status").filter({ hasText: "In the bin" })).toBeAttached();
+});
+
+test("a file from the computer is offered and given", async ({ page }) => {
+  await open(page, "/preview/dock");
+  const press = (await item(page, /^Printer/).boundingBox())!;
+  const drag = (type: string) =>
+    page.evaluate(
+      ([type, x, y]) => {
+        const data = new DataTransfer();
+        data.items.add(new File(["x"], "Poster.pdf", { type: "application/pdf" }));
+        document.elementFromPoint(x as number, y as number)!.dispatchEvent(new DragEvent(type as string, { bubbles: true, cancelable: true, clientX: x as number, clientY: y as number, dataTransfer: data }));
+      },
+      [type, press.x + press.width / 2, press.y + press.height / 2] as const,
+    );
+  await drag("dragenter");
+  await drag("dragover");
+  await expect(page.locator(".moon-dock-tag")).toHaveText("Print one copy");
+  await expect(item(page, /Recorder/)).toHaveAttribute("aria-disabled", "true");
+  await drag("drop");
+  await expect(page.locator(".moon-dock-tag")).toHaveText("Printing one copy");
+});

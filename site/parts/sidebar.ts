@@ -39,7 +39,8 @@ export const part: PartMeta = {
     ["SidebarItem", "label, icon, href | onClick, active, count", "A row. A link if it has an href"],
     ["", "note, end, field", "A second line, something small at the end, or the look of a search field"],
     ["", "children, defaultExpanded", "Rows inside this one"],
-    ["SidebarPage, SidebarToggle", "", "The page beside it, and the button for the page’s header"],
+    ["SidebarPage", "render?", "The page beside it. A main; render={<div />} for an app inside another page"],
+    ["SidebarToggle", "", "The button for the page’s header"],
   ],
   motion: [
     ["Under the hand", "the edge follows the pointer exactly; past either end it gives a little"],

@@ -16,6 +16,8 @@ export const part: PartMeta = {
   checklist: [
     "The point under the pointer never moves: the swell is one smooth curve, drawn with transforms only",
     "No room to grow, as on a phone: the far icons give way instead of leaving the screen",
+    "No room for them all at a finger’s width: the last ones go behind one tile, which shows them in little",
+    "Files dragged in from the computer are offered and given in the same way",
     "Without dragging: press the thing, choose an icon with the arrow keys or a tap, press again",
     "Icons that can’t take it say so by sitting back, and are skipped by the arrow keys",
     "Under a finger: slide along to read the names and let go on the one you want; hold a thing to pick it up",
@@ -33,9 +35,12 @@ export const part: PartMeta = {
     ["Dock", "label", "Names the bar for a screen reader"],
     ["size", "number = 48", "An icon’s size at rest. Smaller by itself where there isn’t room"],
     ["grow", "number = 1.5", "How large the icon under the pointer gets; 1 keeps them still"],
+    ["files", "(files) => thing", "Takes files from the computer. Turn them into your own thing; only their types are known until they are let go"],
+    ["moreLabel", "string = \"More\"", "The name of the tile that holds what doesn’t fit"],
     ["DockItem", "label, children, onClick | href", "A button, or a link. The children are the picture"],
     ["active", "boolean", "A dot: it is open. Use aria-current for the page you are on"],
     ["count", "number", "Something waiting"],
+    ["detail", "string", "What the picture itself says, such as “Wed 30” on a calendar"],
     ["takes", "(thing) => string | false", "What it would do with a thing, in a few words; false if it can’t"],
     ["onTake", "(thing) => string | Promise", "Does it, and returns what to say afterwards"],
     ["DockGap", "", "A thin line between two groups"],
@@ -51,7 +56,8 @@ export const part: PartMeta = {
   rules: [
     "Write offers as what will happen: “Send in a message”, not “Mail”.",
     "Return false from takes when an app can’t use a thing, rather than letting it fail afterwards.",
-    "Keep to eight icons or fewer; a phone has room for about seven.",
+    "Put the ones used most first: on a phone about five fit, and the rest go behind the last tile.",
+    "Write an offer that is true before the file’s name is known: “Print one copy”.",
     "Give onTake’s answer in the past or present: “Added to today’s note”.",
   ],
   usage: {
