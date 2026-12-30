@@ -30,3 +30,14 @@ test("the word fits, on the smallest phone", async ({ page }) => {
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("a longer answer is set smaller, on more lines", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, "/preview/questions?state=long");
+  const word = page.locator(".moon-questions-word:not([data-leaving])");
+  await expect(word.locator(":scope > span > span")).not.toHaveCount(1);
+  const [ends, room] = await word.evaluate((e) => [Math.max(...[...e.querySelectorAll(":scope > span > span > span")].map((l) => l.getBoundingClientRect().right)), e.getBoundingClientRect().right]);
+  expect(ends).toBeLessThanOrEqual(room + 1);
+  await page.getByRole("tab", { name: /When do I pay/ }).click();
+  await expect(word).toHaveText(/On the\s*first/);
+});

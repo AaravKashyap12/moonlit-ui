@@ -20,7 +20,7 @@ import "./questions.css";
 export type Question = {
   /** The question, as somebody would ask it. */
   ask: string;
-  /** The answer in a word or two: “Yes”, “Never”, “£8”. Up to about twelve letters. */
+  /** The answer in a word or two: “Yes”, “Never”, “£8”. A longer one is set smaller, on two or three lines. */
   word: string;
   /** The why of it, in a sentence or three. */
   why: React.ReactNode;
@@ -38,13 +38,44 @@ export type QuestionsProps = Omit<React.ComponentProps<"section">, "children" | 
 /** About how wide a word is, in letters: an i is not an m. */
 const breadth = (word: string) => [...word].reduce((n, c) => n + (/[ijlI1.,’'!]/.test(c) ? 0.5 : /[mwMW%]/.test(c) ? 1.42 : /[A-Z£€$0-9]/.test(c) ? 1.1 : c === " " ? 0.48 : 1), 0);
 
+/**
+ * Sets an answer on as many lines as let it be largest: “Yes” on one, “As many as you like” on two or three. The room
+ * is taken to be about twice as wide as it is tall; the stylesheet then fits it to the width there really is.
+ */
+function lines(word: string) {
+  const words = word.trim().split(/\s+/);
+  let best = { rows: [word], size: 0 };
+  for (let k = 1; k <= Math.min(3, words.length); k++) {
+    // as even as the words allow: the widest line is made as narrow as it can be
+    const split = (from: number, left: number): string[] => {
+      if (left === 1) return [words.slice(from).join(" ")];
+      let kept: string[] = [];
+      for (let to = from + 1; to <= words.length - left + 1; to++) {
+        const rows = [words.slice(from, to).join(" "), ...split(to, left - 1)];
+        if (!kept.length || Math.max(...rows.map(breadth)) < Math.max(...kept.map(breadth))) kept = rows;
+      }
+      return kept;
+    };
+    const rows = split(0, k);
+    const size = Math.min(1 / k, 2 / (Math.max(...rows.map(breadth)) * 0.56));
+    if (size > best.size * 1.04) best = { rows, size };
+  }
+  return best.rows;
+}
+
 function Word({ children, leaving, still }: { children: string; leaving?: boolean; still?: boolean }) {
+  const rows = lines(children);
+  let i = 0;
   return (
     <span aria-hidden className="moon-questions-word block" data-leaving={leaving ? "" : undefined}>
-      <span style={{ "--n": Math.max(1.6, breadth(children)).toFixed(2) } as React.CSSProperties}>
-        {[...children].map((c, i) => (
-          <span key={i} className={still ? undefined : "moon-questions-letter"} style={{ "--i": i } as React.CSSProperties}>
-            {c}
+      <span style={{ "--n": Math.max(1.6, ...rows.map(breadth)).toFixed(2), "--rows": rows.length } as React.CSSProperties}>
+        {rows.map((row, r) => (
+          <span key={r} className="block">
+            {[...row].map((c, k) => (
+              <span key={k} className={still ? undefined : "moon-questions-letter"} style={{ "--i": i++ } as React.CSSProperties}>
+                {c}
+              </span>
+            ))}
           </span>
         ))}
       </span>
@@ -57,16 +88,17 @@ export function Questions({ questions = SAMPLE, title = "Asked, and answered", o
   const [open, setOpen] = useState(defaultOpen);
   const [near, setNear] = useState<number | null>(null);
   const [gone, setGone] = useState<{ word: string; key: number } | null>(null);
-  const last = useRef<{ i: number; n: number }>({ i: defaultOpen, n: 0 });
+  /** The answer on show, and how many there have been. */
+  const [last, setLast] = useState({ i: defaultOpen, n: 0 });
   const wait = useRef(0);
   const at = near ?? open;
   const now = questions[at];
 
   // the word that is leaving goes on above while the next comes up under it
-  if (last.current.i !== at) {
-    const was = questions[last.current.i];
-    last.current = { i: at, n: last.current.n + 1 };
-    if (was) setGone({ word: was.word, key: last.current.n });
+  if (last.i !== at) {
+    setLast({ i: at, n: last.n + 1 });
+    const was = questions[last.i];
+    if (was) setGone({ word: was.word, key: last.n + 1 });
   }
   useEffect(() => {
     if (!gone) return;
@@ -118,7 +150,7 @@ export function Questions({ questions = SAMPLE, title = "Asked, and answered", o
         {/* on a narrow screen the answer stands over the list, and stays there as the list goes by */}
         <div className="sticky top-0 z-10 order-2 -mx-1 border-b bg-background px-1 pt-1 pb-3 [--tallest:150px] @[860px]:static @[860px]:order-none @[860px]:mx-0 @[860px]:border-b-0 @[860px]:px-0 @[860px]:pt-0 @[860px]:pb-0 @[860px]:flex @[860px]:flex-col @[860px]:justify-between @[860px]:[--tallest:290px]">
           <div className="relative">
-            <Word key={last.current.n} still={last.current.n === 0}>
+            <Word key={last.n} still={last.n === 0}>
               {now.word}
             </Word>
             {gone && (
@@ -128,7 +160,7 @@ export function Questions({ questions = SAMPLE, title = "Asked, and answered", o
             )}
           </div>
           {questions.map((q, i) => (
-            <Tabs.Panel key={q.ask} value={i} keepMounted hidden={i !== at} className={cn("min-h-[92px] max-w-[46ch] text-[15px]/[23px] tracking-[-0.011em] text-pretty outline-none focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring @[860px]:min-h-[132px] @[860px]:text-[17px]/[27px]", last.current.n > 0 && "moon-arrive")}>
+            <Tabs.Panel key={q.ask} value={i} keepMounted hidden={i !== at} className={cn("min-h-[92px] max-w-[46ch] text-[15px]/[23px] tracking-[-0.011em] text-pretty outline-none focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring @[860px]:min-h-[132px] @[860px]:text-[17px]/[27px]", last.n > 0 && "moon-arrive")}>
               <p className="sr-only">{q.word}</p>
               <p className="text-muted-foreground">{q.why}</p>
               {q.link && (

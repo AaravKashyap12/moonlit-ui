@@ -5,8 +5,13 @@ import { Questions } from "@/registry/moonlit/questions";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/questions";
 
-function Proof() {
-  return <Questions className="mx-auto max-w-[1080px]" />;
+const LONG = [
+  { ask: "How many people can use it?", word: "As many as you like", why: "You pay for each one, and there is no size at which we make you ring us." },
+  { ask: "When do I pay?", word: "On the first of the month", why: "For the month just gone, so you never pay for somebody who has left." },
+  { ask: "Who owns what we write?", word: "You do", why: "All of it, always. We only keep it for you." },
+];
+function Proof({ state }: { state: string }) {
+  return <Questions key={state} questions={state === "long" ? LONG : undefined} className="mx-auto max-w-[1080px]" />;
 }
 
 const SAID = [["Can I leave whenever I like?", "Yes"], ["What does it cost?", "£8"], ["Do you read our notes?", "Never"]];

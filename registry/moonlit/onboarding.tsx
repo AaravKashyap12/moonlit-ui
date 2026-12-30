@@ -31,6 +31,8 @@ export type SortedItem = {
   email?: string;
   /** The day, as it is written on the page: “12 Jan”. */
   when?: string;
+  /** The same day, for a computer: “2027-01-12”. */
+  date?: string;
   /** Who a job was given to. */
   who?: string;
   /** The line it came from, counted from 0. */
@@ -41,8 +43,10 @@ export type Sorted = { name: string; items: SortedItem[] };
 export type OnboardingProps = Omit<React.ComponentProps<"section">, "children" | "title"> & {
   title?: React.ReactNode;
   sub?: React.ReactNode;
-  /** What is in the box at first. */
+  /** What is in the box at first. It is shown half sorted, so what is going to happen is plain. "" starts with an empty box. */
   defaultText?: string;
+  /** What an empty box is shown beside: a mess, already in its places. */
+  example?: string;
   /** Reads the mess. The default knows addresses, names, days and lists; put your own reader here if you have one. */
   read?: (text: string) => Sorted | Promise<Sorted>;
   onDone?: (sorted: Sorted) => void;
@@ -52,10 +56,60 @@ export type OnboardingProps = Omit<React.ComponentProps<"section">, "children" |
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const MAIL = /(?:"?([^"<>,;@]+?)"?\s*<\s*)?([\w.+-]+@[\w-]+(?:\.[\w-]+)+)>?/g;
-const WHEN = new RegExp(
-  `\\b(?:by|on|before|due|from|until)?\\s*(?:(?:${DAYS.map((d) => `${d}|${d.slice(0, 3)}`).join("|")})\\s+)?(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTHS.map((m) => `${m}[a-z]*`).join("|")})|(${MONTHS.map((m) => `${m}[a-z]*`).join("|")})\\s+(\\d{1,2})\\b)`,
-  "i",
-);
+const BEFORE = "(?:\\b(?:by|on|before|due|from|until|for|this|at)\\s+)*";
+const MONTH = MONTHS.map((m) => `${m}[a-z]*`).join("|");
+const DAY = DAYS.map((d) => `${d}|${d.slice(0, 3)}`).join("|");
+const WRITTEN = new RegExp(`${BEFORE}(?:\\b(?:${DAY})\\s+)?\\b(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTH})|(${MONTH})\\s+(\\d{1,2})(?:st|nd|rd|th)?)\\b(?:,?\\s+(20\\d\\d))?`, "i");
+const COUNTED = new RegExp(`${BEFORE}\\b(20\\d\\d)-(\\d\\d)-(\\d\\d)\\b|${BEFORE}\\b(\\d{1,2})[/.](\\d{1,2})(?:[/.](\\d{4}|\\d{2}))?(?![\\d/.]*\\d)`, "i");
+const SPOKEN = new RegExp(`${BEFORE}\\b(today|tonight|tomorrow|(?:in\\s+(\\d+|a|two|three)\\s+(day|week)s?)|(next\\s+)?(${DAY}))\\b`, "i");
+
+/** Whether somewhere writes the day before the month: 12/1 is in January in Leeds and in December in Boston. */
+const dayFirst = (locale?: string) => {
+  const order = new Intl.DateTimeFormat(locale, { day: "numeric", month: "numeric" }).formatToParts(new Date(2026, 10, 25)).map((p) => p.type);
+  return order.indexOf("day") < order.indexOf("month");
+};
+
+/** Finds a day in a line however it was put, and gives back the line without it. */
+function findDay(line: string, today: Date, locale?: string): { day: Date; rest: string } | null {
+  const without = (m: RegExpExecArray) => `${line.slice(0, m.index)} ${line.slice(m.index + m[0].length)}`;
+  const from = (days: number) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + days);
+  /** With no year, it is the next time that day comes round, or one that has only just gone. */
+  const real = (d: number, m: number, y?: number) => {
+    if (m < 0 || m > 11 || d < 1 || d > 31) return null;
+    let day = new Date(y ?? today.getFullYear(), m, d);
+    if (day.getMonth() !== m) return null;
+    if (y === undefined && today.getTime() - day.getTime() > 45 * 86400000) day = new Date(day.getFullYear() + 1, m, d);
+    return day;
+  };
+  const written = WRITTEN.exec(line);
+  if (written) {
+    const day = real(Number(written[1] ?? written[4]), MONTHS.indexOf((written[2] ?? written[3]).slice(0, 3).toLowerCase()), written[5] ? Number(written[5]) : undefined);
+    if (day) return { day, rest: without(written) };
+  }
+  const counted = COUNTED.exec(line);
+  if (counted) {
+    const [a, b] = [Number(counted[4]), Number(counted[5])];
+    const year = counted[6] ? Number(counted[6]) + (counted[6].length === 2 ? 2000 : 0) : undefined;
+    // the reader’s own way round, unless only the other one is a day at all
+    const day = counted[1] ? real(Number(counted[3]), Number(counted[2]) - 1, Number(counted[1])) : dayFirst(locale) ? (real(a, b - 1, year) ?? real(b, a - 1, year)) : (real(b, a - 1, year) ?? real(a, b - 1, year));
+    if (day) return { day, rest: without(counted) };
+  }
+  const spoken = SPOKEN.exec(line);
+  if (spoken) {
+    const word = spoken[1].toLowerCase();
+    if (word === "today" || word === "tonight") return { day: from(0), rest: without(spoken) };
+    if (word === "tomorrow") return { day: from(1), rest: without(spoken) };
+    if (spoken[3]) return { day: from((({ a: 1, two: 2, three: 3 } as Record<string, number>)[spoken[2].toLowerCase()] ?? Number(spoken[2])) * (spoken[3].toLowerCase() === "week" ? 7 : 1)), rest: without(spoken) };
+    const want = DAYS.findIndex((d) => d.startsWith(spoken[5].slice(0, 3).toLowerCase()));
+    const now = (today.getDay() + 6) % 7;
+    // “Friday” is the next one there is. “Next Friday” is the one in the week after this
+    return { day: from(spoken[4] ? 7 - now + want : (want - now + 7) % 7 || 7), rest: without(spoken) };
+  }
+  return null;
+}
+const short = (d: Date) => `${d.getDate()} ${capital(MONTHS[d.getMonth()])}`;
+const plain = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 const DOING = /^(todo|to do|ask|send|call|write|book|fix|check|finish|order|pay|buy|find|tell|chase|print|make|count|email)\b/i;
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const tidy = (s: string) => capital(s.replace(/\s+/g, " ").replace(/[!?.,;:\s-]+$/, "").replace(/^[,;:\s-]+/, ""));
@@ -67,7 +121,7 @@ const named = (email: string) =>
     .join(" ");
 
 /** Reads any list: addresses are people, days are dates, and what starts like a job is a job. */
-export function readMess(text: string): Sorted {
+export function readMess(text: string, { today = new Date(), locale }: { /** What “tomorrow” is counted from. */ today?: Date; /** Settles whether 12/1 is in January or December. Defaults to the reader’s own. */ locale?: string } = {}): Sorted {
   const lines = text.split("\n").map((l) => l.trim());
   const items: SortedItem[] = [];
   const add = (line: number, item: Omit<SortedItem, "id" | "line">) => items.push({ id: `${line}-${items.length}`, line, ...item });
@@ -88,30 +142,22 @@ export function readMess(text: string): Sorted {
     }
     const bullet = /^(?:[-*•–]|\[[ x]?\]|\d+[.)])\s*/i.exec(l);
     let rest = bullet ? l.slice(bullet[0].length) : l;
-    const day = WHEN.exec(rest);
-    let when: string | undefined;
-    if (day) {
-      const month = (day[2] ?? day[3]).slice(0, 3).toLowerCase();
-      when = `${Number(day[1] ?? day[4])} ${capital(month)}`;
-      rest = `${rest.slice(0, day.index)} ${rest.slice(day.index + day[0].length)}`;
-    }
+    const found = findDay(rest, today, locale);
+    const when = found ? short(found.day) : undefined;
+    const date = found ? plain(found.day) : undefined;
+    if (found) rest = found.rest;
     const given = /^@?([a-z]+)(?:\s+to\s+|\s*:\s*|\s+-\s+)/i.exec(rest.trim());
     const who = given && somebody(given[1]);
     if (who) rest = rest.trim().slice(given[0].length);
     if (!name && !bullet && !when && !who && l.length < 48 && i === lines.findIndex(Boolean)) return void (name = tidy(l.replace(/^#+\s*/, "")));
-    if (bullet || who || DOING.test(rest.trim())) return add(i, { kind: "job", text: proper(tidy(rest)), when, who: who || undefined });
-    if (when) return add(i, { kind: "date", text: proper(tidy(rest)) || "Something", when });
+    if (bullet || who || DOING.test(rest.trim())) return add(i, { kind: "job", text: proper(tidy(rest)), when, date, who: who || undefined });
+    if (when) return add(i, { kind: "date", text: proper(tidy(rest)) || "Something", when, date });
     if (l.endsWith(":")) return;
     add(i, { kind: "note", text: proper(capital(l)) });
   });
   return { name: name || "My workspace", items };
 }
 
-/** Early in the year first, so a list of days reads in the order they come. */
-const order = (when = "") => {
-  const [d, m] = when.split(" ");
-  return MONTHS.indexOf(m?.toLowerCase()) * 40 + Number(d);
-};
 const PLACES: { kind: SortedKind; label: string; icon: typeof Users }[] = [
   { kind: "person", label: "People", icon: Users },
   { kind: "date", label: "Dates", icon: CalendarDays },
@@ -120,30 +166,44 @@ const PLACES: { kind: SortedKind; label: string; icon: typeof Users }[] = [
 ];
 const TINTS = ["#0f8a8a", "#12925a", "#7a5af5", "#c02c68", "#a86400", "#2f5bff"];
 const BEAT = 130;
+const SAMPLE_DAY = new Date(2026, 11, 17);
 
 /** A first screen with one box in it: paste anything, and it becomes a workspace. */
-export function Onboarding({ title = "Bring what you have", sub = "An email, last week’s notes, a list from your phone. Paste it as it is and we’ll find everything a place.", defaultText = SAMPLE, read = readMess, onDone, action = "Make the workspace", className, ...props }: OnboardingProps) {
+export function Onboarding({ title = "Bring what you have", sub = "An email, last week’s notes, a list from your phone. Paste it as it is and we’ll find everything a place.", defaultText = SAMPLE, example = SAMPLE, read = readMess, onDone, action = "Make the workspace", className, ...props }: OnboardingProps) {
   const uid = useId();
   const reduced = useReducedMotion();
   const box = useRef<HTMLTextAreaElement>(null);
+  const place = useRef<HTMLDivElement>(null);
   const [text, setText] = useState(defaultText);
-  const [sorted, setSorted] = useState<Sorted | null>(null);
+  // the sample is read from one fixed day, so that it reads the same on a server and in any week of the year
+  const [sorted, setSorted] = useState<Sorted | null>(() => (defaultText.trim() && read === readMess ? readMess(defaultText, defaultText === SAMPLE ? { today: SAMPLE_DAY, locale: "en-GB" } : undefined) : null));
   /** How many lines have gone to their places. */
-  const [placed, setPlaced] = useState(0);
+  const [placed, setPlaced] = useState(() => Math.ceil(new Set(sorted?.items.map((i) => i.line)).size / 2));
+  /** Half done, and waiting for somebody to say go on. */
+  const [resting, setResting] = useState(!!sorted);
   const [busy, setBusy] = useState(false);
   const [made, setMade] = useState(false);
+  const shownBeside = useMemo(() => readMess(example, { today: SAMPLE_DAY, locale: "en-GB" }), [example]);
 
   const lines = useMemo(() => text.split("\n"), [text]);
-  const queue = useMemo(() => [...new Set(sorted?.items.map((i) => i.line))].sort((a, b) => a - b), [sorted]);
+  /** It opened half done, so the lines were not taken in the order they were written. */
+  const [opened, setOpened] = useState(!!sorted);
+  const queue = useMemo(() => {
+    const inOrder = [...new Set(sorted?.items.map((i) => i.line))].sort((a, b) => a - b);
+    if (!opened || !sorted) return inOrder;
+    // one of everything first, so that every list has something in it from the start
+    const early = PLACES.filter((p) => p.kind !== "note").flatMap((p) => inOrder.filter((l) => sorted.items.some((i) => i.line === l && i.kind === p.kind)).slice(0, p.kind === "person" ? 1 : 2));
+    return [...early, ...inOrder.filter((l) => !early.includes(l))];
+  }, [sorted, opened]);
   const settled = !!sorted && placed >= queue.length;
   const gone = new Set(queue.slice(0, placed));
 
   useEffect(() => {
-    if (!sorted || placed >= queue.length) return;
+    if (!sorted || resting || placed >= queue.length) return;
     if (reduced) return setPlaced(queue.length);
     const t = setTimeout(() => setPlaced((n) => n + 1), placed ? BEAT : 260);
     return () => clearTimeout(t);
-  }, [sorted, placed, queue.length, reduced]);
+  }, [sorted, resting, placed, queue.length, reduced]);
 
   const sort = async () => {
     if (!text.trim() || busy) return;
@@ -151,9 +211,15 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
     const next = await read(text);
     setBusy(false);
     setPlaced(0);
+    setResting(false);
+    setOpened(false);
     setSorted(next);
+    // on a narrow screen what is happening is happening below
+    if (window.innerWidth < 820) requestAnimationFrame(() => place.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }));
   };
-  const again = () => {
+  const again = (fresh?: boolean) => {
+    if (fresh) setText("");
+    setResting(false);
     setSorted(null);
     setMade(false);
     setPlaced(0);
@@ -163,7 +229,7 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
 
   const inPlace = (kind: SortedKind) => {
     const all = (sorted?.items ?? []).filter((i) => i.kind === kind && (gone.has(i.line) || !queue.includes(i.line)));
-    return kind === "date" ? [...all].sort((a, b) => order(a.when) - order(b.when)) : all;
+    return kind === "date" ? [...all].sort((a, b) => (a.date ?? "9").localeCompare(b.date ?? "9")) : all;
   };
   const tint = (who?: string) => {
     const at = (sorted?.items ?? []).filter((i) => i.kind === "person").findIndex((p) => p.text === who);
@@ -248,8 +314,18 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
               />
             )}
             <div className="flex min-h-[52px] items-center gap-2 px-2.5">
-              {sorted ? (
-                <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={again}>
+              {resting ? (
+                <>
+                  <Button register={false} className="h-auto min-h-9 min-w-0 shrink [&>span]:py-1.5" onClick={() => (setResting(false), window.innerWidth < 820 && place.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }))}>
+                    Sort the rest
+                    <ArrowRight className="rtl:-scale-x-100" />
+                  </Button>
+                  <Button variant="ghost" className="h-auto min-h-9 min-w-0 shrink text-muted-foreground [&>span]:py-1.5" onClick={() => again(true)}>
+                    Paste your own
+                  </Button>
+                </>
+              ) : sorted ? (
+                <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => again()}>
                   <Undo2 className="size-3.5!" />
                   Start again
                 </Button>
@@ -270,16 +346,17 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
           </div>
 
           {/* a place for everything */}
-          <div className={cn("moon-panel flex flex-col px-4 pt-3.5 pb-3 @[480px]:px-5", sorted && "order-first @[820px]:order-none")}>
+          <div ref={place} className="moon-panel flex scroll-mt-2 flex-col px-4 pt-3.5 pb-3 @[480px]:px-5">
             <div className="flex min-h-8 items-center gap-2.5">
               <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-[8px] text-[13px] font-[650] transition-colors duration-(--moon-tempo-swap)", sorted ? "bg-foreground text-background" : "bg-(--moon-well) text-transparent")}>
                 {sorted?.name[0] ?? "·"}
               </span>
-              {sorted ? <InlineEdit as="h3" label="The workspace’s name" value={sorted.name} onSave={(name) => setSorted({ ...sorted, name })} textClassName="text-[16px]/[24px] font-[580] tracking-[-0.018em]" /> : <h3 className="text-[16px]/[24px] font-[580] tracking-[-0.018em] text-(--moon-subtle-foreground)">Your workspace</h3>}
+              {sorted ? <InlineEdit key={sorted.name} as="h3" label="The workspace’s name" value={sorted.name} onSave={(name) => setSorted({ ...sorted, name })} textClassName="text-[16px]/[24px] font-[580] tracking-[-0.018em]" /> : <h3 className="text-[16px]/[24px] font-[580] tracking-[-0.018em] text-(--moon-subtle-foreground)">Your workspace</h3>}
             </div>
             <div className="mt-3 grid flex-1 content-start gap-x-8 gap-y-4 @[560px]:grid-cols-2">
+              {!sorted && <p className="text-(--moon-subtle-foreground) @[560px]:col-span-2">A list like this one becomes:</p>}
               {PLACES.map(({ kind, label, icon: Icon }) => {
-                const all = inPlace(kind);
+                const all = sorted ? inPlace(kind) : shownBeside.items.filter((i) => i.kind === kind).slice(0, 3);
                 return (
                   <section key={kind} aria-label={label} className={cn("min-w-0", kind === "note" && !all.length && settled && "hidden")}>
                     <h4 className="flex items-center gap-2 border-b pb-1.5 text-[12.5px]/[18px] font-[560]">
@@ -288,8 +365,15 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
                       <span className="ms-auto font-[480] text-(--moon-subtle-foreground) tabular-nums">{all.length || ""}</span>
                     </h4>
                     <ul className="mt-1">
-                      {all.map(row)}
-                      {!all.length && !settled && [0, 1, 2].slice(0, kind === "note" ? 1 : 3).map((n) => <li key={n} aria-hidden className="moon-mess-place" />)}
+                      {sorted
+                        ? all.map(row)
+                        : all.map((i) => (
+                            <li key={i.id} className="flex min-h-[30px] items-start gap-2 py-[5px] text-muted-foreground">
+                              {i.when && <span className="w-[46px] shrink-0 tabular-nums">{i.when}</span>}
+                              {i.text}
+                            </li>
+                          ))}
+                      {sorted && !all.length && !settled && [0, 1, 2].slice(0, kind === "note" ? 1 : 3).map((n) => <li key={n} aria-hidden className="moon-mess-place" />)}
                       {!all.length && settled && <li className="py-1.5 text-(--moon-subtle-foreground)">None yet</li>}
                     </ul>
                   </section>

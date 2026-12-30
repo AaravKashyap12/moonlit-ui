@@ -1,0 +1,121 @@
+/* checkout: the days after you pay, and what happens on them */
+@layer components {
+  .moon-checkout-days {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+    height: 32px;
+    isolation: isolate;
+  }
+  .moon-checkout-day {
+    position: relative;
+    display: grid;
+    place-items: center;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--moon-subtle-foreground);
+    transition: color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-checkout-day::before {
+    content: "";
+    position: absolute;
+    inset: 0 1.5px;
+    border-radius: 6px;
+    background: var(--moon-well);
+  }
+  .moon-checkout-day[data-rest]::before {
+    opacity: 0.45;
+  }
+  .moon-checkout-day[data-on] {
+    font-weight: 600;
+    color: var(--on);
+  }
+  /* the number stands on whatever mark has come under it */
+  .moon-checkout-day > span {
+    position: relative;
+    z-index: 2;
+  }
+  /* a mark is one day wide, so moving it by its own width moves it by a day */
+  .moon-checkout-mark {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(100% / var(--days));
+    padding-inline: 1.5px;
+    translate: calc(var(--at) * 100% * var(--moon-way, 1)) 0;
+    transition: translate 620ms var(--moon-ease-quiet);
+  }
+  [dir="rtl"] .moon-checkout-mark {
+    --moon-way: -1;
+  }
+  .moon-checkout-mark::before {
+    content: "";
+    display: block;
+    height: 100%;
+    border-radius: 6px;
+    background: var(--mark);
+  }
+  .moon-checkout-mark[data-kind="posted"]::before {
+    background: var(--card);
+    box-shadow: inset 0 0 0 1.5px var(--mark);
+  }
+  /* two things on one day: the second is a band along the foot of it */
+  .moon-checkout-mark[data-shared]::before {
+    clip-path: inset(calc(100% - 7px) 0 0);
+  }
+  .moon-checkout-mark[data-shared][data-kind="posted"]::before {
+    opacity: 0;
+  }
+  /* the days you can change your mind */
+  .moon-checkout-mind {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--from) / var(--days) * 100%);
+    width: calc((var(--to) - var(--from)) / var(--days) * 100%);
+    border-radius: 6px;
+    background: rgb(from var(--moon-brand) r g b / 0.13);
+    transition:
+      inset-inline-start 620ms var(--moon-ease-quiet),
+      width 620ms var(--moon-ease-quiet);
+  }
+  .moon-checkout-lines {
+    display: block;
+    width: 100%;
+    height: 34px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--moon-border-strong);
+    stroke-width: 1;
+  }
+  [dir="rtl"] .moon-checkout-lines {
+    scale: -1 1;
+  }
+  .moon-checkout-lines path {
+    vector-effect: non-scaling-stroke;
+  }
+  @container (width < 560px) {
+    .moon-checkout-day {
+      font-size: 0;
+    }
+    .moon-checkout-days {
+      height: 22px;
+    }
+    .moon-checkout-day::before,
+    .moon-checkout-mark::before {
+      border-radius: 3px;
+    }
+    .moon-checkout-day::before {
+      inset-inline: 1px;
+    }
+    .moon-checkout-mark {
+      padding-inline: 1px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-checkout-mark,
+    .moon-checkout-mind {
+      transition: none;
+    }
+  }
+}

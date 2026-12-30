@@ -1,0 +1,80 @@
+/* order-tracking: every time they gave you, one under another, narrowing to the hour */
+@layer components {
+  .moon-track-span {
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+  }
+  /* the wash between one promise and the next: its corners are the ends of both */
+  .moon-track-wash {
+    background: rgb(from var(--moon-brand) r g b / 0.09);
+    clip-path: polygon(var(--a) 0, var(--b) 0, var(--d) 100%, var(--c) 100%);
+    transition: clip-path 760ms var(--moon-ease-quiet);
+  }
+  [dir="rtl"] .moon-track-wash {
+    scale: -1 1;
+  }
+  .moon-track-bar {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--c);
+    width: max(6px, calc(var(--d) - var(--c)));
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--moon-brand) 24%, var(--card));
+    transition:
+      inset-inline-start 760ms var(--moon-ease-quiet),
+      width 760ms var(--moon-ease-quiet),
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-track-bar[data-now] {
+    background: var(--moon-brand);
+  }
+  .moon-track-bar[data-kept] {
+    background: color-mix(in oklab, var(--moon-success) 26%, var(--card));
+  }
+  .moon-track-bar[data-kept][data-now] {
+    background: var(--moon-success);
+  }
+  /* it didn't happen: what is left of it is an outline */
+  .moon-track-bar[data-missed] {
+    background: repeating-linear-gradient(-52deg, rgb(from var(--moon-warning) r g b / 0.34) 0 2px, transparent 2px 6px), var(--card);
+    box-shadow: inset 0 0 0 1.5px var(--moon-warning);
+  }
+  .moon-track-day {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--x);
+    width: 1px;
+    background: var(--border);
+    transition: inset-inline-start 760ms var(--moon-ease-quiet);
+  }
+  /* now, or when it came */
+  .moon-track-line {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--x);
+    width: 1.5px;
+    margin-inline-start: -0.75px;
+    background: var(--line, var(--foreground));
+    transition: inset-inline-start 760ms var(--moon-ease-quiet);
+  }
+  .moon-track-row {
+    animation: moon-track-row 620ms var(--moon-ease-quiet) backwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-track-wash,
+    .moon-track-bar,
+    .moon-track-day,
+    .moon-track-line {
+      transition: none;
+    }
+    .moon-track-row {
+      animation-duration: 120ms;
+    }
+  }
+}
+@keyframes moon-track-row {
+  from {
+    opacity: 0;
+  }
+}

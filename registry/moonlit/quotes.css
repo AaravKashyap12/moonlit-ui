@@ -1,0 +1,52 @@
+/* quotes: all of them on one line, from the harshest to the kindest */
+@layer components {
+  .moon-quotes-line {
+    position: relative;
+    height: 44px;
+  }
+  .moon-quotes-line::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--moon-border-strong);
+  }
+  .moon-quotes-mark {
+    position: absolute;
+    top: 50%;
+    inset-inline-start: calc(var(--at) * 100%);
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+    border-radius: 999px;
+    background: var(--mark, var(--moon-subtle-foreground));
+    box-shadow: 0 0 0 3px var(--background);
+    transition: scale var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-quotes-mark[data-on] {
+    scale: 1.7;
+  }
+  .moon-quotes-hand {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    outline: none;
+    cursor: grab;
+  }
+  .moon-quotes-hand[data-dragging] {
+    cursor: grabbing;
+  }
+  .moon-quotes-hand::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: inherit;
+    box-shadow: 0 0 0 1.5px var(--foreground);
+    transition: inset var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-quotes-hand:has(:focus-visible)::after {
+    inset: 7px;
+    box-shadow: 0 0 0 2.5px var(--ring);
+  }
+}

@@ -10,13 +10,16 @@ export const part: PartMeta = {
     "Run down the list and the answer changes with you: Yes, £8, Never, Not yet. The word is as large as will fit, its letters coming up as the last ones go, and the why of it is one short paragraph underneath. Every answer can also be read in the list itself, in small, without touching anything.",
   file: "registry/moonlit/questions.tsx",
   deps: ["@base-ui/react", "lucide-react"],
-  states: [{ id: "list", label: "Questions" }],
+  states: [
+    { id: "list", label: "Questions" },
+    { id: "long", label: "Longer answers" },
+  ],
   checklist: [
     "One list of tabs and their panels: arrow keys move, and the answer is read out",
     "A pointer passing over a question on its way somewhere else doesn't ask it",
     "Every answer is on the page, so a search engine and the browser's own search find it",
     "On a phone the answer stays at the top while the list goes by",
-    "The word fits itself to the width, from one letter to about twelve",
+    "An answer fits itself to its room: one word as large as it will go, a longer one on two or three lines",
   ],
   keys: [
     ["↑ ↓", "The question before, the next one"],
@@ -35,7 +38,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Say no when it is no. A list of yeses isn't believed.",
-    "Keep the word to twelve letters. If it needs “It depends”, split the question in two.",
+    "The shorter the better, and up to about thirty letters works. If it needs “It depends”, split the question in two.",
     "Five to nine questions, the ones people really send you.",
   ],
   usage: {

@@ -7,7 +7,7 @@ import { part } from "@/site/parts/calendar-app";
 
 const NONE: [] = [];
 function Proof({ state }: { state: string }) {
-  return <CalendarApp key={state} events={state === "empty" ? NONE : undefined} defaultDate="2026-12-14" className="mx-auto max-w-[1220px]" />;
+  return <CalendarApp key={state} events={state === "empty" ? NONE : undefined} weekend={state === "weekend"} defaultDate="2026-12-14" className="mx-auto max-w-[1220px]" />;
 }
 
 /** Two days, before and after room is made in them: [day, from, length, fixed]. */

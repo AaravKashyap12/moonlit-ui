@@ -136,4 +136,12 @@
 @import "../registry/moonlit/questions.css";
 @import "../registry/moonlit/team-members.css";
 @import "../registry/moonlit/suggestions.css";
+@import "../registry/moonlit/billing.css";
+@import "../registry/moonlit/booking.css";
+@import "../registry/moonlit/checkout.css";
+@import "../registry/moonlit/file-library.css";
+@import "../registry/moonlit/invoice.css";
+@import "../registry/moonlit/order-tracking.css";
+@import "../registry/moonlit/quotes.css";
+@import "../registry/moonlit/search-results.css";
 @import "./demos/demos.css";

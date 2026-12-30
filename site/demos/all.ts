@@ -132,6 +132,14 @@ import { demo as d_features } from "./features";
 import { demo as d_not_found } from "./not-found";
 import { demo as d_chat_app } from "./chat-app";
 import { demo as d_suggestions } from "./suggestions";
+import { demo as d_search_results } from "./search-results";
+import { demo as d_quotes } from "./quotes";
+import { demo as d_checkout } from "./checkout";
+import { demo as d_order_tracking } from "./order-tracking";
+import { demo as d_invoice } from "./invoice";
+import { demo as d_billing } from "./billing";
+import { demo as d_file_library } from "./file-library";
+import { demo as d_booking } from "./booking";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -262,4 +270,12 @@ export const all: Record<string, Demo> = {
   "not-found": d_not_found,
   "chat-app": d_chat_app,
   suggestions: d_suggestions,
+  "search-results": d_search_results,
+  quotes: d_quotes,
+  checkout: d_checkout,
+  "order-tracking": d_order_tracking,
+  invoice: d_invoice,
+  billing: d_billing,
+  "file-library": d_file_library,
+  booking: d_booking,
 };

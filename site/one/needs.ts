@@ -76,6 +76,14 @@ export const NEEDS: Record<string, string> = {
   "not-found": "a 404 page.",
   "chat-app": "a team chat.",
   suggestions: "to offer what to ask next.",
+  "search-results": "a search results page.",
+  quotes: "to show what people say.",
+  checkout: "to take payment for an order.",
+  "order-tracking": "to show where an order is.",
+  invoice: "to show somebody a bill.",
+  billing: "a billing and usage page.",
+  "file-library": "to show somebody their files.",
+  booking: "to let somebody book a time.",
 };
 export const needOf = (id: string) => NEEDS[id] ?? `${/^[aeiou]/i.test(partById[id].name) ? "an" : "a"} ${partById[id].name.toLowerCase()}.`;
 

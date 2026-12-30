@@ -137,6 +137,14 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   "not-found": () => import("./not-found"),
   "chat-app": () => import("./chat-app"),
   suggestions: () => import("./suggestions"),
+  "search-results": () => import("./search-results"),
+  quotes: () => import("./quotes"),
+  checkout: () => import("./checkout"),
+  "order-tracking": () => import("./order-tracking"),
+  invoice: () => import("./invoice"),
+  billing: () => import("./billing"),
+  "file-library": () => import("./file-library"),
+  booking: () => import("./booking"),
 };
 
 export const demos: Record<string, Demo> = Object.fromEntries(Object.entries(files).map(([id, load]) => [id, lazyDemo(partById[id], load)]));

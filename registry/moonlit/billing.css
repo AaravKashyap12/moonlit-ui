@@ -1,0 +1,112 @@
+/* billing: a year of your own bills, and the same year on another plan */
+@layer components {
+  .moon-bill-chart {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    height: 216px;
+    border-bottom: 1px solid var(--moon-border-strong);
+  }
+  .moon-bill-rule {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--y) * 100%);
+    border-top: 1px solid var(--border);
+    pointer-events: none;
+  }
+  .moon-bill-month {
+    position: relative;
+    outline: none;
+    cursor: default;
+  }
+  .moon-bill-month::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -26px;
+    border-radius: 8px;
+    background: var(--moon-well);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-bill-month:is(:hover, [data-on])::before {
+    opacity: 0.8;
+    transition-duration: 90ms;
+  }
+  .moon-bill-month:focus-visible::before {
+    opacity: 0.8;
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  /* bars are full height, and stand up by as much as they are worth */
+  .moon-bill-bar {
+    position: absolute;
+    inset-inline: max(14%, calc(50% - 30px));
+    bottom: 0;
+    height: calc(var(--v) * 100%);
+    border-radius: 5px 5px 0 0;
+    transition:
+      height 620ms var(--moon-ease-quiet) calc(var(--i) * 14ms),
+      bottom 620ms var(--moon-ease-quiet) calc(var(--i) * 14ms),
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-bill-bar[data-kind="would"] {
+    background: var(--moon-brand);
+  }
+  .moon-bill-bar[data-kind="paid"] {
+    background: color-mix(in oklab, var(--foreground) 80%, var(--card));
+  }
+  /* what would have stayed with you, or gone */
+  .moon-bill-bar[data-kind="gap"] {
+    bottom: calc(var(--from) * 100%);
+    border-radius: 5px 5px 0 0;
+    background: repeating-linear-gradient(-52deg, rgb(from var(--moon-success) r g b / 0.5) 0 1.5px, transparent 1.5px 6px), rgb(from var(--moon-success) r g b / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(from var(--moon-success) r g b / 0.42);
+  }
+  .moon-bill-bar[data-kind="gap"][data-more] {
+    background: var(--moon-amber);
+    box-shadow: none;
+  }
+  .moon-bill-cap {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--y) * 100%);
+    border-top: 1.5px dashed var(--destructive);
+    pointer-events: none;
+    transition:
+      bottom 420ms var(--moon-ease-quiet),
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-bill-use {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--moon-well);
+  }
+  .moon-bill-use > span {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--a) * 100%);
+    width: calc((var(--b) - var(--a)) * 100%);
+    border-radius: 999px;
+    background: var(--moon-brand);
+    transition:
+      inset-inline-start 520ms var(--moon-ease-quiet),
+      width 520ms var(--moon-ease-quiet);
+  }
+  .moon-bill-use > [data-over] {
+    background: var(--moon-amber);
+  }
+  .moon-bill-use > [data-mark] {
+    inset-block: -3px;
+    width: 2px;
+    margin-inline-start: -1px;
+    background: var(--foreground);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-bill-bar,
+    .moon-bill-cap,
+    .moon-bill-use > span {
+      transition: none;
+    }
+  }
+}

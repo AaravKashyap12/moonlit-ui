@@ -128,4 +128,12 @@ export const SEARCH_WORDS: Record<string, string> = {
   "not-found": "404 error page missing broken link lost wrong address",
   "chat-app": "messages messenger team channels rooms thread conversation decisions",
   suggestions: "chips follow-up questions quick replies starters prompt suggestions next steps tone length",
+  "search-results": "search page query filter results no results zero find products",
+  quotes: "testimonials reviews social proof customers feedback ratings wall of love",
+  checkout: "payment pay card basket cart order delivery shipping shop",
+  "order-tracking": "delivery parcel shipping status eta late where is my order courier",
+  invoice: "bill receipt payment due tax total statement",
+  billing: "usage subscription plan upgrade downgrade spend limit cost cap meter",
+  "file-library": "files folder documents versions assets media drive gallery",
+  booking: "appointment schedule time slot calendar availability reserve meeting",
 };

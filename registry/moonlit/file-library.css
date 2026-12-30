@@ -1,0 +1,127 @@
+/* file-library: papers in piles, the newest on top */
+@layer components {
+  .moon-files {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: 5px;
+  }
+  @container (width >= 620px) {
+    .moon-files {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @container (width >= 900px) {
+    .moon-files {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+  .moon-files-item {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    text-align: start;
+    outline: none;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-files-item:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-files-item[data-open] {
+    background: var(--moon-well);
+    box-shadow: 0 0 0 1px var(--moon-border-strong);
+  }
+  .moon-files-stack {
+    position: relative;
+    display: block;
+    height: 126px;
+  }
+  /* each paper lies in the middle, and those underneath have slipped a little */
+  .moon-files-paper {
+    position: absolute;
+    top: calc(50% + var(--y, 0px));
+    left: calc(50% + var(--x, 0px));
+    width: var(--w);
+    height: var(--h);
+    margin: calc(var(--h) / -2) calc(var(--w) / -2);
+    overflow: clip;
+    border-radius: 2.5px;
+    background: #fdfdfb;
+    box-shadow:
+      0 0 0 0.75px rgb(12 13 16 / 0.2),
+      0 1px 2px rgb(12 13 16 / 0.14);
+    rotate: var(--r, 0deg);
+    /* one flying past under the pointer isn't being pointed at */
+    pointer-events: none;
+    transition:
+      top 520ms var(--moon-ease-quiet),
+      left 520ms var(--moon-ease-quiet),
+      rotate 520ms var(--moon-ease-quiet);
+  }
+  .moon-files-paper > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .moon-files-item:hover .moon-files-paper[data-under] {
+    left: calc(50% + var(--x, 0px) * 1.9);
+    rotate: calc(var(--r, 0deg) * 1.8);
+  }
+  .moon-files-spread {
+    grid-column: 1 / -1;
+    animation: moon-files-open 460ms var(--moon-ease-quiet) backwards;
+  }
+  .moon-files-version {
+    position: relative;
+    display: flex;
+    width: 132px;
+    flex: none;
+    flex-direction: column;
+    scroll-snap-align: start;
+    border-radius: 11px;
+    padding: 6px 8px 9px;
+    text-align: start;
+    outline: none;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-files-version:hover {
+    background: rgb(from var(--foreground) r g b / 0.035);
+  }
+  .moon-files-version[aria-pressed="true"] {
+    background: var(--moon-brand-soft);
+    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+  }
+  .moon-files-version:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-files-scroll {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  /* while the papers come down from the pile, nothing cuts them off */
+  .moon-files-scroll[data-arriving] {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-files-paper {
+      transition: none;
+    }
+    .moon-files-spread {
+      animation-duration: 100ms;
+    }
+  }
+}
+@keyframes moon-files-open {
+  from {
+    opacity: 0;
+  }
+}

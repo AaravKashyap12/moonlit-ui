@@ -5,13 +5,14 @@ export const part: PartMeta = {
   name: "Calendar",
   kind: "Section",
   wide: true,
-  purpose: "A working week, drawn by the time you have left in it.",
+  purpose: "A working week, Monday to Friday, drawn by the time you have left in it.",
   behaviour:
     "The meetings are plain and the longest clear stretch of each day is in colour. Lift a meeting and the stretch grows and shrinks as you carry it, with what it would cost or save at the top of the day. “Make room” does it for the week: whatever is yours to move is put against something that isn't, and all of it can be put back.",
   file: "registry/moonlit/calendar-app.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "date-fns", "lucide-react", "motion", "react-day-picker"],
   states: [
     { id: "week", label: "A week" },
+    { id: "weekend", label: "With the weekend" },
     { id: "empty", label: "Nothing in it" },
   ],
   checklist: [
@@ -31,6 +32,7 @@ export const part: PartMeta = {
     ["onChange", "(events) => void", "After anything is moved, added, changed or taken out"],
     ["defaultDate", "string", "Any day in the week to open on. Defaults to this week"],
     ["hours, work", "[from, until]", "The hours shown, and the hours that count"],
+    ["weekend", "boolean = false", "Show Saturday and Sunday too. Their time isn't counted, and “Make room” leaves them be"],
     ["locale", "string", "How dates are written"],
   ],
   motion: [
@@ -38,6 +40,7 @@ export const part: PartMeta = {
     ["Reduced motion", "everything is in its place at once"],
   ],
   rules: [
+    "It is a working week, not a month and not a family diary. For a month, use the date picker's calendar.",
     "Dates and times are plain text with no time zone, so nothing shifts by an hour on the way.",
     "Mark as fixed whatever has other people in it, unless they have agreed that it can move.",
   ],

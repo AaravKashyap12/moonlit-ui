@@ -42,6 +42,8 @@ export type CalendarAppProps = Omit<React.ComponentProps<"section">, "children" 
   onChange?: (events: CalendarEvent[]) => void;
   /** The hours shown, and the hours you work, which is where time is counted. */
   hours?: [from: number, until: number];
+  /** Show Saturday and Sunday too. They are for looking at: their time isn’t counted, and “Make room” leaves them be. */
+  weekend?: boolean;
   work?: [from: number, until: number];
   locale?: string;
 };
@@ -137,7 +139,7 @@ function lanes(day: CalendarEvent[]) {
 }
 
 /** A working week: the meetings, the clear stretches between them, and a hand to move things about. */
-export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hours = [8, 18], work = [9, 17.5], locale = "en-GB", className, ...props }: CalendarAppProps) {
+export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hours = [8, 18], work = [9, 17.5], weekend = false, locale = "en-GB", className, ...props }: CalendarAppProps) {
   const uid = useId();
   const box = useRef<HTMLElement>(null);
   const grid = useRef<HTMLDivElement>(null);
@@ -175,7 +177,9 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
   }, []);
 
   const span = useMemo<[number, number]>(() => [work[0] * 60, work[1] * 60], [work[0], work[1]]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dates = useMemo(() => Array.from({ length: 5 }, (_, i) => iso(new Date(utc(week).getTime() + i * DAY))), [week]);
+  const dates = useMemo(() => Array.from({ length: weekend ? 7 : 5 }, (_, i) => iso(new Date(utc(week).getTime() + i * DAY))), [week, weekend]);
+  const off = (d: string) => [0, 6].includes(utc(d).getUTCDay());
+  const working = dates.filter((d) => !off(d));
   const say = useMemo(() => {
     const f = (o: Intl.DateTimeFormatOptions) => (d: string) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...o }).format(utc(d));
     return { short: f({ weekday: "short" }), long: f({ weekday: "long" }), num: f({ day: "numeric" }), full: f({ weekday: "long", day: "numeric", month: "long" }), month: f({ day: "numeric", month: "long" }) };
@@ -201,13 +205,13 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
     change(e.id, { date, start: clock(at), end: clock(at + long) });
   };
 
-  const total = dates.reduce((n, d) => n + stretch(d), 0);
-  const loose = dates.flatMap((d) => onDay(d)).filter((e) => !e.fixed);
+  const total = working.reduce((n, d) => n + stretch(d), 0);
+  const loose = working.flatMap((d) => onDay(d)).filter((e) => !e.fixed);
   const makeRoom = () => {
     setBefore(events);
     save(
       events.map((e) => {
-        if (e.fixed || !dates.includes(e.date)) return e;
+        if (e.fixed || !working.includes(e.date)) return e;
         const at = gather(onDay(e.date), span).get(e.id);
         return at === undefined ? e : { ...e, start: clock(at), end: clock(at + minutes(e.end) - minutes(e.start)) };
       }),
@@ -216,8 +220,8 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
   };
   const was = (e: CalendarEvent) => before?.find((b) => b.id === e.id);
   const movedCount = before ? events.filter((e) => was(e) && was(e)?.start !== e.start).length : 0;
-  const bestDay = dates.reduce((a, b) => (stretch(b) > stretch(a) ? b : a));
-  const wasTotal = before ? dates.reduce((n, d) => n + stretch(d, before), 0) : total;
+  const bestDay = working.reduce((a, b) => (stretch(b) > stretch(a) ? b : a));
+  const wasTotal = before ? working.reduce((n, d) => n + stretch(d, before), 0) : total;
 
   const go = (by: number) => {
     setWeek(iso(new Date(utc(week).getTime() + by * 7 * DAY)));
@@ -230,7 +234,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
     <section ref={box} data-slot="moon-calendar-app" aria-label="Calendar" className={cn("moon-tray @container min-w-0 [overflow-wrap:anywhere] text-[13px]/[19px] tracking-[-0.006em] text-foreground", className)} {...props}>
       <header className="flex flex-wrap items-center gap-x-1.5 gap-y-2 px-2.5 pt-1.5 pb-2.5">
         <h2 className="me-1 text-[17px]/[24px] font-[580] tracking-[-0.02em] tabular-nums">
-          {say.num(dates[0])} to {say.month(dates[4])}
+          {say.num(dates[0])} to {say.month(dates[dates.length - 1])}
         </h2>
         <Button variant="ghost" size="icon-sm" aria-label="The week before" className="text-muted-foreground" onClick={() => go(-1)}>
           <ChevronLeft className="rtl:-scale-x-100" />
@@ -277,7 +281,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
               selected={here(shown[0])}
               onSelect={(d: Date) => {
                 setWeek(monday(written(d)));
-                setPicked(Math.min(4, (d.getDay() + 6) % 7));
+                setPicked(Math.min(dates.length - 1, (d.getDay() + 6) % 7));
                 setBefore(null);
               }}
               aria-label="Choose a week"
@@ -307,26 +311,26 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
 
         <div className="moon-panel min-w-0 flex-1 overflow-clip">
           {/* the days, and how much of each is left */}
-          <div className="grid border-b ps-[46px]" style={{ gridTemplateColumns: `repeat(5, minmax(0, 1fr))`, paddingInlineStart: narrow ? 8 : undefined, paddingInlineEnd: narrow ? 8 : undefined }}>
+          <div className="grid border-b ps-[46px]" style={{ gridTemplateColumns: `repeat(${dates.length}, minmax(0, 1fr))`, paddingInlineStart: narrow ? 8 : undefined, paddingInlineEnd: narrow ? 8 : undefined }}>
             {dates.map((d, i) => {
               const s = stretch(d);
               const change = lifted && (lifted.was.date === d || events.find((e) => e.id === lifted.id)?.date === d) ? s - stretch(d, events.map((e) => (e.id === lifted.id ? lifted.was : e))) : 0;
               const inside = (
                 <>
                   <span className={cn("block text-[12.5px]/[18px] font-[560] tabular-nums", now?.date === d && "text-destructive")}>
-                    {say.short(d)} {say.num(d)}
+                    {say.short(d)} <span className={cn(narrow && dates.length > 5 && "block")}>{say.num(d)}</span>
                   </span>
-                  <span className={cn("block truncate text-[12px]/[17px] tabular-nums", change > 0 ? "text-(--moon-success)" : change < 0 ? "text-(--moon-destructive-text)" : "text-muted-foreground")}>
-                    {s ? lasting(s) : "None"}
-                    {narrow ? <span className="sr-only"> clear</span> : (change ? `, ${change > 0 ? "+" : "−"}${lasting(Math.abs(change))}` : " clear")}
+                  <span className={cn("block truncate text-[12px]/[17px] tabular-nums", narrow && dates.length > 5 && "text-[10.5px] tracking-[-0.03em]", change > 0 ? "text-(--moon-success)" : change < 0 ? "text-(--moon-destructive-text)" : "text-muted-foreground")}>
+                    {off(d) ? "Off" : s ? lasting(s) : "None"}
+                    {off(d) ? null : narrow ? <span className="sr-only"> clear</span> : (change ? `, ${change > 0 ? "+" : "−"}${lasting(Math.abs(change))}` : " clear")}
                   </span>
-                  <span aria-hidden className="moon-week-share mt-1.5">
+                  <span aria-hidden className={cn("moon-week-share mt-1.5", off(d) && "invisible")}>
                     <span style={{ "--share": (s / (span[1] - span[0])).toFixed(3) } as React.CSSProperties} />
                   </span>
                 </>
               );
               return narrow ? (
-                <button key={d} type="button" aria-pressed={i === picked} onClick={() => setPicked(i)} className={cn("my-1.5 rounded-[9px] px-1.5 py-1.5 text-start outline-none focus-visible:outline-2 focus-visible:outline-ring", i === picked && "bg-(--moon-well)")}>
+                <button key={d} type="button" aria-pressed={i === picked} onClick={() => setPicked(i)} className={cn(dates.length > 5 && "px-1", "my-1.5 min-w-0 rounded-[9px] px-1.5 py-1.5 text-start outline-none focus-visible:outline-2 focus-visible:outline-ring", i === picked && "bg-(--moon-well)")}>
                   {inside}
                 </button>
               ) : (
@@ -365,6 +369,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
               {shown.map((d, i) => i > 0 && <span key={d} aria-hidden className="moon-week-line" style={{ "--day": i } as React.CSSProperties} />)}
 
               {shown.map((d, i) => {
+                if (off(d)) return null;
                 const gaps = clear(onDay(d).map(slotOf), span);
                 const most = longest(gaps);
                 // the longest keeps its name as it moves, so it can be seen to travel

@@ -7,6 +7,8 @@
   .light {
     --moon-tray: color-mix(in oklab, var(--muted) 62%, var(--background));
     --moon-well: color-mix(in oklab, var(--muted) 88%, var(--foreground) 1%);
+    --moon-amber: oklch(from var(--moon-warning) 0.77 0.152 calc(h + 8));
+    --moon-amber-ink: oklch(from var(--moon-warning) 0.24 0.05 h);
     --moon-panel-lip: rgb(255 255 255 / 0.9);
     --moon-panel-shade: rgb(12 13 16 / 0.05);
   }

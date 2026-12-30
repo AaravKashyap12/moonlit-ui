@@ -1,0 +1,100 @@
+/* invoice: a line that comes down through the rows, from the last bill to this one */
+@layer components {
+  .moon-invoice-step {
+    position: relative;
+    height: 100%;
+    min-height: 28px;
+  }
+  /* it comes in where the row above left off, and goes out where this one ends */
+  .moon-invoice-step::before,
+  .moon-invoice-step::after {
+    content: "";
+    position: absolute;
+    width: 1px;
+    background: var(--moon-border-strong);
+  }
+  .moon-invoice-step::before {
+    top: 0;
+    bottom: 50%;
+    inset-inline-start: var(--from);
+  }
+  .moon-invoice-step::after {
+    top: 50%;
+    bottom: 0;
+    inset-inline-start: var(--to);
+  }
+  .moon-invoice-step[data-first]::before,
+  .moon-invoice-step[data-last]::after {
+    display: none;
+  }
+  .moon-invoice-step[data-loose]::before,
+  .moon-invoice-step[data-loose]::after {
+    display: none;
+  }
+  .moon-invoice-bar {
+    position: absolute;
+    top: 50%;
+    height: 16px;
+    margin-top: -8px;
+    inset-inline-start: var(--low);
+    width: max(3px, calc(var(--high) - var(--low)));
+    border-radius: 4px;
+    background: var(--moon-amber);
+    transform-origin: left;
+    animation: moon-invoice-grow 620ms var(--moon-ease-quiet) calc(var(--i) * 90ms + 120ms) backwards;
+  }
+  .moon-invoice-bar[data-less] {
+    background: var(--moon-success);
+    transform-origin: right;
+  }
+  .moon-invoice-bar[data-total] {
+    width: 3px;
+    margin-inline-start: -1px;
+    height: 24px;
+    margin-top: -12px;
+    border-radius: 2px;
+    background: var(--foreground);
+    animation: none;
+  }
+  .moon-invoice-row {
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-invoice-ask {
+    opacity: 0.0001;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-invoice-row:hover .moon-invoice-ask,
+  .moon-invoice-ask:is(:focus-visible, [data-popup-open]) {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .moon-invoice-ask {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-invoice-bar {
+      animation: none;
+    }
+  }
+  /* on paper: the sheet, and nothing to press */
+  @media print {
+    [data-slot="moon-invoice"] {
+      padding: 0;
+      background: none;
+      box-shadow: none;
+      print-color-adjust: exact;
+    }
+    [data-slot="moon-invoice"] .moon-panel {
+      box-shadow: none;
+    }
+    [data-slot="moon-invoice"] button {
+      display: none;
+    }
+  }
+}
+@keyframes moon-invoice-grow {
+  from {
+    scale: 0 1;
+  }
+}
