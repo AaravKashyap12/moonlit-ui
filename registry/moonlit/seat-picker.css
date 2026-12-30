@@ -53,6 +53,12 @@
   .moon-seats-about span {
     color: var(--muted-foreground);
   }
+  /* where the two may not fit on one line they always have one each, so the plan never moves under a finger */
+  @container (max-width: 420px) {
+    .moon-seats-about > * {
+      flex-basis: 100%;
+    }
+  }
 
   /* the plan */
   .moon-seats-plan {
