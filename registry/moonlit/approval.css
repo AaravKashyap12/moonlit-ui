@@ -527,6 +527,10 @@
     font-size: 11.5px;
     opacity: 0.62;
   }
+  /* on red there is nothing to spare: any fainter and "Ctrl" can't be read */
+  [data-variant="destructive"] .moon-approval-keys {
+    opacity: 1;
+  }
   @media (pointer: coarse) {
     .moon-approval-keys {
       display: none;
