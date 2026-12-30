@@ -1,0 +1,192 @@
+/* repeat field: a rule in words, and the days it comes to */
+
+@layer components {
+  .moon-repeat {
+    width: 100%;
+    max-width: 400px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .moon-repeat-panel {
+    padding: 6px 8px 8px;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-repeat-panel > input {
+    width: 100%;
+    height: 40px;
+    padding-inline: 8px;
+    border-radius: 9px;
+    outline: none;
+    background: none;
+    font-size: 19px;
+    font-weight: 540;
+    letter-spacing: -0.02em;
+  }
+  .moon-repeat-panel > input::placeholder {
+    color: var(--muted-foreground);
+    font-weight: 450;
+  }
+  .moon-repeat-panel > input:focus {
+    background: rgb(from var(--foreground) r g b / 0.045);
+  }
+  .moon-repeat-said {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    min-height: 38px;
+    padding: 3px 8px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+  .moon-repeat b {
+    font-weight: 560;
+  }
+  .moon-repeat-said > span,
+  .moon-repeat-foot p {
+    color: var(--muted-foreground);
+  }
+  .moon-repeat-foot b {
+    color: var(--foreground);
+  }
+  .moon-repeat-said button,
+  .moon-repeat-foot button {
+    min-height: 26px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-weight: 520;
+    text-align: start;
+    color: var(--moon-brand-text);
+    background: rgb(from #2f5bff r g b / 0.09);
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-repeat-said button:hover,
+  .moon-repeat-foot button:hover {
+    background: rgb(from #2f5bff r g b / 0.16);
+  }
+  .moon-repeat :is(.moon-repeat-said, .moon-repeat-foot) button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  .moon-repeat .moon-weeks-days button:disabled {
+    opacity: 0.38;
+  }
+  .moon-repeat .moon-weeks-days button:not([data-hit]) {
+    cursor: default;
+  }
+  .moon-repeat .moon-weeks-days button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 2px 6px;
+    border-radius: 9px;
+    background: var(--live);
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 200ms var(--moon-ease-quiet),
+      scale 320ms var(--moon-ease-quiet);
+  }
+  .moon-repeat .moon-weeks-days [data-hit] {
+    color: #fff;
+    font-weight: 600;
+  }
+  .dark .moon-repeat .moon-weeks-days [data-hit] {
+    color: #0c1230;
+  }
+  .moon-repeat .moon-weeks-days [data-hit]::before {
+    opacity: 1;
+    scale: 1;
+  }
+  .moon-repeat .moon-weeks-days [data-hit] i {
+    inset-inline-start: 9px;
+    top: 2px;
+  }
+  .moon-repeat .moon-weeks-days [data-free]:not([data-hit]) span[aria-hidden] {
+    text-decoration: underline 1.5px;
+    text-underline-offset: 3px;
+    text-decoration-color: rgb(from var(--foreground) r g b / 0.3);
+  }
+  /* it falls on a holiday */
+  .moon-repeat .moon-weeks-days [data-hit][data-free]::before {
+    background: #c2620e;
+  }
+  .dark .moon-repeat .moon-weeks-days [data-hit][data-free]::before {
+    background: #f0a04b;
+  }
+  .moon-repeat .moon-weeks-days [data-skip] {
+    color: var(--muted-foreground);
+    font-weight: 450;
+    text-decoration: line-through;
+  }
+  .dark .moon-repeat .moon-weeks-days [data-skip] {
+    color: var(--muted-foreground);
+  }
+  .moon-repeat .moon-weeks-days [data-hit][data-skip]::before {
+    background: none;
+    box-shadow: inset 0 0 0 1.25px rgb(from var(--foreground) r g b / 0.22);
+  }
+
+  .moon-repeat-foot {
+    padding: 9px 7px 5px 12px;
+  }
+  .moon-repeat-foot ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 13px;
+    font-weight: 540;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-repeat-foot [data-lost],
+  .moon-repeat-foot [data-skip] {
+    font-weight: 450;
+    color: var(--muted-foreground);
+  }
+  .moon-repeat-foot [data-skip] {
+    text-decoration: line-through;
+  }
+  .moon-repeat-foot [data-free]:not([data-skip]) {
+    color: #a64f06;
+  }
+  .dark .moon-repeat-foot [data-free]:not([data-skip]) {
+    color: #f0a04b;
+  }
+  .moon-repeat-foot p {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 30px;
+    margin-top: 3px;
+  }
+  .moon-repeat-foot p button {
+    flex: none;
+  }
+  @media (pointer: coarse) {
+    .moon-repeat-said button,
+    .moon-repeat-foot button {
+      min-height: 34px;
+      text-align: start;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-repeat .moon-weeks-days button::before {
+    transition: none;
+  }
+}

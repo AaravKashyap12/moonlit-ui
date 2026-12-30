@@ -244,6 +244,14 @@ import { demo as d_beeswarm } from "./beeswarm";
 import { demo as d_radar } from "./radar";
 import { demo as d_pivot } from "./pivot";
 import { demo as d_json_viewer } from "./json-viewer";
+import { demo as d_repeat } from "./repeat";
+import { demo as d_dates } from "./dates";
+import { demo as d_duration } from "./duration";
+import { demo as d_split } from "./split";
+import { demo as d_text_size } from "./text-size";
+import { demo as d_opening } from "./opening";
+import { demo as d_currency } from "./currency";
+import { demo as d_tables } from "./tables";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -486,4 +494,12 @@ export const all: Record<string, Demo> = {
   radar: d_radar,
   pivot: d_pivot,
   "json-viewer": d_json_viewer,
+  repeat: d_repeat,
+  dates: d_dates,
+  duration: d_duration,
+  split: d_split,
+  "text-size": d_text_size,
+  opening: d_opening,
+  currency: d_currency,
+  tables: d_tables,
 };

@@ -1,0 +1,189 @@
+/* currency field: a note as long as what you pay, and the piece the middle keeps torn off */
+
+@layer components {
+  .moon-currency {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 400px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .moon-currency-panel {
+    padding: 10px 8px 8px;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-currency-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-bottom: 8px;
+  }
+  .moon-currency-top em {
+    display: block;
+    padding-inline: 8px;
+    font-style: normal;
+    color: var(--muted-foreground);
+  }
+  .moon-currency-top input {
+    width: 100%;
+    height: 38px;
+    padding-inline: 8px;
+    border-radius: 9px;
+    outline: none;
+    background: none;
+    font-size: 26px;
+    font-weight: 540;
+    letter-spacing: -0.032em;
+  }
+  .moon-currency-top input:hover {
+    background: rgb(from var(--foreground) r g b / 0.03);
+  }
+  .moon-currency-top input:focus {
+    background: rgb(from var(--foreground) r g b / 0.055);
+  }
+  .moon-currency b {
+    font-weight: 560;
+  }
+
+  .moon-currency-ways {
+    display: grid;
+    gap: 1px;
+    padding-top: 7px;
+    border-top: 1px solid var(--border);
+  }
+  .moon-currency-ways label {
+    position: relative;
+    display: block;
+    padding: 7px 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-currency-ways label:hover {
+      background: rgb(from var(--foreground) r g b / 0.03);
+    }
+  }
+  .moon-currency-ways label:has(:checked) {
+    background: rgb(from var(--foreground) r g b / 0.055);
+  }
+  .moon-currency-ways label:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-currency-ways input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .moon-currency-name {
+    display: flex;
+    gap: 8px;
+  }
+  .moon-currency-name > * {
+    white-space: nowrap;
+  }
+  .moon-currency-name > span {
+    flex: 1;
+    color: var(--muted-foreground);
+  }
+  .moon-currency-name :is(i, em) {
+    font-style: normal;
+  }
+  .moon-currency-name em {
+    color: var(--moon-destructive-text);
+  }
+  @container (max-width: 330px) {
+    /* the colour says it, and it is still said to whoever can't see that */
+    .moon-currency-name i {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  .moon-currency-ways svg {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    overflow: visible;
+  }
+  .moon-currency-note rect {
+    fill: #d5e2db;
+  }
+  .moon-currency-note :is(path, circle) {
+    fill: none;
+    stroke: #6f9482;
+    stroke-width: 0.8;
+  }
+  .moon-currency-note circle {
+    fill: #d5e2db;
+  }
+  :checked ~ svg .moon-currency-note rect,
+  :checked ~ svg .moon-currency-note circle {
+    fill: #b5d3c3;
+  }
+  :checked ~ svg .moon-currency-note :is(path, circle) {
+    stroke: #3f7a5f;
+  }
+  .dark .moon-currency-note rect,
+  .dark .moon-currency-note circle {
+    fill: #24382f;
+  }
+  .dark .moon-currency-note :is(path, circle) {
+    stroke: #54806b;
+  }
+  .dark :checked ~ svg .moon-currency-note rect,
+  .dark :checked ~ svg .moon-currency-note circle {
+    fill: #2f5243;
+  }
+  .dark :checked ~ svg .moon-currency-note :is(path, circle) {
+    stroke: #7fb79b;
+  }
+  /* torn away, and lying a little lower */
+  .moon-currency-kept {
+    fill: #d9694f;
+    transform: translate(6px, 3px) rotate(2.4deg);
+    transition: transform 380ms var(--moon-ease-quiet);
+  }
+  .moon-currency-ways label:has(:checked) .moon-currency-kept {
+    transform: translate(9px, 4px) rotate(4.5deg);
+  }
+  .dark .moon-currency-kept {
+    fill: #e58268;
+  }
+
+  .moon-currency-foot {
+    padding: 9px 12px 7px;
+  }
+  .moon-currency-foot > * {
+    display: block;
+  }
+  .moon-currency-foot span {
+    color: var(--muted-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-currency-kept {
+    transition: none;
+  }
+}

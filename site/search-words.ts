@@ -240,4 +240,12 @@ export const SEARCH_WORDS: Record<string, string> = {
   radar: "radar spider web chart star plot compare products match finder recommend profile",
   pivot: "pivot table cross tab group by aggregate simpson paradox mix breakdown",
   "json-viewer": "json tree inspector object explorer api response payload debug schema",
+  repeat: "recurrence recurring event rrule schedule every week repeat rule calendar days of the week",
+  dates: "date range picker holiday annual leave time off vacation calendar booking working days",
+  duration: "duration input time estimate hours and minutes how long length timer planning",
+  split: "split the bill share percentage expenses tip divide group payment allocation",
+  "text-size": "font size text size switcher accessibility zoom readability large print reading",
+  opening: "opening hours business hours weekly schedule working hours shop availability shifts",
+  currency: "currency converter exchange rate foreign money fees travel price abroad forex",
+  tables: "restaurant booking table reservation floor plan seating dining seat map",
 };

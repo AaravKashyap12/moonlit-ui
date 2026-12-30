@@ -248,4 +248,13 @@
 @import "../registry/moonlit/pivot.css";
 @import "../registry/moonlit/radar.css";
 @import "../registry/moonlit/small-multiples.css";
+@import "../registry/moonlit/currency-field.css";
+@import "../registry/moonlit/duration-field.css";
+@import "../registry/moonlit/leave-range.css";
+@import "../registry/moonlit/opening-hours.css";
+@import "../registry/moonlit/repeat-field.css";
+@import "../registry/moonlit/split-field.css";
+@import "../registry/moonlit/table-picker.css";
+@import "../registry/moonlit/text-size.css";
+@import "../registry/moonlit/week-sheet.css";
 @import "./demos/demos.css";

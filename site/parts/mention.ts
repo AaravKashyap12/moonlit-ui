@@ -18,6 +18,7 @@ export const part: PartMeta = {
     "It says how long: “Jun in 9 h”. A time would leave you wondering whose",
     "A group is opened up and everyone in it counted once, however often they are named",
     "Someone who can’t open the page is underlined in red before you send, not after",
+    "And there is a way out: “Let them in”, beside it",
     "The value is plain text, so it can be pasted, mended and searched",
     "Backspace takes a name out whole",
     "Find by first name, last name or what they do: “@bind” finds the binder",
@@ -38,6 +39,7 @@ export const part: PartMeta = {
     ["people", "{ id, name, detail, zone, hours, away, blocked, members }[]", "Required. A group has members"],
     ["value, defaultValue", "string", "The message"],
     ["onValueChange, onSend", "(text, mentioned) => void", "The message, and those named in it"],
+    ["onLetIn", "(who) => void | Promise", "Lets in somebody who was blocked. Without it there is no button"],
     ["label, placeholder", "string", "“Message”"],
     ["findMentions", "(text, people) => { at, end, who }[]", "The same reading, for your server"],
   ],
@@ -48,7 +50,7 @@ export const part: PartMeta = {
   rules: [
     "Give hours only if people have set them. A guess about somebody’s working day is worse than none.",
     "Blocked is a reason, finished: “can’t open this page”.",
-    "Offer to invite those who can’t see it, next to the message.",
+    "Say on your own page what letting them in opens to them: this page, or all of it.",
   ],
   usage: {
     imports: `import { MentionField } from "@/components/moonlit/mention-field";`,

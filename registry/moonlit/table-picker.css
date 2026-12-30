@@ -1,0 +1,330 @@
+/* table picker: noise as rings on the floor, and the light that comes in */
+
+@layer components {
+  .moon-tables {
+    --live: #2f5bff;
+    container-type: inline-size;
+    width: 100%;
+    max-width: 460px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .dark .moon-tables {
+    --live: #7f9bff;
+  }
+  .moon-tables-plan {
+    --floor: #f3ede2;
+    --line: #6d6150;
+    --cloth: #fffdf8;
+    position: relative;
+    aspect-ratio: 440 / 300;
+    border-radius: 13px;
+    overflow: clip;
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .dark .moon-tables-plan {
+    --floor: #22201d;
+    --line: #b6a78e;
+    --cloth: #38342e;
+  }
+  .moon-tables-plan svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .moon-tables-floor {
+    fill: var(--floor);
+  }
+  .moon-tables-boards {
+    stroke: rgb(from var(--line) r g b / 0.13);
+  }
+  .moon-tables-light {
+    fill: #ffd98f;
+    fill-opacity: 0.5;
+    transition: opacity 300ms var(--moon-ease-quiet);
+  }
+  .dark .moon-tables-light {
+    fill: #e3b765;
+    fill-opacity: 0.26;
+  }
+  .moon-tables-noise {
+    fill: none;
+    stroke: #b4502f;
+    stroke-width: 1.1;
+  }
+  .dark .moon-tables-noise {
+    stroke: #ef9674;
+  }
+  .moon-tables-wall {
+    stroke: rgb(from var(--line) r g b / 0.62);
+    stroke-width: 7;
+  }
+  .moon-tables-pane {
+    stroke: #cfe4ee;
+    stroke-width: 4;
+  }
+  .dark .moon-tables-pane {
+    stroke: #7fa3b5;
+  }
+  .moon-tables-door {
+    fill: none;
+    stroke: rgb(from var(--line) r g b / 0.62);
+    stroke-width: 1.5;
+  }
+  .moon-tables-place {
+    font-size: 11.5px;
+    font-weight: 600;
+    fill: #8c3c22;
+  }
+  .dark .moon-tables-place {
+    fill: #f3a98c;
+  }
+
+  .moon-tables-top {
+    fill: var(--cloth);
+    stroke: rgb(from var(--line) r g b / 0.75);
+    stroke-width: 1.4;
+    transition: fill var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-tables-chair {
+    fill: var(--floor);
+    stroke: rgb(from var(--line) r g b / 0.6);
+    stroke-width: 1.2;
+  }
+  .moon-tables-table text {
+    font-size: 12px;
+    font-weight: 620;
+    text-anchor: middle;
+    fill: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  /* somebody is sitting there */
+  .moon-tables-table[data-taken] .moon-tables-chair {
+    fill: rgb(from var(--line) r g b / 0.85);
+    stroke: none;
+  }
+  .moon-tables-table[data-taken] .moon-tables-top {
+    fill: color-mix(in oklab, var(--floor), var(--line) 22%);
+    stroke-opacity: 0.4;
+  }
+  .moon-tables-table:is([data-taken], [data-off]) text {
+    font-weight: 450;
+    fill: var(--line);
+  }
+  .moon-tables-table[data-off] .moon-tables-top {
+    fill: var(--floor);
+    stroke-opacity: 0.55;
+    stroke-dasharray: 3 2.5;
+  }
+  .moon-tables-table[data-off] .moon-tables-chair {
+    opacity: 0.5;
+  }
+  .moon-tables-table[data-look]:not([data-taken], [data-off]) .moon-tables-top {
+    fill: color-mix(in oklab, var(--cloth), var(--live) 20%);
+    stroke: var(--live);
+  }
+  .moon-tables-table[data-on] .moon-tables-top {
+    fill: var(--live);
+    stroke: var(--live);
+  }
+  .moon-tables-table[data-on] text {
+    fill: #fff;
+  }
+  .dark .moon-tables-table[data-on] text {
+    fill: #0c1230;
+  }
+  .moon-tables-plan > button {
+    position: absolute;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .moon-tables-plan > button[aria-disabled] {
+    cursor: default;
+  }
+  .moon-tables-plan > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  .moon-tables-set {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 8px 2px 5px;
+  }
+  .moon-tables-set > label {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .moon-tables-set > label > span {
+    flex: none;
+    width: 36px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-tables-set input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    margin: 0;
+    appearance: none;
+    background: none;
+    outline: none;
+    cursor: grab;
+  }
+  /* the evening is the track */
+  .moon-tables-set input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #f3cf94, #f0b27a 38%, #7d6a93 62%, #2a3052);
+  }
+  .moon-tables-set input::-moz-range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #f3cf94, #f0b27a 38%, #7d6a93 62%, #2a3052);
+  }
+  .moon-tables-set input::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -7px;
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.16),
+      0 1px 4px rgb(0 0 0 / 0.24);
+  }
+  .moon-tables-set input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.16),
+      0 1px 4px rgb(0 0 0 / 0.24);
+  }
+  .moon-tables-set input:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 1.5px;
+  }
+  .moon-tables-set input:focus-visible::-moz-range-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 1.5px;
+  }
+  .moon-tables-set .moon-segmented-row > * {
+    padding-inline: 10px;
+  }
+
+  .moon-tables-foot {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 88px;
+    padding: 8px 6px 5px 11px;
+  }
+  .moon-tables-foot b {
+    font-weight: 580;
+    font-size: 14px;
+  }
+  .moon-tables-foot b span {
+    font-weight: 450;
+    color: var(--muted-foreground);
+  }
+  .moon-tables-foot li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-tables-foot li svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+  .moon-tables-best {
+    display: grid;
+    gap: 3px;
+  }
+  .moon-tables-best button {
+    height: 26px;
+    padding-inline: 11px;
+    border-radius: 8px;
+    font-weight: 520;
+    cursor: pointer;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 1.5px rgb(0 0 0 / 0.05);
+  }
+  .moon-tables-best button[data-on] {
+    color: var(--moon-brand-text);
+    box-shadow: 0 0 0 1.5px var(--live);
+  }
+  .moon-tables-best button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .moon-tables-best button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @container (max-width: 390px) {
+    .moon-tables-set {
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-inline: 5px;
+    }
+    .moon-tables-set > * {
+      width: 100%;
+      flex: 1 0 100%;
+    }
+    .moon-tables-set .moon-segmented-row > * {
+      flex: 1;
+    }
+    .moon-tables-set > label {
+      padding-inline: 6px;
+    }
+    .moon-tables-foot {
+      flex-direction: column;
+      gap: 8px;
+      min-height: 0;
+    }
+    .moon-tables-foot > div {
+      min-height: 76px;
+    }
+    .moon-tables-best {
+      grid-auto-flow: column;
+      gap: 6px;
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-tables-best button {
+      height: 36px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-tables-light,
+  .moon-tables-top {
+    transition: none;
+  }
+}

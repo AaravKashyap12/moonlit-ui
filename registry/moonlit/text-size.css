@@ -1,0 +1,143 @@
+/* text size: an optician's chart, and the page set by it */
+
+@layer components {
+  .moon-text-size {
+    width: 100%;
+    max-width: 400px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .moon-text-size-chart {
+    padding: 13px 10px 12px;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-text-size-chart > p {
+    padding-bottom: 7px;
+    text-align: center;
+    color: var(--muted-foreground);
+  }
+  .moon-text-size-chart button {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-text-size-chart span {
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: 0;
+    white-space: nowrap;
+    /* in the middle, however much wider it would be at full size */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(var(--k));
+    transition: opacity 300ms var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-text-size-chart button:hover {
+      background: rgb(from var(--foreground) r g b / 0.045);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-text-size-chart [aria-checked="true"] {
+    background: rgb(from #2f5bff r g b / 0.13);
+    box-shadow: inset 0 0 0 1.5px rgb(from #2f5bff r g b / 0.55);
+  }
+  .dark .moon-text-size-chart [aria-checked="true"] {
+    background: rgb(from #7f9bff r g b / 0.18);
+    box-shadow: inset 0 0 0 1.5px rgb(from #7f9bff r g b / 0.6);
+  }
+  .moon-text-size-chart button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+
+  .moon-text-size-page {
+    position: relative;
+    height: 142px;
+    margin-top: 5px;
+    padding: 13px 16px 0;
+    overflow: hidden;
+    border-radius: 13px;
+    background: var(--card);
+    line-height: 1.5;
+    letter-spacing: -0.008em;
+    mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
+    transition: font-size 420ms var(--moon-ease-quiet);
+  }
+
+  .moon-text-size-foot {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: 6px 3px 1px 12px;
+  }
+  .moon-text-size-foot p {
+    flex: 1;
+    min-width: 0;
+    text-wrap: pretty;
+  }
+  .moon-text-size-foot b {
+    display: block;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-text-size-foot span {
+    color: var(--muted-foreground);
+  }
+  .moon-text-size-foot button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-text-size-foot button:hover:not(:disabled) {
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+  .moon-text-size-foot button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .moon-text-size-foot button:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-text-size-foot svg {
+    width: 20px;
+    height: 20px;
+  }
+  @media (pointer: coarse) {
+    .moon-text-size-foot button {
+      width: 44px;
+      height: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-text-size-page,
+  .moon-text-size-chart span {
+    transition: none;
+  }
+}

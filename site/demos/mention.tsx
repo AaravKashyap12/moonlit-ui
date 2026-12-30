@@ -27,7 +27,7 @@ const said: Record<string, string> = {
 function Proof({ state }: { state: string }) {
   return (
     <div className="mx-auto w-full max-w-[440px]">
-      <MentionField key={state} people={people} defaultValue={said[state] ?? ""} now={now} onSend={() => {}} />
+      <MentionField key={state} people={people} defaultValue={said[state] ?? ""} now={now} onSend={() => {}} onLetIn={() => new Promise((r) => setTimeout(r, 450))} />
     </div>
   );
 }

@@ -32,6 +32,7 @@ export const part: PartMeta = {
     ["options", "string | { value, label, icon, iconOnly, disabled }[]", "Required. Two to five"],
     ["value, defaultValue, onValueChange", "string", "The one chosen"],
     ["onLook", "(value) => void", "What to show now: the one looked at, or the one chosen"],
+    ["look", "string | null", "Looks at one for them, to show how it is done"],
     ["hover", "boolean = true", "Resting a mouse on one is looking at it. If not, holding it down is"],
     ["label", "string", "Required. Read out: “View”"],
     ["full", "boolean", "As wide as its place, in equal parts"],

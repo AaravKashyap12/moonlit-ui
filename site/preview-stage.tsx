@@ -232,6 +232,14 @@ const FITS: Record<string, Fit> = {
   radar: "sheet",
   pivot: "broad",
   "json-viewer": "sheet",
+  repeat: "sheet",
+  dates: "sheet",
+  duration: "sheet",
+  split: "sheet",
+  "text-size": "sheet",
+  opening: "sheet",
+  currency: "sheet",
+  tables: "sheet",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 

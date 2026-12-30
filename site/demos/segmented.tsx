@@ -44,11 +44,17 @@ function Visitors({ by }: { by: string }) {
 
 function Views({ start = "Day" }: { start?: string }) {
   const [by, setBy] = useState(start);
+  const [look, setLook] = useState<string | null>(null);
+  // looks at its neighbour once by itself, and goes back, so that the idea is seen before it is read about
+  useEffect(() => {
+    const later = [window.setTimeout(() => setLook("Week"), 1000), window.setTimeout(() => setLook(null), 2700)];
+    return () => later.forEach(clearTimeout);
+  }, []);
   return (
     <div className="w-full max-w-[392px] rounded-[18px] bg-card p-5 shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/.05)]">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
         <h3 className="text-[15px]/[20px] font-[580]">Visitors</h3>
-        <SegmentedControl label="Visitors by" options={["Day", "Week", "Weekday"]} defaultValue={start} onLook={setBy} />
+        <SegmentedControl label="Visitors by" options={["Day", "Week", "Weekday"]} defaultValue={start} look={look} onLook={setBy} />
       </div>
       <Visitors by={by} />
     </div>

@@ -1,0 +1,214 @@
+/* duration field: the last few times, as dots along the same line */
+
+@layer components {
+  .moon-duration {
+    --live: #2f5bff;
+    width: 100%;
+    max-width: 400px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .dark .moon-duration {
+    --live: #7f9bff;
+  }
+  .moon-duration[data-disabled] {
+    opacity: 0.55;
+  }
+  .moon-duration-panel {
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-duration-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px 2px 8px;
+  }
+  .moon-duration-top input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding-inline: 8px;
+    border-radius: 9px;
+    outline: none;
+    background: none;
+    font-size: 31px;
+    font-weight: 540;
+    letter-spacing: -0.034em;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-duration-top input:focus {
+    background: rgb(from var(--foreground) r g b / 0.045);
+  }
+  .moon-duration-top p {
+    flex: none;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-duration b {
+    font-weight: 560;
+  }
+  .moon-duration-top b,
+  .moon-duration-top span {
+    display: block;
+  }
+  .moon-duration-top span {
+    color: var(--muted-foreground);
+  }
+
+  .moon-duration-lane {
+    padding: 0 22px 8px 16px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-duration-field {
+    position: relative;
+    height: 92px;
+    border-bottom: 1.5px solid rgb(from var(--foreground) r g b / 0.2);
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .moon-duration-in {
+    position: absolute;
+    inset: 12px auto 0 0;
+    border-radius: 6px 0 0 0;
+    background: rgb(from var(--live) r g b / 0.08);
+  }
+  .moon-duration-field > i {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.75px rgb(from var(--foreground) r g b / 0.36);
+    transition:
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-duration-field > [data-done] {
+    background: var(--live);
+    box-shadow: none;
+  }
+  .moon-duration-line {
+    position: absolute;
+    top: 5px;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--live);
+  }
+  /* what the hand takes hold of */
+  .moon-duration-line::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 12px;
+    height: 20px;
+    translate: -50% 0;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow:
+      0 0 0 2px var(--live),
+      0 1px 4px rgb(0 0 0 / 0.2);
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  [data-held] .moon-duration-line::before {
+    scale: 1.12;
+  }
+  .moon-duration-line input {
+    position: absolute;
+    inset: 0;
+    width: 2px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .moon-duration-line:has(:focus-visible)::before {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  /* pressed or told, the line goes there; dragged, it is under the hand */
+  .moon-duration-lane:not([data-held]) :is(.moon-duration-line, .moon-duration-in, .moon-duration-field > i) {
+    transition:
+      left 360ms var(--moon-ease-quiet),
+      width 360ms var(--moon-ease-quiet),
+      background-color 200ms var(--moon-ease-quiet),
+      box-shadow 200ms var(--moon-ease-quiet);
+  }
+  .moon-duration-marks {
+    position: relative;
+    height: 22px;
+    font-size: 11.5px;
+    line-height: 24px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+  .moon-duration-marks span {
+    position: absolute;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+
+  .moon-duration-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+    padding: 5px 3px 1px 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+  .moon-duration-foot b {
+    color: var(--foreground);
+  }
+  .moon-duration-foot svg {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin-inline-end: 2px;
+    vertical-align: -2.5px;
+    color: var(--moon-success);
+    stroke-width: 2.6;
+  }
+  .moon-duration-foot button {
+    flex: none;
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: 9px;
+    font-weight: 540;
+    color: #fff;
+    background: #2f5bff;
+    cursor: pointer;
+  }
+  .moon-duration-foot button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .moon-duration-foot button {
+      height: 38px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-duration-lane:not([data-held]) :is(.moon-duration-line, .moon-duration-in, .moon-duration-field > i),
+  .moon-duration-field > i {
+    transition: none;
+  }
+}

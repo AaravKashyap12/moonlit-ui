@@ -1,0 +1,85 @@
+/* week sheet: weeks that run on, months told by their ground */
+
+@layer components {
+  .moon-weeks {
+    --live: #2f5bff;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dark .moon-weeks {
+    --live: #7f9bff;
+  }
+  .moon-weeks-heads,
+  .moon-weeks-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .moon-weeks-heads > * {
+    height: 28px;
+    font-size: 12px;
+    line-height: 28px;
+    text-align: center;
+    color: var(--muted-foreground);
+  }
+  .moon-weeks-heads button {
+    margin: 2px 3px;
+    height: 26px;
+    line-height: 26px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-weeks-heads button:hover {
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+  .moon-weeks-heads button[aria-pressed="true"] {
+    font-weight: 600;
+    color: var(--foreground);
+    background: rgb(from var(--live) r g b / 0.16);
+  }
+  .moon-weeks-days button {
+    position: relative;
+    isolation: isolate;
+    height: 30px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--foreground);
+    cursor: pointer;
+    outline: none;
+  }
+  /* every other month stands on a different ground */
+  .moon-weeks-days button[data-odd] {
+    background: rgb(from var(--foreground) r g b / 0.032);
+  }
+  .moon-weeks-days button:disabled {
+    cursor: default;
+  }
+  .moon-weeks-days i {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: 4px;
+    top: 1px;
+    font-style: normal;
+    font-size: 9.5px;
+    line-height: 11px;
+    font-weight: 620;
+    color: inherit;
+  }
+  .moon-weeks-days button:focus-visible::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 1px;
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  .moon-weeks :is(.moon-weeks-heads button):focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  @media (pointer: coarse) {
+    .moon-weeks-days button {
+      height: 36px;
+    }
+  }
+}

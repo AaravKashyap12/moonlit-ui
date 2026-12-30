@@ -1,0 +1,174 @@
+/* leave range: solid days cost leave, pale ones were free anyway */
+
+@layer components {
+  .moon-leave {
+    width: 100%;
+    max-width: 400px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .moon-leave-panel {
+    position: relative;
+    padding: 12px 8px 8px;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-leave-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 8px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-leave-top b {
+    display: block;
+    font-size: 25px;
+    line-height: 29px;
+    font-weight: 560;
+    letter-spacing: -0.028em;
+  }
+  .moon-leave-top span {
+    color: var(--muted-foreground);
+  }
+  .moon-leave-left {
+    margin-top: 5px;
+    flex: none;
+    padding: 2px 9px;
+    border-radius: 8px;
+    font-weight: 540;
+    background: rgb(from var(--foreground) r g b / 0.055);
+  }
+  .moon-leave-top .moon-leave-left {
+    color: var(--foreground);
+  }
+  .moon-leave-top .moon-leave-left[data-over] {
+    color: var(--moon-destructive-text);
+  }
+
+  .moon-leave .moon-weeks-days button {
+    height: 32px;
+  }
+  .moon-leave .moon-weeks-days button:disabled {
+    opacity: 0.38;
+  }
+  .moon-leave .moon-weeks-days [data-rest]:not([data-in]) {
+    color: var(--muted-foreground);
+  }
+  .moon-leave .moon-weeks-days [data-name] span[aria-hidden] {
+    text-decoration: underline 1.5px;
+    text-underline-offset: 3px;
+  }
+  .moon-leave .moon-weeks-days button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 2px;
+    inset-inline: 0;
+  }
+  .moon-leave .moon-weeks-days [data-in]::before {
+    background: rgb(from var(--live) r g b / 0.2);
+  }
+  .moon-leave .moon-weeks-days [data-in="cost"]::before {
+    background: var(--live);
+  }
+  .moon-leave .moon-weeks-days [data-in="cost"] {
+    color: #fff;
+    font-weight: 600;
+  }
+  .dark .moon-leave .moon-weeks-days [data-in="cost"] {
+    color: #0c1230;
+  }
+  .moon-leave .moon-weeks-days :is([data-first], button:nth-child(7n + 1))::before {
+    border-start-start-radius: 9px;
+    border-end-start-radius: 9px;
+  }
+  .moon-leave .moon-weeks-days :is([data-last], button:nth-child(7n))::before {
+    border-start-end-radius: 9px;
+    border-end-end-radius: 9px;
+  }
+  /* what could be had as well */
+  .moon-leave .moon-weeks-days [data-extra]::before {
+    inset-inline: 2px;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 1.5px rgb(from var(--live) r g b / 0.5);
+  }
+
+  .moon-leave-turn {
+    position: absolute;
+    top: 47px;
+    inset-inline-end: 8px;
+    display: flex;
+  }
+  .moon-leave-turn button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 24px;
+    border-radius: 7px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .moon-leave-turn button:hover:not(:disabled) {
+    color: var(--foreground);
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+  .moon-leave-turn button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .moon-leave-turn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .moon-leave-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 50px;
+    padding: 7px 4px 2px 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-leave-foot b {
+    font-weight: 560;
+  }
+  .moon-leave-foot p > span {
+    display: block;
+    color: var(--muted-foreground);
+  }
+  .moon-leave-foot button {
+    flex: none;
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: 9px;
+    font-weight: 540;
+    color: #fff;
+    background: #2f5bff;
+    cursor: pointer;
+  }
+  .moon-leave :is(.moon-leave-foot, .moon-leave-turn) button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .moon-leave .moon-weeks-days button {
+      height: 38px;
+    }
+    .moon-leave-foot button {
+      height: 38px;
+    }
+  }
+}

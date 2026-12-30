@@ -1,0 +1,208 @@
+/* split field: a ribbon from whoever pays to whoever is paid for */
+
+@layer components {
+  .moon-split {
+    width: 100%;
+    max-width: 430px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .moon-split-panel {
+    padding: 12px 14px 7px;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-split-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+  .moon-split-top b {
+    display: block;
+    font-size: 25px;
+    line-height: 28px;
+    font-weight: 560;
+    letter-spacing: -0.028em;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-split-top span {
+    color: var(--muted-foreground);
+  }
+  .moon-split-top .moon-segmented span {
+    color: inherit;
+  }
+  .moon-split-picture {
+    position: relative;
+    margin-top: 6px;
+    padding-block: 20px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-split-picture svg {
+    display: block;
+    width: 100%;
+    height: 144px;
+    border-radius: 6px;
+  }
+  .moon-split-said {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .moon-split-said[data-foot] {
+    top: auto;
+    bottom: 0;
+  }
+  .moon-split-bar rect {
+    fill: var(--c);
+    stroke: var(--card);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .moon-split-ribbon {
+    fill: var(--c);
+    opacity: 0.62;
+  }
+  .moon-split-ribbon[data-own] {
+    opacity: 0.13;
+  }
+  .dark .moon-split-bar rect,
+  .dark .moon-split-ribbon {
+    fill: var(--n);
+  }
+  /* told, it flows to the new shape; pulled, it is under the hand */
+  .moon-split-picture:not([data-dragging]) :is(rect, path) {
+    transition:
+      d 460ms var(--moon-ease-quiet),
+      x 460ms var(--moon-ease-quiet),
+      width 460ms var(--moon-ease-quiet);
+  }
+  .moon-split-name {
+    position: absolute;
+    margin-block: 24px;
+    translate: -50% 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    pointer-events: none;
+  }
+  .dark .moon-split-name {
+    color: #10131c;
+  }
+  .moon-split-picture:not([data-dragging]) :is(.moon-split-name, .moon-split-join) {
+    transition: left 460ms var(--moon-ease-quiet);
+  }
+  .moon-split-join {
+    position: absolute;
+    bottom: 16px;
+    width: 24px;
+    height: 34px;
+    margin-left: -12px;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .moon-split-join::after {
+    content: "";
+    position: absolute;
+    inset: 9px 10px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.16);
+  }
+
+  .moon-split ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 5px;
+  }
+  .moon-split li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-split li + li {
+    border-top: 1px solid var(--border);
+  }
+  .moon-split li > i {
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--c);
+  }
+  .dark .moon-split li > i {
+    background: var(--n);
+  }
+  .moon-split li b {
+    font-weight: 560;
+  }
+  .moon-split li > span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+  }
+  .moon-split li input {
+    flex: none;
+    width: 76px;
+    height: 27px;
+    margin-inline-end: -6px;
+    padding-inline: 6px;
+    border-radius: 7px;
+    outline: none;
+    background: none;
+    text-align: end;
+    font-size: 14px;
+    font-weight: 560;
+  }
+  .moon-split li input:hover {
+    background: rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-split li input:focus {
+    box-shadow: inset 0 0 0 1.5px var(--ring);
+  }
+  .moon-split-foot {
+    padding: 9px 12px 6px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    text-wrap: pretty;
+  }
+  .moon-split-foot b {
+    font-weight: 560;
+    color: var(--foreground);
+  }
+  @media (pointer: coarse) {
+    .moon-split li {
+      height: 44px;
+    }
+    .moon-split li input {
+      height: 38px;
+      font-size: 16px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-split-picture:not([data-dragging]) :is(rect, path, .moon-split-name, .moon-split-join) {
+    transition: none;
+  }
+}

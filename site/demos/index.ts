@@ -249,6 +249,14 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   radar: () => import("./radar"),
   pivot: () => import("./pivot"),
   "json-viewer": () => import("./json-viewer"),
+  repeat: () => import("./repeat"),
+  dates: () => import("./dates"),
+  duration: () => import("./duration"),
+  split: () => import("./split"),
+  "text-size": () => import("./text-size"),
+  opening: () => import("./opening"),
+  currency: () => import("./currency"),
+  tables: () => import("./tables"),
 };
 
 export const demos: Record<string, Demo> = Object.fromEntries(Object.entries(files).map(([id, load]) => [id, lazyDemo(partById[id], load)]));
