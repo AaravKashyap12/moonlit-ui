@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/registry/moonlit/theme-toggle";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
@@ -40,7 +39,7 @@ function Proof({ state }: { state: string }) {
   return <Front>{state === "dropdown" ? <ThemeToggle variant="dropdown" /> : state === "sky" ? <ThemeToggle variant="sky" /> : <ThemeToggle />}</Front>;
 }
 
-/** A small sheet of the page, held in the tile. Each run, a roller crosses it and re-inks it the other way. */
+/** A small sheet of the page, held in the tile. Each run the light comes out of the disc at its corner, or goes back into it. */
 function MiniPage({ inverted }: { inverted?: boolean }) {
   return (
     <div className={cn("absolute inset-0 flex flex-col gap-2 p-3.5", inverted ? "bg-foreground" : "bg-card")}>
@@ -56,46 +55,17 @@ function MiniPage({ inverted }: { inverted?: boolean }) {
   );
 }
 
-const SWEEP = "640ms cubic-bezier(.65,0,.35,1)";
-
 function Tile({ run }: { run: number }) {
-  // even runs end on paper, odd runs on ink
-  const [from, setFrom] = useState(false);
-  const [sweep, setSweep] = useState(false);
-  const to = run % 2 === 1;
-
-  useEffect(() => {
-    if (!run) return;
-    setSweep(false);
-    const f = requestAnimationFrame(() => requestAnimationFrame(() => setSweep(true)));
-    const t = setTimeout(() => {
-      setFrom(to);
-      setSweep(false);
-    }, 540);
-    return () => {
-      cancelAnimationFrame(f);
-      clearTimeout(t);
-    };
-  }, [run, to]);
-
+  // odd runs end at night
+  const night = run % 2 === 1;
   return (
     <div className="relative h-[118px] w-[200px] overflow-hidden rounded-[10px] shadow-[0_0_0_0.5px_var(--moon-border-strong)]">
-      <MiniPage inverted={from} />
-      {/* the new ink, revealed by two opposed translations (transform only): the window
-          slides in from the left while the page inside it holds still */}
-      <div
-        className="absolute inset-0 overflow-hidden motion-reduce:transition-none!"
-        style={{ transform: sweep ? "translateX(0)" : "translateX(-100%)", transition: sweep ? `transform ${SWEEP}` : "none" }}
-      >
-        <div
-          className="absolute inset-0 motion-reduce:transition-none!"
-          style={{ transform: sweep ? "translateX(0)" : "translateX(100%)", transition: sweep ? `transform ${SWEEP}` : "none" }}
-        >
-          <MiniPage inverted={to} />
-        </div>
-        {/* its leading edge: one crisp line, with a breath of shade on the old side */}
-        <div aria-hidden className="absolute inset-y-0 right-0 w-px bg-foreground/30 shadow-[1px_0_6px_var(--moon-scrim)] motion-reduce:hidden" />
+      <MiniPage inverted />
+      <div className="absolute inset-0 transition-[clip-path] duration-900 ease-(--moon-ease-quiet) motion-reduce:transition-none" style={{ clipPath: `circle(${night ? 0 : 240}px at 180px 20px)` }}>
+        <MiniPage />
       </div>
+      <span aria-hidden className="absolute top-3.5 right-3.5 size-3 rounded-full bg-[#ffc93a]" />
+      <span aria-hidden className="absolute top-3.5 right-3.5 size-3 rounded-full bg-[#eef1f8] transition-opacity duration-500" style={{ opacity: night ? 1 : 0 }} />
     </div>
   );
 }

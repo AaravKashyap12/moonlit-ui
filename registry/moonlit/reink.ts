@@ -1,38 +1,36 @@
 import "./reink.css";
 
 /**
- * Re-ink: change the page's theme the way a press would.
+ * Re-ink: change the page's theme as the light would change it.
  *
- * A slim roller crosses the page from left to right. Ahead of it the old sheet
- * stays put; behind it is the new ink. Built on the View Transitions API: the
- * old and new pages are browser snapshots, the roller is its own transition
- * group.
+ * The light belongs to the thing that was pressed. Going dark, the day draws
+ * back into it from every side, and the last of it goes out there. Going light,
+ * day spreads from it until it has reached the corners. The edge is soft, as
+ * the edge of light is.
  *
- * The new sheet's edge and the roller are one moving edge. A single animation
- * moves one length, `--moon-reink-x`, on `::view-transition`; the new page's clip
- * and the roller's position both read it, so they are computed in the same
- * frame and can never drift apart (a clip-path animation and a transform
- * animation run on different threads and do). The sheet runs 2 px under the
- * drum, and the drum travels 24 px past the right edge before it stops.
+ * Built on the View Transitions API: the browser keeps a picture of the page as
+ * it was, and the page as it will be is live beside it. A theme toggle that
+ * asks for the change stays live too, above both, so that what it does by
+ * itself is seen from the first frame and not hidden behind a picture.
  *
- * Changes never overlap: a call made while a roll is running waits for it to
- * finish, and `useTheme` keeps only the latest choice, so rapid presses
- * converge on the last selected theme.
+ * One animation moves one length, `--moon-reink-x`, the reach of the light.
+ * Changes never overlap: a call made while the light is moving waits for it,
+ * and `useTheme` keeps only the latest choice, so rapid presses end on the last
+ * theme chosen.
  *
  * Under reduced motion or forced colours the theme simply switches. Without
  * View Transitions it changes with a 160 ms colour fade.
  */
 
 export type ReinkOptions = {
-  /** Total travel time in ms. Defaults to 640 ms, or 500 ms on a screen narrower than 768 px. */
+  /** How long the light takes, in ms. Defaults to 900, or 720 on a screen narrower than 768 px. */
   duration?: number;
+  /** What was pressed. The light goes back into it, or comes out of it. Without one it is the top of the page. */
+  from?: Element | null;
 };
 
-const EASE = "cubic-bezier(0.65, 0, 0.35, 1)";
-/** The drum's width: a leading edge, not a wall. */
-const DRUM = 12;
-/** Past the right edge, so the drum and its shadow leave the page before the roll ends. */
-const OVERSCAN = 24;
+/** The softness of the light's edge, as a part of its whole reach. */
+const EDGE = 0.22;
 
 let running: Promise<void> | null = null;
 
@@ -43,32 +41,9 @@ function fade(update: () => void) {
   window.setTimeout(() => root.classList.remove("moon-theme-fade"), 200);
 }
 
-function buildRoller() {
-  const roller = document.createElement("div");
-  roller.setAttribute("aria-hidden", "true");
-  roller.dataset.reinkRoller = "";
-  // the drum carries the new page's ink, lifted a touch, with fine roller lines, an edge on each
-  // side and a 6 px contact shadow at 10 % falling ahead onto the old sheet
-  Object.assign(roller.style, {
-    position: "fixed",
-    top: "0",
-    bottom: "0",
-    left: "0",
-    width: `${DRUM}px`,
-    zIndex: "2147483647",
-    pointerEvents: "none",
-    viewTransitionName: "moon-reink-roller",
-    background:
-      "repeating-linear-gradient(0deg, rgb(from var(--foreground) r g b / 0.05) 0 1px, transparent 1px 4px), color-mix(in oklab, var(--background) 90%, var(--foreground))",
-    boxShadow:
-      "inset 1px 0 0 rgb(from var(--foreground) r g b / 0.1), inset -1px 0 0 rgb(from var(--foreground) r g b / 0.18), 2px 0 6px rgb(0 0 0 / 0.1)",
-  } satisfies Partial<CSSStyleDeclaration>);
-  return roller;
-}
-
-/** Applies `update` (which should switch the theme) under a roller. Resolves when the page is settled. */
+/** Applies `update` (which should switch the theme) as the light comes or goes. Resolves when the page is settled. */
 export function reink(update: () => void, options: ReinkOptions = {}): Promise<void> {
-  // one roll at a time: the next waits for the page to settle
+  // one at a time: the next waits for the page to settle
   if (running) return running.then(() => reink(update, options));
 
   const media = (q: string) => window.matchMedia(q).matches;
@@ -85,21 +60,33 @@ export function reink(update: () => void, options: ReinkOptions = {}): Promise<v
   }
 
   const root = document.documentElement;
-  const width = window.innerWidth;
-  const duration = options.duration ?? (width < 768 ? 500 : 640);
-  const roller = buildRoller();
-  root.classList.add("moon-reinking");
+  const [w, h] = [window.innerWidth, window.innerHeight];
+  const box = options.from?.getBoundingClientRect();
+  const x = box ? box.left + box.width / 2 : w / 2;
+  const y = box ? box.top + box.height / 2 : 0;
+  // to the corner farthest off, and past it by the softness of the edge
+  const reach = Math.hypot(Math.max(x, w - x), Math.max(y, h - y)) * (1 + EDGE);
+  const duration = options.duration ?? (w < 768 ? 720 : 900);
+  const pressed = options.from instanceof HTMLElement ? options.from : null;
 
-  const transition = doc.startViewTransition(() => {
-    update();
-    document.body.appendChild(roller);
-  });
+  root.style.setProperty("--moon-reink-at", `${x.toFixed(1)}px ${y.toFixed(1)}px`);
+  root.style.setProperty("--moon-reink-edge", `${(reach * EDGE).toFixed(1)}px`);
+  root.style.setProperty("--moon-reink-for", `${duration}ms`);
+  if (pressed) {
+    pressed.style.viewTransitionName = "moon-reink-pressed";
+    pressed.dataset.reinkPressed = "";
+  }
+  const wasDark = root.classList.contains("dark");
+  root.classList.add("moon-reinking", wasDark ? "moon-reink-day" : "moon-reink-night");
 
+  const transition = doc.startViewTransition(update);
   transition.ready
     .then(() => {
+      const length = [`${-(reach * EDGE).toFixed(1)}px`, `${reach.toFixed(1)}px`];
       root.animate(
-        { "--moon-reink-x": [`${-DRUM}px`, `${width + OVERSCAN}px`] },
-        { duration, easing: EASE, pseudoElement: "::view-transition", fill: "both" },
+        { "--moon-reink-x": wasDark ? length : length.reverse() },
+        // the day comes quickly and arrives slowly; it leaves the corners at once and lingers where it goes out
+        { duration, easing: wasDark ? "cubic-bezier(0.4, 0, 0.16, 1)" : "cubic-bezier(0.32, 0.06, 0.2, 1)", pseudoElement: "::view-transition", fill: "both" },
       );
     })
     .catch(() => {});
@@ -107,8 +94,12 @@ export function reink(update: () => void, options: ReinkOptions = {}): Promise<v
   const done = transition.finished
     .catch(() => {})
     .finally(() => {
-      roller.remove();
-      root.classList.remove("moon-reinking");
+      if (pressed) {
+        pressed.style.viewTransitionName = "";
+        delete pressed.dataset.reinkPressed;
+      }
+      root.classList.remove("moon-reinking", "moon-reink-day", "moon-reink-night");
+      for (const p of ["--moon-reink-at", "--moon-reink-edge", "--moon-reink-for"]) root.style.removeProperty(p);
       running = null;
     });
   running = done;

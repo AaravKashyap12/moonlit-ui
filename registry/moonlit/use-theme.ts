@@ -14,7 +14,13 @@ function readTheme(): Theme {
     const value = localStorage.getItem(STORAGE_KEY);
     if (value === "light" || value === "dark" || value === "system") return value;
   } catch {}
-  return "system";
+  return fallback();
+}
+
+/** What it is before anybody has chosen: the system's, or what `<html data-default-theme="light">` says. */
+function fallback(): Theme {
+  const said = document.documentElement.dataset.defaultTheme;
+  return said === "light" || said === "dark" ? said : "system";
 }
 
 function systemTheme(): Resolved {
@@ -28,9 +34,9 @@ function paint(resolved: Resolved) {
 }
 
 /*
- * While a roll is running, further choices are not stacked up: only the latest is kept, and it
+ * While the light is moving, further choices are not stacked up: only the latest is kept, and it
  * is applied once the page has settled (and only if it differs from what is now painted). So a
- * burst of presses ends in at most one more roll, on the last theme chosen.
+ * burst of presses ends in at most one more change, on the last theme chosen.
  */
 let rolling = false;
 let latest: { theme: Theme; options?: ReinkOptions } | null = null;
@@ -56,7 +62,7 @@ function apply(theme: Theme, animate: boolean, options?: ReinkOptions) {
 }
 
 let reinkDefaults: ReinkOptions = {};
-/** Site-wide re-ink options, such as the roller's travel time. */
+/** Site-wide re-ink options, such as how long the light takes. */
 export function setReinkDefaults(options: ReinkOptions) {
   reinkDefaults = options;
 }
@@ -101,4 +107,4 @@ export function useTheme() {
 }
 
 /** Inline script for <head>. Runs before paint, so the page never flashes the wrong theme. */
-export const themeScript = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);var c=document.documentElement.classList;c.add(d?"dark":"light");c.remove(d?"light":"dark")}catch(e){}})()`;
+export const themeScript = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}")||document.documentElement.dataset.defaultTheme;var d=t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches);var c=document.documentElement.classList;c.add(d?"dark":"light");c.remove(d?"light":"dark")}catch(e){}})()`;

@@ -8,6 +8,8 @@ export function sound(id: string, states: string[], ready?: (page: Page, state: 
     test(`${id}: axe finds nothing, ${colorScheme}`, async ({ page }) => {
       test.setTimeout(60_000);
       await page.emulateMedia({ colorScheme });
+      // the site opens in light whatever the computer says, so dark is asked for as a reader would
+      await page.addInitScript((theme) => localStorage.setItem("theme", theme), colorScheme);
       for (const state of states) {
         await open(page, `/preview/${id}?state=${state}`);
         await ready?.(page, state);

@@ -1,67 +1,167 @@
-/* theme toggle, the sky: a disc that is the sun by day and the moon by night. It reads the page's own class, so it is right in the first paint. */
+/* theme toggle. Both faces read the page's own class, on <html>, so they are right in the first paint and are not
+   misled by a dark panel in a light page. Every change is a transition: pressed again halfway, it turns round. */
+
+/* ---- the button: a sun that draws in its rays and wanes to a moon */
+.moon-dayside {
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+}
+/* the ink of what was pressed changes as the light round it does, not before: pale on a white page it would be gone */
+html.moon-reink-night [data-reink-pressed] .moon-dayside {
+  transition: color calc(var(--moon-reink-for) * 0.16) calc(var(--moon-reink-for) * 0.5);
+}
+html.moon-reink-day [data-reink-pressed] .moon-dayside {
+  transition: color calc(var(--moon-reink-for) * 0.1) calc(var(--moon-reink-for) * 0.08);
+}
+.moon-dayside > *,
+.moon-dayside-bite {
+  transform-origin: 10px 10px;
+}
+.moon-dayside-disc {
+  transition: transform 720ms var(--moon-ease-glide);
+}
+.moon-dayside-bite {
+  transform: translate(13px, -11px);
+  transition: transform 560ms var(--moon-ease-quiet);
+}
+.moon-dayside-rays {
+  /* coming out, after the disc has drawn in */
+  transition: transform 760ms 160ms var(--moon-ease-glide), opacity 220ms 180ms;
+}
+html.dark .moon-dayside-disc {
+  transform: scale(1.86) rotate(-24deg);
+}
+html.dark .moon-dayside-bite {
+  transform: translate(2.1px, -1.7px) scale(0.62);
+  transition: transform 820ms 90ms var(--moon-ease-quiet);
+}
+html.dark .moon-dayside-rays {
+  opacity: 0;
+  transform: rotate(75deg) scale(0.35);
+  transition: transform 420ms var(--moon-ease-quiet), opacity 200ms 60ms;
+}
+
+/* ---- the sky: a small window. The sun sets on the left while the moon rises on the right */
 .moon-sky {
+  --moon-sky-tempo: 900ms;
   position: relative;
-  display: inline-flex;
+  display: inline-block;
   width: 72px;
   height: 36px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 10px;
-  border-radius: 99px;
-  background: #dce8fb;
-  color: #6d8dc4;
-  box-shadow: inset 0 0 0 1px rgb(30 60 120 / 0.08), inset 0 2px 4px rgb(30 60 120 / 0.1);
-  transition: background-color var(--moon-tempo-turn) var(--moon-ease-quiet), color var(--moon-tempo-turn) var(--moon-ease-quiet);
-}
-.dark .moon-sky {
-  background: #1b2340;
-  color: #8f9fcb;
-  box-shadow: inset 0 0 0 1px rgb(200 215 255 / 0.12), inset 0 2px 4px rgb(0 0 0 / 0.4);
-}
-.moon-sky > svg {
-  width: 16px;
-  height: 16px;
-}
-.moon-sky-disc {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  width: 28px;
-  height: 28px;
+  flex: none;
   overflow: hidden;
+  border-radius: 99px;
+  background: linear-gradient(#a9cbf7, #dcebfd);
+  cursor: pointer;
+  isolation: isolate;
+  transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+}
+/* night lies over the day and comes up through it */
+.moon-sky::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(#10172e, #28355e);
+  opacity: 0;
+  transition: opacity var(--moon-sky-tempo) var(--moon-ease-quiet);
+}
+.moon-sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(20 40 90 / 0.12), inset 0 1px 3px rgb(20 40 90 / 0.18);
+}
+.moon-sky:active {
+  scale: 0.96;
+  transition-duration: 90ms;
+}
+.moon-sky-sun,
+.moon-sky-moon {
+  position: absolute;
+  top: 5px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: #ffce3d;
-  box-shadow: 0 1px 3px rgb(30 40 80 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.55);
-  transition: translate 620ms var(--moon-ease-glide), background-color var(--moon-tempo-turn) var(--moon-ease-quiet), scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  transition: transform var(--moon-sky-tempo) var(--moon-ease-glide);
 }
-.dark .moon-sky-disc {
-  background: #edf0f8;
-  translate: 36px 0;
+.moon-sky-sun {
+  left: 6px;
+  background: #ffc93a;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+  /* rising: it waits for the moon to go down */
+  transition-delay: 120ms;
 }
-.moon-sky:active .moon-sky-disc {
-  scale: 0.94;
-  transition-duration: 620ms, var(--moon-tempo-turn), 90ms;
+.moon-sky-moon {
+  right: 6px;
+  overflow: hidden;
+  background: #eef1f8;
+  box-shadow: inset -2px -2px 4px rgb(90 105 150 / 0.28);
+  transform: translateY(36px) rotate(-60deg);
 }
-/* its seas come round as it turns into the moon */
-.moon-sky-disc i {
+html.dark .moon-sky-sun {
+  transform: translateY(36px);
+  transition-delay: 0ms;
+}
+html.dark .moon-sky-moon {
+  transform: none;
+  transition-delay: 120ms;
+}
+html.dark .moon-sky::before {
+  opacity: 1;
+}
+/* her seas */
+.moon-sky-moon i {
   position: absolute;
   border-radius: 50%;
-  background: #cdd4e6;
+  background: #cfd6e6;
+}
+.moon-sky-moon i:nth-child(1) { top: 5px; left: 6px; width: 8px; height: 8px; }
+.moon-sky-moon i:nth-child(2) { top: 14px; left: 14px; width: 6px; height: 6px; }
+.moon-sky-moon i:nth-child(3) { top: 6px; left: 17px; width: 4px; height: 4px; }
+/* a cloud by day, which drifts off as the moon comes; stars by night, where the sun was */
+.moon-sky-cloud,
+.moon-sky-stars {
+  position: absolute;
+  transition: transform var(--moon-sky-tempo) var(--moon-ease-quiet), opacity 420ms;
+}
+.moon-sky-cloud {
+  right: 11px;
+  bottom: 10px;
+  width: 21px;
+  height: 7px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 5px -4px 0 -0.5px #fff, 9px -2px 0 -1px #fff;
+}
+.moon-sky-stars {
+  top: 9px;
+  left: 13px;
+  width: 1.6px;
+  height: 1.6px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 9px 11px 0 0.2px rgb(255 255 255 / 0.85), 16px 1px 0 -0.1px rgb(255 255 255 / 0.7), 3px 14px 0 -0.2px rgb(255 255 255 / 0.6);
   opacity: 0;
-  translate: -14px 0;
-  transition: opacity 400ms var(--moon-ease-quiet), translate 700ms var(--moon-ease-glide);
+  transform: translateY(-5px);
 }
-.dark .moon-sky-disc i {
+html.dark .moon-sky-cloud {
+  opacity: 0;
+  transform: translateX(14px);
+}
+html.dark .moon-sky-stars {
   opacity: 1;
-  translate: none;
+  transform: none;
+  transition-delay: 320ms;
 }
-.moon-sky-disc i:nth-child(1) { top: 6px; left: 7px; width: 7px; height: 7px; }
-.moon-sky-disc i:nth-child(2) { top: 15px; left: 15px; width: 6px; height: 6px; }
-.moon-sky-disc i:nth-child(3) { top: 7px; left: 18px; width: 4px; height: 4px; }
 @media (prefers-reduced-motion: reduce) {
+  .moon-dayside *,
   .moon-sky,
-  .moon-sky-disc,
-  .moon-sky-disc i {
-    transition-duration: 100ms;
+  .moon-sky::before,
+  .moon-sky > * {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
   }
 }

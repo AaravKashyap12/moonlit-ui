@@ -1,29 +1,30 @@
-/* reink: the page changes theme under a roller. There is one moving edge: reink.ts animates --moon-reink-x on
-   ::view-transition, and the new sheet's clip and the drum both read it, so they move in the same frame. */
+/* reink: the page changes theme as the light comes or goes (reink.ts). --moon-reink-x is how far the light reaches,
+   --moon-reink-at where it comes from, --moon-reink-edge how soft its edge is. */
 @property --moon-reink-x {
   syntax: "<length>";
   inherits: true;
-  initial-value: -12px;
+  initial-value: 0px;
 }
-html.moon-reinking::view-transition-old(root),
-html.moon-reinking::view-transition-new(root) {
+html.moon-reinking::view-transition-group(*),
+html.moon-reinking::view-transition-old(*),
+html.moon-reinking::view-transition-new(*) {
   animation: none;
   mix-blend-mode: normal;
 }
-/* the new sheet runs 2px under the drum */
-html.moon-reinking::view-transition-new(root) {
-  clip-path: inset(0 max(0px, calc(100% - var(--moon-reink-x) - 2px)) 0 0);
+/* whichever of the two pages is the light one lies on top, and is only seen as far as the light reaches */
+html.moon-reink-night::view-transition-old(root) {
+  z-index: 1;
 }
-html.moon-reinking::view-transition-group(moon-reink-roller),
-html.moon-reinking::view-transition-new(moon-reink-roller),
-html.moon-reinking::view-transition-old(moon-reink-roller) {
-  animation: none;
+html.moon-reink-night::view-transition-old(root),
+html.moon-reink-day::view-transition-new(root) {
+  mask-image: radial-gradient(circle at var(--moon-reink-at), #000 var(--moon-reink-x), transparent calc(var(--moon-reink-x) + var(--moon-reink-edge)));
 }
-html.moon-reinking::view-transition-group(moon-reink-roller) {
+/* what was pressed is live, above both pages: no picture of how it was is laid over it */
+html.moon-reinking::view-transition-group(moon-reink-pressed) {
   z-index: 2;
 }
-html.moon-reinking::view-transition-new(moon-reink-roller) {
-  translate: var(--moon-reink-x) 0;
+html.moon-reinking::view-transition-old(moon-reink-pressed) {
+  display: none;
 }
 /* browsers without view transitions: a short fade of the colours */
 html.moon-theme-fade,

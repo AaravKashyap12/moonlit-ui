@@ -28,7 +28,7 @@ const TRY: Record<string, string> = {
   bin: "Delete a draft, then press Undo to throw it back out.",
   stamp: "Press Mark as paid. The impression lands once and never moves.",
   confirm: "Hold Delete project, and let go before the bin is full.",
-  "theme-toggle": "Change the theme and watch the roller re-ink the page.",
+  "theme-toggle": "Press it, and watch where the light goes.",
   toast: "Send a few in a row, then point at the stack to fan it out.",
   alert: "In the second example, dismiss one; the text below closes up.",
   progress: "Replay it and watch the count roll as the hairline fills.",
