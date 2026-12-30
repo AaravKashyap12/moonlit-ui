@@ -1,5 +1,11 @@
 /* network: chips on threads, and the floor */
 
+/* Safari's engine goes on counting where the chips were when a window was wide. What hangs over is cut, with room left for a ring round a chip */
+.moon-network {
+  margin-inline: -4px;
+  padding-inline: 4px;
+  overflow-x: clip;
+}
 .moon-network-stage {
   position: relative;
   user-select: none;
