@@ -52,7 +52,8 @@ test("task queue: carried by its grip; anywhere else, the page scrolls", async (
   await finger.to([grip[0], grip[1] - 190]);
   await finger.up();
   await expect(page.getByText("3 of 5 ready when you’re back")).toBeVisible();
-  await page.evaluate(() => (document.querySelector("main")!.style.minHeight = "2400px"));
+  // the page that shows one part alone never scrolls, so here it is let
+  await page.addStyleTag({ content: "html, body { overflow: auto !important; height: auto !important } main { min-height: 2400px !important }" });
   await finger.down([200, 700]);
   await finger.to([200, 420]);
   await finger.up();
