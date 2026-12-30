@@ -420,6 +420,8 @@ export function Picture({ src, alt, width, height, tiny, duration = 1400, failed
             onError?.(e);
             setLook("failed");
           }}
+          // faded in without the dots: it is here, and what stood in for it can go
+          onAnimationEnd={() => setLook((l) => (l === "fading" ? "here" : l))}
           {...props}
         />
       )}
