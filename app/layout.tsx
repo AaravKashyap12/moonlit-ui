@@ -30,7 +30,7 @@ export const metadata: Metadata = {
  * page is re-inked (including a manual choice over the system's). Values are
  * --background in each stock.
  */
-const themeColorScript = `(function(){var h=document.documentElement,m=document.querySelector('meta[name="theme-color"]');if(!m)return;function s(){m.setAttribute("content",h.classList.contains("dark")?"#100f0e":"#f7f6f3")}s();new MutationObserver(s).observe(h,{attributes:true,attributeFilter:["class"]})})()`;
+const themeColorScript = `(function(){var h=document.documentElement,m=document.querySelector('meta[name="theme-color"]');if(!m)return;function s(){m.setAttribute("content",h.classList.contains("dark")?"#0a0b0e":"#fafafb")}s();new MutationObserver(s).observe(h,{attributes:true,attributeFilter:["class"]})})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <meta name="theme-color" content="#f7f6f3" />
+        <meta name="theme-color" content="#fafafb" />
         <script dangerouslySetInnerHTML={{ __html: themeColorScript }} />
       </head>
       <body>

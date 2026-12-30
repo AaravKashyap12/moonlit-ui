@@ -94,8 +94,8 @@
     --moon-warning-foreground: #fdfcfa;
     --moon-warning-soft: rgb(143 86 0 / 0.1);
 
-    --moon-scrim: rgb(28 25 23 / 0.22);
-    --moon-halftone: rgb(28 25 23 / 0.16);
+    --moon-scrim: rgb(12 13 16 / 0.22);
+    --moon-halftone: rgb(12 13 16 / 0.16);
 
     /* stamp-pad inks: matte, multiplied into the paper */
     --moon-ink-oxblood: #9a2f24;
@@ -104,14 +104,13 @@
     --moon-ink-graphite: #3d3934;
     --moon-ink-blend: multiply;
 
-    --moon-elevation-control: 0 1px 1px rgb(28 25 23 / 0.04);
-    --moon-elevation-float: 0 0 0 1px rgb(28 25 23 / 0.06), 0 1px 1px rgb(28 25 23 / 0.04),
-      0 4px 9px rgb(28 25 23 / 0.05), 0 17px 17px rgb(28 25 23 / 0.04), 0 38px 23px rgb(28 25 23 / 0.02);
-    --moon-elevation-overlay: 0 0 0 1px rgb(28 25 23 / 0.06), 0 2px 4px rgb(28 25 23 / 0.04),
-      0 12px 24px rgb(28 25 23 / 0.06), 0 40px 60px -10px rgb(28 25 23 / 0.1);
-    --moon-elevation-sheet: 0 0 0 1px rgb(28 25 23 / 0.05), 0 1px 2px rgb(28 25 23 / 0.04),
-      0 14px 30px -10px rgb(28 25 23 / 0.08), 0 50px 80px -40px rgb(28 25 23 / 0.14);
-    --moon-elevation-lift: 0 0 0 1px rgb(28 25 23 / 0.06), 0 20px 40px -20px rgb(28 25 23 / 0.16);
+    --moon-elevation-control: 0 1px 1px rgb(12 13 16 / 0.04);
+    --moon-elevation-float: 0 0 0 1px rgb(12 13 16 / 0.07), 0 1px 2px rgb(12 13 16 / 0.05),
+      0 10px 26px -8px rgb(12 13 16 / 0.14);
+    --moon-elevation-overlay: 0 0 0 1px rgb(12 13 16 / 0.06), 0 2px 4px rgb(12 13 16 / 0.04),
+      0 12px 24px rgb(12 13 16 / 0.06), 0 40px 60px -10px rgb(12 13 16 / 0.1);
+    --moon-elevation-sheet: 0 0 0 1px rgb(12 13 16 / 0.07), 0 1px 2px rgb(12 13 16 / 0.05);
+    --moon-elevation-lift: 0 0 0 1px rgb(12 13 16 / 0.06), 0 20px 40px -20px rgb(12 13 16 / 0.16);
     --moon-highlight: inset 0 1px 0 rgb(255 255 255 / 0.8);
   }
 
@@ -134,9 +133,9 @@
     --moon-ink-blend: screen;
 
     --moon-elevation-control: 0 0 0 0 transparent;
-    --moon-elevation-float: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px rgb(0 0 0 / 0.4);
+    --moon-elevation-float: 0 0 0 1px rgb(255 255 255 / 0.09), 0 14px 32px -8px rgb(0 0 0 / 0.6);
     --moon-elevation-overlay: 0 0 0 1px rgb(255 255 255 / 0.07), 0 24px 64px rgb(0 0 0 / 0.55);
-    --moon-elevation-sheet: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 60px -20px rgb(0 0 0 / 0.65);
+    --moon-elevation-sheet: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.4);
     --moon-elevation-lift: 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 40px -20px rgb(0 0 0 / 0.7);
     --moon-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
   }

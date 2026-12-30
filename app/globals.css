@@ -4,9 +4,9 @@
 /*
  * The site's design tokens.
  *
- * Paper and one ink, with the ink at a few press tints.
- * Colour only appears where something is being printed: misregistration,
- * the re-ink roller, press marks. Components use semantic tokens with shadcn
+ * White paper, one ink, and one blue. Blue is for what is live: the thing in
+ * hand, the thing chosen, the thing that has just changed. Green, amber and
+ * red say how something is going. Components use semantic tokens with shadcn
  * names; themes are plain CSS variables on `.light` / `.dark`, so any subtree
  * can carry its own theme.
  */
@@ -18,39 +18,39 @@
 .light {
   color-scheme: light;
 
-  --background: #f7f6f3; /* paper */
-  --foreground: #1c1917; /* ink, 16.6:1 */
-  --card: #fdfcfa; /* sheet */
-  --card-foreground: #1c1917;
-  --popover: #fdfcfa;
-  --popover-foreground: #1c1917;
-  --primary: #1c1917;
-  --primary-foreground: #f7f6f3;
-  --secondary: #eeece8;
-  --secondary-foreground: #1c1917;
-  --muted: #f0eeea;
-  --muted-foreground: #6b655e; /* 5.3:1 on paper, 5.6:1 on sheet: anything that must be read */
-  --subtle-foreground: #756f67; /* 4.6:1 on paper, 4.8:1 on sheet: the quietest text there is */
-  --accent: #efede9;
-  --accent-foreground: #1c1917;
+  --background: #fafafb;
+  --foreground: #0c0d10;
+  --card: #ffffff;
+  --card-foreground: #0c0d10;
+  --popover: #ffffff;
+  --popover-foreground: #0c0d10;
+  --primary: #0c0d10;
+  --primary-foreground: #ffffff;
+  --secondary: #eff0f2;
+  --secondary-foreground: #0c0d10;
+  --muted: #eff0f3;
+  --muted-foreground: #5f626b;
+  --subtle-foreground: #70737c;
+  --accent: #eff0f3;
+  --accent-foreground: #0c0d10;
 
-  --border: rgb(28 25 23 / 0.085);
-  --border-strong: rgb(28 25 23 / 0.15);
-  --input: rgb(28 25 23 / 0.14);
+  --border: rgb(12 13 16 / 0.09);
+  --border-strong: rgb(12 13 16 / 0.15);
+  --input: rgb(12 13 16 / 0.14);
 
-  /* one ink: the brand is the key ink itself */
-  --brand: #1c1917;
-  --brand-foreground: #f7f6f3;
-  --brand-soft: rgb(28 25 23 / 0.06);
-  --ring: #1c1917;
+  /* the one colour: it means "this is the live thing", and nothing else wears it */
+  --brand: #2f5bff;
+  --brand-foreground: #ffffff;
+  --brand-soft: #e8edff;
+  --ring: #0c0d10;
 
   /* tint ladder: the same ink at press tints, used for registration and marks */
-  --plate-c: rgb(28 25 23 / 0.42);
-  --plate-m: rgb(28 25 23 / 0.24);
+  --plate-c: rgb(12 13 16 / 0.42);
+  --plate-m: rgb(12 13 16 / 0.24);
 
-  --destructive: #a8392b; /* brick, 5.9:1 */
-  --destructive-foreground: #fdfcfa;
-  --destructive-soft: rgb(168 57 43 / 0.07);
+  --destructive: #d13438;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fdebec;
 
   --selection-tint: 0.18;
 }
@@ -58,37 +58,37 @@
 .dark {
   color-scheme: dark;
 
-  --background: #100f0e; /* solid ink */
-  --foreground: #ecebe8; /* 16.4:1 */
-  --card: #171615;
-  --card-foreground: #ecebe8;
-  --popover: #1b1a18;
-  --popover-foreground: #ecebe8;
-  --primary: #ecebe8;
-  --primary-foreground: #100f0e;
-  --secondary: #23211f;
-  --secondary-foreground: #ecebe8;
-  --muted: #1c1b19;
-  --muted-foreground: #a39e97; /* 7.2:1 */
-  --subtle-foreground: #8b867e; /* 5.3:1 on ink, 4.8:1 on popover: the quietest text there is */
-  --accent: #232120;
-  --accent-foreground: #ecebe8;
+  --background: #0a0b0e;
+  --foreground: #f1f2f6;
+  --card: #15171c;
+  --card-foreground: #f1f2f6;
+  --popover: #1a1c22;
+  --popover-foreground: #f1f2f6;
+  --primary: #f1f2f6;
+  --primary-foreground: #0a0b0e;
+  --secondary: #202329;
+  --secondary-foreground: #f1f2f6;
+  --muted: #1d2026;
+  --muted-foreground: #9da1ad;
+  --subtle-foreground: #868b98;
+  --accent: #21242b;
+  --accent-foreground: #f1f2f6;
 
-  --border: rgb(255 255 255 / 0.075);
-  --border-strong: rgb(255 255 255 / 0.13);
-  --input: rgb(255 255 255 / 0.12);
+  --border: rgb(225 232 255 / 0.1);
+  --border-strong: rgb(225 232 255 / 0.17);
+  --input: rgb(225 232 255 / 0.16);
 
-  --brand: #ecebe8;
-  --brand-foreground: #100f0e;
-  --brand-soft: rgb(255 255 255 / 0.07);
-  --ring: #ecebe8;
+  --brand: #7f9bff;
+  --brand-foreground: #0a0b0e;
+  --brand-soft: rgb(127 155 255 / 0.14);
+  --ring: #f1f2f6;
 
-  --plate-c: rgb(236 235 232 / 0.42);
-  --plate-m: rgb(236 235 232 / 0.22);
+  --plate-c: rgb(241 242 246 / 0.42);
+  --plate-m: rgb(241 242 246 / 0.22);
 
-  --destructive: #e08a7c;
-  --destructive-foreground: #100f0e;
-  --destructive-soft: rgb(224 138 124 / 0.1);
+  --destructive: #ff7b7b;
+  --destructive-foreground: #0a0b0e;
+  --destructive-soft: rgb(255 123 123 / 0.12);
 
   --selection-tint: 0.24;
 }

@@ -416,7 +416,7 @@ function PreviewCode({
                     focus,
                   )}
                 >
-                  <span aria-hidden className={cn("size-2.5 rounded-full shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.4)]", k === "paper" ? "bg-[#f7f6f3]" : "bg-[#100f0e]")} />
+                  <span aria-hidden className={cn("size-2.5 rounded-full shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.4)]", k === "paper" ? "bg-[#fafafb]" : "bg-[#0a0b0e]")} />
                   {k === "paper" ? "Paper" : "Ink"}
                 </button>
               ))}

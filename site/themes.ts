@@ -33,8 +33,8 @@ export const THEMES: Theme[] = [
   {
     id: "paper",
     name: "Paper",
-    light: mixTheme("#f7f6f3", "#1c1917", "#fdfcfa", "#1c1917", "#f7f6f3", "#eeece8", "#6b655e", "#a8392b", "rgb(28 25 23 / 0.085)", "rgb(28 25 23 / 0.14)"),
-    dark: mixTheme("#100f0e", "#ecebe8", "#171615", "#ecebe8", "#100f0e", "#23211f", "#a39e97", "#e08a7c", "rgb(255 255 255 / 0.075)", "rgb(255 255 255 / 0.12)"),
+    light: mixTheme("#fafafb", "#0c0d10", "#ffffff", "#0c0d10", "#ffffff", "#eff0f2", "#5f626b", "#d13438", "rgb(12 13 16 / 0.09)", "rgb(12 13 16 / 0.14)"),
+    dark: mixTheme("#0a0b0e", "#f1f2f6", "#15171c", "#f1f2f6", "#0a0b0e", "#202329", "#9da1ad", "#ff7b7b", "rgb(225 232 255 / 0.1)", "rgb(225 232 255 / 0.16)"),
   },
   {
     id: "plain",
