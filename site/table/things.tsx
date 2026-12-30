@@ -83,6 +83,14 @@ const ACTS: Record<string, Act> = {
     await h.click(h.find(".moon-flow-reset"), 0.5, 0.6);
     await h.wait(500);
   },
+  "notification-settings": async (h) => {
+    // the week empties slowly enough to be followed, and is put back
+    const button = (says: string) => h.all("button").find((b) => b.textContent?.trim() === says);
+    if (button("Make it quieter")) await h.click(button("Make it quieter"), 0.6, 0.6);
+    await h.wait(5200);
+    await h.click(button("Put it back"), 0.6, 0.6);
+    await h.wait(1800);
+  },
   signature: async (h) => {
     const pad = h.find("[data-slot=moon-signature-surface]");
     if (!pad) return;
