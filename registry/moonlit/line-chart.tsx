@@ -853,29 +853,32 @@ const DataTable = memo(function DataTable({
 }) {
   const fmt = (v: number | null | undefined) => (has(v) ? numberFormat.format(v) : "no data");
   return (
-    <table className="sr-only">
-      <caption>{label}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{categoryLabel}</th>
-          {series.map((sr) => (
-            <th key={sr.key} scope="col">
-              {sr.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {data.map((d) => (
-          <tr key={d.key}>
-            <th scope="row">{d.label}</th>
+    // Firefox keeps a table its own size when it is hidden, so the box around it is hidden instead
+    <div className="sr-only">
+      <table>
+        <caption>{label}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{categoryLabel}</th>
             {series.map((sr) => (
-              <td key={sr.key}>{fmt(d.values[sr.key])}</td>
+              <th key={sr.key} scope="col">
+                {sr.label}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {data.map((d) => (
+            <tr key={d.key}>
+              <th scope="row">{d.label}</th>
+              {series.map((sr) => (
+                <td key={sr.key}>{fmt(d.values[sr.key])}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 });
 
