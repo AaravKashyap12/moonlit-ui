@@ -1,0 +1,373 @@
+/* answer: the reply itself is set by Witness; here are the blocks a reply is made of, the wet end of the
+   writing, the marks, and the foot that stays in sight. */
+
+@layer components {
+  .moon-answer {
+    --witness-size: 15px;
+    --witness-leading: 25px;
+    --witness-small: 13px;
+    position: relative;
+    width: 100%;
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    letter-spacing: -0.004em;
+    text-align: start;
+  }
+  .moon-answer strong {
+    font-weight: 600;
+  }
+  .moon-answer blockquote {
+    padding-inline-start: 14px;
+    border-inline-start: 2px solid var(--moon-border-strong);
+    color: var(--muted-foreground);
+  }
+  .moon-answer hr {
+    height: 1px;
+    border: 0;
+    background: var(--border);
+  }
+  .moon-answer code {
+    font-family: var(--moon-font-mono);
+    font-size: 0.88em;
+    letter-spacing: 0;
+  }
+  .moon-answer :not(pre) > code {
+    padding: 1px 4px;
+    border-radius: 5px;
+    background: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .moon-answer-code {
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--muted) 70%, var(--card));
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-answer-code > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    padding-inline: 14px 2px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .moon-answer-code > pre {
+    margin: 0;
+    padding: 0 14px 13px;
+    overflow-x: auto;
+    border-radius: 0 0 10px 10px;
+    font-size: 14px;
+    line-height: 20px;
+    direction: ltr;
+    text-align: left;
+    scrollbar-width: thin;
+  }
+  .moon-answer-code > pre:focus-visible,
+  .moon-answer-table:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* the columns are even from the first row, so a long cell further down doesn't push them about */
+  .moon-answer-table {
+    overflow-x: auto;
+    border-radius: 4px;
+  }
+  .moon-answer-table table {
+    width: 100%;
+    min-width: max(100%, 380px);
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-answer-table :is(th, td) {
+    padding: 7px 14px 7px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .moon-answer-table :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+  .moon-answer-table th {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .moon-answer-table tbody tr {
+    animation: moon-answer-lay var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+
+  /* the wet end: a word lands in colour and dries to ink */
+  .moon-answer-word {
+    animation:
+      moon-answer-lay 260ms var(--moon-ease-quiet) backwards,
+      moon-answer-dry 1100ms var(--moon-ease-standard) backwards;
+  }
+  .moon-answer-idle {
+    display: grid;
+    align-items: center;
+    height: var(--witness-leading);
+  }
+  .moon-answer-idle::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--moon-brand);
+    animation: moon-answer-wait 1.8s var(--moon-ease-standard) infinite alternate;
+  }
+
+
+  .moon-answer-reason {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 19px;
+    color: var(--muted-foreground);
+  }
+  .moon-answer-end {
+    display: block;
+    height: 1px;
+  }
+
+  /* the foot */
+  .moon-answer-foot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    margin-top: 6px;
+    background: var(--background);
+  }
+  .moon-answer-foot[data-live] {
+    position: sticky;
+    z-index: 0; /* over the words, under a source that has slid out */
+    bottom: 0;
+  }
+  .moon-answer-foot::before {
+    content: "";
+    position: absolute;
+    inset: -28px 0 100%;
+    background: linear-gradient(transparent, var(--background));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-answer-foot[data-below]::before {
+    opacity: 1;
+  }
+  .moon-answer-tally {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 10px;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-answer-marks {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline-start: -2px;
+  }
+  .moon-answer-marks > button {
+    position: relative;
+    width: 10px;
+    height: 24px;
+    border-radius: 4px;
+    animation: moon-answer-lay var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-answer-marks > button::before {
+    content: "";
+    position: absolute;
+    inset: 6px 2px;
+    border-radius: 2px;
+    background: var(--destructive);
+    transition: inset var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-answer-marks > [data-found]::before {
+    background: var(--moon-brand);
+  }
+  .moon-answer-marks > :is(:hover, [aria-pressed="true"])::before {
+    inset-block: 3px;
+  }
+  .moon-answer-marks > button:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  @media (pointer: coarse) {
+    .moon-answer-marks > button {
+      width: 24px;
+      height: 32px;
+    }
+    .moon-answer-marks > button::before {
+      inset: 8px 8px;
+    }
+  }
+  .moon-answer[data-state="failed"] .moon-answer-said {
+    color: var(--destructive);
+  }
+  .moon-answer-nib {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--moon-brand);
+  }
+  .moon-answer-nib[data-idle] {
+    animation: moon-answer-wait 1.4s var(--moon-ease-standard) infinite alternate;
+  }
+  .moon-answer-acts {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px;
+    margin-inline-end: -6px;
+  }
+  .moon-answer-stop:not(:hover, :focus-visible) {
+    opacity: 0.72;
+  }
+  .moon-answer-stop svg {
+    width: 9px;
+    height: 9px;
+  }
+}
+
+/* Witness's own rules are in no layer, so what changes them can't be either */
+/* lines break where a line is full and nowhere else, so a new word never sends an old one down */
+.moon-answer .moon-witness-prose {
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
+  padding-right: 0;
+}
+.moon-answer .moon-witness-prose > * + * {
+  margin-top: 12px;
+}
+.moon-answer .moon-witness-prose > .moon-answer-end {
+  margin-top: 0;
+}
+.moon-answer .moon-witness-prose > .moon-answer-foot {
+  margin-top: 4px;
+}
+.moon-answer .moon-witness-prose > .moon-answer-heading {
+  margin-top: 22px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+.moon-answer .moon-witness-prose > .moon-answer-heading:first-child {
+  margin-top: 0;
+}
+.moon-answer .moon-witness-prose > .moon-answer-heading[data-level="1"] {
+  font-size: 18px;
+}
+.moon-answer .moon-witness-prose > .moon-answer-heading + * {
+  margin-top: 6px;
+}
+.moon-answer .moon-witness-prose :is(ul, ol) {
+  margin-bottom: 0;
+  padding-inline-start: 22px;
+  list-style: disc outside;
+}
+.moon-answer .moon-witness-prose ol {
+  list-style: decimal outside;
+  font-variant-numeric: tabular-nums;
+}
+.moon-answer .moon-witness-prose li + li {
+  margin-top: 4px;
+}
+.moon-answer .moon-witness-prose li::marker {
+  color: var(--muted-foreground);
+}
+.moon-answer .moon-witness-prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(from currentColor r g b / 0.4);
+}
+.moon-answer .moon-witness-prose a:hover {
+  text-decoration-color: currentColor;
+}
+.moon-answer .moon-witness-prose a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+/* what a source stands behind. The line is drawn once the sentence is finished and its quotation looked up */
+.moon-answer .moon-witness-claim {
+  --answer-mark: var(--moon-brand);
+  --witness-dot: radial-gradient(circle closest-side, var(--answer-mark) 86%, transparent);
+  --witness-ring: var(--witness-dot);
+  --witness-dash: radial-gradient(circle, rgb(from var(--answer-mark) r g b / 0.75) 0.75px, transparent 1.1px);
+  --witness-dash-near: linear-gradient(rgb(from var(--answer-mark) r g b / 0.8), rgb(from var(--answer-mark) r g b / 0.8));
+  padding-bottom: 3px;
+  background-size:
+    5px 5px,
+    4px 3px;
+  background-position:
+    -1px 100%,
+    7px calc(100% - 1px);
+  transition: background-position var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+.moon-answer .moon-witness-claim:is(:hover, [data-held], [data-traced]) {
+  background-image: var(--witness-dot), var(--witness-dash-near);
+  background-size:
+    5px 5px,
+    4px 1.5px;
+  background-position:
+    -1px 100%,
+    7px calc(100% - 1.75px);
+}
+.moon-answer .moon-answer-missing {
+  --answer-mark: var(--destructive);
+}
+.moon-answer .moon-answer-open {
+  background-position:
+    -1px calc(100% + 6px),
+    7px calc(100% + 6px);
+  cursor: text;
+}
+.moon-answer .moon-answer-rest {
+  background-size:
+    0 0,
+    4px 3px;
+}
+/* the line to the source is in the same ink as the mark it leaves from */
+.moon-answer .moon-witness {
+  --witness-graphite: var(--moon-brand);
+}
+.moon-answer .moon-witness:has(.moon-answer-missing[data-held]) {
+  --witness-graphite: var(--destructive);
+}
+
+@keyframes moon-answer-lay {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes moon-answer-dry {
+  0%,
+  25% {
+    color: var(--moon-brand);
+  }
+}
+@keyframes moon-answer-wait {
+  from {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-answer-word,
+  .moon-answer-table tbody tr,
+  .moon-answer-marks > button {
+    animation: none !important;
+  }
+  .moon-answer .moon-witness-claim {
+    transition: none !important;
+  }
+}

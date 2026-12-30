@@ -75,4 +75,16 @@
 @import "../registry/moonlit/tree.css";
 @import "../registry/moonlit/upload-queue.css";
 @import "../registry/moonlit/witness.css";
+@import "../registry/moonlit/answer.css";
+@import "../registry/moonlit/approval.css";
+@import "../registry/moonlit/code-text.css";
+@import "../registry/moonlit/run.css";
+@import "../registry/moonlit/block.css";
+@import "../registry/moonlit/changelog.css";
+@import "../registry/moonlit/dashboard.css";
+@import "../registry/moonlit/footer.css";
+@import "../registry/moonlit/hero-live.css";
+@import "../registry/moonlit/inbox.css";
+@import "../registry/moonlit/notification-settings.css";
+@import "../registry/moonlit/pricing.css";
 @import "./demos/demos.css";

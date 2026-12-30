@@ -1,0 +1,141 @@
+/* notification settings: last week, a mark for every time it called you, moving to where your settings would put it */
+@layer components {
+  .moon-pings {
+    --row: 21px;
+    position: relative;
+    z-index: 1;
+    container-type: inline-size;
+    height: calc(var(--row) * 7);
+  }
+  .moon-pings-day {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--day) * var(--row));
+    height: var(--row);
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+  .moon-pings-mark {
+    position: absolute;
+    top: 4px;
+    left: -1px;
+    width: 2px;
+    height: calc(var(--row) - 9px);
+    border-radius: 1px;
+    background: var(--moon-brand);
+    translate: calc(var(--x) * 100cqw) calc(var(--day) * var(--row));
+    /* they set off at once and take their time; one that is put away goes from sight as it gets there */
+    transition:
+      translate 760ms var(--moon-ease-quiet),
+      scale 480ms var(--moon-ease-quiet),
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      opacity 200ms var(--moon-ease-quiet);
+  }
+  .moon-pings-mark[data-as="kept"] {
+    opacity: 0;
+    transition-delay: 0ms, 0ms, 0ms, 420ms;
+  }
+  .moon-pings-mark[data-as="never"] {
+    opacity: 0.2;
+    scale: 1 0.42;
+    background: var(--foreground);
+  }
+  /* one message in place of many, with how many are in it */
+  .moon-pings-sum {
+    position: absolute;
+    top: calc((var(--row) - 15px) / 2);
+    left: 0;
+    display: grid;
+    min-width: 17px;
+    height: 15px;
+    padding: 0 4px 0.5px;
+    z-index: 1;
+    pointer-events: none;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+    translate: calc(var(--x) * 100cqw - 50%) calc(var(--day) * var(--row));
+    transition:
+      translate 760ms var(--moon-ease-quiet),
+      opacity 240ms var(--moon-ease-quiet) 300ms,
+      scale 420ms var(--moon-ease-snap) 300ms;
+  }
+  .moon-pings-sum[data-empty] {
+    opacity: 0;
+    scale: 0.5;
+    transition-delay: 0ms;
+  }
+  .moon-pings-quiet {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgb(from var(--foreground) r g b / 0.05);
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  /* the edges of the quiet hours are taken hold of on the picture itself */
+  .moon-pings-edge {
+    position: absolute;
+    top: 0;
+    width: 24px;
+    height: 100%;
+    outline: none;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .moon-pings-edge::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--foreground);
+    opacity: 0.55;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  /* its time hangs under it, off the marks, and is what you take hold of */
+  .moon-pings-edge > span {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    padding: 1px 7px 2px;
+    border-radius: 7px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px var(--moon-panel-shade);
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+  @media (pointer: coarse) {
+    .moon-pings-edge {
+      width: 44px;
+    }
+  }
+  .moon-pings-edge:is(:hover, [data-dragging])::before {
+    opacity: 1;
+  }
+  .moon-pings-edge:has(:focus-visible) > span {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-pings[data-held] :is(.moon-pings-mark, .moon-pings-sum) {
+    transition-duration: 420ms, 420ms, 280ms, 200ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-pings-mark,
+    .moon-pings-sum {
+      transition: opacity 100ms;
+      transition-delay: 0ms !important;
+    }
+  }
+}

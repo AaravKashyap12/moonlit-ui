@@ -1,0 +1,58 @@
+/*
+ * block: the finish every whole screen shares. White panels in a thin grey tray, one hairline each, a shadow
+ * of a pixel or two and a lip of light along the top. All of it is mixed from your own theme.
+ */
+@layer theme {
+  :root,
+  .light {
+    --moon-tray: color-mix(in oklab, var(--muted) 62%, var(--background));
+    --moon-well: color-mix(in oklab, var(--muted) 88%, var(--foreground) 1%);
+    --moon-panel-lip: rgb(255 255 255 / 0.9);
+    --moon-panel-shade: rgb(12 13 16 / 0.05);
+  }
+  .dark {
+    --moon-tray: color-mix(in oklab, var(--card) 44%, var(--background));
+    --moon-well: color-mix(in oklab, var(--foreground) 7%, var(--card));
+    --moon-panel-lip: rgb(255 255 255 / 0.045);
+    --moon-panel-shade: rgb(0 0 0 / 0.4);
+  }
+}
+
+@layer components {
+  /* the quietest text has to be a shade darker on the tray than on a white panel to be read as easily */
+  .moon-tray {
+    --moon-subtle-foreground: var(--muted-foreground);
+    border-radius: 18px;
+    padding: 5px;
+    background: var(--moon-tray);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .moon-panel {
+    --moon-subtle-foreground: color-mix(in oklab, var(--muted-foreground) 90%, var(--card));
+    border-radius: 13px;
+    background: var(--card);
+    color: var(--card-foreground);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px var(--moon-panel-shade),
+      inset 0 1px 0 var(--moon-panel-lip);
+  }
+  /* something new arriving in a panel: there at once, settled a moment later */
+  .moon-arrive {
+    animation: moon-arrive var(--moon-tempo-sheet) var(--moon-ease-quiet) backwards;
+  }
+}
+@keyframes moon-arrive {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+    filter: blur(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes moon-arrive {
+    from {
+      opacity: 0;
+    }
+  }
+}

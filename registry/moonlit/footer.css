@@ -1,0 +1,49 @@
+/* footer: the hand that moves the day along */
+@layer components {
+  .moon-footer-hand {
+    position: absolute;
+    top: 0;
+    width: 44px;
+    height: 100%;
+    outline: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .moon-footer-hand::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: #ecf1ff;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  /* the picture is left alone until someone takes hold of it */
+  .moon-footer-hand:is(:hover, [data-dragging], :focus-within)::before {
+    opacity: 0.75;
+    transition-duration: var(--moon-tempo-hover);
+  }
+  /* the times hang from the hand, and lean in at either end of the day so they are never cut off */
+  .moon-footer-hand > span {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #070d1f;
+    color: #ecf1ff;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 540;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    translate: calc(var(--at) * -100% + (0.5 - var(--at)) * 24px) 0;
+  }
+  .moon-footer-hand:has(:focus-visible) > span {
+    outline: 2px solid #ecf1ff;
+    outline-offset: 2px;
+  }
+}

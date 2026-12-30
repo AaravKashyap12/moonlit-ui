@@ -73,6 +73,17 @@ import { demo as d_compare } from "./compare";
 import { demo as d_avatar } from "./avatar";
 import { demo as d_badge } from "./badge";
 import { demo as d_kbd } from "./kbd";
+import { demo as d_approval } from "./approval";
+import { demo as d_run } from "./run";
+import { demo as d_answer } from "./answer";
+import { demo as d_inbox } from "./inbox";
+import { demo as d_dashboard } from "./dashboard";
+import { demo as d_sign_in } from "./sign-in";
+import { demo as d_notification_settings } from "./notification-settings";
+import { demo as d_hero_live } from "./hero-live";
+import { demo as d_changelog } from "./changelog";
+import { demo as d_footer } from "./footer";
+import { demo as d_pricing } from "./pricing";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -144,4 +155,15 @@ export const all: Record<string, Demo> = {
   avatar: d_avatar,
   badge: d_badge,
   kbd: d_kbd,
+  approval: d_approval,
+  run: d_run,
+  answer: d_answer,
+  inbox: d_inbox,
+  dashboard: d_dashboard,
+  "sign-in": d_sign_in,
+  "notification-settings": d_notification_settings,
+  "hero-live": d_hero_live,
+  changelog: d_changelog,
+  footer: d_footer,
+  pricing: d_pricing,
 };

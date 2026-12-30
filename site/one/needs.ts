@@ -17,6 +17,17 @@ export const NEEDS: Record<string, string> = {
   card: "to keep things together.", accordion: "answers, when wanted.", resizable: "more room on one side.", carousel: "to flick through a few.", sortable: "to put them in order.",
   table: "to add up what’s owed.", filters: "to narrow it down.", chart: "to see how we’re doing.", stat: "one number that matters.", heatmap: "a year at a glance.",
   timeline: "to see what happened.", compare: "before and after.", avatar: "to see who’s here.", badge: "to show where it stands.", kbd: "a shortcut.",
+  approval: "to let a person approve what an agent does.",
+  run: "to show what an agent is doing.",
+  answer: "to show an AI reply people can check.",
+  inbox: "an inbox.",
+  dashboard: "a dashboard.",
+  "sign-in": "a sign in screen.",
+  "notification-settings": "notification settings.",
+  "hero-live": "a hero that shows the product working.",
+  changelog: "a changelog.",
+  footer: "a footer.",
+  pricing: "a pricing section.",
 };
 export const needOf = (id: string) => NEEDS[id] ?? `${/^[aeiou]/i.test(partById[id].name) ? "an" : "a"} ${partById[id].name.toLowerCase()}.`;
 

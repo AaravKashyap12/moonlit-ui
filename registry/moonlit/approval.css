@@ -1,0 +1,729 @@
+/* approval: the request above, the controls below. What it asks for is set as plain values on the card; the
+   fader, the yes and the no share one deck under a hairline. */
+
+@layer components {
+  .moon-approval {
+    --approval-pad: 16px;
+    --approval-label: 84px;
+    --approval-tint: var(--moon-brand);
+    --approval-soft: var(--moon-brand-soft);
+    container-type: inline-size;
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    text-align: start;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+    outline: none;
+  }
+  .moon-approval[data-wide] {
+    --approval-tint: var(--destructive);
+    --approval-soft: var(--moon-destructive-soft);
+  }
+  .moon-approval:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* who asks, and what for. When it's over this is all that's left, and the words say how it went */
+  .moon-approval-head {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 60px;
+    padding: 12px var(--approval-pad);
+  }
+  .moon-approval-app {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--background);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-approval-app > :first-child {
+    width: 17px;
+    height: 17px;
+  }
+  .moon-approval-ring {
+    position: absolute;
+    inset: -3px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--approval-tint);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .moon-approval-ring rect {
+    stroke-dasharray: 100;
+    animation: moon-approval-drain var(--approval-grace, 5000ms) linear both;
+  }
+  .moon-approval-ring[data-turning] rect {
+    stroke-dasharray: 26 74;
+    animation: moon-approval-round 1.6s linear infinite;
+  }
+  .moon-approval-badge {
+    position: absolute;
+    inset-block-end: -4px;
+    inset-inline-end: -4px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--muted-foreground);
+    color: var(--card);
+    font-size: 11px;
+    line-height: 1;
+    box-shadow: 0 0 0 2px var(--card);
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity var(--moon-tempo-mark) var(--moon-ease-quiet),
+      scale var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-approval-badge[data-shown] {
+    opacity: 1;
+    scale: 1;
+  }
+  .moon-approval-badge svg {
+    width: 10px;
+    height: 10px;
+    stroke-width: 3.2;
+  }
+  .moon-approval[data-state="done"] .moon-approval-badge {
+    background: var(--moon-success);
+    color: var(--moon-success-foreground);
+  }
+  .moon-approval[data-state="failed"] .moon-approval-badge {
+    background: var(--destructive);
+    color: var(--moon-destructive-foreground);
+  }
+  .moon-approval-names {
+    flex: 1;
+    min-width: 0;
+  }
+  .moon-approval-title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    letter-spacing: -0.008em;
+    overflow-wrap: anywhere;
+    animation: moon-approval-arrive var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-approval-from {
+    font-size: 12.5px;
+    line-height: 17px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .moon-approval[data-state="failed"] .moon-approval-from {
+    color: var(--destructive);
+  }
+  .moon-approval-after {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin-inline-end: -8px;
+  }
+  .moon-approval-more {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 32px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-approval-more:hover {
+    color: var(--foreground);
+  }
+  .moon-approval-more:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-approval-more svg {
+    width: 16px;
+    height: 16px;
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-approval-more[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+
+  /* what folds away under the heading */
+  .moon-approval-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-approval-fold[data-open] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition-duration: var(--moon-tempo-sheet), var(--moon-tempo-swap);
+  }
+  .moon-approval-fold > div {
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+  }
+
+  /* the values themselves */
+  .moon-approval-values {
+    padding-bottom: 6px;
+  }
+  .moon-approval-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--approval-label) minmax(0, 1fr);
+    margin-inline: var(--approval-pad);
+    padding-block: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .moon-approval-label {
+    display: flex;
+    align-items: start;
+    gap: 3px;
+    font-size: 12.5px;
+    line-height: 20px;
+    color: var(--muted-foreground);
+  }
+  .moon-approval-value {
+    position: relative;
+    display: grid;
+    font-size: 13.5px;
+    line-height: 20px;
+    letter-spacing: -0.003em;
+  }
+  .moon-approval-row[data-code] .moon-approval-value {
+    font-family: var(--moon-font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0;
+  }
+  .moon-approval-value::before {
+    content: "";
+    position: absolute;
+    inset: -4px -8px;
+    border-radius: 7px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-approval-value:has(textarea):hover::before {
+    opacity: 0.75;
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-approval-value:has(textarea:focus)::before {
+    background: var(--card);
+    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+    opacity: 1;
+    transition-duration: 80ms;
+  }
+  .moon-approval-value:has([aria-invalid])::before {
+    box-shadow: inset 0 0 0 1.5px var(--destructive);
+    background: var(--card);
+    opacity: 1;
+  }
+  .moon-approval-words,
+  .moon-approval-field {
+    grid-area: 1 / 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .moon-approval-words {
+    position: relative;
+    z-index: 1; /* a theme's soft colour may be solid: the words lie on it */
+  }
+  .moon-approval-words > span {
+    border-radius: 4px;
+    text-decoration: underline transparent;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+    transition:
+      color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-approval-words > [data-changed] {
+    text-decoration-color: var(--moon-brand);
+  }
+  /* free next time: the words lie on colour. A whole value takes it as one field, part of one under the words */
+  .moon-approval-words > [data-free] {
+    color: color-mix(in oklab, var(--approval-tint) 62%, var(--foreground));
+  }
+  .moon-approval-row:not([data-free]) .moon-approval-words > [data-free] {
+    background: var(--approval-soft);
+    box-shadow: 0 0 0 3px var(--approval-soft);
+  }
+  .moon-approval-value::after {
+    content: "";
+    position: absolute;
+    inset: -4px -8px;
+    border-radius: 7px;
+    background: var(--approval-soft);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-approval-row[data-free] .moon-approval-value::after {
+    opacity: 1;
+  }
+  /* the field lies over the words and lets them show through, so they can carry marks while they're being written */
+  .moon-approval-field {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    resize: none;
+    overflow: hidden;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: transparent;
+    caret-color: var(--foreground);
+    outline: none;
+    cursor: text;
+  }
+  .moon-approval-field::selection {
+    color: transparent;
+    background: rgb(from var(--moon-brand) r g b / 0.24);
+  }
+  .moon-approval-back {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    color: var(--muted-foreground);
+    animation: moon-approval-arrive var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-approval-back:hover {
+    color: var(--foreground);
+    background: var(--accent);
+  }
+  .moon-approval-back:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-approval-back svg {
+    width: 13px;
+    height: 13px;
+  }
+  .moon-approval-problem {
+    grid-column: 2;
+    padding-top: 6px;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: var(--destructive);
+  }
+
+  /* the deck */
+  .moon-approval-deck {
+    padding: 12px var(--approval-pad) 14px;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 14px 14px;
+    background: color-mix(in oklab, var(--muted) 55%, var(--card));
+  }
+  .moon-approval-warning {
+    margin-bottom: 10px;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--destructive);
+  }
+  .moon-approval-reach {
+    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .moon-approval-scope {
+    font-weight: 500;
+    letter-spacing: -0.004em;
+    overflow-wrap: anywhere;
+  }
+  .moon-approval[data-wide] .moon-approval-scope {
+    color: var(--destructive);
+  }
+  .moon-approval-past {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-approval-pips {
+    display: flex;
+    flex-shrink: 0;
+    gap: 3px;
+  }
+  .moon-approval-pips i {
+    width: 5px;
+    height: 10px;
+    border-radius: 1.5px;
+    background: rgb(from var(--foreground) r g b / 0.13);
+    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-approval-pips i[data-through] {
+    background: var(--approval-tint);
+  }
+  .moon-approval-scale {
+    display: grid;
+    column-gap: 4px;
+    margin-inline: 1px;
+    font-size: 11.5px;
+    line-height: 15px;
+    color: var(--muted-foreground);
+  }
+  .moon-approval-scale > span {
+    min-width: 0;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-approval-scale > :first-child {
+    justify-self: start;
+    white-space: nowrap;
+  }
+  .moon-approval-scale > :last-child {
+    justify-self: end;
+    white-space: nowrap;
+  }
+  .moon-approval-scale > :is(:hover, [data-at]) {
+    color: var(--foreground);
+  }
+  .moon-approval-scale > [data-at]:not(:first-child) {
+    color: var(--approval-tint);
+  }
+
+  /* others of the same kind */
+  .moon-approval-waiting {
+    padding: 9px var(--approval-pad) 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+  .moon-approval-waiting > p {
+    margin-bottom: 4px;
+    color: var(--muted-foreground);
+  }
+  .moon-approval-waiting > ul {
+    max-height: 124px;
+    margin: 0 -8px;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    scrollbar-width: thin;
+  }
+  .moon-approval-waiting li + li {
+    margin-top: 2px;
+  }
+  .moon-approval-waiting li > * {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 28px;
+    padding: 4px 8px;
+    border-radius: 7px;
+    text-align: start;
+    transition:
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-approval-waiting li > button:hover {
+    background: var(--accent);
+  }
+  .moon-approval-waiting li > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-approval-waiting li span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-approval-waiting li i {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    color: var(--moon-brand-foreground);
+    box-shadow: inset 0 0 0 1.5px var(--moon-border-strong);
+    transition:
+      background-color var(--moon-tempo-mark) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-approval-waiting li i svg {
+    width: 9px;
+    height: 9px;
+    stroke-width: 3.6;
+  }
+  .moon-approval-waiting [data-through] > * {
+    color: color-mix(in oklab, var(--approval-tint) 62%, var(--foreground));
+    background: var(--approval-soft);
+  }
+  .moon-approval-waiting [data-through] i {
+    background: var(--approval-tint);
+    box-shadow: none;
+  }
+  .moon-approval[data-wide] .moon-approval-waiting i {
+    color: var(--moon-destructive-foreground);
+  }
+
+  .moon-approval-acts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .moon-approval-side {
+    flex-shrink: 0;
+    margin-inline-start: -12px;
+  }
+  .moon-approval-yes {
+    display: grid;
+    flex-shrink: 0;
+    justify-items: end;
+  }
+  .moon-approval-yes {
+    /* on a coloured face the full highlight reads as a chalk line */
+    --moon-highlight: inset 0 1px 0 rgb(255 255 255 / 0.16);
+  }
+  .moon-approval-yes > * {
+    grid-area: 1 / 1;
+  }
+  .moon-approval-yes > :not([data-slot="moon-approval-allow"]) {
+    animation: moon-approval-arrive var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-approval-yes > [data-gone] {
+    opacity: 0;
+    transition: opacity 90ms linear;
+  }
+  .moon-approval-keys {
+    font-size: 11.5px;
+    opacity: 0.62;
+  }
+  @media (pointer: coarse) {
+    .moon-approval-keys {
+      display: none;
+    }
+  }
+  .moon-approval-busy {
+    font-size: 13px;
+    line-height: 32px;
+    color: var(--muted-foreground);
+  }
+  .moon-approval-side,
+  .moon-approval-reach,
+  .moon-approval-fader {
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-approval [data-off] {
+    opacity: 0.4;
+  }
+
+  /* the fader */
+  .moon-approval-fader {
+    margin-top: 5px;
+  }
+  .moon-approval-control {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding-inline: 7px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+  .moon-approval-groove {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: rgb(from var(--foreground) r g b / 0.1);
+    box-shadow: inset 0 1px 1px rgb(from var(--foreground) r g b / 0.08);
+  }
+  .moon-approval-run {
+    border-radius: 3px;
+    background: var(--approval-tint);
+    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-approval-groove > i {
+    position: absolute;
+    top: 50%;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    translate: -50% -50%;
+    background: rgb(from var(--foreground) r g b / 0.4);
+  }
+  [dir="rtl"] .moon-approval-groove > i {
+    translate: 50% -50%;
+  }
+  .moon-approval-groove > i[data-past] {
+    background: rgb(255 255 255 / 0.75);
+  }
+  .moon-approval-knob {
+    width: 14px;
+    height: 24px;
+    border-radius: 5px;
+    background: color-mix(in oklab, var(--foreground) var(--approval-knob-lift, 0%), var(--card));
+    box-shadow:
+      0 0 0 1px rgb(from var(--foreground) r g b / 0.2),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.16),
+      var(--moon-highlight);
+    cursor: grab;
+  }
+  .moon-approval-knob::before {
+    content: "";
+    position: absolute;
+    inset: 6px auto 6px 50%;
+    width: 2px;
+    border-radius: 1px;
+    translate: -50% 0;
+    background: var(--approval-tint);
+  }
+  .moon-approval-knob:has(:focus-visible) {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .moon-approval:not([data-dragging]) :is(.moon-approval-knob, .moon-approval-run) {
+    transition:
+      inset-inline-start var(--moon-duration-glide) var(--moon-ease-glide),
+      width var(--moon-duration-glide) var(--moon-ease-glide),
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-approval[data-dragging] .moon-approval-knob {
+    cursor: grabbing;
+  }
+
+  /* words that give way to others in the same place */
+  .moon-approval-turning {
+    display: inline-grid;
+  }
+  .moon-approval-turning > span {
+    grid-area: 1 / 1;
+    transition:
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet),
+      translate var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-approval-turning > [data-side] {
+    opacity: 0;
+    translate: 0 4px;
+    transition-duration: 90ms, var(--moon-tempo-swap);
+  }
+  .moon-approval-turning > [data-side="before"] {
+    translate: 0 -4px;
+  }
+
+  .moon-approval-instead {
+    display: flex;
+    gap: 8px;
+    padding: 0 var(--approval-pad) 14px;
+  }
+  .moon-approval-instead input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding-inline: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--background);
+    box-shadow: inset 0 0 0 1px var(--input);
+    font-size: 13px;
+    outline: none;
+  }
+  .moon-approval-instead input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .moon-approval-instead input:focus {
+    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+  }
+  @media (pointer: coarse) {
+    /* 16 px, so iOS doesn't zoom the page */
+    .moon-approval-instead input {
+      font-size: 16px;
+    }
+  }
+
+  @container (width < 400px) {
+    .moon-approval-head {
+      flex-wrap: wrap;
+    }
+    /* the words first; what can be done about them goes underneath */
+    .moon-approval-head:has(.moon-approval-after > button + button) .moon-approval-names {
+      flex-basis: calc(100% - 60px);
+    }
+    .moon-approval-after:has(> button + button) {
+      margin-inline-start: 33px;
+      margin-top: -6px;
+    }
+  }
+}
+
+.dark .moon-approval {
+  --approval-knob-lift: 26%;
+}
+
+@keyframes moon-approval-drain {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes moon-approval-round {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes moon-approval-arrive {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-approval-title,
+  .moon-approval-back {
+    animation: none;
+  }
+  .moon-approval-turning > [data-side] {
+    translate: none;
+  }
+  .moon-approval-ring[data-turning] rect {
+    animation-duration: 6s;
+  }
+}
+@media (forced-colors: active) {
+  .moon-approval,
+  .moon-approval-knob,
+  .moon-approval-groove {
+    border: 1px solid;
+  }
+  .moon-approval-run,
+  .moon-approval-pips i[data-through] {
+    background: Highlight;
+  }
+}

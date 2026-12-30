@@ -1,0 +1,46 @@
+/* inbox: the words in a letter that ask you something, and what became of them */
+@layer components {
+  .moon-inbox-ask {
+    border-radius: 4px;
+    padding: 1px 2px;
+    margin: 0 -2px;
+    color: inherit;
+    text-decoration: underline 1.5px rgb(from var(--moon-brand) r g b / 0.6);
+    text-underline-offset: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    background: var(--moon-brand-soft);
+    outline-offset: 2px;
+    transition:
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      text-decoration-color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-inbox-ask[data-look] {
+    background: rgb(from var(--moon-brand) r g b / 0.2);
+  }
+  .moon-inbox-ask:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-inbox-ask[data-answered] {
+    background: transparent;
+    text-decoration-color: var(--moon-border-strong);
+  }
+  .moon-inbox-ask[data-answered][data-look] {
+    background: var(--moon-success-soft);
+  }
+  /* where the letter goes on under the reply, it fades */
+  .moon-inbox-letter {
+    scrollbar-width: thin;
+    mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+  }
+  /* the tick beside an answered question is drawn, not swapped in */
+  .moon-inbox-tick path {
+    stroke-dasharray: 1;
+    animation: moon-inbox-tick var(--moon-tempo-mark) var(--moon-ease-pen) backwards;
+  }
+}
+@keyframes moon-inbox-tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}

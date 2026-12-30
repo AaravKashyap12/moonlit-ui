@@ -1,0 +1,30 @@
+/* code in colour. Every colour is one the theme already has: the live one for the language's own words, green
+   for what's quoted, amber for what's counted. Names and types are told apart by weight, so four colours do. */
+
+@layer components {
+  .moon-code[data-kind="keyword"],
+  .moon-code[data-kind="tag"] {
+    color: var(--moon-brand);
+  }
+  .moon-code[data-kind="string"] {
+    color: var(--moon-success);
+  }
+  .moon-code[data-kind="number"] {
+    color: var(--moon-warning);
+  }
+  .moon-code[data-kind="comment"] {
+    color: var(--muted-foreground);
+  }
+  .moon-code[data-kind="name"] {
+    font-weight: 560;
+  }
+  .moon-code[data-kind="type"] {
+    color: color-mix(in oklab, var(--moon-brand) 45%, var(--foreground));
+  }
+  .moon-code[data-kind="added"] {
+    color: var(--moon-success);
+  }
+  .moon-code[data-kind="removed"] {
+    color: var(--destructive);
+  }
+}

@@ -68,6 +68,17 @@ import { part as p_compare } from "./compare";
 import { part as p_avatar } from "./avatar";
 import { part as p_badge } from "./badge";
 import { part as p_kbd } from "./kbd";
+import { part as p_approval } from "./approval";
+import { part as p_run } from "./run";
+import { part as p_answer } from "./answer";
+import { part as p_inbox } from "./inbox";
+import { part as p_dashboard } from "./dashboard";
+import { part as p_sign_in } from "./sign-in";
+import { part as p_notification_settings } from "./notification-settings";
+import { part as p_hero_live } from "./hero-live";
+import { part as p_changelog } from "./changelog";
+import { part as p_footer } from "./footer";
+import { part as p_pricing } from "./pricing";
 
 /**
  * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
@@ -75,6 +86,8 @@ import { part as p_kbd } from "./kbd";
  */
 export const partGroups = [
   { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints] },
+  { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer] },
+  { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing] },
   { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle] },
   { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty] },
   { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_dial, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload] },
@@ -82,6 +95,9 @@ export const partGroups = [
   { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox] },
   { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable] },
   { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd] },
+  { id: "charts", title: "Charts", parts: [] },
+  { id: "media", title: "Pictures, sound and objects", parts: [] },
+  { id: "text", title: "Words", parts: [] },
 ] satisfies { id: string; title: string; parts: PartMeta[] }[];
 
 export const partList: PartMeta[] = partGroups.flatMap((g) => g.parts);

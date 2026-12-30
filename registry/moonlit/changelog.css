@@ -1,0 +1,48 @@
+/* changelog: the line between what you have and what you have missed */
+@layer components {
+  /* something that closes up when it isn't needed: its height is always its own */
+  .moon-changelog-fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet),
+      visibility 0s;
+  }
+  .moon-changelog-fold > * {
+    min-height: 0;
+    overflow: clip;
+  }
+  .moon-changelog-fold[data-shut] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0ms, 0ms, var(--moon-tempo-swap);
+  }
+  .moon-changelog-dot {
+    position: absolute;
+    inset-inline-start: -4px;
+    top: 7px;
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--background);
+    box-shadow:
+      inset 0 0 0 1.5px var(--moon-subtle-foreground),
+      0 0 0 4px var(--background);
+    transition:
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-changelog-dot[data-missed] {
+    background: var(--moon-brand);
+    box-shadow:
+      inset 0 0 0 1.5px var(--moon-brand),
+      0 0 0 4px var(--background);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-changelog-fold {
+      transition: opacity 100ms;
+    }
+  }
+}

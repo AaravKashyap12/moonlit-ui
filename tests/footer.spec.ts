@@ -1,36 +1,34 @@
 import { expect, open, test } from "./watch";
 
-/*
- * The picture at the foot of every page is pale ink, so it needs a dark ground whatever the theme.
- * On a light page night comes just before it, and the bar at the top goes dark over it.
- */
-const PAPER = "rgb(247, 246, 243)";
-const INK = "rgb(16, 15, 14)";
+test.use({ timezoneId: "Asia/Kolkata" });
 
-for (const url of ["/components/measure", "/components", "/agents", "/theming", "/installation"]) {
-  test(`the picture is on a dark ground: ${url}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "light" });
-    await open(page, url);
-    await expect(page.locator("body")).toHaveCSS("background-color", PAPER);
-    await expect(page.locator("footer > .dark")).toHaveCSS("background-color", INK);
-    await expect(page.locator("footer > [data-night-edge]")).toBeVisible();
-  });
-}
+test("it knows whether anyone is there, and finds an hour for both", async ({ page }) => {
+  await open(page, "/preview/footer?state=night");
+  await expect(page.getByText("It’s 23:48 in Lisbon.")).toBeVisible();
+  await expect(page.getByText("We’ll answer tomorrow at 09:00.")).toBeVisible();
+  const sky = page.getByRole("slider", { name: "The hour in Lisbon" });
+  await expect(sky).toHaveAttribute("aria-valuetext", "23:48 in Lisbon, 05:18 where you are");
+  await sky.focus();
+  await page.keyboard.press("Home");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("PageUp");
+  await expect(page.getByText("At 12:00 in Lisbon")).toBeVisible();
+  await expect(page.getByText("it’s 17:30 where you are.")).toBeVisible();
+  await expect(page.getByText("We’d be at our desks.")).toBeVisible();
+  await page.getByRole("button", { name: "Back to now" }).click();
+  await expect(page.getByText("It’s 23:48 in Lisbon.")).toBeVisible();
+});
 
-test("the theme can be turned over in the footer without it moving", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "light" });
-  await open(page, "/components/measure");
-  // the bar, or whatever holds it, on ink
-  const bar = page.locator(".dark .nav-capsule, .dark.nav-capsule");
-  await expect(bar).toHaveCount(0);
-  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
-  await expect(bar).toHaveCount(1);
-  const button = page.locator("footer button").last();
-  await expect(button).toBeInViewport();
-  await page.waitForTimeout(400);
-  const y = (await button.boundingBox())!.y;
-  await button.click();
-  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
-  await expect(page.locator("footer > [data-night-edge]")).toBeHidden();
-  expect((await button.boundingBox())!.y).toBeCloseTo(y, 0);
+test("the sky is moved by hand, on a phone too", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/preview/footer?state=day");
+  await expect(page.getByText("We’re at work.")).toBeVisible();
+  const tag = page.getByText("Lisbon 14:10");
+  await tag.scrollIntoViewIfNeeded();
+  const box = (await tag.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 60, box.y, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByText(/^At \d\d:\d\d in Lisbon/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

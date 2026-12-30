@@ -1,0 +1,556 @@
+/* run: one line, and the list behind it. Both are set on the same columns, so a piece of the strip can drop
+   straight down into its row. */
+
+@layer components {
+  .moon-run {
+    --run-now: 0;
+    --run-length: 10;
+    --run-gap: 0.07; /* the same as GAP in run.tsx */
+    --run-strip: clamp(120px, 28cqi, 212px);
+    --run-pad: 12px;
+    --run-ink: color-mix(in oklab, var(--moon-brand) var(--run-done, 36%), var(--card));
+    container-type: inline-size;
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13.5px;
+    line-height: 20px;
+    letter-spacing: -0.003em;
+    text-align: start;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  /* mark, words, button, strip, time, more. Everything sits on the first line of the words */
+  .moon-run-line,
+  .moon-run-row {
+    --run-tall: 32px;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto var(--run-strip) 50px 20px;
+    align-items: start;
+    column-gap: 10px;
+    padding-inline: var(--run-pad);
+  }
+  .moon-run-line {
+    --run-tall: 44px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(.moon-run-line, .moon-run-row) > .moon-run-mark {
+    grid-column: 1;
+    height: var(--run-tall);
+  }
+  .moon-run-said,
+  .moon-run-label {
+    grid-column: 2;
+    padding-block: calc((var(--run-tall) - 20px) / 2);
+  }
+  .moon-run-row > .moon-run-label {
+    grid-column: 2 / 4;
+  }
+  .moon-run-stop {
+    grid-column: 3;
+    margin-block: 6px;
+  }
+  :is(.moon-run-strip, .moon-run-cell) {
+    position: relative;
+    grid-column: 4;
+    height: var(--run-tall);
+  }
+  :is(.moon-run-line, .moon-run-row) > .moon-run-time {
+    grid-column: 5;
+    line-height: var(--run-tall);
+  }
+  .moon-run-more {
+    grid-column: 6;
+    margin-block: 10px;
+  }
+
+  /* what's being used, or how it stands */
+  .moon-run-mark {
+    display: grid;
+    place-items: center;
+    width: 22px;
+  }
+  .moon-run-mark > span {
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    color: var(--muted-foreground);
+    animation: moon-run-arrive var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-run-mark > span > * {
+    width: 100%;
+    height: 100%;
+  }
+  .moon-run-mark > i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--run-ink);
+  }
+  .moon-run-mark > :is(svg, b) {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 4px;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    stroke-width: 3.4;
+    color: var(--moon-success-foreground);
+    background: var(--moon-success);
+    animation: moon-run-arrive var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-run[data-state="failed"] .moon-run-mark > b {
+    color: var(--moon-destructive-foreground);
+    background: var(--destructive);
+  }
+  .moon-run[data-state="asking"] .moon-run-mark > b {
+    color: var(--moon-brand-foreground);
+    background: var(--moon-brand);
+  }
+  .moon-run[data-state="stopped"] .moon-run-mark > svg {
+    color: var(--card);
+    fill: currentColor;
+    stroke-width: 0;
+    background: var(--muted-foreground);
+  }
+
+  .moon-run-said {
+    min-width: 0;
+    font-weight: 500;
+  }
+  .moon-run-said > span {
+    display: block;
+    animation: moon-run-arrive var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-run-said > [data-peek] {
+    animation: none;
+  }
+  /* one line while it works, whatever it says; what came of it is never cut */
+  .moon-run:not([data-state="done"], [data-state="failed"]) .moon-run-said > span,
+  .moon-run-said > [data-peek] {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .moon-run-said {
+    overflow-wrap: anywhere;
+  }
+  .moon-run-stop {
+    margin-inline-end: -4px;
+  }
+  .moon-run-stop:has(svg):not(:hover, :focus-visible) {
+    opacity: 0.72;
+  }
+  .moon-run-stop svg {
+    width: 9px;
+    height: 9px;
+  }
+  .moon-run-time {
+    font-size: 12.5px;
+    text-align: end;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-run-more {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-inline-start: -4px;
+    border-radius: 7px;
+    color: var(--muted-foreground);
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-run-more svg {
+    width: 16px;
+    height: 16px;
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-run-more[aria-expanded="true"] svg {
+    rotate: 180deg;
+  }
+  .moon-run-line:hover .moon-run-more {
+    color: var(--foreground);
+  }
+  .moon-run-more:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+
+  .moon-run-row[data-more] {
+    cursor: pointer;
+  }
+  .moon-run-hint {
+    grid-column: 6;
+    justify-self: center;
+    width: 14px;
+    height: var(--run-tall);
+    color: var(--muted-foreground);
+    opacity: 0.45;
+    transition:
+      opacity var(--moon-tempo-leave) var(--moon-ease-quiet),
+      rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-run-row:hover > .moon-run-hint {
+    opacity: 1;
+  }
+  .moon-run-row:has([aria-expanded="true"]) > .moon-run-hint {
+    opacity: 1;
+    rotate: 180deg;
+  }
+
+  /* the strip, and a row's part of it */
+  .moon-run-strip {
+    z-index: 1;
+    touch-action: pan-y;
+  }
+  .moon-run-strip::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 4px) 0 auto;
+    height: 8px;
+    border-radius: 2.5px;
+    background: rgb(from var(--foreground) r g b / 0.05);
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  :is(.moon-run-strip, .moon-run-cell) > i {
+    --run-thick: calc((6px + var(--run-lanes) * 2px - (var(--run-lanes) - 1) * 1px) / var(--run-lanes));
+    position: absolute;
+    top: calc(50% - 3px - var(--run-lanes) * 1px + var(--run-lane) * (var(--run-thick) + 1px));
+    inset-inline-start: calc((var(--run-from) / var(--run-length) + var(--run-gaps) * var(--run-gap)) * 100%);
+    width: max(3px, calc(var(--run-long) / var(--run-length) * 100% - 2px));
+    height: var(--run-thick);
+    border-radius: 2.5px;
+    background: var(--run-ink);
+    transition:
+      background-color var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  :is(.moon-run-strip, .moon-run-cell) > [data-going] {
+    --run-long: calc(var(--run-now) - var(--run-from));
+    background: var(--moon-brand);
+  }
+  :is(.moon-run-strip, .moon-run-cell) > [data-kind="failed"] {
+    background: var(--destructive);
+  }
+  :is(.moon-run-strip, .moon-run-cell) > :is([data-kind="asking"], [data-kind="pause"]) {
+    top: calc(50% - 1px);
+    height: 2px;
+    border-radius: 0;
+    background: radial-gradient(circle, var(--run-ink) 1px, transparent 1.2px) 0 50% / 5px 2px space no-repeat;
+  }
+  :is(.moon-run-strip, .moon-run-cell) > [data-kind="asking"] {
+    width: calc(var(--run-gap) * 100% - 3px);
+  }
+  :is(.moon-run-strip, .moon-run-cell) > [data-kind="asking"][data-going] {
+    background: radial-gradient(circle, var(--moon-brand) 1px, transparent 1.2px) 0 50% / 5px 2px space no-repeat;
+  }
+  .moon-run-strip > [data-dim] {
+    opacity: 0.35;
+  }
+  .moon-run[data-state="done"] .moon-run-strip:hover > [data-kind="work"]:not([data-dim]),
+  .moon-run-step:hover > .moon-run-row > .moon-run-cell > [data-kind="work"] {
+    background: var(--moon-brand);
+    transition-duration: 80ms;
+  }
+
+  /* the scale, which takes the strip's place once its pieces have gone down to their rows */
+  .moon-run-scale {
+    position: absolute;
+    inset: 0;
+    font-size: 11px;
+    line-height: var(--run-tall);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-run-strip[data-dropped] > .moon-run-scale {
+    opacity: 1;
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet) 180ms;
+  }
+  .moon-run-scale > span,
+  .moon-run-rules > div > span {
+    position: absolute;
+    inset-inline-start: calc((var(--run-from) / var(--run-length) + var(--run-gaps) * var(--run-gap)) * 100%);
+    white-space: nowrap;
+  }
+  .moon-run-scale > span {
+    translate: -50% 0;
+  }
+  [dir="rtl"] .moon-run-scale > span {
+    translate: 50% 0;
+  }
+  .moon-run-rules {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .moon-run-rules > div {
+    position: relative;
+    grid-column: 4;
+    height: 100%;
+  }
+  .moon-run-rules > div > span {
+    top: 0;
+    bottom: 10px;
+    width: 1px;
+    background: var(--border);
+  }
+
+  /* folded and unfolded */
+  .moon-run-strip > i {
+    /* going up, a piece keeps exactly to the fold's own time, so it can never hang out below the card */
+    transition:
+      translate var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      top 420ms var(--moon-ease-quiet),
+      height 420ms var(--moon-ease-quiet),
+      background-color var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-run-strip[data-dropped] > i {
+    transition:
+      translate 620ms var(--moon-ease-glide) calc(var(--run-row, 0) * 16ms),
+      top 420ms var(--moon-ease-quiet),
+      height 420ms var(--moon-ease-quiet),
+      background-color var(--moon-tempo-drift) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-run-strip[data-set] > i {
+    transition: none;
+  }
+  .moon-run-strip:is([data-dropped], [data-set]) {
+    pointer-events: none;
+  }
+  .moon-run-strip:is([data-dropped], [data-set])::before {
+    opacity: 0;
+  }
+  .moon-run-strip:is([data-dropped], [data-set]) > i {
+    --run-lanes: 1 !important;
+    --run-lane: 0 !important;
+    translate: 0 var(--run-drop, 0);
+  }
+  .moon-run-strip:is([data-dropped], [data-set]) > [data-away] {
+    opacity: 0;
+  }
+  /* landed: from here each piece belongs to its row, and goes where the row goes */
+  .moon-run[data-landed] .moon-run-strip > i {
+    visibility: hidden;
+  }
+  .moon-run:not([data-landed]) .moon-run-cell > i {
+    visibility: hidden;
+  }
+
+  .moon-run-fold {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-run-fold[data-open] {
+    grid-template-rows: 1fr;
+  }
+  .moon-run-fold > div {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: clip;
+    opacity: 0;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-run-fold[data-open] > div {
+    opacity: 1;
+    transition-duration: var(--moon-tempo-swap);
+  }
+
+  .moon-run-steps {
+    margin: 0;
+    padding: 2px 0 8px;
+    list-style: none;
+  }
+  .moon-run-steps[data-long] {
+    max-height: 392px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .moon-run-steps:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    border-radius: 12px;
+  }
+  .moon-run-label {
+    display: block;
+    min-width: 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  button.moon-run-label {
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  button.moon-run-label:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  button.moon-run-label .moon-run-name {
+    text-decoration: underline transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  button.moon-run-label:is(:hover, [aria-expanded="true"]) .moon-run-name {
+    text-decoration-color: rgb(from var(--foreground) r g b / 0.4);
+  }
+  .moon-run-note {
+    margin-inline-start: 8px;
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+  }
+  .moon-run-step[data-state="next"] .moon-run-name,
+  .moon-run-step[data-state="skipped"] .moon-run-name {
+    color: var(--muted-foreground);
+  }
+  .moon-run-step[data-state="next"] .moon-run-mark {
+    opacity: 0.45;
+    filter: grayscale(1);
+  }
+  .moon-run-step[data-state="failed"] .moon-run-note {
+    color: var(--destructive);
+  }
+  .moon-run-detail {
+    margin-inline: calc(var(--run-pad) + 32px) var(--run-pad);
+    padding: 2px 0 10px;
+    font-size: 12.5px;
+    line-height: 19px;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .moon-run-detail :is(pre, code) {
+    font-family: var(--moon-font-mono);
+    font-size: 12px;
+    white-space: pre-wrap;
+  }
+
+  /* when it needs someone */
+  .moon-run-trouble {
+    padding: 0 var(--run-pad) 12px calc(var(--run-pad) + 32px);
+  }
+  [dir="rtl"] .moon-run-trouble {
+    padding: 0 calc(var(--run-pad) + 32px) 12px var(--run-pad);
+  }
+  .moon-run-trouble p {
+    max-width: 440px;
+    margin-top: 0;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+  }
+  .moon-run-trouble > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .moon-run-needs {
+    border-top: 1px solid var(--border);
+  }
+  /* an Approval in here is part of the same card, not a card in a card */
+  .moon-run-needs > .moon-approval {
+    max-width: none;
+    border-radius: 0 0 12px 12px;
+    box-shadow: none;
+  }
+  .moon-run[data-open] .moon-run-needs {
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+  }
+
+  /* no room beside the words: the strip goes under them */
+  @container (width < 500px) {
+    .moon-run-line,
+    .moon-run-row {
+      grid-template-columns: 22px minmax(0, 1fr) auto 24px;
+    }
+    .moon-run-said {
+      padding-bottom: 0;
+    }
+    .moon-run-stop {
+      grid-area: 1 / 3;
+      margin-inline-end: -8px;
+    }
+    .moon-run-word {
+      display: none;
+    }
+    .moon-run-more {
+      grid-area: 1 / 4;
+    }
+    :is(.moon-run-strip, .moon-run-cell) {
+      grid-area: 2 / 2;
+      height: 24px;
+    }
+    .moon-run-cell {
+      height: 14px;
+    }
+    :is(.moon-run-line, .moon-run-row) > .moon-run-time {
+      grid-area: 2 / 3 / auto / span 2;
+      min-width: 50px;
+      line-height: 24px;
+    }
+    .moon-run-row > .moon-run-time {
+      line-height: 14px;
+    }
+    .moon-run-row > .moon-run-label {
+      padding-bottom: 2px;
+    }
+    .moon-run-hint {
+      grid-area: 1 / 4;
+      height: 32px;
+    }
+    .moon-run-row > .moon-run-label {
+      grid-column: 2 / 4;
+    }
+    .moon-run-scale,
+    .moon-run-rules {
+      display: none;
+    }
+  }
+}
+
+.dark .moon-run {
+  --run-done: 52%;
+}
+
+@keyframes moon-run-arrive {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-run-strip > i {
+    transition: none;
+  }
+  .moon-run-said > span,
+  .moon-run-mark > * {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .moon-run {
+    border: 1px solid;
+  }
+  :is(.moon-run-strip, .moon-run-cell) > i {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

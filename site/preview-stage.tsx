@@ -61,6 +61,17 @@ const FITS: Record<string, Fit> = {
   resizable: "broad",
   carousel: "broad",
   dialog: "broad",
+  approval: "sheet",
+  run: "broad",
+  answer: "broad",
+  inbox: "broad",
+  dashboard: "broad",
+  "sign-in": "broad",
+  "notification-settings": "broad",
+  "hero-live": "broad",
+  changelog: "broad",
+  footer: "broad",
+  pricing: "broad",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 

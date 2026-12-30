@@ -1,0 +1,100 @@
+/* dashboard: the chart's live line, the notes under it, and the bars that follow the day */
+@layer components {
+  /* the notes stand under their days: the value axis takes 40 px at the end of the chart */
+  .moon-dashboard-notes {
+    position: relative;
+    height: 40px;
+    margin-inline-end: 40px;
+  }
+  .moon-dashboard-note {
+    position: absolute;
+    top: 0;
+    left: calc(var(--at) * 100%);
+    display: grid;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+    place-items: center;
+    border-radius: 999px;
+    outline: none;
+  }
+  .moon-dashboard-note::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1.5px var(--moon-subtle-foreground);
+    transition:
+      scale var(--moon-tempo-mark) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  /* the reason, under its mark while the page is on that day. It slides back along itself by as much as its mark
+     is along the chart, so it never runs off either end */
+  .moon-dashboard-note > span {
+    position: absolute;
+    top: 21px;
+    left: 11px;
+    translate: calc(var(--at) * -100%) 0;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 540;
+    white-space: nowrap;
+    color: var(--moon-brand-text);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-close) var(--moon-ease-quiet);
+  }
+  .moon-dashboard-note:is([data-on], :focus-visible) > span {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .moon-dashboard-notes:not(:has([data-on])) .moon-dashboard-note:hover > span {
+      opacity: 1;
+    }
+  }
+  .moon-dashboard-note:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-dashboard-note[data-on]::before {
+    scale: 1.3;
+    background: var(--moon-brand);
+    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+  }
+  @media (hover: hover) {
+    .moon-dashboard-note:hover::before {
+      box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+      scale: 1.3;
+    }
+  }
+  .moon-dashboard-bar {
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--moon-well);
+    overflow: hidden;
+  }
+  .moon-dashboard-bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--moon-brand);
+    transform-origin: 0 50%;
+    width: 100%;
+    translate: calc(-100% + var(--share) * 100%) 0;
+    transition: translate var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  [dir="rtl"] .moon-dashboard-bar > span {
+    translate: calc(100% - var(--share) * 100%) 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-dashboard-bar > span {
+      transition: none;
+    }
+  }
+}
+/* the measure in view is the live thing on the page, so it is the one line in colour */
+.moon-dashboard-chart.moon-line-chart {
+  --chart-ink: var(--moon-brand);
+}
