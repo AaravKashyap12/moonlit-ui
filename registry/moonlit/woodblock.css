@@ -1,0 +1,127 @@
+/* woodblock: the sheet, and the inks under it. */
+@layer components {
+  .moon-woodblock {
+    width: 100%;
+    margin: 0 auto;
+    padding: 5px;
+    border-radius: 20px;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    font-family: var(--moon-font-sans);
+    color: var(--foreground);
+  }
+  .moon-woodblock[data-bare] {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .moon-woodblock-view {
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
+    background: #fbfaf7;
+    box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(12 13 16 / 0.05);
+  }
+  .moon-woodblock-view > img,
+  .moon-woodblock-view > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  .moon-woodblock-view > canvas { pointer-events: none; }
+  /* there to be read, saved and dragged, but the print is what is seen */
+  .moon-woodblock-view:not([data-plain]) > img { opacity: 0; }
+  .moon-woodblock-view[data-plain] > canvas { display: none; }
+
+  .moon-woodblock-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+    padding: 8px 5px 4px 8px;
+  }
+  .moon-woodblock-inks {
+    display: flex;
+    gap: 4px;
+  }
+  .moon-woodblock-inks button {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    cursor: pointer;
+    outline-offset: 0;
+  }
+  @media (pointer: coarse) {
+    .moon-woodblock-inks button { width: 40px; height: 44px; }
+  }
+  .moon-woodblock-inks button::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    margin: auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--moon-woodblock-ink);
+    box-shadow: inset 0 0 0 1px rgb(12 13 16 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.3);
+    transition: background-color var(--moon-tempo-swap) var(--moon-ease-quiet), opacity var(--moon-tempo-swap) var(--moon-ease-quiet), scale var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-woodblock-inks button[aria-checked="true"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 11.5px;
+    box-shadow: inset 0 0 0 1.75px var(--foreground);
+  }
+  .moon-woodblock-inks button[data-off]::before { opacity: 0.22; scale: 0.8; }
+  .moon-woodblock-acts {
+    display: flex;
+    gap: 5px;
+  }
+  .moon-woodblock-acts > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 520;
+    white-space: nowrap;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border), 0 1px 1px rgb(12 13 16 / 0.04);
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet), opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (pointer: coarse) {
+    .moon-woodblock-acts > * { height: 44px; }
+  }
+  .moon-woodblock-acts > *:hover { background: var(--accent); }
+  .moon-woodblock-acts > button:disabled { opacity: 0.45; pointer-events: none; }
+  .moon-woodblock-acts svg { width: 14px; height: 14px; }
+  .moon-woodblock-change:focus-within { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .moon-woodblock-change input {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    overflow: hidden;
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .moon-woodblock-change input::-webkit-color-swatch-wrapper { padding: 0; }
+  .moon-woodblock-change input::-webkit-color-swatch { border: 0; border-radius: 5px; box-shadow: inset 0 0 0 1px rgb(12 13 16 / 0.16); }
+  .moon-woodblock-change input::-moz-color-swatch { border: 0; border-radius: 5px; }
+}

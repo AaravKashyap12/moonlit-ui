@@ -1,0 +1,362 @@
+/* transfer list: a row that is moved leaves its outline behind */
+
+@layer components {
+  .moon-transfer {
+    --live: #2f5bff;
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    max-width: 540px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13.5px;
+    line-height: 18px;
+    letter-spacing: -0.007em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .dark .moon-transfer {
+    --live: #7f9bff;
+  }
+  .moon-transfer-lists {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .moon-transfer-side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 296px;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-transfer-side header {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 11px 13px 7px;
+    font-size: 13px;
+  }
+  .moon-transfer-side h3 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 580;
+  }
+  .moon-transfer-side header bdi {
+    flex: 1;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-transfer i {
+    font-style: normal;
+  }
+  .moon-transfer-side header button {
+    flex: none;
+    cursor: pointer;
+    color: var(--muted-foreground);
+    transition: color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-transfer-side header button:hover:not(:disabled) {
+    color: var(--foreground);
+  }
+  .moon-transfer-side header button:disabled {
+    visibility: hidden;
+  }
+
+  .moon-transfer-find {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 32px;
+    margin: 0 6px 5px;
+    padding-inline: 9px;
+    border-radius: 9px;
+    background: rgb(from var(--foreground) r g b / 0.05);
+    cursor: text;
+  }
+  .moon-transfer-find:focus-within {
+    box-shadow: inset 0 0 0 1.5px var(--ring);
+  }
+  .moon-transfer-find svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    color: var(--muted-foreground);
+  }
+  .moon-transfer-find input {
+    width: 100%;
+    min-width: 0;
+    outline: none;
+    background: none;
+  }
+  .moon-transfer-find input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .moon-transfer-find input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .moon-transfer ul {
+    flex: 1;
+    min-height: 0;
+    padding: 1px 6px 6px;
+    border-radius: 0 0 13px 13px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 4px 6px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .moon-transfer ul:empty {
+    display: none;
+  }
+  .moon-transfer li {
+    padding-block: 1px;
+  }
+  .moon-transfer li button,
+  .moon-transfer-air button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: 36px;
+    padding-inline: 9px 7px;
+    border-radius: 9px;
+    text-align: start;
+    cursor: pointer;
+    background: var(--card);
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-transfer li button:hover {
+      background: color-mix(in oklab, var(--card), var(--foreground) 5%);
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-transfer li button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-transfer-label {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .moon-transfer-detail {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+  }
+  .moon-transfer-act {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-inline-start: auto;
+    border-radius: 50%;
+    color: var(--muted-foreground);
+  }
+  .moon-transfer-act svg,
+  .moon-transfer-back svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.2;
+  }
+  .moon-transfer li button:hover:not([data-locked]) .moon-transfer-act {
+    color: var(--foreground);
+  }
+  .moon-transfer [data-locked] {
+    cursor: default;
+  }
+  .moon-transfer [data-locked] svg {
+    width: 12.5px;
+    height: 12.5px;
+  }
+  /* new here */
+  .moon-transfer li button[data-new],
+  .moon-transfer-air button {
+    background: color-mix(in oklab, var(--card), var(--live) 10%);
+    box-shadow: inset 0 0 0 1px rgb(from var(--live) r g b / 0.26);
+  }
+  @media (hover: hover) {
+    .moon-transfer li button[data-new]:hover {
+      background: color-mix(in oklab, var(--card), var(--live) 16%);
+    }
+  }
+  /* the place it left */
+  .moon-transfer li button[data-gone] {
+    background: none;
+    color: var(--muted-foreground);
+    outline: 1.25px dashed rgb(from var(--foreground) r g b / 0.24);
+    outline-offset: -1.25px;
+  }
+  .moon-transfer li button[data-gone]:hover {
+    color: var(--foreground);
+    background: rgb(from var(--foreground) r g b / 0.03);
+  }
+  .moon-transfer li button[data-gone]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-transfer [data-gone] .moon-transfer-label {
+    font-weight: 450;
+  }
+  .moon-transfer-back {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-inline-start: auto;
+    padding-inline-end: 3px;
+    font-size: 12.5px;
+  }
+  .moon-transfer-none {
+    position: absolute;
+    inset: 42% 26px auto;
+    text-align: center;
+    text-wrap: balance;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+
+  .moon-transfer-air {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .moon-transfer-air button {
+    position: absolute;
+    box-shadow:
+      inset 0 0 0 1px rgb(from var(--live) r g b / 0.3),
+      0 8px 20px -6px rgb(0 0 0 / 0.28);
+    will-change: transform;
+  }
+
+  .moon-transfer-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 47px;
+    padding: 6px 3px 2px 11px;
+    font-size: 13px;
+  }
+  .moon-transfer-foot p {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+    text-wrap: pretty;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-transfer-foot p > i,
+  .moon-transfer-foot [data-idle] {
+    font-weight: 450;
+    color: var(--muted-foreground);
+  }
+  .moon-transfer-foot [data-bad] {
+    color: var(--moon-destructive-text);
+  }
+  .moon-transfer-foot p svg {
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    margin-inline-end: 3px;
+    vertical-align: -2.5px;
+    color: var(--moon-success);
+    stroke-width: 2.6;
+  }
+  .moon-transfer-foot button {
+    flex: none;
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: 9px;
+    font-weight: 540;
+    cursor: pointer;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-transfer-undo:hover:not(:disabled) {
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+  .moon-transfer-undo:disabled {
+    visibility: hidden;
+  }
+  .moon-transfer-save {
+    color: var(--primary-foreground);
+    background: var(--primary);
+  }
+  .moon-transfer-save:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .moon-transfer-foot button:active:not(:disabled) {
+    scale: 0.97;
+    transition-duration: 80ms;
+  }
+  .moon-transfer button:is(.moon-transfer-save, .moon-transfer-undo):focus-visible,
+  .moon-transfer header button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 7px;
+  }
+
+  /* one above the other on a phone */
+  @container (max-width: 430px) {
+    .moon-transfer-lists {
+      grid-template-columns: 1fr;
+    }
+    .moon-transfer-side {
+      height: 208px;
+    }
+    /* the sentence has a line to itself */
+    .moon-transfer-foot {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      padding-top: 9px;
+    }
+    .moon-transfer-foot p {
+      flex: 1 0 100%;
+      padding-inline-end: 8px;
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-transfer li button,
+    .moon-transfer-air button {
+      height: 44px;
+    }
+    .moon-transfer-find,
+    .moon-transfer-foot button {
+      height: 40px;
+    }
+    .moon-transfer-find input {
+      font-size: 16px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-transfer li button,
+  .moon-transfer-foot button {
+    transition: none;
+  }
+}

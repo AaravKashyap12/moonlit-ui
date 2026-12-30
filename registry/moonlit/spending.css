@@ -1,0 +1,104 @@
+/* spending: a square for every pound there was, in the order they went */
+@layer components {
+  .moon-pounds {
+    position: relative;
+    outline: none;
+    border-radius: 3px;
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .moon-pounds:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+  }
+  .moon-pounds > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* the cloth is woven afterwards: threads of paper over whole stretches of colour */
+  .moon-pounds::after {
+    content: "";
+    position: absolute;
+    inset: 0 -1px -1px 0;
+    background:
+      linear-gradient(to right, transparent calc(100% - 1px), var(--card) 0) 0 0 / var(--cell) var(--line),
+      linear-gradient(to bottom, transparent calc(100% - 1px), var(--card) 0) 0 0 / var(--cell) var(--line);
+    pointer-events: none;
+  }
+  .moon-pounds path {
+    transition: opacity 220ms var(--moon-ease-quiet);
+  }
+  .moon-pounds-fixed {
+    fill: color-mix(in oklab, var(--foreground) 80%, var(--card));
+  }
+  .moon-pounds-fixed-first {
+    fill: color-mix(in oklab, var(--foreground) 48%, var(--card));
+  }
+  .moon-pounds-chosen {
+    fill: var(--moon-brand);
+  }
+  /* where one thing ends and the next begins */
+  .moon-pounds-first {
+    fill: color-mix(in oklab, var(--moon-brand) 44%, var(--card));
+  }
+  .moon-pounds-left {
+    fill: color-mix(in oklab, var(--moon-success) 34%, var(--card));
+  }
+  .moon-pounds-short {
+    fill: var(--destructive);
+  }
+  .moon-pounds[data-looking] path:not(.moon-pounds-lit) {
+    opacity: 0.24;
+  }
+  .moon-pounds-lit {
+    fill: var(--moon-brand);
+    pointer-events: none;
+  }
+  .moon-pounds-lit[data-fixed] {
+    fill: var(--foreground);
+  }
+  .moon-pounds-say {
+    position: absolute;
+    z-index: 4;
+    max-width: 214px;
+  }
+  /* a kind of thing, to be taken out and put back */
+  .moon-take {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    border-radius: 10px;
+    padding: 6px 11px 7px;
+    text-align: start;
+    outline: none;
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-take:hover {
+    background: var(--moon-well);
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-take:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-take > :first-child {
+    background: linear-gradient(currentColor, currentColor) 0 56% / 0 1.5px no-repeat;
+    transition: background-size 420ms var(--moon-ease-pen);
+  }
+  .moon-take[aria-pressed="false"] {
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-take[aria-pressed="false"] > :first-child {
+    background-size: 100% 1.5px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-take > :first-child {
+      transition: none;
+    }
+  }
+}

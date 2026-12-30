@@ -1,0 +1,56 @@
+/* clock: the face is drawn in clock.tsx; this is where it stands and what is written under it. */
+@layer components {
+  .moon-clock {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 260px;
+    margin: 0;
+    font-family: var(--moon-font-sans);
+    color: var(--foreground);
+  }
+  .moon-clock-face {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(12 13 16 / 0.12), 0 1px 2px rgb(12 13 16 / 0.2), 0 6px 14px -6px rgb(12 13 16 / 0.3);
+  }
+  .dark .moon-clock-face { box-shadow: 0 0 0 1px rgb(225 232 255 / 0.12), 0 6px 16px -6px rgb(0 0 0 / 0.7); }
+  .moon-clock-face > canvas,
+  .moon-clock-face > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .moon-clock-face[data-plain] { background: #1c49c4; }
+  .moon-clock-face > svg {
+    fill: none;
+    stroke: #fff;
+    stroke-linecap: round;
+  }
+  .moon-clock-words {
+    display: grid;
+    justify-items: center;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    text-align: center;
+  }
+  .moon-clock-words b {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 560;
+    color: var(--foreground);
+    overflow-wrap: anywhere;
+  }
+  .moon-clock-words time { font-variant-numeric: tabular-nums; }
+  .moon-clock-words span {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--moon-subtle-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+}

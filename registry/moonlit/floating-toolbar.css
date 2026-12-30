@@ -1,0 +1,129 @@
+/* floating toolbar: stands over what is selected, and shows under each button where it already applies. */
+@layer components {
+  .moon-float {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    width: max-content;
+    max-width: calc(100% - 12px);
+    align-items: center;
+    gap: 1px;
+    padding: 4px;
+    border-radius: 13px;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    box-shadow: var(--moon-elevation-float);
+    user-select: none;
+    -webkit-user-select: none;
+    opacity: 0;
+    visibility: hidden;
+    scale: 0.96;
+    transform-origin: var(--moon-float-mid, 50%) 100%;
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      scale var(--moon-tempo-close) var(--moon-ease-quiet),
+      visibility 0s linear var(--moon-tempo-close);
+  }
+  .moon-float[data-side="below"] {
+    transform-origin: var(--moon-float-mid, 50%) 0;
+  }
+  .moon-float[data-open] {
+    opacity: 1;
+    visibility: visible;
+    scale: 1;
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet),
+      visibility 0s;
+  }
+  .moon-float-button {
+    position: relative;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    justify-items: center;
+    padding: 9px 0 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    align-content: start;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-float-button:not(:has(.moon-float-line)) {
+    padding: 0;
+    place-items: center;
+    align-content: center;
+  }
+  @media (pointer: coarse) {
+    .moon-float-button {
+      width: 41px;
+      height: 48px;
+      padding-top: 11px;
+    }
+  }
+  @media (max-width: 380px) {
+    .moon-float-button {
+      width: 39px;
+    }
+  }
+  .moon-float-button svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.1;
+  }
+  @media (hover: hover) {
+    .moon-float-button:hover {
+      background: rgb(from var(--foreground) r g b / 0.055);
+    }
+  }
+  .moon-float-button:active {
+    background: rgb(from var(--foreground) r g b / 0.1);
+  }
+  .moon-float-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  /* the selection, end to end, inked where it applies */
+  .moon-float-line {
+    position: absolute;
+    inset-inline: 7px;
+    bottom: 7px;
+    height: 4px;
+    overflow: clip;
+    border-radius: 2px;
+    background: rgb(from var(--foreground) r g b / 0.12);
+  }
+  .moon-float-line > span {
+    position: absolute;
+    inset-block: 0;
+    background: var(--moon-brand);
+    transition:
+      width var(--moon-tempo-swap) var(--moon-ease-quiet),
+      inset-inline-start var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  @starting-style {
+    .moon-float-line > span {
+      width: 0;
+    }
+  }
+  .moon-float-gap {
+    width: 1px;
+    height: 20px;
+    flex: none;
+    margin-inline: 3px;
+    background: var(--border);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-float,
+  .moon-float[data-open],
+  .moon-float-line > span {
+    transition: none;
+  }
+}

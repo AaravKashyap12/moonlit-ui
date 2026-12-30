@@ -1,0 +1,243 @@
+/* swipe to confirm: a door that slides aside, and what you are agreeing to behind it */
+
+@layer components {
+  .moon-swipe {
+    --swipe-live: #2f5bff;
+    --swipe-text: var(--moon-brand-text, #2449d8);
+    container-type: inline-size;
+    width: 100%;
+    max-width: 420px;
+    padding: 5px;
+    border-radius: 20px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .dark .moon-swipe {
+    --swipe-live: #7f9bff;
+  }
+  .moon-swipe[data-tone="danger"] {
+    --swipe-live: var(--destructive);
+  }
+  .moon-swipe[data-state="done"] {
+    --swipe-live: var(--moon-success);
+  }
+  .moon-swipe[data-disabled] {
+    opacity: 0.55;
+  }
+  .moon-swipe-track {
+    --at: 0;
+    --knob: 56px;
+    position: relative;
+    height: 66px;
+    overflow: clip;
+    border-radius: 15px;
+    /* behind the door it is a little deeper than the page */
+    background: color-mix(in oklab, var(--swipe-live) 9%, var(--card));
+    box-shadow:
+      inset 0 0 0 1px rgb(from var(--swipe-live) r g b / 0.2),
+      inset 0 2px 4px rgb(0 0 0 / 0.07);
+    transition: background-color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+
+  .moon-swipe-facts {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    align-items: center;
+    margin: 0;
+    /* the last stands clear of the door once it is open */
+    padding-inline: 15px calc(var(--knob) + 12px);
+  }
+  .moon-swipe-facts > div {
+    min-width: 0;
+    padding-inline-end: 8px;
+    opacity: 0.35;
+    transition: opacity 260ms var(--moon-ease-quiet);
+  }
+  .moon-swipe-facts > div[data-seen] {
+    opacity: 1;
+  }
+  .moon-swipe-facts dt {
+    font-size: 11.5px;
+    line-height: 15px;
+    color: var(--muted-foreground);
+  }
+  .moon-swipe-facts dd {
+    margin: 0;
+    font-size: 13px;
+    line-height: 17px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    overflow: clip;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .moon-swipe-facts > div[data-warn] dd {
+    color: var(--moon-destructive-text, var(--destructive));
+  }
+
+  /* the door runs into the wall on the far side */
+  .moon-swipe-door {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    border-radius: 15px;
+    background: var(--card);
+    translate: calc(var(--at) * (100cqw - var(--knob) - 10px));
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      -5px 0 9px -4px rgb(0 0 0 / 0.2);
+  }
+  .moon-swipe:dir(rtl) .moon-swipe-door {
+    translate: calc(var(--at) * (100cqw - var(--knob) - 10px) * -1);
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      5px 0 9px -4px rgb(0 0 0 / 0.2);
+  }
+  .moon-swipe-knob {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--knob);
+    height: 56px;
+    border-radius: 11px;
+    color: var(--primary-foreground);
+    background: linear-gradient(color-mix(in oklab, var(--primary), white 15%), var(--primary));
+    cursor: grab;
+    touch-action: pan-y;
+    outline: none;
+    box-shadow:
+      0 0 0 1px var(--primary),
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 1px 2px rgb(0 0 0 / 0.22);
+    transition:
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-swipe[data-tone="danger"] .moon-swipe-knob,
+  .moon-swipe[data-state="open"] .moon-swipe-knob,
+  .moon-swipe[data-state="working"] .moon-swipe-knob,
+  .moon-swipe[data-state="done"] .moon-swipe-knob {
+    color: #fff;
+    background: linear-gradient(color-mix(in oklab, var(--swipe-live), white 14%), var(--swipe-live));
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--swipe-live), black 14%),
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 1px 2px rgb(0 0 0 / 0.22);
+  }
+  .dark .moon-swipe:is([data-tone="danger"], [data-state="open"], [data-state="working"], [data-state="done"]) .moon-swipe-knob {
+    color: #0a0b0e;
+  }
+  .moon-swipe-knob svg {
+    width: 19px;
+    height: 19px;
+  }
+  .moon-swipe:dir(rtl) .moon-swipe-knob svg:not(.moon-swipe-turn) {
+    scale: -1 1;
+  }
+  .moon-swipe[data-state="done"]:dir(rtl) .moon-swipe-knob svg {
+    scale: 1;
+  }
+  .moon-swipe-track[data-held] .moon-swipe-knob {
+    scale: 0.96;
+    cursor: grabbing;
+    transition-duration: 90ms;
+  }
+  .moon-swipe-knob[aria-disabled] {
+    cursor: default;
+  }
+  .moon-swipe-knob:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-swipe-turn {
+    animation: moon-swipe-round 900ms linear infinite;
+  }
+  @keyframes moon-swipe-round {
+    to {
+      rotate: 1turn;
+    }
+  }
+  .moon-swipe-words {
+    flex: 1;
+    padding-inline: 14px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 550;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+    pointer-events: none;
+  }
+
+  .moon-swipe-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 33px;
+    padding: 4px 6px 0 12px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-swipe[data-state="open"] .moon-swipe-note {
+    font-weight: 550;
+    color: var(--foreground);
+  }
+  .moon-swipe[data-state="done"] .moon-swipe-note > span {
+    font-weight: 550;
+    color: var(--moon-success);
+  }
+  .moon-swipe[data-state="failed"] .moon-swipe-note > span {
+    color: var(--moon-destructive-text, var(--destructive));
+  }
+  .moon-swipe-note button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding-inline: 8px;
+    border-radius: 8px;
+    font-weight: 520;
+    cursor: pointer;
+  }
+  .moon-swipe-note button:hover {
+    color: var(--foreground);
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+  .moon-swipe-note button:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-swipe-note svg {
+    width: 13px;
+    height: 13px;
+  }
+  @media (pointer: coarse) {
+    .moon-swipe-note button {
+      height: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-swipe-knob,
+  .moon-swipe-facts > div {
+    transition: none;
+  }
+  .moon-swipe-turn {
+    animation-duration: 3s;
+  }
+}

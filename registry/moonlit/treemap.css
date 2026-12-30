@@ -1,0 +1,204 @@
+/* treemap: tiles, and the line they have to end above */
+
+.moon-treemap-sum {
+  display: flex;
+  flex-wrap: wrap;
+  white-space: nowrap;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 10px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 20px;
+}
+.moon-treemap-sum > b {
+  color: var(--foreground);
+  font-weight: 560;
+}
+.moon-treemap-sum > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 7px;
+  font-weight: 520;
+}
+.moon-treemap-sum > [data-over] {
+  color: var(--moon-destructive-text);
+}
+.moon-treemap-sum > [data-fits] {
+  color: var(--moon-success);
+}
+.moon-treemap-sum svg {
+  width: 14px;
+  height: 14px;
+}
+.moon-treemap-stage {
+  position: relative;
+}
+.moon-treemap-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--plot-ink) var(--share), var(--plot-surface));
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+  text-align: start;
+  transition:
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-treemap-tile[data-keep] {
+  cursor: default;
+}
+/* the least that would have to go */
+.moon-treemap-tile[data-marked] {
+  background: color-mix(in oklab, var(--plot-live) 15%, var(--plot-surface));
+  color: var(--moon-brand-text);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--plot-live) 70%, transparent);
+}
+.moon-treemap-tile[data-out] {
+  background: var(--plot-surface);
+  color: var(--muted-foreground);
+  box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+}
+.moon-treemap-tile[data-out]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--plot-ink) 9%, transparent) 0 1px, transparent 1px 6px);
+}
+.moon-treemap-tile:focus-visible {
+  z-index: 2;
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .moon-treemap-tile:not([data-keep], [data-marked]):hover {
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--plot-ink) 46%, transparent);
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-treemap-tile[data-marked]:hover {
+    background: color-mix(in oklab, var(--plot-live) 23%, var(--plot-surface));
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+.moon-treemap-words {
+  position: absolute;
+  inset: 0;
+  padding: 6px 8px;
+  transition: translate var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-treemap-name {
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 520;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-treemap-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.moon-treemap-name svg {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  opacity: 0.6;
+}
+.moon-treemap-value {
+  display: block;
+  color: color-mix(in oklab, currentColor 74%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.moon-treemap-tile[data-marked] .moon-treemap-value {
+  color: inherit;
+}
+
+.moon-treemap-line {
+  position: absolute;
+  z-index: 3;
+  top: -1px;
+  right: -8px;
+  left: -8px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--foreground);
+  box-shadow: 0 0 0 2px var(--plot-surface);
+  outline: none;
+  pointer-events: none;
+}
+.moon-treemap-line[data-over] {
+  background: var(--destructive);
+}
+.moon-treemap-line > span {
+  position: absolute;
+  top: -10px;
+  right: 8px;
+  height: 20px;
+  padding-inline: 7px;
+  border-radius: 6px;
+  background: inherit;
+  color: var(--background);
+  font-size: 11.5px;
+  font-weight: 540;
+  line-height: 20px;
+  white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--plot-surface);
+}
+.moon-treemap-line[role="slider"] > span {
+  cursor: ns-resize;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-treemap-line[role="slider"] > span::before {
+  content: "";
+  position: absolute;
+  inset: -12px -10px;
+}
+.moon-treemap-line:focus-visible > span {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.moon-treemap-foot {
+  display: flex;
+  min-height: 40px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-content: flex-start;
+  gap: 0 16px;
+  margin-top: 8px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 20px;
+}
+.moon-treemap-foot p {
+  flex: 1 1 230px;
+  text-wrap: pretty;
+}
+.moon-treemap-act {
+  border-radius: 4px;
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+  text-decoration-line: underline;
+  text-decoration-color: var(--moon-border-strong);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.moon-treemap-act:focus-visible {
+  outline: 2px solid var(--ring);
+}

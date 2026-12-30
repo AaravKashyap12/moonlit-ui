@@ -1,0 +1,195 @@
+/* answer compare: what they share runs the full width; where they part there are two, side by side */
+
+@layer components {
+  .moon-versus {
+    width: 100%;
+    container-type: inline-size;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 14px;
+    line-height: 21px;
+    text-align: start;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-versus-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 13px 16px 0;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .moon-versus-head > h3 {
+    font-weight: 560;
+  }
+  .moon-versus-head > span {
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-versus[data-told] .moon-versus-head > span {
+    color: var(--foreground);
+  }
+  .moon-versus-names,
+  .moon-versus-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  .moon-versus-names {
+    padding: 11px 10px 5px;
+    font-size: 12.5px;
+    line-height: 17px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .moon-versus-names > span {
+    padding-inline-start: 12px;
+    animation: moon-versus-tell var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-versus-names > span + span {
+    animation-delay: 90ms;
+    animation-fill-mode: backwards;
+  }
+  .moon-versus[data-told] .moon-versus-names {
+    color: var(--foreground);
+  }
+  .moon-versus-points {
+    display: grid;
+    gap: 6px;
+    padding: 0 10px 10px;
+  }
+  /* both of them say it */
+  .moon-versus-same {
+    padding: 4px 12px;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .moon-versus-pair > button {
+    position: relative;
+    display: block;
+    padding: 10px 12px 11px;
+    border-radius: 11px;
+    text-align: start;
+    overflow-wrap: anywhere;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+    outline: none;
+    cursor: pointer;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet),
+      color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-versus-pair > button:hover {
+    background: color-mix(in oklab, var(--accent) 50%, var(--card));
+    transition-duration: 80ms, 80ms, var(--moon-tempo-swap);
+  }
+  .moon-versus-pair > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-versus-pair > [aria-checked="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+  }
+  .moon-versus-pair[data-made] > [aria-checked="false"] {
+    color: var(--muted-foreground);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-versus-pair [data-changed] {
+    border-radius: 4px;
+    color: var(--moon-brand-text);
+    background: var(--moon-brand-soft);
+    box-shadow: 0 0 0 1px var(--moon-brand-soft);
+    transition:
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-swap) var(--moon-ease-quiet),
+      color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-versus-pair[data-made] > [aria-checked="false"] [data-changed] {
+    color: inherit;
+    background: transparent;
+    box-shadow: none;
+  }
+  .moon-versus-pair [data-nothing] {
+    color: var(--muted-foreground);
+    font-style: italic;
+  }
+  .moon-versus-points[data-alone] {
+    padding-top: 8px;
+  }
+  .moon-versus-name {
+    display: none;
+  }
+  .moon-versus-tick {
+    position: absolute;
+    inset-block-start: -5px;
+    inset-inline-end: -4px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    color: var(--moon-brand-foreground);
+    background: var(--moon-brand);
+    box-shadow: 0 0 0 2px var(--card);
+    scale: 0;
+    transition: scale var(--moon-duration-thud) var(--moon-ease-thud);
+  }
+  [aria-checked="true"] > .moon-versus-tick {
+    scale: 1;
+  }
+  .moon-versus-tick > svg {
+    width: 11px;
+    height: 11px;
+    stroke-width: 3.2;
+  }
+  .moon-versus-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 10px 10px;
+  }
+  /* no room for two: one above the other, joined, with its name inside */
+  @container (width < 420px) {
+    .moon-versus-names {
+      display: none;
+    }
+    .moon-versus-points {
+      gap: 14px;
+      padding-top: 10px;
+    }
+    .moon-versus-name {
+      display: block;
+      margin-bottom: 1px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      animation: moon-versus-tell var(--moon-tempo-sheet) var(--moon-ease-quiet);
+    }
+    .moon-versus-pair {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
+  }
+}
+@keyframes moon-versus-tell {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-versus-names > span,
+  .moon-versus-name {
+    animation: none;
+  }
+  .moon-versus-tick {
+    transition: none;
+  }
+}

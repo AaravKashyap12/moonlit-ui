@@ -1,0 +1,211 @@
+/* swipe list: rows that go aside, alone or together, and what lies under them. */
+@layer components {
+  .moon-swipe {
+    margin: 0;
+    overflow: clip;
+    padding: 0;
+    color: var(--foreground);
+    font-size: 13.5px;
+    line-height: 19px;
+    list-style: none;
+  }
+  .moon-swipe-row {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr;
+    overflow: clip;
+    transition: grid-template-rows var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-swipe-row + .moon-swipe-row::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: 2;
+    height: 1px;
+    background: var(--border);
+  }
+  .moon-swipe-row[data-out] {
+    grid-template-rows: 0fr;
+  }
+  .moon-swipe-face {
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+    overflow: clip;
+    background: var(--moon-swipe-ground, var(--card));
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* the row on the move has an edge of its own */
+  .moon-swipe-row[data-on] > .moon-swipe-face {
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 3px rgb(0 0 0 / 0.08);
+  }
+  .moon-swipe-main {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    outline: none;
+    cursor: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-swipe-main:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+
+  .moon-swipe-under {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-inline: 18px;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-weight: 560;
+  }
+  .moon-swipe-under[data-side="end"] {
+    flex-direction: row-reverse;
+  }
+  .moon-swipe-under svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.1;
+  }
+  .moon-swipe-under span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .moon-swipe-under b {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: rgb(from currentColor r g b / 0.16);
+    font-size: 12.5px;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  /* far enough: let go and it happens. It changes at once, to be felt */
+  .moon-swipe-under[data-armed] {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .moon-swipe-under[data-armed][data-tone="good"] {
+    background: var(--moon-success);
+    color: var(--moon-success-foreground);
+  }
+  .moon-swipe-under[data-armed][data-tone="wait"] {
+    background: var(--moon-warning);
+    color: var(--moon-warning-foreground);
+  }
+  .moon-swipe-under[data-armed][data-tone="danger"] {
+    background: var(--destructive);
+    color: var(--moon-destructive-foreground);
+  }
+
+  /* for a mouse */
+  .moon-swipe-tools {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: none;
+    align-items: center;
+    gap: 2px;
+    padding-inline: 26px 10px;
+    background: linear-gradient(to right, transparent, var(--moon-swipe-ground, var(--card)) 22px);
+  }
+  .moon-swipe-tools:dir(rtl) {
+    background: linear-gradient(to left, transparent, var(--moon-swipe-ground, var(--card)) 22px);
+  }
+  @media (hover: hover) {
+    .moon-swipe:not([data-pulling]) .moon-swipe-face:hover .moon-swipe-tools {
+      display: flex;
+    }
+  }
+  .moon-swipe-tool {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    cursor: pointer;
+  }
+  .moon-swipe-tool svg {
+    width: 16px;
+    height: 16px;
+  }
+  .moon-swipe-tool:hover {
+    background: rgb(from var(--foreground) r g b / 0.07);
+    color: var(--foreground);
+  }
+
+  /* where they were */
+  .moon-swipe-told {
+    display: flex;
+    height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 18px 8px;
+    background: var(--muted);
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    animation: moon-swipe-in var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-swipe-undo {
+    display: inline-flex;
+    height: 32px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 11px 0 9px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: var(--moon-elevation-sheet);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 540;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-swipe-undo svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.4;
+  }
+  .moon-swipe-undo:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes moon-swipe-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-swipe-row {
+    transition: none;
+  }
+  .moon-swipe-told {
+    animation: none;
+  }
+}

@@ -1,0 +1,314 @@
+/* research plan: a strip of minutes, with a join between every two questions that can be pulled */
+
+@layer components {
+  .moon-research {
+    width: 100%;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    text-align: start;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-research-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 11px 12px 9px 16px;
+    font-size: 13px;
+  }
+  [dir="rtl"] .moon-research-head {
+    padding: 11px 16px 9px 12px;
+  }
+  .moon-research-head > h3 {
+    flex: 1;
+    font-weight: 560;
+  }
+  .moon-research-head > span {
+    min-width: 50px;
+    text-align: center;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-research-small {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+    transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-research-small:hover:not(:disabled) {
+    color: var(--foreground);
+    background: var(--accent);
+  }
+  .moon-research-small:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .moon-research-small:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-research-small > svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .moon-research-strip {
+    position: relative;
+    height: 34px;
+    margin: 0 16px;
+  }
+  .moon-research-piece {
+    position: absolute;
+    inset-block: 0;
+    padding-inline: 1.5px;
+  }
+  .moon-research-piece > span {
+    position: relative;
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 7px;
+    background: color-mix(in oklab, var(--moon-brand) 20%, var(--card));
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-research-piece[data-near] > span {
+    background: color-mix(in oklab, var(--moon-brand) 32%, var(--card));
+    transition-duration: 80ms;
+  }
+  .moon-research-piece i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    background: var(--moon-brand);
+    transition: width 240ms linear;
+  }
+  /* looked into, and nothing certain came of it */
+  .moon-research-piece[data-none] i {
+    background: color-mix(in oklab, oklch(from var(--moon-warning) 0.82 0.15 84) 38%, var(--card));
+  }
+  .moon-research-piece b {
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline-start: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--moon-brand-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-research-piece[data-none] b {
+    color: var(--moon-warning);
+  }
+  .moon-research-piece:not([data-none]) b[data-over] {
+    color: var(--moon-brand-foreground);
+  }
+  .moon-research-join {
+    position: absolute;
+    z-index: 1;
+    inset-block: -5px;
+    width: 22px;
+    margin-inline-start: -11px;
+    cursor: ew-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .moon-research-join::before {
+    content: "";
+    position: absolute;
+    inset: 6px 8px;
+    border-radius: 3px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px rgb(from var(--foreground) r g b / 0.24),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.16);
+    transition: inset var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-research-join:is(:hover, [data-held])::before {
+    inset: 2px 8px;
+  }
+  .moon-research-join:focus-visible::before {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-research:not([data-pulling]) :is(.moon-research-piece, .moon-research-join) {
+    transition:
+      inset-inline-start var(--moon-tempo-open) var(--moon-ease-quiet),
+      width var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-research[data-pulling] :is(.moon-research-piece, .moon-research-join) {
+    transition:
+      inset-inline-start 120ms var(--moon-ease-quiet),
+      width 120ms var(--moon-ease-quiet);
+  }
+
+  .moon-research-list {
+    margin: 0;
+    padding: 9px 8px 8px;
+    list-style: none;
+  }
+  .moon-research-list > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 6px 8px 10px;
+    border-radius: 9px;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  [dir="rtl"] .moon-research-list > li {
+    padding: 8px 10px 8px 6px;
+  }
+  .moon-research-list > li[data-near] {
+    background: color-mix(in oklab, var(--accent) 55%, var(--card));
+    transition-duration: 80ms;
+  }
+  .moon-research-number {
+    width: 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--moon-brand-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-research-said {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .moon-research-said > p {
+    font-weight: 500;
+  }
+  .moon-research-field {
+    display: grid;
+  }
+  .moon-research-field > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .moon-research-field > span {
+    visibility: hidden;
+  }
+  .moon-research-field > textarea {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    resize: none;
+    overflow: hidden;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    outline: none;
+  }
+  .moon-research-field > textarea::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .moon-research-list > li:has(textarea:focus) {
+    background: var(--card);
+    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+  }
+  .moon-research-cost {
+    flex-shrink: 0;
+    font-size: 12.5px;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-research-cost > small {
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+  }
+  .moon-research-remove {
+    margin-block: -3px;
+  }
+  .moon-research-found {
+    margin-top: 2px;
+    animation: moon-research-come var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-research-found > p:first-child:not(:last-child) {
+    margin-bottom: 5px;
+    color: var(--muted-foreground);
+  }
+  .moon-research-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: pre-wrap;
+  }
+  .moon-research-count > b {
+    font-weight: 500;
+    color: var(--moon-warning);
+  }
+  .moon-research-pips {
+    display: flex;
+    gap: 2.5px;
+    margin-inline-end: 8px;
+  }
+  .moon-research-pips:empty {
+    display: none;
+  }
+  .moon-research-pips > i {
+    width: 4px;
+    height: 10px;
+    border-radius: 1.5px;
+    background: var(--moon-brand);
+  }
+  .moon-research-pips > [data-against] {
+    background: oklch(from var(--moon-warning) 0.82 0.15 84);
+  }
+
+  .moon-research-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px 10px;
+    border-top: 1px solid var(--border);
+  }
+  .moon-research-foot > :last-child {
+    margin-inline-start: auto;
+  }
+  .moon-research-foot > span:empty {
+    display: none;
+  }
+  .moon-research-foot > span {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    color: var(--muted-foreground);
+  }
+  @media (pointer: coarse) {
+    .moon-research-field > * {
+      font-size: 16px;
+    }
+  }
+}
+@media (max-width: 420px) {
+  .moon-research .moon-research-cost > small {
+    display: none;
+  }
+}
+@keyframes moon-research-come {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-research-found {
+    animation: none;
+  }
+}

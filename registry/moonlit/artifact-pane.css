@@ -1,0 +1,290 @@
+/* artifact pane: a white page in a thin tray. Yours has a line of ink down its side */
+
+@layer components {
+  .moon-artifact {
+    --artifact-gutter: 30px;
+    width: 100%;
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    text-align: start;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-artifact-head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 40px;
+    padding-inline: 12px 2px;
+    font-size: 13px;
+  }
+  .moon-artifact-head > h3 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 560;
+  }
+  .moon-artifact-head > span:not([data-slot]) {
+    flex: 1;
+    padding-inline-start: 6px;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-artifact-page {
+    padding: 18px var(--artifact-gutter) 22px;
+    border-radius: 14px;
+    background: var(--card);
+    font-size: 15px;
+    line-height: 25px;
+    letter-spacing: -0.006em;
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-artifact-block {
+    position: relative;
+    padding-block: 6px;
+  }
+  .moon-artifact-block[data-heading] {
+    font-size: 19px;
+    line-height: 27px;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+  }
+  /* the line of ink */
+  .moon-artifact-block::before {
+    content: "";
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: -14px;
+    width: 2.5px;
+    border-radius: 1.25px;
+    background: var(--foreground);
+    scale: 1 0;
+    transform-origin: 50% 0;
+    transition: scale var(--moon-tempo-sheet) var(--moon-ease-pen);
+  }
+  .moon-artifact-block[data-yours]::before {
+    scale: 1 1;
+  }
+  .moon-artifact-field {
+    display: grid;
+  }
+  .moon-artifact-field > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .moon-artifact-field > span {
+    transition: color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-artifact-field > span > span {
+    border-radius: 4px;
+    transition: background-color var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  /* what it changed since you last looked */
+  .moon-artifact-block:not([data-yours]) [data-changed] {
+    color: var(--moon-brand-text);
+    background: var(--moon-brand-soft);
+    animation: moon-artifact-wet var(--moon-tempo-drift) var(--moon-ease-quiet);
+  }
+  .moon-artifact[data-busy] .moon-artifact-block:not([data-yours]) .moon-artifact-field > span {
+    color: var(--muted-foreground);
+  }
+  .moon-artifact-field > textarea {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: transparent;
+    caret-color: var(--foreground);
+  }
+  .moon-artifact-field > textarea::selection {
+    color: transparent;
+    background: rgb(from var(--moon-brand) r g b / 0.24);
+  }
+  .moon-artifact-lock {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-start: -8px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    margin-top: -8px;
+    padding-inline: 5px 7px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    line-height: 16px;
+    font-weight: 540;
+    letter-spacing: 0;
+    color: var(--background);
+    background: var(--foreground);
+    opacity: 0;
+    outline: none;
+    cursor: pointer;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-artifact-block:is(:hover, :focus-within) > .moon-artifact-lock {
+    opacity: 1;
+    transition-duration: 120ms;
+  }
+  .moon-artifact-lock:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-artifact-lock > svg {
+    width: 11px;
+    height: 11px;
+  }
+  .moon-artifact-lock > svg:nth-child(2),
+  .moon-artifact-lock:hover > svg:first-child {
+    display: none;
+  }
+  .moon-artifact-lock:hover > svg:nth-child(2) {
+    display: block;
+  }
+  @media (hover: none) {
+    .moon-artifact-lock {
+      opacity: 1;
+    }
+  }
+  .moon-artifact-offer {
+    margin: 9px 0 6px;
+    padding: 10px 10px 10px 13px;
+    border-radius: 11px;
+    font-size: 13.5px;
+    line-height: 20px;
+    font-weight: 400;
+    letter-spacing: 0;
+    background: color-mix(in oklab, var(--muted) 70%, var(--card));
+    animation: moon-artifact-come var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  [dir="rtl"] .moon-artifact-offer {
+    padding: 10px 13px 10px 10px;
+  }
+  .moon-artifact-offer b {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .moon-artifact-offer p {
+    overflow-wrap: anywhere;
+  }
+  .moon-artifact-offer > div {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .moon-artifact-offer ~ .moon-artifact-lock,
+  .moon-artifact-block:has(.moon-artifact-offer) > .moon-artifact-lock {
+    inset-block-start: auto;
+    inset-block-end: -2px;
+    inset-inline: auto 0;
+  }
+
+  .moon-artifact-foot {
+    display: grid;
+    gap: 6px;
+    padding: 6px 0 0;
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+  .moon-artifact-foot > p {
+    display: flex;
+    gap: 8px;
+    min-height: 18px;
+    padding-inline: 12px;
+    color: var(--muted-foreground);
+  }
+  .moon-artifact-foot > p > button {
+    color: var(--foreground);
+    text-decoration: underline 1px rgb(from var(--foreground) r g b / 0.4);
+    text-underline-offset: 3px;
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-artifact-foot > p > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-artifact-foot > form {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .moon-artifact-foot input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding-inline: 9px;
+    border: 0;
+    outline: none;
+    background: none;
+    font-size: 13.5px;
+  }
+  .moon-artifact-foot > form:has(input:focus) {
+    box-shadow: 0 0 0 1px var(--moon-border-strong);
+  }
+  .moon-artifact-foot input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .moon-artifact-page,
+    .moon-artifact-foot input {
+      font-size: 16px;
+    }
+  }
+}
+@media (max-width: 420px) {
+  .moon-artifact {
+    --artifact-gutter: 22px;
+  }
+}
+@keyframes moon-artifact-wet {
+  from {
+    background: rgb(from var(--moon-brand) r g b / 0.3);
+  }
+}
+@keyframes moon-artifact-come {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-artifact-block::before {
+    transition: none;
+  }
+  .moon-artifact-offer,
+  .moon-artifact-block:not([data-yours]) [data-changed] {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .moon-artifact-field > span {
+    visibility: hidden;
+  }
+  .moon-artifact-field > textarea {
+    color: FieldText;
+  }
+}

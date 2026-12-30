@@ -1,0 +1,238 @@
+/* money field: large figures, two piles of notes, and the sum in words */
+
+@layer components {
+  .moon-money {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 400px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .moon-money[data-disabled] {
+    opacity: 0.55;
+  }
+  .moon-money-panel {
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-money-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 72px;
+    padding-inline: 14px 16px;
+  }
+  .moon-money-figure {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+  }
+  .moon-money-figure input {
+    width: 100%;
+    height: 100%;
+    margin-inline-start: -6px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(27px, 9.8cqw, 38px);
+    font-weight: 540;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-money:dir(rtl) .moon-money-figure input {
+    text-align: right;
+  }
+  .moon-money-figure[data-long] input {
+    font-size: clamp(20px, 6.6cqw, 26px);
+    letter-spacing: -0.03em;
+  }
+  .moon-money-figure input::placeholder {
+    color: rgb(from var(--foreground) r g b / 0.28);
+  }
+  .moon-money-figure input::selection {
+    background: rgb(from var(--foreground) r g b / 0.12);
+  }
+  .moon-money-figure input:hover:not(:focus, :disabled),
+  .moon-money-figure input:focus-visible {
+    background: rgb(from var(--foreground) r g b / 0.045);
+  }
+  .moon-money-left {
+    display: grid;
+    flex: none;
+    justify-items: end;
+    max-width: 46%;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-money-left > span {
+    font-weight: 540;
+    overflow-wrap: anywhere;
+  }
+  .moon-money-left > bdi {
+    color: var(--muted-foreground);
+  }
+  .moon-money-left > bdi[data-short] {
+    color: var(--moon-destructive-text, var(--destructive));
+  }
+
+  .moon-money-table {
+    --note: #7f9bff;
+    --note-side: #4c70f7;
+    --note-end: #3a5ce0;
+    --note-line: #dfe6ff;
+    position: relative;
+    container-type: inline-size;
+    aspect-ratio: 390 / 146;
+    overflow: clip;
+    border-top: 1px solid var(--border);
+    background: linear-gradient(transparent 56%, rgb(from var(--foreground) r g b / 0.055) 56%, rgb(from var(--foreground) r g b / 0.015));
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-money-notes {
+    position: absolute;
+    left: 0;
+    bottom: calc(100cqw * 30 / 390);
+    transform: translateX(var(--shift, 0));
+    transition: transform 620ms var(--moon-ease-quiet);
+  }
+  .moon-money-note {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: calc(100cqw * 54 / 390);
+    overflow: visible;
+    transition: transform 720ms var(--moon-ease-quiet);
+    /* one after another, the top of the pile first */
+    transition-delay: calc(var(--i) * 4ms);
+    animation: moon-money-down 460ms var(--moon-ease-quiet) backwards;
+    animation-delay: calc(var(--i) * 6ms);
+  }
+  @keyframes moon-money-down {
+    from {
+      opacity: 0;
+      translate: 0 -10px;
+    }
+  }
+  .moon-money-note path {
+    transition: fill 420ms var(--moon-ease-quiet);
+  }
+  .moon-money-face {
+    fill: var(--note);
+  }
+  .moon-money-side {
+    fill: var(--note-side);
+    stroke: rgb(255 255 255 / 0.5);
+    stroke-width: 0.5;
+  }
+  .moon-money-end {
+    fill: var(--note-end);
+  }
+  .moon-money-note .moon-money-line {
+    fill: none;
+    stroke: var(--note-line);
+    stroke-width: 0.7;
+  }
+  .moon-money-note text {
+    fill: var(--note-line);
+    font-size: 8px;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    text-anchor: middle;
+    font-variant-numeric: tabular-nums;
+  }
+  /* yours: the same notes, not yet spoken for */
+  .moon-money-note[data-mine] {
+    --note: #ffffff;
+    --note-side: #dfe4ee;
+    --note-end: #c6cddb;
+    --note-line: #8d97ab;
+  }
+  .moon-money-note[data-mine] .moon-money-face,
+  .moon-money-note[data-mine] .moon-money-side {
+    stroke: rgb(20 30 60 / 0.2);
+    stroke-width: 0.5;
+  }
+  .dark .moon-money-note[data-mine] {
+    --note: #cfd5e2;
+    --note-side: #9aa3b5;
+    --note-end: #7f889b;
+    --note-line: #5b6476;
+  }
+  /* what you haven't got */
+  .moon-money-note[data-owed] path {
+    fill: none;
+    stroke: var(--destructive);
+    stroke-width: 0.6;
+    stroke-dasharray: 2 1.6;
+    opacity: 0.46;
+  }
+  .moon-money-whose,
+  .moon-money-each {
+    position: absolute;
+    bottom: 7px;
+    left: 15px;
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .moon-money-whose[data-theirs] {
+    left: auto;
+    right: 15px;
+    max-width: 40%;
+    overflow: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--moon-brand-text, var(--foreground));
+  }
+  .moon-money-each {
+    left: 50%;
+    translate: -50% 0;
+    font-size: 11px;
+    font-weight: 450;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .moon-money-words {
+    min-height: 47px;
+    padding: 8px 11px 3px;
+    text-wrap: pretty;
+    color: var(--muted-foreground);
+  }
+  .moon-money-words b {
+    font-weight: 560;
+  }
+  .moon-money-words[data-strange] b {
+    color: var(--moon-warning);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-money-note,
+  .moon-money-note path,
+  .moon-money-notes {
+    animation: none;
+    transition: none;
+  }
+}

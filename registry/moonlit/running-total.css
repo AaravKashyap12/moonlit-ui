@@ -1,0 +1,144 @@
+/* running total: the figures, and the sum under them. Every delay is counted in columns from the right (--i). */
+@layer components {
+  .moon-total {
+    /* when the first column is added, and when the working is cleared away */
+    --moon-total-start: 460ms;
+    --moon-total-end: calc(var(--moon-total-start) + var(--moon-total-long) * var(--moon-total-pace) + 560ms);
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+    line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  /* room for the carried ones above, and for what is added below */
+  .moon-total[data-working] { padding-block: 0.34em 0.84em; }
+  .moon-total-said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .moon-total-row {
+    position: relative;
+    display: inline-flex;
+  }
+  .moon-total-place {
+    position: relative;
+    display: inline-grid;
+    justify-items: center;
+    white-space: pre;
+  }
+  .moon-total-place > span:not(.moon-total-under) { grid-area: 1 / 1; }
+
+  .moon-total[data-sum] .moon-total-old { animation: moon-total-out 300ms var(--moon-ease-quiet) both; }
+  .moon-total[data-sum] .moon-total-new { animation: moon-total-in 420ms var(--moon-ease-quiet) both; }
+  .moon-total[data-sum="full"] .moon-total-old,
+  .moon-total[data-sum="full"] .moon-total-new { animation-delay: calc(var(--moon-total-start) + var(--i) * var(--moon-total-pace)); }
+  @keyframes moon-total-out {
+    to { opacity: 0; translate: 0 -0.42em; }
+  }
+  @keyframes moon-total-in {
+    from { opacity: 0; translate: 0 0.42em; }
+  }
+  .moon-total-place[data-new] {
+    animation: moon-total-widen 360ms var(--moon-ease-quiet) both;
+    animation-delay: calc(var(--moon-total-start) + (var(--i) - 0.5) * var(--moon-total-pace));
+  }
+  .moon-total[data-sum="quick"] .moon-total-place[data-new] { animation-delay: 0ms; }
+  @keyframes moon-total-widen {
+    from { max-width: 0; }
+    to { max-width: 1ch; }
+  }
+
+  /* what is being added, each figure under its own */
+  .moon-total-under {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 0.16em);
+    font-size: 0.66em;
+    line-height: 1;
+    font-weight: 560;
+    letter-spacing: 0;
+    color: var(--moon-brand-text, var(--moon-brand));
+    translate: -50% 0;
+    animation:
+      moon-total-write 260ms var(--moon-ease-quiet) both,
+      moon-total-clear 340ms var(--moon-ease-quiet) var(--moon-total-end) forwards;
+  }
+  .moon-total-under > i {
+    position: absolute;
+    right: 100%;
+    margin-inline-end: 0.12em;
+    font-style: normal;
+  }
+  @keyframes moon-total-write {
+    from { opacity: 0; translate: -50% 0.5em; }
+  }
+  @keyframes moon-total-clear {
+    to { opacity: 0; translate: -50% -0.6em; }
+  }
+  /* a line ruled by hand, from the right */
+  .moon-total-rule {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 0.03em);
+    width: 100%;
+    height: 0.07em;
+    overflow: visible;
+  }
+  .moon-total-rule path {
+    fill: none;
+    stroke: var(--moon-brand-text, var(--moon-brand));
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+  }
+  .moon-total-rule {
+    clip-path: inset(-4px -2px -4px 0);
+    animation:
+      moon-total-rule 380ms var(--moon-ease-pen) 140ms both,
+      moon-total-fade 300ms var(--moon-ease-quiet) var(--moon-total-end) forwards;
+  }
+  @keyframes moon-total-rule {
+    from { clip-path: inset(-4px -2px -4px 100%); }
+  }
+  @keyframes moon-total-fade {
+    to { opacity: 0; }
+  }
+  /* a one, carried */
+  .moon-total-carry {
+    position: absolute;
+    left: 50%;
+    top: -0.27em;
+    width: 0.2em;
+    height: 0.32em;
+    translate: -50% 0;
+    overflow: visible;
+    animation: moon-total-fade 300ms var(--moon-ease-quiet) var(--moon-total-end) forwards;
+  }
+  .moon-total-carry path {
+    fill: none;
+    stroke: var(--moon-brand-text, var(--moon-brand));
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    animation: moon-total-pen 190ms var(--moon-ease-pen) both;
+    animation-delay: calc(var(--moon-total-start) + (var(--i) - 0.75) * var(--moon-total-pace));
+  }
+  @keyframes moon-total-pen {
+    from { stroke-dashoffset: 1; opacity: 0; }
+    1% { opacity: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-total[data-sum] .moon-total-old { display: none; }
+  .moon-total[data-sum] .moon-total-new,
+  .moon-total-place[data-new],
+  .moon-total-under,
+  .moon-total-rule,
+  .moon-total-carry,
+  .moon-total-carry path { animation: none; }
+}

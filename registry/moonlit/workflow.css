@@ -1,0 +1,394 @@
+/* workflow: steps on a sheet, the way through them, and the thing going through */
+
+.moon-workflow {
+  container-type: inline-size;
+  font-size: 13px;
+  line-height: 17px;
+}
+.moon-workflow-body {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 24px;
+}
+@container (max-width: 620px) {
+  .moon-workflow-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+.moon-workflow-try {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.moon-workflow-field {
+  min-width: 0;
+}
+.moon-workflow-field :is(label, legend) {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.moon-workflow-field output {
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 20px;
+}
+.moon-workflow-amount {
+  position: relative;
+  display: flex;
+  height: 10px;
+  gap: 2px;
+  margin-top: 10px;
+}
+.moon-workflow-amount > i {
+  flex: 1 1 0;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--plot-ink) 12%, var(--plot-surface));
+  transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-workflow-amount > i[data-on] {
+  background: color-mix(in oklab, var(--plot-live) 42%, var(--plot-surface));
+}
+.moon-workflow-amount > b {
+  position: absolute;
+  top: -5px;
+  width: 20px;
+  height: 20px;
+  margin-inline-start: -10px;
+  border-radius: 99px;
+  background: var(--plot-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--plot-live),
+    0 1px 3px rgb(0 0 0 / 0.18);
+}
+.moon-workflow-amount > input {
+  position: absolute;
+  inset: -12px -10px;
+  width: calc(100% + 20px);
+  height: 34px;
+  margin: 0;
+  cursor: ew-resize;
+  opacity: 0;
+}
+.moon-workflow-amount:has(input:focus-visible) > b {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-workflow-turns {
+  position: relative;
+  height: 16px;
+  margin-top: 6px;
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+.moon-workflow-turns > span {
+  position: absolute;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.moon-workflow-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--muted);
+}
+.moon-workflow-options > label {
+  position: relative;
+  flex: 1 1 auto;
+  cursor: pointer;
+  text-align: center;
+}
+.moon-workflow-options input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.moon-workflow-options span {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 6.5px;
+  color: var(--muted-foreground);
+  font-weight: 480;
+  transition:
+    background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+    color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-workflow-options input:checked + span {
+  background: var(--card);
+  color: var(--foreground);
+  font-weight: 540;
+  box-shadow: var(--moon-elevation-sheet);
+}
+.dark .moon-workflow-options input:checked + span:not(.light *) {
+  background: color-mix(in oklab, var(--foreground) 12%, var(--card));
+}
+.moon-workflow-options input:focus-visible + span {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.moon-workflow-words {
+  min-height: 60px;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+@container (max-width: 620px) {
+  .moon-workflow-words {
+    min-height: 40px;
+  }
+}
+
+.moon-workflow-canvas {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: color-mix(in oklab, var(--muted) 62%, var(--plot-surface));
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--plot-ink) 15%, transparent) 0.8px, transparent 1.2px);
+  box-shadow: inset 0 0 0 1px var(--border);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-workflow-canvas:active {
+  cursor: grabbing;
+}
+.moon-workflow-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.moon-workflow-link {
+  fill: none;
+  stroke: color-mix(in oklab, var(--plot-ink) 24%, var(--plot-surface));
+  stroke-width: 1.5;
+  pointer-events: none;
+  transition: stroke var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-workflow-link[data-on] {
+  stroke: var(--plot-live);
+  stroke-width: 2;
+}
+.moon-workflow-link[data-new] {
+  stroke: var(--plot-live);
+  stroke-dasharray: 4 4;
+}
+.moon-workflow-dot {
+  fill: var(--plot-live);
+  stroke: var(--plot-surface);
+  stroke-width: 2.5;
+  opacity: 0;
+}
+.moon-workflow-dot[data-on] {
+  opacity: 1;
+}
+
+.moon-workflow-step {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 172px;
+}
+.moon-workflow-step[data-held] {
+  z-index: 3;
+}
+.moon-workflow-card {
+  display: flex;
+  width: 100%;
+  height: 48px;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 9px 10px;
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--foreground);
+  cursor: grab;
+  outline: none;
+  text-align: start;
+  touch-action: none;
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    0 1px 2px rgb(0 0 0 / 0.05);
+  transition:
+    box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet),
+    background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-workflow-step[data-held] > .moon-workflow-card {
+  cursor: grabbing;
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    var(--moon-elevation-float);
+}
+.moon-workflow-step[data-on] > .moon-workflow-card {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, var(--plot-live) 66%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.05);
+}
+.moon-workflow-step[data-end] > .moon-workflow-card {
+  background: color-mix(in oklab, var(--plot-live) 9%, var(--card));
+  box-shadow: inset 0 0 0 2px var(--plot-live);
+}
+.moon-workflow-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-workflow-canvas[data-joining] .moon-workflow-card {
+  cursor: pointer;
+}
+.moon-workflow-mark {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  transition:
+    background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+    color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-workflow-mark svg {
+  width: 15px;
+  height: 15px;
+}
+.moon-workflow-step[data-on] .moon-workflow-mark {
+  background: color-mix(in oklab, var(--plot-live) 14%, var(--card));
+  color: var(--moon-brand-text);
+}
+.moon-workflow-label,
+.moon-workflow-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-workflow-label {
+  font-weight: 520;
+}
+.moon-workflow-note {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 15px;
+}
+.moon-workflow-step[data-kind="choice"][data-on] .moon-workflow-note {
+  color: var(--moon-brand-text);
+  font-weight: 520;
+}
+
+/* the points a step leads on from */
+.moon-workflow-port {
+  position: absolute;
+  z-index: 1;
+  top: 48px;
+  left: 50%;
+  width: 11px;
+  height: 11px;
+  border-radius: 99px;
+  background: var(--card);
+  cursor: crosshair;
+  outline: none;
+  touch-action: none;
+  translate: -50% -50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--plot-ink) 36%, var(--plot-surface));
+}
+.moon-workflow-port::before {
+  content: "";
+  position: absolute;
+  inset: -12px -14px;
+}
+.moon-workflow-port[data-port="yes"] {
+  left: 25%;
+}
+.moon-workflow-port[data-port="no"] {
+  left: 75%;
+}
+.moon-workflow-port[data-on] {
+  box-shadow: inset 0 0 0 2px var(--plot-live);
+}
+.moon-workflow-port[data-open] {
+  box-shadow: inset 0 0 0 2px var(--destructive);
+}
+.moon-workflow-port[aria-pressed="true"] {
+  background: var(--plot-live);
+}
+.moon-workflow-port:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-workflow-answer {
+  position: absolute;
+  top: 9px;
+  left: 14px;
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.moon-workflow-port[data-port="yes"] > .moon-workflow-answer {
+  right: 14px;
+  left: auto;
+}
+.moon-workflow-port[data-on] > .moon-workflow-answer {
+  color: var(--moon-brand-text);
+}
+
+.moon-workflow-tools {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: var(--moon-elevation-sheet);
+}
+.moon-workflow-tools > button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-workflow-tools > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.moon-workflow-tools svg {
+  width: 15px;
+  height: 15px;
+}
+@media (pointer: coarse) {
+  .moon-workflow-tools > button {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (hover: hover) {
+  .moon-workflow-tools > button:hover {
+    background: var(--accent);
+    color: var(--foreground);
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+.moon-workflow-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  background: var(--foreground);
+  color: var(--background);
+  pointer-events: none;
+}

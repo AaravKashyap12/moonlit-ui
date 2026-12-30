@@ -1,0 +1,136 @@
+/* ensemble: the names, and the lines beside them. */
+@layer components {
+  .moon-ensemble {
+    --moon-ensemble-row: 60px;
+    /* a colour for each part, so it can be followed across the page: four inks, and four for dark paper */
+    --moon-ensemble-1: #c93468;
+    --moon-ensemble-2: #1f4fe0;
+    --moon-ensemble-3: #0b857f;
+    --moon-ensemble-4: #a86a00;
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+    padding: 5px;
+    border-radius: 20px;
+    background: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+  }
+  .dark .moon-ensemble:not(.light *) {
+    --moon-ensemble-1: #ff86ae;
+    --moon-ensemble-2: #8fa8ff;
+    --moon-ensemble-3: #4fd0c4;
+    --moon-ensemble-4: #f2bd4d;
+  }
+  .moon-ensemble-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px 11px 8px;
+  }
+  .moon-ensemble-play {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--moon-highlight);
+    cursor: pointer;
+    transition: translate var(--moon-tempo-release) var(--moon-ease-quiet), opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-ensemble-play:active { translate: 0 1px; transition-duration: 70ms; }
+  .moon-ensemble-play[aria-busy] { opacity: 0.55; }
+  .moon-ensemble-play svg { width: 17px; height: 17px; fill: currentColor; }
+  .moon-ensemble-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+  }
+  .moon-ensemble-title p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-ensemble-title p:first-child {
+    font-size: 14.5px;
+    line-height: 20px;
+    font-weight: 560;
+    color: var(--foreground);
+  }
+  .moon-ensemble-time {
+    flex: none;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-ensemble-time b { font-weight: 520; color: var(--foreground); }
+  .moon-ensemble-body {
+    display: flex;
+    padding: 8px 16px 8px 8px;
+    border-radius: 15px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(12 13 16 / 0.04);
+  }
+  [dir="rtl"] .moon-ensemble-body { padding: 8px 8px 8px 16px; }
+  .moon-ensemble-names {
+    display: grid;
+    flex: none;
+    grid-auto-rows: var(--moon-ensemble-row);
+    max-width: 34%;
+    margin-inline-end: 12px;
+  }
+  .moon-ensemble-names button {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+    cursor: pointer;
+    outline: none;
+  }
+  .moon-ensemble-names span {
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    line-height: 18px;
+    font-weight: 540;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet), color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-ensemble-names button:hover span { background: var(--accent); }
+  .moon-ensemble-names button[data-quiet] span { color: var(--moon-subtle-foreground); }
+  .moon-ensemble-names button[aria-pressed="true"] span {
+    background: var(--moon-brand-soft);
+    color: var(--moon-brand-text, var(--moon-brand));
+  }
+  .moon-ensemble-names button:focus-visible span { box-shadow: 0 0 0 2px var(--ring); }
+  .moon-ensemble-stage {
+    --moon-ensemble-ink: var(--foreground);
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: calc(var(--moon-ensemble-parts) * var(--moon-ensemble-row));
+    cursor: ew-resize;
+    touch-action: pan-y;
+    border-radius: 4px;
+    outline-offset: 5px;
+  }
+  .moon-ensemble-stage > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  @media (max-width: 420px) {
+    .moon-ensemble-names { margin-inline-end: 6px; }
+    .moon-ensemble-names span { padding-inline: 8px; font-size: 13px; }
+  }
+}

@@ -1,0 +1,341 @@
+/* gradient editor: a line on the picture, and words that show where they can't be read */
+
+@layer components {
+  .moon-gradient {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 440px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .moon-gradient-picture {
+    --pw: 100cqw;
+    position: relative;
+    border-radius: 13px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.06),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-gradient-unclear {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    background: repeating-linear-gradient(-45deg, var(--not) 0 1px, transparent 1px 7px);
+    pointer-events: none;
+    transition: opacity 420ms var(--moon-ease-quiet);
+  }
+  .moon-gradient-picture[data-wrong] .moon-gradient-unclear {
+    opacity: 0.2;
+  }
+  .moon-gradient-picture[data-busy] .moon-gradient-unclear {
+    opacity: 0.42;
+    transition-duration: 140ms;
+  }
+
+  .moon-gradient-line {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .moon-gradient-line line {
+    stroke: #fff;
+    stroke-width: 1.75;
+  }
+  .moon-gradient-line .moon-gradient-edge {
+    stroke: rgb(0 0 0 / 0.28);
+    stroke-width: 3.5;
+  }
+  .moon-gradient-line .moon-gradient-grab {
+    stroke: transparent;
+    stroke-width: 22;
+    pointer-events: stroke;
+    cursor: copy;
+  }
+  .moon-gradient-ghost,
+  .moon-gradient-knob {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 50%;
+  }
+  .moon-gradient-ghost {
+    scale: 0.55;
+    background: #fff;
+    pointer-events: none;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+  }
+  .moon-gradient-knob {
+    background: var(--c);
+    cursor: grab;
+    touch-action: none;
+    box-shadow:
+      inset 0 0 0 1px rgb(0 0 0 / 0.12),
+      0 0 0 2.5px #fff,
+      0 0 0 3.5px rgb(0 0 0 / 0.2),
+      0 3px 8px 1px rgb(0 0 0 / 0.26);
+    transition:
+      scale var(--moon-tempo-release) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-gradient-knob:active,
+  .moon-gradient-knob[data-open] {
+    scale: 1.16;
+  }
+  .moon-gradient-picture[data-busy] {
+    cursor: grabbing;
+  }
+  .moon-gradient-knob[data-off] {
+    scale: 0.5;
+    opacity: 0.45;
+  }
+  .moon-gradient-knob:focus-visible {
+    outline: 2.5px solid #2f5bff;
+    outline-offset: 5px;
+  }
+
+  .moon-gradient-words {
+    position: absolute;
+    translate: -50% -50%;
+    max-width: 92%;
+    width: max-content;
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.024em;
+    text-align: center;
+    white-space: pre-line;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+  .moon-gradient-words[data-glide] {
+    transition:
+      left 720ms var(--moon-ease-quiet),
+      top 720ms var(--moon-ease-quiet),
+      color 300ms var(--moon-ease-quiet);
+  }
+  .moon-gradient-words::before {
+    content: "";
+    position: absolute;
+    inset: -7px -11px;
+    border-radius: 9px;
+    box-shadow:
+      0 0 0 1.25px var(--ink),
+      inset 0 0 0 1px var(--not);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-gradient-words:hover::before,
+  .moon-gradient-picture[data-busy="words"] .moon-gradient-words::before {
+    opacity: 0.34;
+  }
+  .moon-gradient-words:focus-visible::before {
+    opacity: 1;
+  }
+  .moon-gradient-words > i {
+    position: absolute;
+    height: clamp(1.25px, 0.088em, 3px);
+    margin-top: 0.05em;
+    border-radius: 2px;
+    background: var(--not);
+  }
+
+  .moon-gradient-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 9px 6px 4px 11px;
+  }
+  .moon-gradient-said {
+    flex: 1 1 110px;
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-gradient-said b {
+    font-weight: 560;
+    color: var(--foreground);
+  }
+  .moon-gradient-said [data-ok] {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .moon-gradient-said svg {
+    width: 15px;
+    height: 15px;
+    color: var(--moon-success);
+    stroke-width: 2.6;
+  }
+  .moon-gradient-foot > button,
+  .moon-gradient-tool {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 28px;
+    padding-inline: 10px;
+    border-radius: 8px;
+    font-weight: 540;
+    cursor: pointer;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 1.5px rgb(0 0 0 / 0.05);
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-gradient-foot .moon-gradient-tool {
+    width: 28px;
+    padding: 0;
+  }
+  .moon-gradient-foot .moon-gradient-fix {
+    color: #fff;
+    background: #2f5bff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.14);
+  }
+  .moon-gradient-foot .moon-gradient-fix:disabled {
+    color: var(--muted-foreground);
+    background: none;
+    box-shadow: none;
+    cursor: default;
+  }
+  .moon-gradient-foot > button:active:not(:disabled),
+  .moon-gradient-tool:active {
+    scale: 0.97;
+    transition-duration: 80ms;
+  }
+  .moon-gradient-foot svg {
+    width: 14px;
+    height: 14px;
+  }
+  /* the tools have the second line to themselves */
+  .moon-gradient-tools {
+    order: 2;
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: -5px;
+  }
+  .moon-gradient-copy {
+    order: 3;
+  }
+  .moon-gradient-foot::after {
+    content: "";
+    order: 1;
+    width: 100%;
+  }
+  .moon-gradient-pair {
+    display: flex;
+    padding: 2px;
+    border-radius: 9px;
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+  .moon-gradient-pair button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 24px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .moon-gradient-pair button[aria-pressed="true"] {
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.08);
+  }
+  .moon-gradient-pair i {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px rgb(from var(--foreground) r g b / 0.38);
+  }
+  .moon-gradient-pair i[data-shape="linear"] {
+    background: linear-gradient(135deg, var(--foreground), transparent 85%);
+  }
+  .moon-gradient-pair i[data-shape="radial"] {
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--foreground), transparent 75%);
+  }
+  .moon-gradient-pair i[data-ink] {
+    border-radius: 50%;
+    background: #fff;
+  }
+  .moon-gradient-pair i[data-ink="black"] {
+    background: #0b0b0f;
+  }
+  .moon-gradient-foot button:focus-visible,
+  .moon-gradient-drop:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-gradient-drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    height: 38px;
+    font-size: 13px;
+    font-weight: 520;
+    color: var(--moon-destructive-text);
+    cursor: pointer;
+  }
+  .moon-gradient-drop svg {
+    width: 14px;
+    height: 14px;
+  }
+  @container (max-width: 330px) {
+    .moon-gradient-copy span {
+      display: none;
+    }
+    .moon-gradient-foot .moon-gradient-copy {
+      padding-inline: 11px;
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-gradient-words::before {
+      inset: -12px -13px;
+    }
+    .moon-gradient-foot > button,
+    .moon-gradient-tool {
+      height: 36px;
+    }
+    .moon-gradient-pair button {
+      width: 38px;
+      height: 32px;
+    }
+    .moon-gradient-foot .moon-gradient-tool {
+      width: 36px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-gradient-words[data-glide],
+  .moon-gradient-unclear,
+  .moon-gradient-knob {
+    transition: none;
+  }
+}

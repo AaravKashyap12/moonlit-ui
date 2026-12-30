@@ -140,6 +140,54 @@ import { demo as d_invoice } from "./invoice";
 import { demo as d_billing } from "./billing";
 import { demo as d_file_library } from "./file-library";
 import { demo as d_booking } from "./booking";
+import { demo as d_nights } from "./nights";
+import { demo as d_replies } from "./replies";
+import { demo as d_spending } from "./spending";
+import { demo as d_subscriptions } from "./subscriptions";
+import { demo as d_keep_in_touch } from "./keep-in-touch";
+import { demo as d_meetings } from "./meetings";
+import { demo as d_home_energy } from "./home-energy";
+import { demo as d_bookshelf } from "./bookshelf";
+import { demo as d_consent } from "./consent";
+import { demo as d_workspace_switcher } from "./workspace-switcher";
+import { demo as d_action_sheet } from "./action-sheet";
+import { demo as d_swipe_list } from "./swipe-list";
+import { demo as d_tab_strip } from "./tab-strip";
+import { demo as d_mega_menu } from "./mega-menu";
+import { demo as d_window } from "./window";
+import { demo as d_floating_toolbar } from "./floating-toolbar";
+import { demo as d_gradient } from "./gradient";
+import { demo as d_wheel } from "./wheel";
+import { demo as d_phone } from "./phone";
+import { demo as d_swipe } from "./swipe";
+import { demo as d_money } from "./money";
+import { demo as d_size } from "./size";
+import { demo as d_reactions } from "./reactions";
+import { demo as d_transfer } from "./transfer";
+import { demo as d_clock } from "./clock";
+import { demo as d_gift_card } from "./gift-card";
+import { demo as d_woodblock } from "./woodblock";
+import { demo as d_reword } from "./reword";
+import { demo as d_loop_disc } from "./loop-disc";
+import { demo as d_running_total } from "./running-total";
+import { demo as d_ensemble } from "./ensemble";
+import { demo as d_gallery_wall } from "./gallery-wall";
+import { demo as d_network } from "./network";
+import { demo as d_scatter } from "./scatter";
+import { demo as d_waterfall } from "./waterfall";
+import { demo as d_treemap } from "./treemap";
+import { demo as d_trend_table } from "./trend-table";
+import { demo as d_org_chart } from "./org-chart";
+import { demo as d_workflow } from "./workflow";
+import { demo as d_event_calendar } from "./event-calendar";
+import { demo as d_artifact } from "./artifact";
+import { demo as d_research } from "./research";
+import { demo as d_task_queue } from "./task-queue";
+import { demo as d_rewind } from "./rewind";
+import { demo as d_memory } from "./memory";
+import { demo as d_variations } from "./variations";
+import { demo as d_answer_compare } from "./answer-compare";
+import { demo as d_steer } from "./steer";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -278,4 +326,52 @@ export const all: Record<string, Demo> = {
   billing: d_billing,
   "file-library": d_file_library,
   booking: d_booking,
+  nights: d_nights,
+  replies: d_replies,
+  spending: d_spending,
+  subscriptions: d_subscriptions,
+  "keep-in-touch": d_keep_in_touch,
+  meetings: d_meetings,
+  "home-energy": d_home_energy,
+  bookshelf: d_bookshelf,
+  consent: d_consent,
+  "workspace-switcher": d_workspace_switcher,
+  "action-sheet": d_action_sheet,
+  "swipe-list": d_swipe_list,
+  "tab-strip": d_tab_strip,
+  "mega-menu": d_mega_menu,
+  window: d_window,
+  "floating-toolbar": d_floating_toolbar,
+  gradient: d_gradient,
+  wheel: d_wheel,
+  phone: d_phone,
+  swipe: d_swipe,
+  money: d_money,
+  size: d_size,
+  reactions: d_reactions,
+  transfer: d_transfer,
+  clock: d_clock,
+  "gift-card": d_gift_card,
+  woodblock: d_woodblock,
+  reword: d_reword,
+  "loop-disc": d_loop_disc,
+  "running-total": d_running_total,
+  ensemble: d_ensemble,
+  "gallery-wall": d_gallery_wall,
+  network: d_network,
+  scatter: d_scatter,
+  waterfall: d_waterfall,
+  treemap: d_treemap,
+  "trend-table": d_trend_table,
+  "org-chart": d_org_chart,
+  workflow: d_workflow,
+  "event-calendar": d_event_calendar,
+  artifact: d_artifact,
+  research: d_research,
+  "task-queue": d_task_queue,
+  rewind: d_rewind,
+  memory: d_memory,
+  variations: d_variations,
+  "answer-compare": d_answer_compare,
+  steer: d_steer,
 };

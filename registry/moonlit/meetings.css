@@ -1,0 +1,64 @@
+/* meetings: a bar for each week it was held, as tall as the people who came */
+@layer components {
+  .moon-rooms {
+    position: relative;
+    display: grid;
+    height: 46px;
+    align-items: end;
+    border-bottom: 1px solid var(--moon-border-strong);
+  }
+  .moon-rooms-week {
+    position: relative;
+    height: 100%;
+  }
+  /* everybody who was asked */
+  .moon-rooms-week::before {
+    content: "";
+    position: absolute;
+    inset: 0 16% 0;
+    border-radius: 2px 2px 0 0;
+    background: color-mix(in oklab, var(--muted-foreground) 15%, var(--card));
+  }
+  .moon-rooms-week[data-not]::before {
+    display: none;
+  }
+  .moon-rooms-came {
+    position: absolute;
+    inset: auto 16% 0;
+    height: calc(var(--v) * 100%);
+    border-radius: 2px 2px 0 0;
+    background: var(--moon-brand);
+    transform-origin: bottom;
+    transition:
+      scale 620ms var(--moon-ease-quiet) var(--late, 0ms),
+      opacity 420ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  .moon-rooms-week::before {
+    transition: opacity 420ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  .moon-rooms-week[data-out] .moon-rooms-came {
+    scale: 1 0;
+  }
+  .moon-rooms-week[data-out]::before {
+    opacity: 0;
+  }
+  .moon-rooms-week[data-short] .moon-rooms-came {
+    scale: 0.5 1;
+  }
+  .moon-rooms-week[data-lit] .moon-rooms-came {
+    background: var(--foreground);
+  }
+  .moon-rooms-say {
+    position: absolute;
+    z-index: 4;
+    left: clamp(0px, calc(var(--x) * 100% - 90px), calc(100% - 190px));
+    top: calc(100% + 6px);
+    max-width: 210px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-rooms-came,
+    .moon-rooms-week::before {
+      transition: none;
+    }
+  }
+}

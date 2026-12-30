@@ -1,0 +1,21 @@
+/* reword: the place the word stands in. The lines are drawn over it in reword.tsx. */
+@layer components {
+  .moon-reword {
+    /* what the lines are drawn in while they are on the move */
+    --moon-reword-ink: var(--moon-brand);
+    position: relative;
+    display: inline-block;
+    white-space: pre;
+    vertical-align: baseline;
+  }
+  .moon-reword-text { display: inline-block; }
+  .moon-reword > canvas {
+    position: absolute;
+    pointer-events: none;
+    max-width: none;
+  }
+  /* only there while a word is changing, so it never makes a page wider */
+  .moon-reword:not([data-lines]) > canvas { display: none; }
+  .moon-reword[data-lines] > .moon-reword-text { color: transparent; }
+  .moon-reword[data-lines] > .moon-reword-text::selection { background: transparent; }
+}

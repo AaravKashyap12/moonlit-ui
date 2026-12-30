@@ -1,0 +1,32 @@
+import { expect, open, test } from "./watch";
+
+const yellow = (page: import("@playwright/test").Page) =>
+  page.locator(".moon-woodblock-view canvas").evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 190 && d[i + 1] > 190 && d[i + 2] < 90) n++;
+    return n / (d.length / 4);
+  });
+
+test("it is printed, and an ink can be lifted and put back", async ({ page }) => {
+  await open(page, "/preview/woodblock");
+  const inks = page.getByRole("radio");
+  await expect(inks).toHaveCount(6);
+  await expect.poll(() => yellow(page), { timeout: 12000 }).toBeGreaterThan(0.05);
+  await page.waitForTimeout(3200);
+  await expect(inks.nth(1)).toHaveAccessibleName(/^Ink 2, #[0-9a-f]{6}$/);
+  await inks.nth(1).click();
+  await page.mouse.move(2, 2);
+  await page.getByRole("button", { name: "Lift" }).click();
+  await expect.poll(() => yellow(page)).toBeLessThan(0.02);
+  await page.getByRole("button", { name: "Put back" }).click();
+  await expect.poll(() => yellow(page)).toBeGreaterThan(0.05);
+});
+
+test("other inks, and the photograph is still there", async ({ page }) => {
+  await open(page, "/preview/woodblock?state=inks");
+  await expect(page.getByRole("img", { name: /Four lemons/ })).toBeAttached();
+  await expect(page.getByRole("radio").first()).toHaveAccessibleName("Ink 1, #fdf0f0");
+  await page.getByRole("button", { name: "Lime" }).click();
+  await expect(page.getByRole("radio").nth(1)).toHaveAccessibleName("Ink 2, #a9d943");
+});

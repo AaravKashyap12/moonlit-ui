@@ -1,0 +1,110 @@
+/* bookshelf: what you own and haven't read, in the order you would get to it */
+@layer components {
+  .moon-shelf {
+    --shelf: 200px;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    padding-inline: 6px;
+    /* a board under every row, however many there are */
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--shelf) - 28px),
+      color-mix(in oklab, var(--foreground) 24%, var(--card)) calc(var(--shelf) - 28px) calc(var(--shelf) - 27px),
+      color-mix(in oklab, var(--foreground) 11%, var(--card)) calc(var(--shelf) - 27px) calc(var(--shelf) - 21px),
+      transparent calc(var(--shelf) - 21px) var(--shelf)
+    );
+  }
+  .moon-shelf-book {
+    position: relative;
+    display: flex;
+    width: var(--w);
+    height: var(--shelf);
+    align-items: flex-end;
+    padding-bottom: 28px;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-shelf-spine {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--h);
+    border-radius: 2px 2px 1px 1px;
+    background: var(--cloth);
+    color: var(--ink);
+    box-shadow:
+      inset 1px 0 0 rgb(255 255 255 / 0.22),
+      inset -1px 0 0 rgb(12 13 16 / 0.3),
+      inset 0 0 0 0.5px rgb(12 13 16 / 0.28);
+    transform-origin: 0 100%;
+    rotate: var(--lean, 0deg);
+    transition:
+      translate 340ms var(--moon-ease-quiet),
+      opacity 280ms var(--moon-ease-quiet);
+  }
+  /* two bands, as the binder left them */
+  .moon-shelf-spine::before {
+    content: "";
+    position: absolute;
+    inset: 9px 0;
+    border-block: 1px solid var(--ink);
+    opacity: 0.5;
+  }
+  .moon-shelf-spine > span {
+    position: absolute;
+    inset: 14px 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    writing-mode: vertical-rl;
+    text-orientation: sideways;
+    font-size: var(--type, 9.5px);
+    line-height: 1.15;
+    font-weight: 560;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .moon-shelf-book:is(:hover, [data-lit]) .moon-shelf-spine {
+    translate: 0 -9px;
+  }
+  .moon-shelf-book:focus-visible .moon-shelf-spine {
+    translate: 0 -9px;
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-shelf-book[data-going] .moon-shelf-spine {
+    translate: 0 -46px;
+    opacity: 0;
+    transition-delay: calc(var(--k, 0) * 26ms);
+    transition-timing-function: cubic-bezier(0.4, 0, 0.7, 0.4), var(--moon-ease-quiet);
+  }
+  .moon-shelf-year {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    padding-inline-start: 4px;
+    border-inline-start: 1.5px solid var(--foreground);
+    font-size: 11.5px;
+    line-height: 15px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .moon-shelf-say {
+    position: absolute;
+    z-index: 5;
+    max-width: 210px;
+    translate: -50% 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-shelf-spine {
+      transition: opacity 100ms !important;
+      transition-delay: 0ms !important;
+    }
+  }
+}

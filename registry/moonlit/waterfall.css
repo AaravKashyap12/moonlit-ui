@@ -1,0 +1,254 @@
+/* waterfall: sums, steps, and what it would take */
+
+.moon-waterfall-stage {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-waterfall-sum {
+  fill: color-mix(in oklab, var(--plot-ink) 88%, var(--plot-surface));
+}
+.moon-waterfall-step {
+  fill: color-mix(in oklab, var(--plot-ink) 46%, var(--plot-surface));
+  transition:
+    fill var(--moon-tempo-mark) var(--moon-ease-quiet),
+    opacity var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+.moon-waterfall-step[data-down] {
+  fill: color-mix(in oklab, var(--plot-ink) 20%, var(--plot-surface));
+}
+.moon-waterfall-step[data-tried] {
+  fill: var(--plot-live);
+}
+.moon-waterfall-step[data-cannot] {
+  opacity: 0.45;
+}
+.moon-waterfall-join {
+  stroke: color-mix(in oklab, var(--plot-ink) 28%, transparent);
+  shape-rendering: crispEdges;
+}
+/* what it would have to be, by itself */
+.moon-waterfall-need {
+  fill: color-mix(in oklab, var(--plot-live) 9%, transparent);
+  stroke: color-mix(in oklab, var(--plot-live) 62%, transparent);
+  stroke-dasharray: 3 3;
+}
+.moon-waterfall-missing {
+  fill: color-mix(in oklab, var(--plot-live) 24%, var(--plot-surface));
+}
+.moon-waterfall-goal {
+  stroke: color-mix(in oklab, var(--plot-ink) 40%, transparent);
+}
+.moon-waterfall-goal[data-live] {
+  stroke: var(--plot-live);
+  stroke-width: 1.5;
+}
+/* each comes in from where the one before it ended, once */
+.moon-waterfall:not([data-seen]) :is(.moon-waterfall-step, .moon-waterfall-sum) {
+  opacity: 0;
+}
+.moon-waterfall[data-seen] :is(.moon-waterfall-step, .moon-waterfall-sum) {
+  animation: moon-waterfall-in 520ms var(--moon-ease-quiet) calc(var(--i) * 70ms) backwards;
+}
+@keyframes moon-waterfall-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.moon-waterfall-name {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 16px;
+}
+.moon-waterfall-name > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.moon-waterfall-name[data-sum],
+.moon-waterfall-value[data-sum] {
+  font-weight: 560;
+}
+.moon-waterfall-value {
+  position: absolute;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+.moon-waterfall-value[data-sum],
+.moon-waterfall-value > [data-tried] {
+  color: var(--foreground);
+}
+.moon-waterfall-value > b {
+  color: var(--moon-brand-text);
+  font-size: 12px;
+  font-weight: 520;
+  animation: moon-waterfall-fade var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-waterfall-value[data-cannot] > b {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+@keyframes moon-waterfall-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.moon-waterfall-hold {
+  position: absolute;
+  border-radius: 4px;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.moon-waterfall-hold::before {
+  content: "";
+  position: absolute;
+  inset: -9px -4px;
+}
+.moon-waterfall-hold:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+/* the end that moves */
+.moon-waterfall-hold::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  width: 2px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--plot-surface);
+  opacity: 0;
+  transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-waterfall-hold[data-end="left"]::after {
+  right: auto;
+  left: 3px;
+}
+.moon-waterfall-hold[data-held]::after {
+  opacity: 0.9;
+}
+@media (hover: hover) {
+  .moon-waterfall-hold:hover::after {
+    opacity: 0.9;
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+
+.moon-waterfall-pull {
+  position: absolute;
+  width: 0;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.moon-waterfall-pull::before {
+  content: "";
+  position: absolute;
+  inset: -4px -14px;
+}
+.moon-waterfall-pull > i {
+  position: absolute;
+  bottom: 0;
+  left: -5px;
+  width: 10px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--plot-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--plot-live),
+    0 1px 2px rgb(0 0 0 / 0.14);
+  transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-waterfall-pull[data-live] > i {
+  bottom: 13px;
+}
+.moon-waterfall-pull[data-held] > i {
+  background: var(--plot-live);
+}
+@media (hover: hover) {
+  .moon-waterfall-pull:not([data-held]):hover > i {
+    background: color-mix(in oklab, var(--plot-live) 14%, var(--plot-surface));
+  }
+}
+.moon-waterfall-pull:focus-visible > i {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-waterfall-flag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 20px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  background: var(--plot-live);
+  color: var(--moon-brand-foreground);
+  font-size: 11.5px;
+  font-weight: 540;
+  line-height: 20px;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.moon-waterfall-flag[data-lean] {
+  translate: calc(-100% + 8px) 0;
+}
+
+.moon-waterfall-foot {
+  display: flex;
+  min-height: 40px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-content: flex-start;
+  gap: 0 16px;
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 20px;
+}
+.moon-waterfall-foot p {
+  flex: 1 1 220px;
+  text-wrap: pretty;
+}
+.moon-waterfall-back {
+  border-radius: 4px;
+  color: var(--foreground);
+  cursor: pointer;
+  opacity: 0;
+  outline: none;
+  visibility: hidden;
+  text-decoration-line: underline;
+  text-decoration-color: var(--moon-border-strong);
+  text-underline-offset: 3px;
+}
+.moon-waterfall-back[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-waterfall-back:focus-visible {
+  outline: 2px solid var(--ring);
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-waterfall[data-seen] :is(.moon-waterfall-step, .moon-waterfall-sum),
+  .moon-waterfall-value > b {
+    animation: none;
+  }
+}

@@ -1,0 +1,361 @@
+/* mega menu: links on the left, and the page they go to on the right, small. */
+@layer components {
+  .moon-mega {
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    height: 52px;
+    align-items: center;
+    gap: 6px;
+    color: var(--foreground);
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  .moon-mega-start,
+  .moon-mega-end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+  }
+  .moon-mega-start {
+    min-width: 0;
+    flex-shrink: 1;
+    overflow: hidden;
+    margin-inline-end: 10px;
+  }
+  .moon-mega-end {
+    margin-inline-start: auto;
+  }
+  .moon-mega-list {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moon-mega-top {
+    display: inline-flex;
+    height: 34px;
+    align-items: center;
+    gap: 5px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-mega-top[data-popup-open],
+  .moon-mega-top[data-active] {
+    color: var(--foreground);
+  }
+  .moon-mega-top[data-popup-open] {
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+  @media (hover: hover) {
+    .moon-mega-top:hover {
+      background: rgb(from var(--foreground) r g b / 0.05);
+      color: var(--foreground);
+    }
+  }
+  .moon-mega-top:focus-visible,
+  .moon-mega-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  .moon-mega-chevron {
+    display: grid;
+    transition: rotate var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-mega-chevron[data-popup-open] {
+    rotate: 180deg;
+  }
+  .moon-mega-chevron svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.2;
+    opacity: 0.7;
+  }
+
+  /* ---- the one panel ---- */
+  .moon-mega-positioner {
+    z-index: 50;
+    width: var(--positioner-width);
+    height: var(--positioner-height);
+    max-width: var(--available-width);
+    transition:
+      top var(--moon-tempo-swap) var(--moon-ease-quiet),
+      left var(--moon-tempo-swap) var(--moon-ease-quiet),
+      right var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-mega-positioner[data-instant] {
+    transition: none;
+  }
+  .moon-mega-popup {
+    width: var(--popup-width);
+    height: var(--popup-height);
+    border-radius: 19px;
+    background: var(--muted);
+    box-shadow: var(--moon-elevation-float);
+    transform-origin: var(--transform-origin);
+    outline: none;
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      scale var(--moon-tempo-open) var(--moon-ease-quiet),
+      width var(--moon-tempo-swap) var(--moon-ease-quiet),
+      height var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-mega-popup[data-starting-style],
+  .moon-mega-popup[data-ending-style] {
+    opacity: 0;
+    scale: 0.98;
+  }
+  .moon-mega-popup[data-ending-style] {
+    transition-duration: var(--moon-tempo-close);
+  }
+  .moon-mega-viewport {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  .moon-mega-content {
+    display: flex;
+    width: max-content;
+    gap: 6px;
+    padding: 6px;
+    transition:
+      opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+      translate var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-mega-content[data-starting-style],
+  .moon-mega-content[data-ending-style] {
+    opacity: 0;
+  }
+  .moon-mega-content[data-starting-style][data-activation-direction="left"],
+  .moon-mega-content[data-ending-style][data-activation-direction="right"] {
+    translate: -36px 0;
+  }
+  .moon-mega-content[data-starting-style][data-activation-direction="right"],
+  .moon-mega-content[data-ending-style][data-activation-direction="left"] {
+    translate: 36px 0;
+  }
+  .moon-mega-groups {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 13px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-sheet);
+  }
+  .moon-mega-group {
+    width: 188px;
+  }
+  .moon-mega-groups > .moon-mega-links {
+    width: 250px;
+  }
+  .moon-mega-group > p {
+    margin: 0;
+    padding: 5px 10px 6px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+  }
+  .moon-mega-links {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moon-mega-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+  }
+  /* the link whose page is in the window. It changes at once, with the pointer */
+  .moon-mega-link[data-now] {
+    background: rgb(from var(--foreground) r g b / 0.055);
+  }
+  .moon-mega-link:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-mega-words {
+    display: grid;
+    min-width: 0;
+  }
+  .moon-mega-title {
+    font-weight: 530;
+    line-height: 19px;
+  }
+  .moon-mega-link[aria-current] .moon-mega-title {
+    color: var(--moon-brand);
+  }
+  .moon-mega-more {
+    color: var(--muted-foreground);
+    font-size: 12.5px;
+    line-height: 17px;
+    text-wrap: pretty;
+  }
+
+  /* ---- the small page ---- */
+  .moon-mega-page {
+    display: flex;
+    width: 288px;
+    flex-direction: column;
+  }
+  .moon-mega-window {
+    position: relative;
+    min-height: 178px;
+    flex: 1;
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow: var(--moon-elevation-sheet);
+  }
+  .moon-mega-pages {
+    position: absolute;
+    inset: 0;
+    transition: translate var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-mega-leaf {
+    height: 100%;
+    overflow: clip;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+  }
+  .moon-mega-small {
+    width: 100%;
+    height: 100%;
+    overflow: clip;
+  }
+  .moon-mega-small > div {
+    transform-origin: 0 0;
+  }
+  .moon-mega-small:dir(rtl) > div {
+    transform-origin: 100% 0;
+  }
+  .moon-mega-address {
+    margin: 0;
+    overflow: hidden;
+    padding: 6px 8px 3px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 17px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ---- in a narrow window ---- */
+  .moon-mega-button {
+    display: inline-flex;
+    height: 44px;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+    padding: 0 13px 0 11px;
+    border: 0;
+    border-radius: 11px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 530;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-mega-button + .moon-mega-end {
+    margin-inline-start: 0;
+  }
+  .moon-mega-button svg {
+    width: 17px;
+    height: 17px;
+  }
+  /* no room for the word: the three lines say it, and it is still its name */
+  @container (max-width: 316px) {
+    .moon-mega-button {
+      gap: 0;
+      padding: 0 13px;
+      font-size: 0;
+    }
+  }
+  .moon-mega-fold {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    z-index: 20;
+    display: grid;
+    max-height: min(70vh, 480px);
+    gap: 6px;
+    margin: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+    border-radius: 0 0 16px 16px;
+    background: var(--popover);
+    box-shadow:
+      0 1px 0 var(--border),
+      0 -1px 0 var(--border),
+      0 18px 28px -14px rgb(0 0 0 / 0.16);
+    list-style: none;
+    animation: moon-mega-fold var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-mega-fold[hidden] {
+    display: none;
+  }
+  .moon-mega-chapter > p {
+    margin: 0;
+    padding: 9px 10px 3px;
+    font-size: 15px;
+    font-weight: 570;
+    line-height: 21px;
+  }
+  .moon-mega-fold .moon-mega-group {
+    width: auto;
+  }
+  .moon-mega-fold .moon-mega-link {
+    min-height: 48px;
+  }
+  .moon-mega-thumb {
+    width: 66px;
+    height: 46px;
+    flex: none;
+    overflow: clip;
+    border-radius: 7px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+}
+
+@keyframes moon-mega-fold {
+  from {
+    opacity: 0;
+    translate: 0 -5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-mega-positioner,
+  .moon-mega-popup,
+  .moon-mega-content,
+  .moon-mega-pages,
+  .moon-mega-chevron {
+    transition: none;
+  }
+  .moon-mega-fold {
+    animation: none;
+  }
+}

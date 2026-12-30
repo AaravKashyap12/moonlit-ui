@@ -1,0 +1,132 @@
+/* network: chips on threads, and the floor */
+
+.moon-network-stage {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-network-thread {
+  fill: none;
+  stroke: color-mix(in oklab, var(--plot-ink) 24%, var(--plot-surface));
+  stroke-width: 1.25;
+  transition: stroke var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-network-thread[data-lit] {
+  stroke: var(--plot-live);
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-network-thread[data-slack] {
+  stroke: color-mix(in oklab, var(--plot-ink) 13%, var(--plot-surface));
+}
+.moon-network-floor {
+  stroke: var(--moon-border-strong);
+  opacity: 0.5;
+  transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+.moon-network-floor[data-shown] {
+  opacity: 1;
+}
+
+.moon-network-chip {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  height: 28px;
+  padding-inline: 11px;
+  border-radius: 8px;
+  background: var(--plot-surface);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 28px;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    0 1px 2px rgb(0 0 0 / 0.06);
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+  will-change: transform;
+  transition:
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-network-chip[data-anchor] {
+  background: var(--foreground);
+  color: var(--background);
+}
+/* what would fall, and what it hangs from */
+.moon-network-chip[data-would] {
+  background: color-mix(in oklab, var(--plot-live) 12%, var(--plot-surface));
+  color: var(--moon-brand-text);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--plot-live) 42%, transparent);
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-network-chip[data-look] {
+  background: var(--plot-live);
+  color: var(--moon-brand-foreground);
+  box-shadow: inset 0 0 0 1px var(--plot-live);
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-network-chip[data-gone] {
+  background: transparent;
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  box-shadow: none;
+}
+.moon-network-chip[data-gone]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px dashed color-mix(in oklab, var(--plot-ink) 34%, transparent);
+  border-radius: inherit;
+}
+.moon-network-chip[data-fell] {
+  z-index: 0;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+  cursor: default;
+}
+.moon-network-chip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.moon-network-foot {
+  display: flex;
+  min-height: 40px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-content: flex-start;
+  gap: 0 16px;
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 20px;
+}
+.moon-network-foot p {
+  flex: 1 1 200px;
+}
+.moon-network-back {
+  border-radius: 4px;
+  color: var(--foreground);
+  cursor: pointer;
+  opacity: 0;
+  outline: none;
+  visibility: hidden;
+  text-decoration-line: underline;
+  text-decoration-color: var(--moon-border-strong);
+  text-underline-offset: 3px;
+}
+.moon-network-back[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-network-back:focus-visible {
+  outline: 2px solid var(--ring);
+}

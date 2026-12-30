@@ -1,0 +1,259 @@
+/* rewind: a lane for each agent, a line across all of them, and what's beyond it in words */
+
+@layer components {
+  .moon-rewind {
+    width: 100%;
+    overflow: clip;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: start;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-rewind-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    padding: 34px 26px 14px 16px;
+  }
+  [dir="rtl"] .moon-rewind-top {
+    padding: 34px 16px 14px 26px;
+  }
+  .moon-rewind-names {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 128px;
+    font-weight: 500;
+  }
+  .moon-rewind-names > span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+  }
+  .moon-rewind-names > span > :first-child:not(:last-child) {
+    display: grid;
+    color: var(--muted-foreground);
+  }
+  .moon-rewind-names svg {
+    width: 14px;
+    height: 14px;
+  }
+  .moon-rewind-names > span > :last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-rewind-field {
+    position: relative;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .moon-rewind-lane {
+    position: relative;
+    height: 34px;
+    border-top: 1px solid var(--border);
+  }
+  .moon-rewind-lane:last-of-type {
+    border-bottom: 1px solid var(--border);
+  }
+  .moon-rewind-lane > i {
+    position: absolute;
+    top: 50%;
+    min-width: 12px;
+    height: 12px;
+    translate: 0 -50%;
+    border-radius: 4px;
+    background: var(--moon-brand);
+    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+    transition:
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  /* it only looked: nothing to put back */
+  .moon-rewind-lane > [data-can="none"] {
+    background: color-mix(in oklab, var(--moon-brand) 34%, var(--card));
+    box-shadow: none;
+  }
+  .moon-rewind-lane > [data-can="none"][data-after] {
+    background: rgb(from var(--foreground) r g b / 0.12);
+  }
+  .moon-rewind-lane > [data-after]:is([data-can="undo"], [data-can="mark"]) {
+    background: transparent;
+  }
+  /* it has already happened, on either side of the line */
+  .moon-rewind-lane > [data-can="never"] {
+    border-radius: 50%;
+    background: var(--destructive);
+    box-shadow: inset 0 0 0 1.5px var(--destructive);
+  }
+  .moon-rewind-lane > [data-can="mark"]::after {
+    content: "";
+    position: absolute;
+    inset-block-start: -3px;
+    inset-inline-end: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--destructive);
+    box-shadow: 0 0 0 1.5px var(--card);
+  }
+  .moon-rewind-past {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    background: repeating-linear-gradient(135deg, rgb(from var(--foreground) r g b / 0.045) 0 4px, transparent 4px 8px);
+    pointer-events: none;
+  }
+  .moon-rewind-line {
+    position: absolute;
+    inset-block: -6px;
+    width: 0;
+    outline: none;
+  }
+  .moon-rewind-line::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -1px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--foreground);
+  }
+  .moon-rewind-line > span {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    padding: 2px 7px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 560;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--background);
+    background: var(--foreground);
+    translate: -50% 0;
+    cursor: grab;
+  }
+  .moon-rewind[data-dragging] .moon-rewind-line > span {
+    cursor: grabbing;
+  }
+  .moon-rewind-line:focus-visible > span {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-rewind:not([data-dragging]) :is(.moon-rewind-line, .moon-rewind-past) {
+    transition: inset-inline-start var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+
+  .moon-rewind-what {
+    min-height: 62px;
+    padding: 12px 16px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .moon-rewind-rest {
+    color: var(--muted-foreground);
+  }
+  .moon-rewind-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px 24px;
+    max-height: 260px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    outline: none;
+  }
+  .moon-rewind-lists:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+  .moon-rewind h4 {
+    margin-bottom: 7px;
+    font-size: 12.5px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-rewind h4[data-kind="stays"] {
+    color: var(--moon-destructive-text);
+  }
+  .moon-rewind-what ul {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moon-rewind-what li {
+    display: grid;
+    grid-template-columns: 15px minmax(0, 1fr);
+    gap: 8px;
+    overflow-wrap: anywhere;
+    animation: moon-rewind-come var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-rewind-what li svg {
+    width: 14px;
+    height: 14px;
+    margin-top: 2px;
+    color: var(--moon-brand);
+  }
+  .moon-rewind-what li[data-kind="stays"] svg {
+    color: var(--destructive);
+  }
+  .moon-rewind-what small {
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-rewind-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px 10px 16px;
+  }
+  [dir="rtl"] .moon-rewind-foot {
+    padding: 0 16px 10px 10px;
+  }
+  .moon-rewind-foot > span {
+    flex: 1;
+    font-weight: 500;
+  }
+  .moon-rewind-foot:not(:has(button)) > span:empty {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .moon-rewind .moon-rewind-names > span > :last-child:not(:first-child) {
+    display: none;
+  }
+  .moon-rewind .moon-rewind-names {
+    max-width: 72px;
+  }
+}
+@keyframes moon-rewind-come {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-rewind-what li {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .moon-rewind-lane > i,
+  .moon-rewind-line::before {
+    forced-color-adjust: none;
+  }
+}

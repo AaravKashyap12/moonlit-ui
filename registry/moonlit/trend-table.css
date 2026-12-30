@@ -1,0 +1,237 @@
+/* trend table: rows that take their order from a day */
+
+.moon-trend {
+  container-type: inline-size;
+  font-size: 13px;
+  line-height: 18px;
+}
+.moon-trend-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 22fr) minmax(0, 7fr) minmax(0, 7fr);
+  align-items: center;
+  column-gap: 14px;
+}
+.moon-trend-head {
+  height: 54px;
+  align-items: end;
+  padding-bottom: 8px;
+}
+.moon-trend-heading {
+  display: flex;
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+}
+.moon-trend-heading:not(:first-child) {
+  justify-content: flex-end;
+}
+.moon-trend-heading > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+  transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-trend-heading:not(:first-child) > button {
+  flex-direction: row-reverse;
+}
+.moon-trend-heading[aria-sort$="ending"] > button {
+  color: var(--foreground);
+}
+.moon-trend-heading > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-trend-heading svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+  transition:
+    opacity var(--moon-tempo-hover) var(--moon-ease-quiet),
+    rotate var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+.moon-trend-heading svg[data-on] {
+  opacity: 1;
+}
+.moon-trend-heading svg[data-up] {
+  rotate: 180deg;
+}
+@media (hover: hover) {
+  .moon-trend-heading > button:hover {
+    color: var(--foreground);
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+
+/* who would come top, for each day it might be counted from */
+.moon-trend-strip {
+  position: relative;
+  height: 6px;
+  margin-bottom: 6px;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.moon-trend-strip::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -30px 0 -10px;
+}
+.moon-trend-strip:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.moon-trend-strip > i {
+  position: absolute;
+  top: 0;
+  height: 6px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--plot-ink) 13%, var(--plot-surface));
+  transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-trend-strip > i[data-on] {
+  background: color-mix(in oklab, var(--plot-live) 46%, var(--plot-surface));
+}
+
+.moon-trend-row {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 44px;
+  background: var(--plot-surface);
+}
+.moon-trend-row::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--border);
+}
+.moon-trend-name {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.moon-trend-row[data-first] .moon-trend-name {
+  font-weight: 560;
+}
+.moon-trend-row .moon-trend-now {
+  color: var(--muted-foreground);
+  text-align: end;
+}
+.moon-trend-change {
+  font-weight: 520;
+  text-align: end;
+}
+.moon-trend-change[data-good="good"] {
+  color: var(--moon-success);
+}
+.moon-trend-change[data-good="bad"] {
+  color: var(--moon-destructive-text);
+}
+.moon-trend-none {
+  display: grid;
+  height: 44px;
+  place-items: center;
+  color: var(--muted-foreground);
+}
+
+.moon-trend-svg {
+  display: block;
+  overflow: visible;
+}
+.moon-trend-past,
+.moon-trend-after {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.moon-trend-past {
+  stroke: color-mix(in oklab, var(--plot-ink) 24%, var(--plot-surface));
+  stroke-width: 1.25;
+}
+.moon-trend-after {
+  stroke: color-mix(in oklab, var(--plot-ink) 78%, var(--plot-surface));
+  stroke-width: 1.6;
+}
+.moon-trend-row[data-first] .moon-trend-after {
+  stroke: var(--plot-live);
+}
+.moon-trend-end {
+  fill: color-mix(in oklab, var(--plot-ink) 78%, var(--plot-surface));
+}
+.moon-trend-row[data-first] .moon-trend-end {
+  fill: var(--plot-live);
+}
+.moon-trend-gain {
+  fill: color-mix(in oklab, var(--plot-ink) 6%, transparent);
+}
+.moon-trend-row[data-first] .moon-trend-gain {
+  fill: color-mix(in oklab, var(--plot-live) 14%, transparent);
+}
+.moon-trend-level {
+  stroke: color-mix(in oklab, var(--plot-ink) 22%, transparent);
+  stroke-dasharray: 2 3;
+}
+
+/* the day itself, down through every row */
+.moon-trend-since {
+  position: absolute;
+  z-index: 2;
+  top: 21px;
+  bottom: 0;
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: var(--plot-live);
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.moon-trend-since::before {
+  content: "";
+  position: absolute;
+  inset: 0 -11px;
+}
+.moon-trend-since > span {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  height: 20px;
+  padding-inline: 7px;
+  border-radius: 6px;
+  background: var(--plot-live);
+  color: var(--moon-brand-foreground);
+  font-size: 11.5px;
+  font-weight: 540;
+  line-height: 20px;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.moon-trend-since > span[data-lean="right"] {
+  translate: -5px 0;
+}
+.moon-trend-since > span[data-lean="left"] {
+  translate: calc(-100% + 5px) 0;
+}
+.moon-trend-words {
+  min-height: 40px;
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+  line-height: 20px;
+}
+
+@container (max-width: 460px) {
+  .moon-trend-grid {
+    grid-template-columns: minmax(0, 10fr) minmax(0, 14fr) minmax(0, 7fr);
+    column-gap: 10px;
+  }
+  .moon-trend-grid > .moon-trend-now {
+    display: none;
+  }
+}

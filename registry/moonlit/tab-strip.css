@@ -1,0 +1,256 @@
+/* tab strip: cards in a tray. Those past an end go under their neighbour, and keep one edge in sight. */
+@layer components {
+  .moon-strip {
+    min-width: 0;
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .moon-strip-row {
+    position: relative;
+    padding: 5px;
+  }
+  .moon-strip-list {
+    position: relative;
+    height: 34px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  @media (pointer: coarse) {
+    .moon-strip-list {
+      height: 44px;
+    }
+  }
+  .moon-strip-cell {
+    /* solid, because others lie under it */
+    --moon-strip-ground: color-mix(in oklab, var(--foreground) 5%, var(--muted));
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    height: 100%;
+    padding-inline: 1.5px;
+  }
+  .moon-strip-cell::before {
+    content: "";
+    position: absolute;
+    inset: 0 1.5px;
+    border-radius: 10px;
+    background: var(--moon-strip-ground);
+    box-shadow:
+      inset 0 0 0 1px var(--border),
+      0 0 0 1.5px var(--muted);
+  }
+  .moon-strip-cell[data-on] {
+    --moon-strip-ground: var(--card);
+  }
+  /* taken up by a finger */
+  .moon-strip-cell::before {
+    transition: scale var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-strip-cell[data-taken]::before {
+    scale: 1.04 1.12;
+    box-shadow:
+      0 0 0 1.5px var(--moon-brand),
+      0 2px 6px rgb(0 0 0 / 0.14);
+  }
+  .moon-strip-cell[data-on]::before {
+    box-shadow:
+      var(--moon-elevation-sheet),
+      0 0 0 1.5px var(--muted);
+  }
+  @media (hover: hover) {
+    .moon-strip-cell:not([data-on]):hover {
+      --moon-strip-ground: color-mix(in oklab, var(--foreground) 9%, var(--muted));
+    }
+  }
+  .moon-strip-tab {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    gap: 8px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--muted-foreground);
+    font: inherit;
+    font-weight: 500;
+    text-align: start;
+    outline: none;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-strip-cell[data-on] .moon-strip-tab {
+    color: var(--foreground);
+  }
+  .moon-strip-tab:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-strip-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+  }
+  .moon-strip-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .moon-strip-label {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+  }
+  .moon-strip-label:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 calc(100% - 14px), transparent);
+  }
+
+  /* not saved, busy, wants you: a dot on the tab, and a mark on its edge in the pile */
+  .moon-strip-cell {
+    --moon-strip-mark: transparent;
+  }
+  .moon-strip-cell[data-status="unsaved"] {
+    /* the warning colour is made for words; a mark this small has to be brighter */
+    --moon-strip-mark: color-mix(in oklab, var(--moon-warning) 40%, #ffa800);
+  }
+  .moon-strip-cell[data-status="busy"] {
+    --moon-strip-mark: var(--moon-brand);
+  }
+  .moon-strip-cell[data-status="alert"] {
+    --moon-strip-mark: var(--destructive);
+  }
+  .moon-strip-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    margin-inline-end: 5px;
+    border-radius: 50%;
+    background: var(--moon-strip-mark);
+  }
+  .moon-strip-cell::after {
+    content: "";
+    position: absolute;
+    inset-block: 9px;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--moon-strip-mark);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-strip-cell[data-piled="before"]::after {
+    inset-inline-start: 3px;
+    opacity: 1;
+  }
+  .moon-strip-cell[data-piled="after"]::after {
+    inset-inline-end: 3px;
+    opacity: 1;
+  }
+  .moon-strip-cell[data-on]:not([data-status]) {
+    --moon-strip-mark: var(--foreground);
+  }
+  .moon-strip-cell:not([data-piled=""]) .moon-strip-shut {
+    display: none;
+  }
+
+  /* the cross comes where the dot was */
+  .moon-strip-shut {
+    position: absolute;
+    inset-inline-end: 7px;
+    top: calc(50% - 11px);
+    display: grid;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: var(--moon-strip-ground);
+    color: var(--muted-foreground);
+    opacity: 0;
+    cursor: pointer;
+  }
+  .moon-strip-shut svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.2;
+  }
+  .moon-strip-shut:hover {
+    background: rgb(from var(--foreground) r g b / 0.1);
+    color: var(--foreground);
+  }
+  .moon-strip-cell:hover .moon-strip-shut,
+  .moon-strip-cell[data-on]:not([data-status]) .moon-strip-shut {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .moon-strip-cell:not([data-on]) .moon-strip-shut {
+      display: none;
+    }
+    .moon-strip-cell[data-on] .moon-strip-shut {
+      width: 30px;
+      height: 30px;
+      top: calc(50% - 15px);
+      opacity: 1;
+    }
+  }
+
+  .moon-strip-add {
+    position: absolute;
+    top: calc(50% - 15px);
+    inset-inline-start: 9px;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-strip-add svg {
+    width: 16px;
+    height: 16px;
+  }
+  .moon-strip-add:hover {
+    background: rgb(from var(--foreground) r g b / 0.07);
+    color: var(--foreground);
+  }
+  .moon-strip-add:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+
+  /* the name of an edge in the pile */
+  .moon-strip-flag {
+    position: absolute;
+    top: calc(100% + 8px);
+    z-index: 1000;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12.5px;
+    font-weight: 520;
+    line-height: 28px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .moon-strip-flag[data-end] {
+    translate: -100% 0;
+  }
+  .moon-strip-panel {
+    outline: none;
+  }
+  .moon-strip-panel:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+}

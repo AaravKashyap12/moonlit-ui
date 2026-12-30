@@ -1,0 +1,76 @@
+/* subscriptions: a river, as wide as what you pay each month */
+@layer components {
+  .moon-river {
+    position: relative;
+    height: 220px;
+    outline: none;
+    border-radius: 4px;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .moon-river:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+  }
+  .moon-river > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .moon-river-stream {
+    fill: color-mix(in oklab, var(--muted-foreground) calc(var(--ink) * 1%), var(--card));
+    stroke: var(--card);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+    transition:
+      opacity 220ms var(--moon-ease-quiet),
+      fill 300ms var(--moon-ease-quiet);
+  }
+  .moon-river-stream[data-used] {
+    fill: color-mix(in oklab, var(--moon-brand) calc(var(--ink) * 1%), var(--card));
+  }
+  .moon-river[data-looking] .moon-river-stream:not([data-lit]) {
+    opacity: 0.3;
+  }
+  /* what is still to come is not so solid */
+  .moon-river-next {
+    position: absolute;
+    inset-block: -2px;
+    right: -1px;
+    background: repeating-linear-gradient(-52deg, var(--card) 0 1.5px, transparent 1.5px 6px);
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  .moon-river-today {
+    position: absolute;
+    top: -8px;
+    bottom: -4px;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--foreground);
+    pointer-events: none;
+  }
+  .moon-river-name {
+    position: absolute;
+    top: calc(var(--y) * 100%);
+    translate: 0 -50%;
+    font-size: 11.5px;
+    line-height: 14px;
+    font-weight: 540;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 260ms var(--moon-ease-quiet);
+  }
+  .moon-river-say {
+    position: absolute;
+    z-index: 4;
+    left: clamp(0px, calc(var(--x) * 100% - 90px), calc(100% - 200px));
+    top: calc(var(--y) * 100% + 14px);
+    max-width: 210px;
+  }
+}

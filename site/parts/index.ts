@@ -135,25 +135,73 @@ import { part as p_invoice } from "./invoice";
 import { part as p_billing } from "./billing";
 import { part as p_file_library } from "./file-library";
 import { part as p_booking } from "./booking";
+import { part as p_nights } from "./nights";
+import { part as p_replies } from "./replies";
+import { part as p_spending } from "./spending";
+import { part as p_subscriptions } from "./subscriptions";
+import { part as p_keep_in_touch } from "./keep-in-touch";
+import { part as p_meetings } from "./meetings";
+import { part as p_home_energy } from "./home-energy";
+import { part as p_bookshelf } from "./bookshelf";
+import { part as p_consent } from "./consent";
+import { part as p_workspace_switcher } from "./workspace-switcher";
+import { part as p_action_sheet } from "./action-sheet";
+import { part as p_swipe_list } from "./swipe-list";
+import { part as p_tab_strip } from "./tab-strip";
+import { part as p_mega_menu } from "./mega-menu";
+import { part as p_window } from "./window";
+import { part as p_floating_toolbar } from "./floating-toolbar";
+import { part as p_gradient } from "./gradient";
+import { part as p_wheel } from "./wheel";
+import { part as p_phone } from "./phone";
+import { part as p_swipe } from "./swipe";
+import { part as p_money } from "./money";
+import { part as p_size } from "./size";
+import { part as p_reactions } from "./reactions";
+import { part as p_transfer } from "./transfer";
+import { part as p_clock } from "./clock";
+import { part as p_gift_card } from "./gift-card";
+import { part as p_woodblock } from "./woodblock";
+import { part as p_reword } from "./reword";
+import { part as p_loop_disc } from "./loop-disc";
+import { part as p_running_total } from "./running-total";
+import { part as p_ensemble } from "./ensemble";
+import { part as p_gallery_wall } from "./gallery-wall";
+import { part as p_network } from "./network";
+import { part as p_scatter } from "./scatter";
+import { part as p_waterfall } from "./waterfall";
+import { part as p_treemap } from "./treemap";
+import { part as p_trend_table } from "./trend-table";
+import { part as p_org_chart } from "./org-chart";
+import { part as p_workflow } from "./workflow";
+import { part as p_event_calendar } from "./event-calendar";
+import { part as p_artifact } from "./artifact";
+import { part as p_research } from "./research";
+import { part as p_task_queue } from "./task-queue";
+import { part as p_rewind } from "./rewind";
+import { part as p_memory } from "./memory";
+import { part as p_variations } from "./variations";
+import { part as p_answer_compare } from "./answer-compare";
+import { part as p_steer } from "./steer";
 
 /**
  * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
  * so pages, metadata and agents.md read from here. Generated from one spec; keep the order.
  */
 export const partGroups = [
-  { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints, p_seats] },
-  { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice, p_suggestions] },
-  { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing, p_team_members, p_calendar_app, p_questions, p_call_to_action, p_onboarding, p_features, p_not_found, p_chat_app, p_search_results, p_quotes, p_checkout, p_order_tracking, p_invoice, p_billing, p_file_library, p_booking] },
-  { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle] },
+  { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints, p_seats, p_gradient] },
+  { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice, p_suggestions, p_artifact, p_research, p_task_queue, p_rewind, p_memory, p_variations, p_answer_compare, p_steer] },
+  { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing, p_team_members, p_calendar_app, p_questions, p_call_to_action, p_onboarding, p_features, p_not_found, p_chat_app, p_search_results, p_quotes, p_checkout, p_order_tracking, p_invoice, p_billing, p_file_library, p_booking, p_nights, p_replies, p_spending, p_subscriptions, p_keep_in_touch, p_meetings, p_home_energy, p_bookshelf] },
+  { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle, p_swipe, p_reactions] },
   { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty, p_live_pill, p_notifications] },
-  { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_dial, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload, p_colour, p_time, p_curve, p_password, p_range, p_shortcut, p_crop] },
-  { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command, p_sidebar, p_dock, p_contents, p_radial_menu] },
-  { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox, p_bottom_sheet, p_tour] },
-  { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable] },
-  { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd, p_kanban, p_uptime, p_gantt, p_log_viewer] },
-  { id: "charts", title: "Charts", parts: [p_bar_chart, p_donut, p_flow, p_surface] },
-  { id: "media", title: "Pictures, sound and objects", parts: [p_turntable, p_picture, p_weather, p_loupe, p_music_box, p_globe] },
-  { id: "text", title: "Words", parts: [p_highlighter, p_fitted] },
+  { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_dial, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload, p_colour, p_time, p_curve, p_password, p_range, p_shortcut, p_crop, p_wheel, p_phone, p_money, p_size, p_transfer] },
+  { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command, p_sidebar, p_dock, p_contents, p_radial_menu, p_workspace_switcher, p_swipe_list, p_tab_strip, p_mega_menu] },
+  { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox, p_bottom_sheet, p_tour, p_consent, p_action_sheet, p_floating_toolbar] },
+  { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable, p_window] },
+  { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd, p_kanban, p_uptime, p_gantt, p_log_viewer, p_trend_table, p_org_chart, p_workflow, p_event_calendar] },
+  { id: "charts", title: "Charts", parts: [p_bar_chart, p_donut, p_flow, p_surface, p_network, p_scatter, p_waterfall, p_treemap] },
+  { id: "media", title: "Pictures, sound and objects", parts: [p_turntable, p_picture, p_weather, p_loupe, p_music_box, p_globe, p_clock, p_gift_card, p_woodblock, p_loop_disc, p_ensemble, p_gallery_wall] },
+  { id: "text", title: "Words", parts: [p_highlighter, p_fitted, p_reword, p_running_total] },
 ] satisfies { id: string; title: string; parts: PartMeta[] }[];
 
 export const partList: PartMeta[] = partGroups.flatMap((g) => g.parts);

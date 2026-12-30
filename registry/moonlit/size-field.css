@@ -1,0 +1,277 @@
+/* size field: a length, standing in blue among things of a known size */
+
+@layer components {
+  .moon-size {
+    --size-live: #2f5bff;
+    container-type: inline-size;
+    width: 100%;
+    max-width: 400px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .dark .moon-size {
+    --size-live: #7f9bff;
+  }
+  .moon-size[data-disabled] {
+    opacity: 0.55;
+  }
+  .moon-size-panel {
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-size-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    height: 68px;
+    padding-inline: 14px 16px;
+  }
+  .moon-size-figure {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+  }
+  .moon-size-figure input {
+    width: 100%;
+    height: 100%;
+    margin-inline-start: -6px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(27px, 9.6cqw, 36px);
+    font-weight: 540;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+    outline: none;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-size:dir(rtl) .moon-size-figure input {
+    text-align: right;
+  }
+  .moon-size-figure[data-typing] input {
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+  .moon-size-figure input::selection {
+    background: rgb(from var(--foreground) r g b / 0.12);
+  }
+  .moon-size-figure input:hover:not(:focus, :disabled),
+  .moon-size-figure input:focus-visible {
+    background: rgb(from var(--foreground) r g b / 0.045);
+  }
+  .moon-size-figure[data-lost] input {
+    box-shadow: inset 0 0 0 1.5px var(--moon-warning);
+  }
+  .moon-size-same {
+    display: grid;
+    justify-items: end;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-size-same > span {
+    font-weight: 540;
+    overflow-wrap: anywhere;
+  }
+  .moon-size-same > bdi {
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+
+  .moon-size-scene {
+    position: relative;
+    aspect-ratio: 390 / 186;
+    overflow: clip;
+    border-top: 1px solid var(--border);
+    background: linear-gradient(rgb(from var(--size-live) r g b / 0.035), rgb(from var(--size-live) r g b / 0.09));
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-size-scene > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .moon-size-ground {
+    stroke: rgb(from var(--foreground) r g b / 0.3);
+  }
+  .moon-size-known > path:first-child {
+    fill: color-mix(in oklab, var(--foreground) 86%, var(--card));
+  }
+  .moon-size-known > path + path {
+    fill: none;
+    stroke: color-mix(in oklab, var(--size-live) 7%, var(--card));
+    stroke-width: 1.25px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .moon-size-thing rect {
+    fill: var(--size-live);
+  }
+  .moon-size-thing path {
+    fill: none;
+    stroke: var(--size-live);
+    stroke-width: 1.5px;
+    stroke-linecap: round;
+  }
+  .moon-size-name {
+    position: absolute;
+    top: calc(100% * 163 / 186);
+    translate: -50% 0;
+    font-size: 11.5px;
+    line-height: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    pointer-events: none;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-size-name:not([data-own]) {
+    opacity: 0;
+  }
+  .moon-size-name[data-own] {
+    max-width: 74px;
+    overflow: clip;
+    text-overflow: ellipsis;
+    font-weight: 560;
+    color: var(--moon-brand-text, var(--size-live));
+  }
+
+  /* the top of it, to take hold of */
+  .moon-size-puck {
+    position: absolute;
+    width: 30px;
+    height: 18px;
+    margin: -9px 0 0 -15px;
+    border-radius: 9px;
+    background: #fff;
+    cursor: ns-resize;
+    touch-action: none;
+    outline: none;
+    box-shadow:
+      0 0 0 1px rgb(12 13 16 / 0.14),
+      0 1px 3px rgb(12 13 16 / 0.28);
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-size-puck::before {
+    content: "";
+    position: absolute;
+    inset: 6px 9px;
+    border-block: 1.5px solid rgb(12 13 16 / 0.4);
+  }
+  .moon-size-puck::after {
+    content: "";
+    position: absolute;
+    inset: -14px -9px;
+  }
+  .moon-size-scene[data-pulling] .moon-size-puck {
+    scale: 1.1;
+    transition-duration: 100ms;
+  }
+  .moon-size-puck:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .moon-size-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 8px;
+    min-height: 40px;
+    padding: 5px 2px 0 11px;
+    color: var(--muted-foreground);
+  }
+  .moon-size-foot p {
+    flex: 1 1 150px;
+    text-wrap: balance;
+  }
+  .moon-size[data-odd] .moon-size-foot p {
+    color: var(--moon-warning);
+  }
+  .moon-size-foot button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    margin-inline-start: -7px;
+    padding-inline: 7px;
+    border-radius: 8px;
+    font-weight: 540;
+    text-align: start;
+    cursor: pointer;
+  }
+  .moon-size-foot button:hover {
+    background: var(--moon-warning-soft);
+  }
+  .moon-size-foot button svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
+  }
+  .moon-size-units {
+    display: flex;
+    margin-inline-start: auto;
+    font-size: 12.5px;
+  }
+  .moon-size-units label {
+    display: grid;
+    place-items: center;
+    min-width: 32px;
+    height: 30px;
+    padding-inline: 6px;
+    border-radius: 9px;
+    font-weight: 520;
+    cursor: pointer;
+  }
+  .moon-size-units label:hover {
+    color: var(--foreground);
+  }
+  .moon-size-units label:has(:checked) {
+    color: var(--foreground);
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-size-units label:has(:focus-visible),
+  .moon-size-foot button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .moon-size-units label {
+      min-width: 44px;
+      height: 44px;
+    }
+    .moon-size-foot button {
+      min-height: 44px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-size-puck,
+  .moon-size-name {
+    transition: none;
+  }
+}

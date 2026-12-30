@@ -1,0 +1,336 @@
+/* event calendar: days that answer, events that can be picked up */
+
+.moon-events {
+  font-size: 13px;
+  line-height: 18px;
+}
+.moon-events-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.moon-events-bar > h3 {
+  font-size: 16px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+.moon-events-turn,
+.moon-events-today {
+  display: inline-grid;
+  height: 30px;
+  min-width: 30px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-events-today {
+  padding-inline: 10px;
+  color: var(--foreground);
+  font-weight: 500;
+}
+.moon-events-turn svg {
+  width: 17px;
+  height: 17px;
+}
+.moon-events-turn:focus-visible,
+.moon-events-today:focus-visible,
+.moon-events-act:focus-visible {
+  outline: 2px solid var(--ring);
+}
+@media (hover: hover) {
+  .moon-events-turn:hover,
+  .moon-events-today:hover {
+    background: var(--accent);
+    color: var(--foreground);
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+.moon-events-names {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  color: var(--muted-foreground);
+  direction: ltr;
+  font-size: 12px;
+  line-height: 24px;
+}
+.moon-events-names > span {
+  padding-inline-start: 8px;
+}
+
+.moon-events-grid {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--border);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-events-day {
+  position: absolute;
+  width: calc(100% / 7);
+  color: var(--foreground);
+  cursor: default;
+  outline: none;
+  text-align: start;
+  box-shadow: 1px 1px 0 var(--border);
+  transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-events-number {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 4px;
+  place-items: center;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.moon-events-day:is([data-out], [data-gone]) .moon-events-number {
+  color: var(--moon-subtle-foreground);
+  font-weight: 400;
+}
+.moon-events-day[data-out] {
+  background: color-mix(in oklab, var(--plot-ink) 2.2%, transparent);
+}
+.moon-events-day[data-today] .moon-events-number {
+  background: var(--foreground);
+  color: var(--background);
+}
+/* what a day has to say while something is held */
+[data-picking="press"] .moon-events-day:not(:disabled) {
+  cursor: pointer;
+}
+.moon-events-day[data-suits] {
+  background: color-mix(in oklab, var(--plot-live) 7%, var(--plot-surface));
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-events-day[data-against] {
+  background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--plot-ink) 7%, transparent) 0 1px, transparent 1px 6px);
+}
+.moon-events-day[data-shut] {
+  background: color-mix(in oklab, var(--plot-ink) 4%, transparent);
+}
+.moon-events-day[data-here] {
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--plot-live);
+}
+.moon-events-day[data-here][data-against] {
+  box-shadow: inset 0 0 0 2px var(--moon-warning);
+}
+.moon-events-day:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -4px;
+}
+.moon-events-answer {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 18px;
+  animation: moon-events-in var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-events-answer svg {
+  width: 14px;
+  height: 18px;
+  color: var(--plot-live);
+}
+/* narrow, there is no room beside the number: it goes in the corner under it */
+.moon-events-answer[data-small] {
+  top: auto;
+  right: 3px;
+  bottom: 1px;
+}
+.moon-events-answer[data-small] svg {
+  width: 11px;
+  height: 11px;
+}
+@keyframes moon-events-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.moon-events-event {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 7px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--plot-ink) 9%, var(--plot-surface));
+  color: var(--foreground);
+  cursor: grab;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 19px;
+  outline: none;
+  text-align: start;
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  transition:
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-events-event[data-starts] {
+  border-start-start-radius: 6px;
+  border-end-start-radius: 6px;
+}
+.moon-events-event[data-ends] {
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+}
+.moon-events-event[data-small] {
+  padding: 0;
+  pointer-events: none;
+}
+.moon-events-event > time {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  font-weight: 440;
+}
+.moon-events-event[data-fixed] {
+  background: var(--plot-surface);
+  box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+  color: var(--muted-foreground);
+  cursor: default;
+}
+/* somebody is missing where it stands */
+.moon-events-event[data-missing] {
+  background: color-mix(in oklab, var(--moon-warning) 17%, var(--plot-surface));
+}
+.moon-events-event[data-missing]:not([data-small])::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 99px;
+  background: var(--moon-warning);
+}
+[data-picking] .moon-events-event {
+  opacity: 0.4;
+  pointer-events: none;
+}
+[data-picking="hand"] .moon-events-event[data-held] {
+  pointer-events: auto;
+}
+[data-picking] .moon-events-event[data-held] {
+  background: color-mix(in oklab, var(--plot-live) 20%, var(--plot-surface));
+  color: var(--moon-brand-text);
+  opacity: 1;
+}
+[data-picking="hand"],
+[data-picking="hand"] .moon-events-event {
+  cursor: grabbing;
+}
+.moon-events-event:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .moon-events-event:not([data-fixed], [data-missing]):hover {
+    background: color-mix(in oklab, var(--plot-ink) 14%, var(--plot-surface));
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+.moon-events-carried {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--plot-live);
+  color: var(--moon-brand-foreground);
+  font-size: 12px;
+  font-weight: 520;
+  line-height: 18px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+}
+
+.moon-events-foot {
+  display: flex;
+  min-height: 40px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-content: flex-start;
+  gap: 0 16px;
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  line-height: 20px;
+}
+.moon-events-foot p {
+  flex: 1 1 220px;
+  text-wrap: pretty;
+}
+.moon-events-act {
+  border-radius: 4px;
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+  text-decoration-line: underline;
+  text-decoration-color: var(--moon-border-strong);
+  text-underline-offset: 3px;
+}
+
+/* on a phone the events are read under the month */
+.moon-events-list {
+  margin-top: 4px;
+}
+.moon-events-list > li + li {
+  box-shadow: 0 -1px 0 var(--border);
+}
+.moon-events-list button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  outline: none;
+  text-align: start;
+}
+.moon-events-list button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.moon-events-list button > span:first-child {
+  width: 78px;
+  flex: none;
+  color: var(--muted-foreground);
+}
+.moon-events-list b {
+  font-weight: 500;
+}
+.moon-events-list button[data-held] b {
+  color: var(--moon-brand-text);
+}
+.moon-events-list button[data-missing]::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-inline-start: auto;
+  border-radius: 99px;
+  background: var(--moon-warning);
+}
+.moon-events-none {
+  color: var(--muted-foreground);
+  line-height: 44px;
+}

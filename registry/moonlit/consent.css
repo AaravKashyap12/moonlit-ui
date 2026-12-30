@@ -1,0 +1,203 @@
+/* consent: the reader, everybody who would be told, and a string to each. */
+@layer components {
+  .moon-consent {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 20px;
+    background: var(--muted);
+    color: var(--foreground);
+    box-shadow: var(--moon-elevation-float);
+    font-size: 13.5px;
+    line-height: 20px;
+    outline: none;
+  }
+  .moon-consent-words {
+    min-width: min(300px, 100%);
+    flex: 1 1 300px;
+    padding: 16px 16px 12px;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: var(--moon-elevation-sheet);
+  }
+  .moon-consent-words h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 570;
+    line-height: 22px;
+    letter-spacing: -0.012em;
+  }
+  .moon-consent-words > p {
+    margin: 3px 0 0;
+    color: var(--muted-foreground);
+  }
+  .moon-consent-kinds {
+    display: grid;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moon-consent-kinds > li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-top: 1px solid var(--border);
+    padding-block: 10px;
+  }
+  .moon-consent-kinds label {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    cursor: pointer;
+  }
+  .moon-consent-kinds label > span:first-child {
+    font-weight: 540;
+  }
+  .moon-consent-kinds label > span:last-child {
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 18px;
+    text-wrap: pretty;
+  }
+  .moon-consent-many {
+    margin-inline-start: 8px;
+    color: var(--muted-foreground);
+    font-size: 12.5px;
+    font-weight: 440;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-consent-answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 6px;
+  }
+  .moon-consent-answers button {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--foreground);
+    color: var(--background);
+    font: inherit;
+    font-weight: 540;
+    overflow-wrap: anywhere;
+    outline: none;
+    cursor: pointer;
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  @media (pointer: coarse) {
+    .moon-consent-answers button {
+      min-height: 46px;
+    }
+  }
+  .moon-consent-answers button:active {
+    scale: 0.98;
+    transition-duration: 90ms;
+  }
+  @media (hover: hover) {
+    .moon-consent-answers button:hover {
+      background: rgb(from var(--foreground) r g b / 0.86);
+    }
+  }
+  .moon-consent-answers button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* ---- the drawing ---- */
+  .moon-consent-drawing {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex: 1 1 270px;
+    align-items: center;
+    justify-content: space-between;
+    overflow: clip;
+    padding: 14px 14px 14px 12px;
+  }
+  .moon-consent-drawing svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    pointer-events: none;
+  }
+  .moon-consent-drawing path {
+    stroke: rgb(from var(--foreground) r g b / 0.36);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* nothing has been sent */
+  .moon-consent-drawing path[data-state="maybe"] {
+    stroke-dasharray: 0.1 5;
+    stroke-width: 2;
+  }
+  .moon-consent-drawing path[data-state="on"] {
+    stroke: var(--moon-brand);
+    stroke-width: 2;
+  }
+  .moon-consent-you {
+    position: relative;
+    display: grid;
+    height: 34px;
+    min-width: 34px;
+    max-width: 40%;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 0 10px;
+    border-radius: 17px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12.5px;
+    font-weight: 570;
+  }
+  .moon-consent-drawing ul {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .moon-consent-end {
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 27px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+      color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      box-shadow var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-consent-end[data-on="yes"] {
+    box-shadow: 0 0 0 1.5px var(--moon-brand);
+  }
+  /* they won’t hear */
+  .moon-consent-end[data-on="no"] {
+    background: transparent;
+    color: var(--muted-foreground);
+    text-decoration: line-through;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-consent-end {
+    transition: none;
+  }
+}

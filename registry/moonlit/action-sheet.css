@@ -1,0 +1,186 @@
+/* action sheet: the thing at the top shows what each action would do to it. */
+@layer components {
+  .moon-act-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: var(--moon-scrim);
+    transition: opacity var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-act-shade[data-inside] {
+    position: absolute;
+  }
+  .moon-act-shade[data-starting-style],
+  .moon-act-shade[data-ending-style] {
+    opacity: 0;
+  }
+  .moon-act {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 61;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 400px;
+    gap: 7px;
+    margin-inline: auto;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+    color: var(--popover-foreground);
+    font-size: 15px;
+    line-height: 21px;
+    outline: none;
+    transition: translate var(--moon-tempo-sheet) var(--moon-ease-drawer);
+  }
+  .moon-act[data-inside] {
+    position: absolute;
+  }
+  .moon-act[data-starting-style],
+  .moon-act[data-ending-style] {
+    translate: 0 102%;
+  }
+  .moon-act[data-ending-style] {
+    transition-duration: 300ms;
+  }
+  .moon-act-card,
+  .moon-act-cancel {
+    border-radius: 21px;
+    background: var(--popover);
+    box-shadow: var(--moon-elevation-float);
+  }
+  .moon-act-card {
+    overflow: clip;
+  }
+
+  .moon-act-top {
+    padding: 0 18px 14px;
+    text-align: center;
+  }
+  .moon-act-subject {
+    display: grid;
+    height: 168px;
+    place-items: center;
+    margin-inline: -18px;
+    overflow: clip;
+  }
+  .moon-act-top:not(:has(.moon-act-subject)) {
+    padding-top: 16px;
+  }
+  .moon-act-title {
+    margin: 0;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 570;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-act-says {
+    display: grid;
+    min-height: 40px;
+    align-content: start;
+    justify-items: center;
+    margin-top: 2px;
+    color: var(--muted-foreground);
+    font-size: 13.5px;
+    line-height: 20px;
+    text-wrap: balance;
+  }
+  .moon-act-says > span {
+    animation: moon-act-in var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-act-undo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--moon-destructive-text, var(--destructive));
+    font-weight: 530;
+  }
+  .moon-act-undo[data-can] {
+    color: var(--moon-success);
+  }
+  .moon-act-undo svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.2;
+  }
+
+  .moon-act-list {
+    margin: 0;
+    padding: 5px;
+    border-top: 1px solid var(--border);
+    list-style: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-act-row {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    align-items: center;
+    gap: 13px;
+    padding: 5px 14px;
+    overflow-wrap: anywhere;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    text-align: start;
+    outline: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-act-row svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .moon-act-row[data-tone="danger"] {
+    color: var(--moon-destructive-text, var(--destructive));
+  }
+  /* with the finger, at once */
+  .moon-act-row[data-at] {
+    background: rgb(from var(--foreground) r g b / 0.065);
+  }
+  .moon-act-row[data-at][data-tone="danger"] {
+    background: var(--moon-destructive-soft);
+  }
+  .moon-act-row:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .moon-act-row:focus-visible,
+  .moon-act-cancel:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-act-cancel {
+    height: 52px;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    font-weight: 570;
+    outline: none;
+    cursor: pointer;
+  }
+}
+
+@keyframes moon-act-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-act,
+  .moon-act-shade {
+    transition: none;
+  }
+  .moon-act-says > span {
+    animation: none;
+  }
+}

@@ -1,0 +1,178 @@
+/* scatter: dots, the ruler, the strip of who is best for how long */
+
+.moon-scatter-stage {
+  cursor: default;
+}
+.moon-scatter-dot {
+  fill: color-mix(in oklab, var(--plot-ink) 76%, var(--plot-surface));
+  stroke: var(--plot-surface);
+  stroke-width: 1.5;
+  transition:
+    fill var(--moon-tempo-leave) var(--moon-ease-quiet),
+    r var(--moon-tempo-mark) var(--moon-ease-quiet);
+}
+.moon-scatter-dot[data-beaten] {
+  fill: color-mix(in oklab, var(--plot-ink) 17%, var(--plot-surface));
+}
+.moon-scatter-dot[data-over] {
+  fill: var(--plot-ink);
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-scatter-dot[data-best] {
+  fill: var(--plot-live);
+  transition-duration: var(--moon-tempo-hover);
+}
+.moon-scatter-name {
+  fill: var(--muted-foreground);
+  font-size: 12px;
+  stroke: var(--plot-surface);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-scatter-name[data-quiet] {
+  opacity: 0;
+}
+.moon-scatter-name[data-best] {
+  fill: var(--foreground);
+  font-weight: 560;
+}
+.moon-scatter-beaten {
+  stroke: color-mix(in oklab, var(--plot-ink) 44%, transparent);
+  stroke-dasharray: 3 3;
+}
+
+.moon-scatter-ruler {
+  fill: color-mix(in oklab, var(--plot-live) 11%, transparent);
+}
+.moon-scatter-marks {
+  fill: none;
+  stroke: color-mix(in oklab, var(--plot-live) 46%, transparent);
+  stroke-width: 1;
+}
+.moon-scatter-edge {
+  stroke: var(--plot-live);
+  stroke-width: 1.5;
+}
+.moon-scatter-grip {
+  position: absolute;
+  top: -11px;
+  left: -17px;
+  display: grid;
+  width: 34px;
+  height: 22px;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+.moon-scatter-grip:active {
+  cursor: grabbing;
+}
+.moon-scatter-grip::before {
+  content: "";
+  position: absolute;
+  inset: -11px -5px;
+}
+.moon-scatter-grip::after {
+  content: "";
+  width: 22px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--plot-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--plot-live),
+    0 1px 2px rgb(0 0 0 / 0.14);
+}
+
+.moon-scatter-sides {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.moon-scatter-sides > :last-child {
+  text-align: end;
+}
+.moon-scatter-bar {
+  position: relative;
+  display: flex;
+  height: 28px;
+  gap: 2px;
+  margin-top: 6px;
+  border-radius: 8px;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-scatter-bar:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.moon-scatter-bar > i {
+  display: grid;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1 1 0;
+  place-items: center;
+  border-radius: 3px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-style: normal;
+  white-space: nowrap;
+  transition:
+    background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+    color var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-scatter-bar > i:first-of-type {
+  border-radius: 8px 3px 3px 8px;
+}
+.moon-scatter-bar > i:last-of-type {
+  border-radius: 3px 8px 8px 3px;
+}
+.moon-scatter-bar > i[data-over] {
+  background: color-mix(in oklab, var(--plot-ink) 12%, var(--plot-surface));
+  color: var(--foreground);
+}
+.moon-scatter-bar > i[data-on] {
+  background: color-mix(in oklab, var(--plot-live) 15%, var(--plot-surface));
+  color: var(--moon-brand-text);
+  font-weight: 540;
+}
+.moon-scatter-bar > b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 8px;
+  margin-inline-start: -4px;
+  border-radius: 4px;
+  background: var(--plot-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--plot-live),
+    0 1px 2px rgb(0 0 0 / 0.16);
+}
+.moon-scatter-bar[data-held] > b {
+  background: var(--plot-live);
+}
+.moon-scatter {
+  container-type: inline-size;
+}
+@container (min-width: 520px) {
+  .moon-scatter .moon-scatter-words {
+    min-height: 20px;
+  }
+}
+.moon-scatter-words {
+  min-height: 40px;
+  margin-top: 12px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 20px;
+  text-wrap: pretty;
+}

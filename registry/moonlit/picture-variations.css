@@ -1,0 +1,187 @@
+/* picture variations: four pictures in a tray, and the cross between them that can be dragged */
+
+@layer components {
+  .moon-variations {
+    width: 100%;
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    text-align: start;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-variations-field {
+    position: relative;
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    transition:
+      grid-template-columns var(--moon-duration-glide) var(--moon-ease-glide),
+      grid-template-rows var(--moon-duration-glide) var(--moon-ease-glide);
+  }
+  .moon-variations[data-held] .moon-variations-field {
+    transition: none;
+  }
+  .moon-variations-tile {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: 5px;
+    background: var(--card);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-variations-tile:nth-child(1) {
+    border-start-start-radius: 14px;
+  }
+  .moon-variations-tile:nth-child(2) {
+    border-start-end-radius: 14px;
+  }
+  .moon-variations-tile:nth-child(3) {
+    border-end-start-radius: 14px;
+  }
+  .moon-variations-tile:nth-child(4) {
+    border-end-end-radius: 14px;
+  }
+  .moon-variations-tile:disabled {
+    cursor: default;
+  }
+  .moon-variations-tile:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: inherit;
+    border: 2px solid var(--background);
+    box-shadow: 0 0 0 2px var(--foreground);
+  }
+  /* a new one is laid down from the top, as a printer would */
+  .moon-variations-picture {
+    position: absolute;
+    inset: 0;
+    transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+    animation: moon-variations-lay 900ms var(--moon-ease-quiet) backwards;
+  }
+  .moon-variations-picture > * {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .moon-variations[data-busy] .moon-variations-picture {
+    opacity: 0.3;
+  }
+  .moon-variations-use,
+  .moon-variations-share {
+    position: absolute;
+    inset-block-end: 8px;
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 540;
+    white-space: nowrap;
+    color: #ffffff;
+    background: rgb(10 12 18 / 0.74);
+    opacity: 0;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-variations-use {
+    inset-inline-start: 8px;
+  }
+  .moon-variations-share {
+    inset-block: 8px auto;
+    inset-inline-end: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-variations-share[data-shown],
+  .moon-variations-tile:is(:hover, :focus-visible):enabled > .moon-variations-use {
+    opacity: 1;
+    transition-duration: 120ms;
+  }
+  .moon-variations[data-held] .moon-variations-use {
+    opacity: 0;
+  }
+
+  .moon-variations-handle {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    translate: -50% -50%;
+    color: var(--foreground);
+    background: var(--card);
+    box-shadow:
+      0 0 0 3px var(--muted),
+      0 0 0 4px var(--border),
+      0 2px 5px rgb(0 0 0 / 0.22);
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+    transition:
+      inset-inline-start var(--moon-duration-glide) var(--moon-ease-glide),
+      top var(--moon-duration-glide) var(--moon-ease-glide),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  [dir="rtl"] .moon-variations-handle {
+    translate: 50% -50%;
+  }
+  .moon-variations[data-held] .moon-variations-handle {
+    scale: 0.94;
+    cursor: grabbing;
+    transition: scale 70ms linear;
+  }
+  .moon-variations-handle:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 5px;
+  }
+  .moon-variations-handle[aria-disabled] {
+    cursor: default;
+    color: var(--muted-foreground);
+  }
+  .moon-variations-handle > svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .moon-variations-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 7px 3px 3px 12px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  [dir="rtl"] .moon-variations-foot {
+    padding: 7px 12px 3px 3px;
+  }
+  /* room for two lines always, so nothing grows while the cross is in the hand */
+  .moon-variations-foot > span {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    min-width: 130px;
+    min-height: 36px;
+  }
+}
+@keyframes moon-variations-lay {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-variations-field,
+  .moon-variations-handle {
+    transition: none;
+  }
+  .moon-variations-picture {
+    animation: none;
+  }
+}

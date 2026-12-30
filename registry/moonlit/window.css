@@ -1,0 +1,234 @@
+/* window: something to move about a room, and the place it will land drawn ahead of it. */
+@layer components {
+  .moon-room {
+    position: relative;
+    overflow: clip;
+    isolation: isolate;
+  }
+  .moon-window {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--card-foreground);
+    box-shadow: var(--moon-elevation-sheet);
+    font-size: 13.5px;
+    line-height: 20px;
+    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-window[data-front] {
+    box-shadow: var(--moon-elevation-float);
+  }
+  /* on the move it thins, and what is under it can be seen */
+  .moon-window[data-held] {
+    background: rgb(from var(--card) r g b / 0.6);
+  }
+  .moon-window-bar {
+    display: flex;
+    height: 38px;
+    flex: none;
+    align-items: center;
+    gap: 2px;
+    padding-inline: 4px 6px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-window[data-held] .moon-window-bar {
+    cursor: grabbing;
+  }
+  @media (pointer: coarse) {
+    .moon-window-bar {
+      height: 46px;
+    }
+  }
+  .moon-window-title {
+    display: flex;
+    min-width: 0;
+    height: 28px;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 8px;
+    border-radius: 9px;
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 540;
+    outline: none;
+  }
+  .moon-window[data-front] .moon-window-title {
+    color: var(--foreground);
+  }
+  .moon-window-title > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .moon-window-title svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    color: var(--muted-foreground);
+  }
+  .moon-window-title:focus-visible,
+  .moon-window-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-window-button {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--muted-foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-window-button svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.2;
+  }
+  .moon-window-button:last-of-type svg {
+    width: 15px;
+    height: 15px;
+  }
+  .moon-window-button:hover {
+    background: rgb(from var(--foreground) r g b / 0.07);
+    color: var(--foreground);
+  }
+  .moon-window-body {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    border-radius: 0 0 14px 14px;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-window-body:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+  .moon-window[data-held] .moon-window-body {
+    opacity: 0.5;
+  }
+  .moon-window-corner {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 20px;
+    height: 20px;
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+  @media (pointer: coarse) {
+    .moon-window-corner {
+      width: 34px;
+      height: 34px;
+    }
+  }
+
+  /* the edge between two: wider to take hold of than it looks */
+  .moon-room-edge {
+    position: absolute;
+    z-index: 800;
+    outline: none;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .moon-room-edge:not([data-part="x"]) {
+    cursor: row-resize;
+  }
+  .moon-room-edge::before {
+    content: "";
+    position: absolute;
+    inset: 0 -5px;
+  }
+  .moon-room-edge:not([data-part="x"])::before {
+    inset: -5px 0;
+  }
+  .moon-room-edge::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 34px;
+    border-radius: 2px;
+    background: rgb(from var(--foreground) r g b / 0.24);
+    translate: -50% -50%;
+    transition:
+      height var(--moon-tempo-hover) var(--moon-ease-quiet),
+      width var(--moon-tempo-hover) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-room-edge:not([data-part="x"])::after {
+    width: 34px;
+    height: 4px;
+  }
+  .moon-room-edge:hover::after {
+    background: rgb(from var(--foreground) r g b / 0.5);
+  }
+  .moon-room-edge[data-held]::after,
+  .moon-room-edge:focus-visible::after {
+    height: 64px;
+    background: var(--moon-brand);
+  }
+  .moon-room-edge[data-held]:not([data-part="x"])::after,
+  .moon-room-edge:focus-visible:not([data-part="x"])::after {
+    width: 64px;
+    height: 4px;
+  }
+
+  /* where it will land */
+  .moon-room-landing {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 900;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: rgb(from var(--moon-brand) r g b / 0.09);
+    box-shadow: inset 0 0 0 2px var(--moon-brand);
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity var(--moon-tempo-close) var(--moon-ease-quiet),
+      translate var(--moon-tempo-open) var(--moon-ease-quiet),
+      width var(--moon-tempo-open) var(--moon-ease-quiet),
+      height var(--moon-tempo-open) var(--moon-ease-quiet);
+  }
+  .moon-room-landing[data-on] {
+    opacity: 1;
+  }
+  .moon-room-landing > span {
+    padding: 0 11px;
+    border-radius: 9px;
+    background: var(--moon-brand);
+    color: var(--moon-brand-foreground);
+    font-size: 13px;
+    font-weight: 540;
+    line-height: 28px;
+  }
+  .moon-room-landing > span:empty {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-room-edge::after,
+  .moon-window,
+  .moon-window-body,
+  .moon-room-landing {
+    transition: none;
+  }
+}

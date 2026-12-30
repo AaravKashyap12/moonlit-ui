@@ -1,0 +1,164 @@
+/* org chart: cards, the ties between them, and the way from you to somebody */
+
+.moon-org {
+  container-type: inline-size;
+  font-size: 13px;
+  line-height: 17px;
+}
+.moon-org-bar {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 18px;
+}
+.moon-org-bar > p {
+  min-width: 0;
+  flex: 1 1 200px;
+  color: var(--foreground);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+.moon-org-find {
+  width: 176px;
+}
+@container (max-width: 480px) {
+  .moon-org-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .moon-org-bar > p {
+    min-height: 40px;
+    flex: none;
+  }
+  .moon-org-find {
+    width: 100%;
+  }
+}
+.moon-org-frame {
+  isolation: isolate;
+  overflow: auto hidden;
+  margin: -3px;
+  padding: 3px;
+  border-radius: 8px;
+  outline: none;
+  scrollbar-width: thin;
+}
+.moon-org-frame:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.moon-org-tie {
+  fill: none;
+  stroke: color-mix(in oklab, var(--plot-ink) 22%, var(--plot-surface));
+  stroke-width: 1.25;
+}
+.moon-org-tie[data-on] {
+  stroke: var(--plot-live);
+  stroke-width: 1.75;
+}
+
+.moon-org-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  height: 46px;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  background: var(--plot-surface);
+  cursor: pointer;
+  outline: none;
+  text-align: start;
+  box-shadow:
+    inset 0 0 0 1px var(--moon-border-strong),
+    0 1px 2px rgb(0 0 0 / 0.05);
+  transition:
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-org-card[data-way] {
+  box-shadow: inset 0 0 0 1.25px color-mix(in oklab, var(--plot-live) 55%, transparent);
+}
+.moon-org-card[aria-current] {
+  background: color-mix(in oklab, var(--plot-live) 9%, var(--plot-surface));
+  box-shadow: inset 0 0 0 1.75px var(--plot-live);
+}
+.moon-org-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .moon-org-card:not([aria-current]):hover {
+    background: color-mix(in oklab, var(--plot-ink) 3%, var(--plot-surface));
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+.moon-org-name,
+.moon-org-role {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-org-name {
+  font-weight: 520;
+}
+.moon-org-role {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 15px;
+}
+.moon-org-you {
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  height: 17px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 11px;
+  font-weight: 540;
+  line-height: 17px;
+}
+.moon-org-more {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 520;
+  outline: none;
+  transition:
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-org-more:focus-visible {
+  outline: 2px solid var(--ring);
+}
+@media (hover: hover) {
+  .moon-org-more:hover {
+    background: var(--accent);
+    color: var(--foreground);
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+/* the ties are drawn once the cards have something to hang from */
+.moon-org:not([data-seen]) .moon-org-tie {
+  opacity: 0;
+}
+.moon-org[data-seen] .moon-org-tie {
+  transition: opacity var(--moon-tempo-drift) var(--moon-ease-quiet);
+}

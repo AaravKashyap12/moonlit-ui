@@ -1,0 +1,199 @@
+/* wheel picker: a drum that unrolls into a page */
+
+@layer components {
+  .moon-wheel {
+    width: 100%;
+    max-width: 340px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    box-shadow: 0 0 0 1px var(--border);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-wheel-panel {
+    position: relative;
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+    transition: height 460ms var(--moon-ease-quiet);
+  }
+  .moon-wheel-band {
+    position: absolute;
+    inset-inline: 6px;
+    top: 81.5px;
+    height: 37px;
+    border-radius: 9px;
+    background: rgb(from var(--foreground) r g b / 0.055);
+    transition: opacity 260ms var(--moon-ease-quiet);
+  }
+  .moon-wheel-panel[data-flat] .moon-wheel-band {
+    opacity: 0;
+    transition-duration: 120ms;
+  }
+  .moon-wheel-drum {
+    --live: #2f5bff;
+    position: absolute;
+    inset: 0;
+    outline: none;
+    pointer-events: none;
+    transition: opacity 340ms var(--moon-ease-quiet) 90ms;
+  }
+  .dark .moon-wheel-drum {
+    --live: #4d70ff;
+  }
+  .moon-wheel-drum[data-away] {
+    opacity: 0;
+    transition: opacity 130ms var(--moon-ease-quiet);
+  }
+  .moon-wheel-drum[data-flat] {
+    z-index: 1;
+  }
+  .moon-wheel-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 21px;
+    line-height: 30px;
+    font-weight: 500;
+    letter-spacing: -0.018em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    will-change: transform;
+    transition: color 140ms var(--moon-ease-quiet);
+  }
+  .moon-wheel-item[data-lit] {
+    color: #fff;
+  }
+  .moon-wheel-item :is(i, b) {
+    display: inline-block;
+    font-style: normal;
+    font-weight: inherit;
+    transition:
+      translate 320ms var(--moon-ease-quiet),
+      opacity 200ms var(--moon-ease-quiet);
+  }
+  .moon-wheel-item i {
+    transition-delay: 0s, 140ms;
+  }
+  .moon-wheel-drum[data-flat] .moon-wheel-item i {
+    opacity: 0;
+    translate: 50%;
+    transition-delay: 0s;
+  }
+  /* the first year says its century: there is room before it */
+  .moon-wheel-drum[data-flat] .moon-wheel-item i[data-first] {
+    opacity: 1;
+    translate: -50%;
+  }
+  .moon-wheel-item[data-short]::before {
+    inset-inline: 5px;
+  }
+  .moon-wheel-drum[data-flat] .moon-wheel-item b {
+    translate: -50%;
+  }
+  .moon-wheel-item::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -4px -10px;
+    border-radius: 11px;
+    background: rgb(from var(--foreground) r g b / 0.08);
+    opacity: 0;
+  }
+  .moon-wheel-drum[data-flat] .moon-wheel-item[data-hot]:not([aria-selected="true"])::before {
+    opacity: 1;
+  }
+  .moon-wheel-mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 8px;
+    background: var(--live);
+    opacity: 0;
+  }
+  .moon-wheel-unit {
+    position: absolute;
+    top: 87px;
+    inset-inline-start: calc((var(--at) + 0.5) * 100% / var(--n) + var(--w) * 6.6px + 6px);
+    font-size: 13px;
+    line-height: 28px;
+    color: var(--muted-foreground);
+    transition: opacity 200ms var(--moon-ease-quiet) 240ms;
+  }
+  .moon-wheel-drum[data-flat] .moon-wheel-unit {
+    opacity: 0;
+    transition: opacity 80ms;
+  }
+  .moon-wheel-hit {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: calc(var(--at) * 100% / var(--n));
+    width: calc(100% / var(--n));
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+  }
+  .moon-wheel-hit:active {
+    cursor: grabbing;
+  }
+  .moon-wheel-drum[data-away] .moon-wheel-hit {
+    pointer-events: none;
+  }
+  .moon-wheel-drum[data-flat] .moon-wheel-hit {
+    inset: 0;
+    width: 100%;
+    cursor: pointer;
+  }
+  /* which drum the keys turn */
+  .moon-wheel-drum[data-keys] .moon-wheel-hit::after {
+    content: "";
+    position: absolute;
+    inset: 81.5px 6px auto;
+    height: 37px;
+    border-radius: 9px;
+    box-shadow: inset 0 0 0 2px var(--ring);
+  }
+  .moon-wheel-drum[data-flat][data-keys] .moon-wheel-hit::after {
+    inset: 0;
+    height: auto;
+    border-radius: 13px;
+  }
+
+  .moon-wheel-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 11px 6px;
+  }
+  .moon-wheel-note {
+    min-width: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-wheel-hint {
+    flex: none;
+    color: var(--muted-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-wheel-panel,
+  .moon-wheel-band,
+  .moon-wheel-drum,
+  .moon-wheel-item,
+  .moon-wheel-item :is(i, b),
+  .moon-wheel-unit {
+    transition: none;
+  }
+}
