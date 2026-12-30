@@ -37,7 +37,7 @@ function Proof({ state }: { state: string }) {
         <ThemeToggle variant="segmented" />
       </div>
     );
-  return <Front>{state === "dropdown" ? <ThemeToggle variant="dropdown" /> : <ThemeToggle />}</Front>;
+  return <Front>{state === "dropdown" ? <ThemeToggle variant="dropdown" /> : state === "sky" ? <ThemeToggle variant="sky" /> : <ThemeToggle />}</Front>;
 }
 
 /** A small sheet of the page, held in the tile. Each run, a roller crosses it and re-inks it the other way. */

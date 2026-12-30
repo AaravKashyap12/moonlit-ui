@@ -10,6 +10,7 @@ export const part: PartMeta = {
   deps: ["@base-ui/react", "lucide-react"],
   states: [
     { id: "roller", label: "Roller" },
+    { id: "sky", label: "Sky" },
     { id: "segmented", label: "Segmented" },
     { id: "dropdown", label: "Dropdown" },
   ],
@@ -23,7 +24,7 @@ export const part: PartMeta = {
   ],
   keys: [["Enter / Space", "Re-ink"]],
   props: [
-    ["variant", "roller · segmented · dropdown", ""],
+    ["variant", "roller · sky · segmented · dropdown", "sky is a sun that turns into the moon"],
     ["setReinkDefaults", "{ duration }", "Site-wide roller options"],
   ],
   motion: [

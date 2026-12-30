@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "./dropdown-menu";
 import "./moonlit.css";
+import "./theme-toggle.css";
 
 /**
  * Theme toggle that re-inks the page.
@@ -43,8 +44,8 @@ const options: { value: Theme; label: string; icon: typeof Sun }[] = [
 ];
 
 type ThemeToggleProps = {
-  /** `roller` cycles paper ↔ ink; `segmented` and `dropdown` add System. */
-  variant?: "roller" | "segmented" | "dropdown";
+  /** `roller` and `sky` go between light and dark; `segmented` and `dropdown` add System. */
+  variant?: "roller" | "sky" | "segmented" | "dropdown";
   className?: string;
 };
 
@@ -109,6 +110,23 @@ export function ThemeToggle({ variant = "roller", className }: ThemeToggleProps)
   }
 
   const next = resolvedTheme === "dark" ? "light" : "dark";
+  if (variant === "sky")
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={resolvedTheme === "dark"}
+        aria-label="Dark theme"
+        data-slot="moon-theme-toggle"
+        onClick={() => setTheme(next)}
+        className={cn("moon-sky moon-target outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring", className)}
+      >
+        <Sun aria-hidden />
+        <Moon aria-hidden />
+        {/* the sun, and by night the moon */}
+        <span aria-hidden className="moon-sky-disc"><i /><i /><i /></span>
+      </button>
+    );
   return (
     <button
       type="button"

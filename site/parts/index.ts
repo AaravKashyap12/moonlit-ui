@@ -29,6 +29,7 @@ import { part as p_radio } from "./radio";
 import { part as p_switch } from "./switch";
 import { part as p_stepper } from "./stepper";
 import { part as p_slider } from "./slider";
+import { part as p_dial } from "./dial";
 import { part as p_date } from "./date";
 import { part as p_otp } from "./otp";
 import { part as p_rating } from "./rating";
@@ -76,7 +77,7 @@ export const partGroups = [
   { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints] },
   { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle] },
   { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty] },
-  { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload] },
+  { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_dial, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload] },
   { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command] },
   { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox] },
   { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable] },
@@ -90,4 +91,4 @@ export const groupOf: Record<string, string> = Object.fromEntries(
 );
 
 /** Recently added parts, tagged "New" in the catalogue. */
-export const newParts = new Set<string>([p_folio.id, p_score.id, p_peel.id, p_folder.id, p_witness.id, p_hours.id, p_measure.id, p_prints.id, p_dialog.id, p_badge.id]);
+export const newParts = new Set<string>([p_folio.id, p_score.id, p_peel.id, p_folder.id, p_witness.id, p_hours.id, p_measure.id, p_prints.id, p_dialog.id, p_badge.id, p_dial.id]);

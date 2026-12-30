@@ -50,6 +50,8 @@ export type AvatarProps = Omit<React.ComponentProps<"span">, "children"> &
     /** Always pass it: it labels the avatar and makes the monogram. */
     name: string;
     src?: string;
+    /** A colour for the ground of a monogram, so people can be told apart. Its letters turn white. */
+    tint?: string;
     /** A dot cut out of the portrait: solid online, hollow away, oxblood busy, grey ring offline. */
     status?: Presence;
     /** Unread count at the top right. */
@@ -63,7 +65,7 @@ export type AvatarProps = Omit<React.ComponentProps<"span">, "children"> &
  * portrait, so a ring of whatever paper it sits on surrounds it. The whole
  * avatar is one image to assistive tech, named with the person and their state.
  */
-export function Avatar({ name, src, size, shape, status, count, halftone, className, ...props }: AvatarProps) {
+export function Avatar({ name, src, tint, size, shape, status, count, halftone, className, ...props }: AvatarProps) {
   return (
     <span
       role="img"
@@ -77,7 +79,8 @@ export function Avatar({ name, src, size, shape, status, count, halftone, classN
         aria-hidden
         data-slot="moon-avatar-face"
         data-cut={status ? "" : undefined}
-        className="moon-avatar-face absolute inset-0 flex items-center justify-center overflow-hidden rounded-[inherit] bg-muted font-medium tracking-[0.01em] text-foreground/75"
+        className={cn("moon-avatar-face absolute inset-0 flex items-center justify-center overflow-hidden rounded-[inherit] bg-muted font-medium tracking-[0.01em] text-foreground/75", tint && "font-semibold text-white")}
+        style={tint ? { background: tint } : undefined}
       >
         {src && <BaseAvatar.Image src={src} alt="" className="size-full object-cover" />}
         <BaseAvatar.Fallback>{initials(name)}</BaseAvatar.Fallback>
@@ -99,7 +102,7 @@ export function Avatar({ name, src, size, shape, status, count, halftone, classN
   );
 }
 
-export type AvatarPerson = { name: string; src?: string; status?: Presence };
+export type AvatarPerson = { name: string; src?: string; tint?: string; status?: Presence };
 
 export type AvatarGroupProps = {
   people: AvatarPerson[];

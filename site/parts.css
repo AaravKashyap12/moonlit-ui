@@ -58,6 +58,7 @@
 @import "../registry/moonlit/signature-pad.css";
 @import "../registry/moonlit/skeleton.css";
 @import "../registry/moonlit/slider.css";
+@import "../registry/moonlit/dial.css";
 @import "../registry/moonlit/sortable-list.css";
 @import "../registry/moonlit/split-button.css";
 @import "../registry/moonlit/stamp.css";
@@ -65,6 +66,7 @@
 @import "../registry/moonlit/steps.css";
 @import "../registry/moonlit/switch.css";
 @import "../registry/moonlit/tabs.css";
+@import "../registry/moonlit/theme-toggle.css";
 @import "../registry/moonlit/tag-input.css";
 @import "../registry/moonlit/timeline.css";
 @import "../registry/moonlit/toast.css";

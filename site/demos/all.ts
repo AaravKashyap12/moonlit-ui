@@ -34,6 +34,7 @@ import { demo as d_radio } from "./radio";
 import { demo as d_switch } from "./switch";
 import { demo as d_stepper } from "./stepper";
 import { demo as d_slider } from "./slider";
+import { demo as d_dial } from "./dial";
 import { demo as d_date } from "./date";
 import { demo as d_otp } from "./otp";
 import { demo as d_rating } from "./rating";
@@ -104,6 +105,7 @@ export const all: Record<string, Demo> = {
   switch: d_switch,
   stepper: d_stepper,
   slider: d_slider,
+  dial: d_dial,
   date: d_date,
   otp: d_otp,
   rating: d_rating,

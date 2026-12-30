@@ -26,6 +26,7 @@ const FITS: Record<string, Fit> = {
   radio: "compact",
   stepper: "compact",
   slider: "compact",
+  dial: "compact",
   otp: "compact",
   rating: "compact",
   tabs: "compact",

@@ -39,6 +39,7 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   switch: () => import("./switch"),
   stepper: () => import("./stepper"),
   slider: () => import("./slider"),
+  dial: () => import("./dial"),
   date: () => import("./date"),
   otp: () => import("./otp"),
   rating: () => import("./rating"),

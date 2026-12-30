@@ -20,6 +20,7 @@ export const SEARCH_WORDS: Record<string, string> = {
   "context-menu": "right-click menu long-press",
   copy: "clipboard copy code snippet",
   date: "calendar datepicker range day picker",
+  dial: "knob rotary volume jog encoder turn",
   dialog: "modal popup window overlay form lightbox",
   drawer: "sheet panel side bottom modal vaul",
   dropdown: "menu actions popover options more",

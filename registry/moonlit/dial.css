@@ -1,0 +1,108 @@
+/* dial: a turned cap in a groove. The mark and the arc follow the hand; the light on the cap never moves. */
+.moon-dial {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.moon-dial[data-disabled] {
+  opacity: 0.5;
+}
+.moon-dial-knob {
+  position: relative;
+  display: grid;
+  width: var(--moon-dial-size);
+  height: var(--moon-dial-size);
+  place-items: center;
+  border-radius: 50%;
+  cursor: grab;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-dial[data-held] .moon-dial-knob {
+  cursor: grabbing;
+}
+.moon-dial[data-disabled] .moon-dial-knob {
+  cursor: default;
+}
+.moon-dial-arc {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.moon-dial-groove {
+  stroke: color-mix(in oklab, var(--foreground) 9%, var(--background));
+}
+.moon-dial-fill {
+  stroke: var(--moon-dial-ink, var(--moon-brand));
+  stroke-dasharray: var(--moon-dial-part) 2;
+  /* at nothing, a round cap would still leave a dot */
+  opacity: min(1, var(--moon-dial-part) * 60);
+}
+.moon-dial-cap {
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  background: linear-gradient(color-mix(in oklab, var(--card) 100%, white 6%), color-mix(in oklab, var(--card) 91%, var(--foreground)));
+  box-shadow:
+    0 0 0 1px var(--moon-border-strong),
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    0 1px 1px rgb(0 0 0 / 0.06),
+    0 6px 12px -4px rgb(0 0 0 / 0.24);
+  transition: scale var(--moon-tempo-release) var(--moon-ease-quiet), box-shadow var(--moon-tempo-release) var(--moon-ease-quiet);
+}
+.dark .moon-dial-cap {
+  background: linear-gradient(color-mix(in oklab, var(--card) 80%, white), color-mix(in oklab, var(--card) 97%, white));
+  box-shadow: 0 0 0 1px var(--moon-border-strong), inset 0 1px 0 rgb(255 255 255 / 0.16), 0 8px 16px -4px rgb(0 0 0 / 0.6);
+}
+.moon-dial[data-held] .moon-dial-cap {
+  scale: 0.965;
+  transition-duration: 90ms;
+}
+.moon-dial-hand {
+  position: absolute;
+  inset: 17%;
+  rotate: var(--moon-dial-turn);
+}
+.moon-dial-hand i {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  width: max(2.5px, 5%);
+  height: 19%;
+  translate: -50%;
+  border-radius: 99px;
+  background: var(--foreground);
+}
+.moon-dial-value {
+  position: absolute;
+  bottom: -5%;
+  color: var(--muted-foreground);
+  font-size: max(11px, calc(var(--moon-dial-size) * 0.13));
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.moon-dial-label {
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.moon-dial-knob:focus-visible .moon-dial-cap {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-dial-cap {
+    transition: none;
+  }
+  .moon-dial[data-held] .moon-dial-cap {
+    scale: none;
+  }
+}

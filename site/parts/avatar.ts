@@ -29,6 +29,7 @@ export const part: PartMeta = {
   ],
   props: [
     ["name", "string", "Required; labels the avatar and makes the monogram"],
+    ["tint", "string", "A colour for the ground of a monogram; its letters turn white"],
     ["size", "xs · sm · md · lg", ""],
     ["shape", "circle · square", ""],
     ["status", "online · away · busy · offline", "A dot cut out of the portrait"],

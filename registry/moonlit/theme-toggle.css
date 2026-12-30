@@ -1,0 +1,67 @@
+/* theme toggle, the sky: a disc that is the sun by day and the moon by night. It reads the page's own class, so it is right in the first paint. */
+.moon-sky {
+  position: relative;
+  display: inline-flex;
+  width: 72px;
+  height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  border-radius: 99px;
+  background: #dce8fb;
+  color: #6d8dc4;
+  box-shadow: inset 0 0 0 1px rgb(30 60 120 / 0.08), inset 0 2px 4px rgb(30 60 120 / 0.1);
+  transition: background-color var(--moon-tempo-turn) var(--moon-ease-quiet), color var(--moon-tempo-turn) var(--moon-ease-quiet);
+}
+.dark .moon-sky {
+  background: #1b2340;
+  color: #8f9fcb;
+  box-shadow: inset 0 0 0 1px rgb(200 215 255 / 0.12), inset 0 2px 4px rgb(0 0 0 / 0.4);
+}
+.moon-sky > svg {
+  width: 16px;
+  height: 16px;
+}
+.moon-sky-disc {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffce3d;
+  box-shadow: 0 1px 3px rgb(30 40 80 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.55);
+  transition: translate 620ms var(--moon-ease-glide), background-color var(--moon-tempo-turn) var(--moon-ease-quiet), scale var(--moon-tempo-release) var(--moon-ease-quiet);
+}
+.dark .moon-sky-disc {
+  background: #edf0f8;
+  translate: 36px 0;
+}
+.moon-sky:active .moon-sky-disc {
+  scale: 0.94;
+  transition-duration: 620ms, var(--moon-tempo-turn), 90ms;
+}
+/* its seas come round as it turns into the moon */
+.moon-sky-disc i {
+  position: absolute;
+  border-radius: 50%;
+  background: #cdd4e6;
+  opacity: 0;
+  translate: -14px 0;
+  transition: opacity 400ms var(--moon-ease-quiet), translate 700ms var(--moon-ease-glide);
+}
+.dark .moon-sky-disc i {
+  opacity: 1;
+  translate: none;
+}
+.moon-sky-disc i:nth-child(1) { top: 6px; left: 7px; width: 7px; height: 7px; }
+.moon-sky-disc i:nth-child(2) { top: 15px; left: 15px; width: 6px; height: 6px; }
+.moon-sky-disc i:nth-child(3) { top: 7px; left: 18px; width: 4px; height: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .moon-sky,
+  .moon-sky-disc,
+  .moon-sky-disc i {
+    transition-duration: 100ms;
+  }
+}
