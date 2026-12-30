@@ -36,6 +36,8 @@ export type WitnessSource = {
   title: string;
   /** Who and when: “Ines Marlow, 15 Jan 2027”. */
   detail?: string;
+  /** The mark of where it’s from. It takes the place of the number. */
+  icon?: React.ReactNode;
   /** The text of the source, or the part of it that matters. Long passages are trimmed round the quotation. */
   passage: string;
   /** Where the original lives. Opens at the quoted sentence in browsers that support text fragments. */
@@ -1646,7 +1648,13 @@ export function Witness({ sources, children, claim, defaultClaim = null, default
                         }
                       }}
                     >
-                      <span className="moon-witness-number">{i + 1}</span>
+                      {s.icon ? (
+                        <span aria-hidden className="moon-witness-mark">
+                          {s.icon}
+                        </span>
+                      ) : (
+                        <span className="moon-witness-number">{i + 1}</span>
+                      )}
                       <span className="moon-witness-title">{s.title}</span>
                       {s.detail && <span className="moon-witness-detail">{s.detail}</span>}
                     </button>
@@ -1671,6 +1679,11 @@ export function Witness({ sources, children, claim, defaultClaim = null, default
               {cite ? (
                 <>
                   <p className="moon-witness-slip-name">
+                    {byId.get(cite.source)!.icon && (
+                      <span aria-hidden className="moon-witness-mark">
+                        {byId.get(cite.source)!.icon}
+                      </span>
+                    )}
                     <span className="moon-witness-title">{byId.get(cite.source)!.title}</span>
                     {byId.get(cite.source)!.detail && <span className="moon-witness-detail">{byId.get(cite.source)!.detail}</span>}
                   </p>

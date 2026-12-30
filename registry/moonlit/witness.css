@@ -145,6 +145,17 @@
   font-variant-numeric: tabular-nums;
   color: var(--muted-foreground);
 }
+.moon-witness-mark {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--muted-foreground);
+}
+.moon-witness-mark > * {
+  width: 100%;
+  height: 100%;
+}
 .moon-witness-title {
   min-width: 0;
   font-weight: 500;
