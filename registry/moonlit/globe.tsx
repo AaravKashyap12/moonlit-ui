@@ -101,7 +101,7 @@ void main() {
   float cv = cos(view.x), sv = sin(view.x), cl = cos(view.y), sl = sin(view.y);
   vec3 sl3 = vec3(cl * sun.x - sl * sun.z, sun.y, sl * sun.x + cl * sun.z);              // the sun, as we stand
   vec3 sunv = vec3(sl3.x, cv * sl3.y - sv * sl3.z, sv * sl3.y + cv * sl3.z);
-  float air = exp(-max(0., r - 1.) * 34.) * step(1., r) * (.10 + .55 * smoothstep(-.35, .7, dot(rim3, sunv)));
+  float air = exp(-max(0., r - 1.) * 120.) * step(1., r) * (.08 + .34 * smoothstep(-.35, .7, dot(rim3, sunv)));   // a line of it: any wider and the globe is a lamp
   if (r > 1. + px) { gl_FragColor = vec4(vec3(.36, .58, 1.) * air, air); return; }
   vec3 n = vec3(p, sqrt(max(0., 1. - r2)));
   float light = dot(n, sunv);
