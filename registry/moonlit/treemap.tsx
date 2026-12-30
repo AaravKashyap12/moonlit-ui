@@ -2,7 +2,7 @@
 
 import { Check, Lock } from "lucide-react";
 import type { Format } from "@number-flow/react";
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { clamp, PlotTable, useGlideMap, useStill, useWidth } from "./plot";
 import "./moonlit.css";
@@ -27,6 +27,8 @@ export type TreemapItem = {
   value: number;
   /** It can't go. */
   keep?: boolean;
+  /** Stands for it where there is no room for its name. Without one, its first letter does. */
+  icon?: React.ReactNode;
 };
 
 export type TreemapProps = Omit<React.ComponentProps<"figure">, "children"> & {
@@ -84,6 +86,44 @@ function pack(sizes: { id: string; value: number }[], [x, y, w, h]: Rect) {
     left = left.slice(count);
   }
   return out;
+}
+
+let pen: CanvasRenderingContext2D | null = null;
+/** How wide some words are at 12.5 px, in the page's own letters. */
+function long(text: string, family: string) {
+  pen ??= document.createElement("canvas").getContext("2d");
+  if (!pen) return text.length * 6.8;
+  pen.font = `520 12.5px ${family}`;
+  return pen.measureText(text).width * 1.02 + 0.5;
+}
+type Lay = { way: "line" | "wrap" | "small" | "stand" | "low" | "mark"; value?: boolean; lock?: boolean; at: number };
+/**
+ * How a name goes on a tile without being cut: on a line, on two or three, smaller, standing up, or only as a mark.
+ * `free` is what the limit leaves of the tile, from its top: one piece, or one above the line and one below.
+ */
+function layName(name: string, value: string, wide: number, free: [from: number, to: number][], lock: boolean, family: string): Lay | null {
+  const room = wide - 16;
+  const size = long(name, family);
+  const words = name.split(/\s+/).map((word) => long(word, family));
+  const wrap = (extra: number) => {
+    let lines = 1;
+    let at = extra;
+    for (const word of words) {
+      if (at + word > room) [lines, at] = [lines + 1, 0];
+      at += word + 3.6;
+    }
+    return words.length > 1 && lines <= 3 && Math.max(...words) <= room ? lines * 15 : Infinity;
+  };
+  const line = (extra: number) => (size + extra <= room ? 16 : Infinity);
+  const amount = long(value, family) * 0.94 <= room ? 16 : Infinity;
+  const tries: [Omit<Lay, "at">, deep: number][] = [];
+  for (const more of [amount, 0]) for (const extra of lock ? [15, 0] : [0]) for (const [way, deep] of [["line", line(extra)], ["wrap", wrap(extra)]] as const) tries.push([{ way, value: more > 0, lock: extra > 0 }, deep + more + 9]);
+  tries.push([{ way: "small" }, size * 0.84 <= wide - 10 ? 16 : Infinity], [{ way: "stand" }, wide >= 21 ? size + 12 : Infinity], [{ way: "low" }, wide >= 18 ? size * 0.84 + 9 : Infinity], [{ way: "mark" }, wide >= 15 ? 16 : Infinity]);
+  for (const [lay, deep] of tries) {
+    const spot = free.find(([from, to]) => to - from >= deep);
+    if (spot) return { ...lay, at: spot[0] };
+  }
+  return null;
 }
 
 /** The best few ways to lose at least `need`: as little too much as possible, and as few things as possible. */
@@ -222,6 +262,16 @@ export function Treemap({
     if (best) tiles.current.get(best)?.focus();
   };
   const grab = useRef<{ y: number; limit: number } | null>(null);
+  /* ---- a name with no room is said when it is pointed at ---- */
+  const [told, setTold] = useState<string | null>(null);
+  const [family, setFamily] = useState("sans-serif");
+  useLayoutEffect(() => {
+    const read = () => stage.current && setFamily(getComputedStyle(stage.current).fontFamily);
+    read();
+    void document.fonts?.ready.then(read);
+  }, [stage]);
+  const spoken = items.find((i) => i.id === told);
+  const hint = spoken && rects.has(spoken.id) ? { ...spoken, at: rects.get(spoken.id)! } : null;
   const table = useMemo(() => sorted.map((i) => [i.label, say(i.value), i.keep ? "has to stay" : isOut(i.id) ? "taken out" : "in"]), [items, out.join(), written]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -241,16 +291,13 @@ export function Treemap({
           const r = lies.get(item.id) ?? rects.get(item.id);
           if (!r) return null;
           const [x, y, wide, high] = [r[0]!, r[1]!, Math.max(0, r[2]! - GAP), Math.max(0, r[3]! - GAP)];
-          const fits = wide > 44 && high > 21;
-          const tall = high > 40 && wide > 50;
-          // words the line would run through go below it; short of room, the name alone goes wherever it fits
-          const rest = rects.get(item.id);
-          const cut = lineY !== null && rest ? lineY - rest[1]! : -1;
-          const struck = cut > 2 && cut < (tall ? 42 : 26);
-          const [above, under] = [cut, high - cut];
-          const both = tall && (!struck || under > 40);
-          const below = struck && (both || (above < 24 && under > 23));
-          const shown = fits && (!struck || below || above >= 24);
+          // the line, and the flag at its end, take some of the tile; words go where they fit in what is left
+          const rest = rects.get(item.id) ?? r;
+          const cut = lineY === null ? -99 : lineY - rest[1]!;
+          const clear = rest[0]! + rest[2]! > w - 58 ? 10 : 3;
+          const free: [number, number][] = cut > -clear && cut < high + clear ? [[0, cut - clear], [Math.max(0, cut + clear - 3), high]] : [[0, high]];
+          const lay = layName(item.label, say(item.value), wide, free, !!item.keep, family);
+          const named = !!lay && lay.way !== "mark";
           return (
             <button
               key={item.id}
@@ -266,23 +313,40 @@ export function Treemap({
               data-out={isOut(item.id) || undefined}
               data-marked={(marked.has(item.id) && !isOut(item.id)) || undefined}
               data-keep={item.keep || undefined}
-              title={shown ? undefined : `${item.label}, ${say(item.value)}`}
+              data-way={lay?.way}
               style={{ transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`, width: wide, height: high, "--share": `${Math.round(5 + 11 * Math.sqrt(item.value / (sorted[0]?.value || 1)))}%` } as React.CSSProperties}
-              onFocus={() => setCurrent(item.id)}
+              onFocus={(e) => {
+                setCurrent(item.id);
+                if (!named && e.currentTarget.matches(":focus-visible")) setTold(item.id);
+              }}
+              onBlur={() => setTold(null)}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setTold(named ? null : item.id)}
+              onPointerDown={() => !named && setTold(item.id)}
+              onPointerLeave={() => setTold(null)}
               onKeyDown={(e) => onTileKey(e, item.id)}
               onClick={() => turn(item)}
             >
-              <span className={shown ? "moon-treemap-words" : "sr-only"} style={shown && below ? { translate: `0 ${Math.round(cut)}px` } : undefined}>
-                <span className="moon-treemap-name">
-                  {item.keep && fits && wide > 70 && <Lock aria-hidden />}
+              <span className={lay ? "moon-treemap-words" : "sr-only"} style={lay?.at ? { translate: `0 ${Math.round(lay.at)}px` } : undefined}>
+                <span className={named ? "moon-treemap-name" : "sr-only"}>
+                  {lay?.lock && <Lock aria-hidden />}
                   <span>{item.label}</span>
                 </span>
-                <span className={both || !shown ? "moon-treemap-value" : "sr-only"}>{say(item.value)}</span>
+                {lay?.way === "mark" && (
+                  <span aria-hidden className="moon-treemap-mark">
+                    {item.icon ?? item.label.trim().charAt(0)}
+                  </span>
+                )}
+                <span className={lay?.value ? "moon-treemap-value" : "sr-only"}>{say(item.value)}</span>
                 <span className="sr-only">{item.keep ? ", has to stay" : isOut(item.id) ? ", taken out" : marked.has(item.id) ? ", would have to go" : ""}</span>
               </span>
             </button>
           );
         })}
+        {hint && (
+          <span aria-hidden className="moon-treemap-told" style={{ left: clamp(hint.at[0]! + hint.at[2]! / 2, 40, Math.max(40, w - 40)), top: hint.at[1]! - 5 }}>
+            {hint.label} <b>{say(hint.value)}</b>
+          </span>
+        )}
         {lineY !== null && w > 0 && (
           <div
             className="moon-treemap-line"

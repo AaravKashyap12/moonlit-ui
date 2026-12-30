@@ -236,6 +236,14 @@ import { demo as d_product } from "./product";
 import { demo as d_api_keys } from "./api-keys";
 import { demo as d_trip } from "./trip";
 import { demo as d_availability } from "./availability";
+import { demo as d_data_grid } from "./data-grid";
+import { demo as d_cohort } from "./cohort";
+import { demo as d_funnel } from "./funnel";
+import { demo as d_small_multiples } from "./small-multiples";
+import { demo as d_beeswarm } from "./beeswarm";
+import { demo as d_radar } from "./radar";
+import { demo as d_pivot } from "./pivot";
+import { demo as d_json_viewer } from "./json-viewer";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -470,4 +478,12 @@ export const all: Record<string, Demo> = {
   "api-keys": d_api_keys,
   trip: d_trip,
   availability: d_availability,
+  "data-grid": d_data_grid,
+  cohort: d_cohort,
+  funnel: d_funnel,
+  "small-multiples": d_small_multiples,
+  beeswarm: d_beeswarm,
+  radar: d_radar,
+  pivot: d_pivot,
+  "json-viewer": d_json_viewer,
 };

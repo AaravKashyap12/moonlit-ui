@@ -1,0 +1,442 @@
+/* data grid: rows in sight, the cell you are on, and the column down the side */
+
+.moon-grid {
+  --grid-surface: var(--card);
+  --grid-live: var(--moon-brand);
+  color: var(--foreground);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.moon-grid-frame {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  border-radius: 10px;
+  background: var(--grid-surface);
+}
+.moon-grid-frame::after {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.moon-grid-scroll {
+  position: relative;
+  min-width: 0;
+  overflow: auto;
+  border-radius: inherit;
+  outline: none;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.moon-grid-scroll::-webkit-scrollbar {
+  display: none;
+}
+.moon-grid-side {
+  border-inline-start: 1px solid var(--border);
+}
+
+.moon-grid-head {
+  position: sticky;
+  z-index: 4;
+  top: 0;
+  display: grid;
+  height: 34px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--muted) 55%, var(--grid-surface));
+}
+.moon-grid-head [data-pin] {
+  background: color-mix(in oklab, var(--muted) 55%, var(--grid-surface));
+}
+.moon-grid-name {
+  position: relative;
+  min-width: 0;
+}
+.moon-grid-name > button {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 12px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+}
+.moon-grid-name[data-end] > button {
+  flex-direction: row-reverse;
+}
+.moon-grid-name > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-grid-name[aria-sort] > button {
+  color: var(--foreground);
+}
+.moon-grid-name svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--moon-brand-text);
+}
+/* a figure has changed since it was sorted */
+.moon-grid-name svg[data-loose] {
+  color: var(--muted-foreground);
+  stroke-dasharray: 3 3;
+}
+@media (hover: hover) {
+  .moon-grid-name > button:hover {
+    color: var(--foreground);
+  }
+}
+.moon-grid-pull {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: -6px;
+  bottom: 0;
+  width: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.moon-grid-pull::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  left: 5px;
+  width: 1px;
+  background: var(--moon-border-strong);
+  transition:
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+    inset var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-grid-pull[data-last] {
+  right: 0;
+}
+.moon-grid-pull[data-last]::after {
+  left: auto;
+  right: 0;
+}
+.moon-grid-pull[data-held]::after {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--grid-live);
+  transition-duration: var(--moon-tempo-hover);
+}
+@media (hover: hover) {
+  .moon-grid-pull:hover::after {
+    top: 0;
+    bottom: 0;
+    background: var(--grid-live);
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+
+.moon-grid-body {
+  position: relative;
+}
+.moon-grid-row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 100%;
+  background: var(--grid-surface);
+  contain: layout style;
+}
+.moon-grid-row::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: color-mix(in oklab, var(--border) 70%, transparent);
+  pointer-events: none;
+}
+.moon-grid-cell {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  padding-inline: 12px;
+  background: inherit;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-grid-cell > span:first-child {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-grid-cell[data-end] {
+  justify-content: flex-end;
+}
+.moon-grid-cell[data-c="0"] {
+  font-weight: 500;
+}
+.moon-grid-row [data-pin],
+.moon-grid-head [data-pin] {
+  position: sticky;
+  z-index: 2;
+  left: 0;
+}
+@media (hover: hover) {
+  .moon-grid-row:hover {
+    background: color-mix(in oklab, var(--muted) 45%, var(--grid-surface));
+  }
+}
+.moon-grid-row[data-chosen] {
+  background: color-mix(in oklab, var(--grid-live) 7%, var(--grid-surface));
+}
+.moon-grid-cell[data-lit] {
+  background: color-mix(in oklab, var(--grid-live) 13%, var(--grid-surface));
+}
+.moon-grid-cell[data-on]::before,
+.moon-grid-name[data-on]::before,
+.moon-grid-tick[data-on]::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 1px 1px 2px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 2px var(--grid-live);
+  pointer-events: none;
+}
+/* a cell that has been changed: its corner is turned */
+.moon-grid-cell[data-was]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-top: 7px solid var(--grid-live);
+  border-left: 7px solid transparent;
+}
+
+.moon-grid-tick {
+  position: relative;
+  display: grid;
+  background: inherit;
+  cursor: pointer;
+  place-items: center;
+}
+.moon-grid-box {
+  position: relative;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 34%, transparent);
+  color: var(--moon-brand-foreground);
+  outline: none;
+  place-items: center;
+  transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+button.moon-grid-box {
+  cursor: pointer;
+}
+button.moon-grid-box::before {
+  content: "";
+  position: absolute;
+  inset: -9px -12px;
+}
+.moon-grid-box[data-on] {
+  background: var(--grid-live);
+  box-shadow: none;
+  transition-duration: 80ms;
+}
+.moon-grid-box svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+
+.moon-grid-edit {
+  position: absolute;
+  z-index: 3;
+}
+.moon-grid-edit :is(input, select) {
+  appearance: none;
+  width: 100%;
+  height: calc(100% - 1px);
+  padding-inline: 11px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--grid-surface);
+  box-shadow:
+    inset 0 0 0 2px var(--grid-live),
+    0 2px 8px rgb(0 0 0 / 0.1);
+  color: var(--foreground);
+  font: inherit;
+  outline: none;
+}
+.moon-grid-edit svg {
+  position: absolute;
+  top: calc(50% - 7px);
+  right: 8px;
+  width: 13px;
+  height: 13px;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.moon-grid-edit > input[data-end] {
+  text-align: end;
+}
+.moon-grid-edit[data-wrong] > input {
+  box-shadow: inset 0 0 0 2px var(--destructive);
+}
+.moon-grid-wrong {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.moon-grid-none {
+  position: absolute;
+  inset: 34px 0 0;
+  display: grid;
+  color: var(--muted-foreground);
+  place-items: center;
+}
+
+/* the column, down the side */
+.moon-grid-rail {
+  position: absolute;
+  right: 0;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-grid-rail::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.moon-grid-shape {
+  fill: color-mix(in oklab, var(--foreground) 17%, var(--grid-surface));
+}
+.moon-grid-notch {
+  stroke: var(--grid-surface);
+  stroke-width: 1.5;
+}
+.moon-grid-chosen {
+  stroke: var(--foreground);
+  stroke-width: 1.5;
+}
+.moon-grid-touched {
+  fill: var(--grid-live);
+  stroke: var(--grid-surface);
+  stroke-width: 1;
+}
+.moon-grid-figure {
+  position: absolute;
+  left: 50px;
+  color: var(--moon-subtle-foreground);
+  font-size: 10.5px;
+  line-height: 12px;
+  pointer-events: none;
+  translate: 0 -50%;
+  white-space: nowrap;
+}
+.moon-grid-window {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  width: 45px;
+  border-block: 1px solid var(--grid-live);
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--grid-live) 16%, transparent);
+  pointer-events: none;
+}
+.moon-grid-window > i {
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  width: 9px;
+  height: 22px;
+  border-radius: 5px;
+  background: var(--grid-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--grid-live),
+    0 1px 2px rgb(0 0 0 / 0.14);
+  translate: 0 -50%;
+}
+.moon-grid-rail[data-held] .moon-grid-window > i {
+  background: var(--grid-live);
+}
+@container (max-width: 519px) {
+  .moon-grid-window {
+    width: 26px;
+  }
+}
+.moon-grid {
+  container-type: inline-size;
+}
+.moon-grid-bubble {
+  position: absolute;
+  z-index: 6;
+  right: calc(100% + 10px);
+  display: flex;
+  gap: 8px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: var(--foreground);
+  color: color-mix(in oklab, var(--background) 70%, var(--foreground));
+  font-size: 12px;
+  line-height: 18px;
+  pointer-events: none;
+  translate: 0 -50%;
+  white-space: nowrap;
+}
+.moon-grid-bubble > b {
+  color: var(--background);
+  font-weight: 560;
+}
+
+.moon-grid-status {
+  display: flex;
+  min-height: 20px;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  line-height: 20px;
+}
+.moon-grid-status > p {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.moon-grid-status button {
+  border-radius: 4px;
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+  text-decoration-line: underline;
+  text-decoration-color: var(--moon-border-strong);
+  text-underline-offset: 3px;
+}
+.moon-grid-status span > button {
+  margin-inline-start: 10px;
+}
+.moon-grid-status button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}

@@ -1,0 +1,164 @@
+/* small multiples: many little charts, and one of them laid over the rest */
+
+.moon-many-stage {
+  position: relative;
+}
+.moon-many-one {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  border-radius: 10px;
+  background: var(--plot-surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--foreground);
+  cursor: pointer;
+  outline: none;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet),
+    background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-many-one[data-is="lead"] {
+  z-index: 2;
+  box-shadow: inset 0 0 0 1.5px var(--plot-live);
+}
+@media (hover: hover) {
+  .moon-many-one:not([data-is="lead"]):hover {
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--plot-ink) 34%, transparent);
+    transition-duration: var(--moon-tempo-hover);
+  }
+}
+.moon-many-one:focus-visible {
+  z-index: 3;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-many-name,
+.moon-many-value,
+.moon-many-says,
+.moon-many-plot {
+  position: absolute;
+  left: 10px;
+}
+.moon-many-name {
+  top: 8px;
+  right: 10px;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-many-value {
+  top: 23px;
+  right: 10px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 18px;
+}
+.moon-many-value > small {
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.moon-many-plot {
+  top: 42px;
+  display: block;
+  overflow: visible;
+}
+.moon-many-says {
+  right: 10px;
+  bottom: 6px;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: 11.5px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-many-says > svg {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline: 6px 4px;
+  vertical-align: -2px;
+}
+.moon-many-one[data-is="with"] .moon-many-says {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.moon-many-one[data-is="lead"] .moon-many-says {
+  color: var(--moon-brand-text);
+}
+.moon-many-line {
+  fill: none;
+  stroke: color-mix(in oklab, var(--plot-ink) 78%, var(--plot-surface));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  transition: stroke var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+.moon-many-one[data-is="lead"] .moon-many-line {
+  stroke: var(--plot-live);
+  stroke-width: 1.75;
+}
+.moon-many-one[data-is="not"] .moon-many-line {
+  stroke: color-mix(in oklab, var(--plot-ink) 26%, var(--plot-surface));
+}
+.moon-many-one[data-is="not"] .moon-many-value {
+  color: var(--muted-foreground);
+  font-weight: 450;
+}
+.moon-many-ghost {
+  fill: none;
+  stroke: color-mix(in oklab, var(--plot-live) 38%, var(--plot-surface));
+  stroke-linejoin: round;
+  stroke-width: 4;
+  animation: moon-many-in var(--moon-tempo-swap) var(--moon-ease-quiet);
+}
+@keyframes moon-many-in {
+  from {
+    opacity: 0;
+  }
+}
+.moon-many-plot {
+  clip-path: inset(-4px -2px);
+}
+.moon-many-day {
+  stroke: color-mix(in oklab, var(--plot-ink) 30%, transparent);
+  shape-rendering: crispEdges;
+}
+.moon-many-dot {
+  fill: var(--plot-ink);
+  stroke: var(--plot-surface);
+  stroke-width: 1.5;
+}
+.moon-many-one[data-is="lead"] .moon-many-dot {
+  fill: var(--plot-live);
+}
+.moon-many {
+  container-type: inline-size;
+}
+.moon-many-words {
+  min-height: 80px;
+  margin-top: 12px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+.moon-many-words b {
+  font-weight: 560;
+}
+@container (min-width: 480px) {
+  .moon-many-words {
+    min-height: 40px;
+  }
+}

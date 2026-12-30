@@ -231,6 +231,14 @@ import { part as p_product } from "./product";
 import { part as p_api_keys } from "./api-keys";
 import { part as p_trip } from "./trip";
 import { part as p_availability } from "./availability";
+import { part as p_data_grid } from "./data-grid";
+import { part as p_cohort } from "./cohort";
+import { part as p_funnel } from "./funnel";
+import { part as p_small_multiples } from "./small-multiples";
+import { part as p_beeswarm } from "./beeswarm";
+import { part as p_radar } from "./radar";
+import { part as p_pivot } from "./pivot";
+import { part as p_json_viewer } from "./json-viewer";
 
 /**
  * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
@@ -246,8 +254,8 @@ export const partGroups = [
   { id: "navigation", title: "Navigation", parts: [p_tabs, p_breadcrumb, p_pagination, p_steps, p_tree, p_command, p_sidebar, p_dock, p_contents, p_radial_menu, p_workspace_switcher, p_swipe_list, p_tab_strip, p_mega_menu, p_pull_to_refresh, p_swipe_cards, p_bottom_bar, p_account_menu, p_find_in_page, p_nested_menu, p_overview] },
   { id: "overlays", title: "Menus and overlays", parts: [p_dropdown, p_context_menu, p_popover, p_hovercard, p_tooltip, p_dialog, p_drawer, p_lightbox, p_bottom_sheet, p_tour, p_consent, p_action_sheet, p_floating_toolbar, p_shortcuts, p_share_sheet, p_explain, p_side_form] },
   { id: "layout", title: "Layout and surfaces", parts: [p_card, p_accordion, p_resizable, p_carousel, p_sortable, p_window, p_canvas, p_scroll_area, p_side_by_side] },
-  { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd, p_kanban, p_uptime, p_gantt, p_log_viewer, p_trend_table, p_org_chart, p_workflow, p_event_calendar] },
-  { id: "charts", title: "Charts", parts: [p_bar_chart, p_donut, p_flow, p_surface, p_network, p_scatter, p_waterfall, p_treemap] },
+  { id: "data", title: "Data display", parts: [p_table, p_filters, p_chart, p_stat, p_heatmap, p_timeline, p_compare, p_avatar, p_badge, p_kbd, p_kanban, p_uptime, p_gantt, p_log_viewer, p_trend_table, p_org_chart, p_workflow, p_event_calendar, p_data_grid, p_pivot, p_json_viewer] },
+  { id: "charts", title: "Charts", parts: [p_bar_chart, p_donut, p_flow, p_surface, p_network, p_scatter, p_waterfall, p_treemap, p_cohort, p_funnel, p_small_multiples, p_beeswarm, p_radar] },
   { id: "media", title: "Pictures, sound and objects", parts: [p_turntable, p_picture, p_weather, p_loupe, p_music_box, p_globe, p_clock, p_gift_card, p_woodblock, p_loop_disc, p_ensemble, p_gallery_wall, p_sampler, p_rubbing, p_countdown, p_brass, p_plate, p_album] },
   { id: "text", title: "Words", parts: [p_highlighter, p_fitted, p_reword, p_running_total, p_proof, p_skim] },
 ] satisfies { id: string; title: string; parts: PartMeta[] }[];

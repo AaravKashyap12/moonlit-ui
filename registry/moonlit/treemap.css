@@ -92,6 +92,72 @@
   padding: 6px 8px;
   transition: translate var(--moon-tempo-leave) var(--moon-ease-quiet);
 }
+.moon-treemap-tile[data-way="small"] .moon-treemap-words {
+  padding: 2px 5px;
+}
+.moon-treemap-tile[data-way="small"] .moon-treemap-name {
+  font-size: 10.5px;
+  line-height: 14px;
+}
+.moon-treemap-tile[data-way="wrap"] .moon-treemap-name {
+  display: block;
+  line-height: 15px;
+  white-space: normal;
+}
+.moon-treemap-tile[data-way="wrap"] .moon-treemap-name svg {
+  display: inline-block;
+  margin-inline-end: 4px;
+  vertical-align: -1px;
+}
+.moon-treemap-tile:is([data-way="stand"], [data-way="low"]) .moon-treemap-words {
+  padding: 6px 0;
+}
+.moon-treemap-tile[data-way="low"] .moon-treemap-name {
+  font-size: 10.5px;
+}
+.moon-treemap-tile:is([data-way="stand"], [data-way="low"]) .moon-treemap-name {
+  width: 100%;
+  overflow: visible;
+  justify-content: flex-start;
+  writing-mode: vertical-rl;
+}
+.moon-treemap-mark {
+  display: grid;
+  height: 16px;
+  place-items: center;
+  margin: -5px -8px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 520;
+}
+.moon-treemap-mark svg {
+  width: 14px;
+  height: 14px;
+}
+.moon-treemap-told {
+  position: absolute;
+  z-index: 5;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  translate: -50% -100%;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: moon-treemap-told var(--moon-tempo-open) var(--moon-ease-quiet);
+}
+.moon-treemap-told > b {
+  font-weight: 400;
+  opacity: 0.72;
+}
+@keyframes moon-treemap-told {
+  from {
+    opacity: 0;
+  }
+}
 .moon-treemap-name {
   display: flex;
   overflow: hidden;

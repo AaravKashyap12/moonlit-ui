@@ -224,6 +224,14 @@ const FITS: Record<string, Fit> = {
   "api-keys": "broad",
   trip: "broad",
   availability: "broad",
+  "data-grid": "broad",
+  cohort: "sheet",
+  funnel: "sheet",
+  "small-multiples": "broad",
+  beeswarm: "sheet",
+  radar: "sheet",
+  pivot: "broad",
+  "json-viewer": "sheet",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 

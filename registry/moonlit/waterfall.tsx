@@ -1,8 +1,8 @@
 "use client";
 
-import { useInView } from "motion/react";
+import { animate, useInView } from "motion/react";
 import type { Format } from "@number-flow/react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { clamp, compact, PlotAxis, PlotTable, roundScale, useGlide, useStill, useWidth } from "./plot";
 import "./moonlit.css";
@@ -135,9 +135,28 @@ export function Waterfall({
     setTried(next);
   };
 
+  /* ---- shown once, by itself: the end slides out, every step says what that would take, and it goes home ---- */
+  const [peek, setPeek] = useState(0);
+  const peeked = useRef(false);
+  const stop = useRef(() => {});
+  useEffect(() => {
+    if (!seen || still || peeked.current || goalProp !== undefined || goal !== null || !steps.length) return;
+    let run: { stop: () => void } | undefined;
+    const go = (from: number, to: number, wait: number, then?: () => void) => (run = animate(from, to, { duration: 0.78, delay: wait, ease: [0.3, 0, 0.12, 1], onUpdate: setPeek, onComplete: then }));
+    go(0, 1, 0.75 + steps.length * 0.07, () => go(1, 0, 0.9, () => (peeked.current = true)));
+    stop.current = () => {
+      run?.stop();
+      peeked.current = true;
+      setPeek(0);
+    };
+    return () => run?.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seen, still]);
+  const shown = goal ?? (peek > 0.01 ? end + peek * Math.min(scale.max - end, (scale.max - scale.min) * 0.16) : null);
+
   /* ---- what it would take ---- */
-  const gap = goal === null ? 0 : goal - end;
-  const wanting = goal !== null && Math.abs(gap) >= unit / 2;
+  const gap = shown === null ? 0 : shown - end;
+  const wanting = shown !== null && Math.abs(gap) >= unit / 2;
   const alone = steps.map((s, i) => {
     const need = values[i]! + gap;
     const [least, most] = limits(s);
@@ -160,18 +179,19 @@ export function Waterfall({
           : `That is where it already ends.`;
 
   /* ---- drawing ---- */
-  const placed = useGlide([...sums, goal ?? end], { still: still || held !== null, spring: SETTLE });
+  const placed = useGlide([...sums, shown ?? end], { still: still || held !== null || (goal === null && peek > 0), spring: SETTLE });
   const drawnGoal = placed[placed.length - 1] ?? end;
   const first = start ? 1 : 0;
   const top = (row: number) => FLAG + row * ROW + (ROW - BAR) / 2;
   const rows = steps.length + first + 1;
   const height = FLAG + rows * ROW + 4;
-  const live = goal !== null;
+  const live = shown !== null;
 
   const pull = useRef<{ x: number; value: number } | null>(null);
   const grab = (key: string, value: number, move: (v: number) => void, press?: () => void) => ({
     onPointerDown: (e: React.PointerEvent) => {
       if (e.button !== 0) return;
+      stop.current();
       e.currentTarget.setPointerCapture(e.pointerId);
       pull.current = { x: e.clientX, value };
     },
@@ -295,7 +315,8 @@ export function Waterfall({
               className="moon-waterfall-pull"
               data-live={live || undefined}
               data-held={held === "goal" || undefined}
-              style={{ left: x(drawnGoal), top: live ? 0 : top(rows - 1) + BAR / 2 - 10, height: live ? height : 20 }}
+              style={{ left: x(drawnGoal), top: live ? 0 : top(rows - 1) + BAR / 2 - 14, height: live ? height : 28 }}
+              onFocus={() => stop.current()}
               onKeyDown={(e) => {
                 const by = ((scale.max - scale.min) / 100) * (e.shiftKey ? 5 : 1);
                 const now = goal ?? end;
@@ -307,7 +328,7 @@ export function Waterfall({
               }}
               {...grab("goal", goal ?? end, moveGoal)}
             >
-              {live && <span className="moon-waterfall-flag" data-lean={x(drawnGoal) > w - 60 || undefined}>{written.format(goal!)}</span>}
+              {live && <span className="moon-waterfall-flag" data-lean={x(drawnGoal) > w - 60 || undefined}>{written.format(goal ?? round(shown!))}</span>}
               <i />
             </div>
           </>
@@ -322,8 +343,8 @@ export function Waterfall({
           <button
             type="button"
             className="moon-waterfall-back moon-target"
-            data-shown={live || changed.length > 0 || undefined}
-            tabIndex={live || changed.length ? 0 : -1}
+            data-shown={goal !== null || changed.length > 0 || undefined}
+            tabIndex={goal !== null || changed.length ? 0 : -1}
             onClick={() => {
               setGoal(null);
               setTried({});

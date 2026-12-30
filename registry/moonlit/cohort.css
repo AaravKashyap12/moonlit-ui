@@ -1,0 +1,227 @@
+/* cohort: rows that slide past each other, and what each column comes to */
+
+.moon-cohort-ways {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px;
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: var(--muted);
+}
+.moon-cohort-ways > label {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: 5px 12px;
+  border-radius: 7px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
+}
+.moon-cohort-ways > label[data-on] {
+  background: var(--card);
+  box-shadow: var(--moon-elevation-control), inset 0 0 0 1px var(--border);
+  color: var(--foreground);
+}
+.moon-cohort-ways > label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.moon-cohort-ways input {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+@media (pointer: coarse) {
+  .moon-cohort-ways > label {
+    padding-block: 11px;
+  }
+}
+
+.moon-cohort-stage {
+  position: relative;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.moon-cohort-stage[data-held] {
+  cursor: grabbing;
+}
+.moon-cohort-heads > span {
+  position: absolute;
+  top: 0;
+  color: var(--moon-subtle-foreground);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+}
+.moon-cohort-heads {
+  position: absolute;
+  top: 2px;
+}
+.moon-cohort-heads > span[data-mark] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+.moon-cohort-table {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: block;
+  border-spacing: 0;
+}
+.moon-cohort-table > tbody {
+  position: relative;
+  display: block;
+}
+.moon-cohort-table tbody > tr {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: block;
+}
+.moon-cohort-table th[scope="row"] {
+  position: absolute;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 8px;
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-weight: 450;
+  white-space: nowrap;
+}
+.moon-cohort-table th[scope="row"][data-mark] {
+  font-weight: 600;
+}
+.moon-cohort-table th > small {
+  color: var(--moon-subtle-foreground);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+.moon-cohort-table td {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  display: grid;
+  padding: 0;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--tint) var(--much), color-mix(in oklab, var(--plot-ink) 5%, var(--plot-surface)));
+  color: color-mix(in oklab, var(--foreground) 78%, transparent);
+  font-size: 12px;
+  outline: none;
+  place-items: center;
+}
+.moon-cohort-table td[data-far] {
+  color: var(--foreground);
+  font-weight: 560;
+}
+.moon-cohort-table td[data-over] {
+  z-index: 1;
+  box-shadow: 0 0 0 1.5px var(--foreground);
+}
+.moon-cohort-table td:focus-visible {
+  z-index: 1;
+  box-shadow: 0 0 0 2px var(--ring);
+}
+/* the same in a shape, for whoever can't tell the two tints apart */
+.moon-cohort-table td > i {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  border-right: 3px solid transparent;
+  border-bottom: 4px solid color-mix(in oklab, var(--foreground) 66%, transparent);
+  border-left: 3px solid transparent;
+}
+.moon-cohort-table td > i[data-down] {
+  border-top: 4px solid color-mix(in oklab, var(--foreground) 66%, transparent);
+  border-bottom: 0;
+}
+.moon-cohort-table td.moon-cohort-end {
+  top: 0;
+  background: none;
+  color: var(--moon-subtle-foreground);
+  font-size: 11.5px;
+  text-align: end;
+  place-items: center end;
+}
+.moon-cohort-table td.moon-cohort-end[data-mark] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.moon-cohort-bars {
+  position: absolute;
+}
+.moon-cohort-bars::before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--moon-border-strong);
+}
+.moon-cohort-bars > span {
+  position: absolute;
+  bottom: 23px;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in oklab, var(--plot-ink) 24%, var(--plot-surface));
+}
+.moon-cohort-bars > span[data-down] {
+  top: 23px;
+  bottom: auto;
+  border-radius: 0 0 2px 2px;
+}
+.moon-cohort-bars > span[data-mark] {
+  background: var(--plot-live);
+}
+.moon-cohort-bars > span[data-mark][data-down] {
+  background: var(--destructive);
+}
+.moon-cohort-bars b {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  color: var(--foreground);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 14px;
+  translate: -50% 0;
+}
+.moon-cohort-bars em {
+  position: absolute;
+  top: 15px;
+  right: calc(100% + 8px);
+  color: var(--moon-subtle-foreground);
+  font-size: 11.5px;
+  font-style: normal;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.moon-cohort {
+  container-type: inline-size;
+}
+.moon-cohort-words {
+  min-height: 60px;
+  margin-top: 10px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+@container (min-width: 520px) {
+  .moon-cohort-words {
+    min-height: 40px;
+  }
+}

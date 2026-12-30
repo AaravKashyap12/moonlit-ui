@@ -229,14 +229,32 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
     set(to);
   };
   const table = useMemo(() => points.map((p, i) => [p.label, sayX.format(p.x), sayY.format(p.y), beatenBy[i] ? `no: ${beatenBy[i]!.label} is better both ways` : "yes"]), [points, sayX, sayY, beatenBy]);
-  /** Where each name is written: its left edge, its baseline and how wide it is. */
-  const nameAt = (p: ScatterPoint) => {
-    const wide = p.label.length * 6.6;
-    const end = left ? px(p.x) - wide - 14 > 0 : px(p.x) + wide + 14 > w;
-    return { end, x: px(p.x) + (end ? -10 : 10), y: py(p.y) + (sy > 0 ? -7 : 15), from: px(p.x) + (end ? -10 - wide : 10), wide };
-  };
+  /** Where each name is written: its left edge, its baseline and how wide it is. The ruler comes from the good corner, so names keep to the other side. */
+  const names = useMemo(
+    () =>
+      points.map((p) => {
+        const wide = p.label.length * 6.6;
+        const [dx, dy] = [px(p.x), py(p.y)];
+        const away = sx < 0 ? 8 : -8 - wide;
+        const under = sy > 0 ? 16 : -8;
+        const places = [
+          [dx + away, dy + under],
+          [dx + away * 1.25, dy + (sy > 0 ? 7 : 2)],
+          [dx + away * 0.5, dy + under * 1.45],
+          [dx + away * 1.6, dy + under * 1.8],
+        ].map(([x, y]) => {
+          const inside = clamp(x!, 1, Math.max(1, w - wide - 1));
+          // pushed back in from the edge, it goes further off, to pass under its dot
+          return { x: inside, y: clamp(Math.abs(inside - x!) > 6 && sy > 0 ? Math.max(y!, dy + 19) : Math.abs(inside - x!) > 6 ? Math.min(y!, dy - 11) : y!, PAD + 10, height - 5) };
+        });
+        // the first with no dot under it, or with the least; never across the dot, where the ruler comes
+        const hidden = (at: { x: number; y: number }) => points.reduce((sum, q, j) => sum + (px(q.x) > at.x - 5 && px(q.x) < at.x + wide + 5 && py(q.y) > at.y - 14 && py(q.y) < at.y + 6 ? (beatenBy[j] ? 1 : 3) : 0), 0);
+        const free = places.reduce((best, at) => (hidden(at) < hidden(best) ? at : best));
+        return { ...free, wide };
+      }),
+    [points, scale, w, height, sx, sy, beatenBy], // eslint-disable-line react-hooks/exhaustive-deps
+  );
   const long = w + height;
-  const left = sx < 0;
   const xTicks = scale.x.ticks.map((v) => ({ key: String(v), x: px(v), text: (ax.formatTick ?? compact)(v) }));
 
   return (
@@ -301,16 +319,15 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
               points.map((p, i) => {
                 if (beatenBy[i] && over !== i) return null;
                 if (rival && rival !== p && over !== i && i !== best) return null;
-                // the good side of the dots that are left is always empty, so that is where the names go
-                const name = nameAt(p);
+                const name = names[i]!;
                 return (
-                  <text key={p.id} className="moon-scatter-name" data-best={i === best || undefined} data-quiet={(tooClose(i) && i !== best && over !== i) || undefined} x={name.x} y={name.y} textAnchor={name.end ? "end" : "start"}>
+                  <text key={p.id} className="moon-scatter-name" data-best={i === best || undefined} data-quiet={(tooClose(i) && i !== best && over !== i) || undefined} x={name.x} y={name.y}>
                     {p.label}
                   </text>
                 );
               })}
           </svg>
-          {w > 0 && top && <RulerGrip x={px(top.x)} y={LANE + py(top.y)} slope={slope} outside={outside} width={w} height={LANE + height} clear={(gx, gy) => points.every((p, i) => (beatenBy[i] ? Math.hypot(px(p.x) - gx, py(p.y) - gy) > 14 : !(gx > nameAt(p).from - 20 && gx < nameAt(p).from + nameAt(p).wide + 20 && gy > nameAt(p).y - 22 && gy < nameAt(p).y + 12)))} onTilt={tiltTo} onHold={setDragging} />}
+          {w > 0 && top && <RulerGrip x={px(top.x)} y={LANE + py(top.y)} slope={slope} outside={outside} width={w} height={LANE + height} clear={(gx, gy) => points.every((p, i) => (beatenBy[i] ? Math.hypot(px(p.x) - gx, py(p.y) - gy) > 14 : !(gx > names[i]!.x - 20 && gx < names[i]!.x + names[i]!.wide + 20 && gy > names[i]!.y - 22 && gy < names[i]!.y + 12)))} onTilt={tiltTo} onHold={setDragging} />}
           {w > 0 && point && (
             <PlotReading x={px(point.x)} width={w} reading={over !== null} instant={still || byKeys.current}>
               <strong>{point.label}</strong>
@@ -372,12 +389,12 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
 
   /** Two names that would run into each other: the one that is best for less of the strip gives way. */
   function tooClose(i: number) {
-    const p = points[i]!;
+    const mine = names[i]!;
     const own = zones.filter((z) => z.i === i).reduce((s, z) => s + z.to - z.from, 0);
-    return points.some((q, j) => {
+    return points.some((_, j) => {
       if (j === i || beatenBy[j]) return false;
       const theirs = zones.filter((z) => z.i === j).reduce((s, z) => s + z.to - z.from, 0) + (j === best ? 9 : 0);
-      return (theirs > own || (theirs === own && j < i)) && Math.abs(py(q.y) - py(p.y)) < 13 && Math.abs(px(q.x) - px(p.x)) < Math.max(p.label.length, q.label.length) * 6.6;
+      return (theirs > own || (theirs === own && j < i)) && Math.abs(names[j]!.y - mine.y) < 13 && names[j]!.x < mine.x + mine.wide + 4 && names[j]!.x + names[j]!.wide + 4 > mine.x;
     });
   }
 }

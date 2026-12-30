@@ -240,4 +240,12 @@
 @import "../registry/moonlit/status-page.css";
 @import "../registry/moonlit/time-off.css";
 @import "../registry/moonlit/trip.css";
+@import "../registry/moonlit/beeswarm.css";
+@import "../registry/moonlit/cohort.css";
+@import "../registry/moonlit/data-grid.css";
+@import "../registry/moonlit/funnel.css";
+@import "../registry/moonlit/json-viewer.css";
+@import "../registry/moonlit/pivot.css";
+@import "../registry/moonlit/radar.css";
+@import "../registry/moonlit/small-multiples.css";
 @import "./demos/demos.css";

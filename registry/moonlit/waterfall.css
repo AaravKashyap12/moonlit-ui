@@ -167,25 +167,34 @@
 .moon-waterfall-pull > i {
   position: absolute;
   bottom: 0;
-  left: -5px;
-  width: 10px;
-  height: 20px;
-  border-radius: 5px;
-  background: var(--plot-surface);
+  left: -7px;
+  width: 14px;
+  height: 28px;
+  border-radius: 6px;
+  /* two ridges to put a thumb on */
+  background:
+    linear-gradient(var(--moon-waterfall-ridge) 0 0) 4.5px 50% / 1.5px 10px no-repeat,
+    linear-gradient(var(--moon-waterfall-ridge) 0 0) 8px 50% / 1.5px 10px no-repeat,
+    var(--moon-waterfall-knob);
   box-shadow:
     inset 0 0 0 1.5px var(--plot-live),
     0 1px 2px rgb(0 0 0 / 0.14);
   transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
 }
-.moon-waterfall-pull[data-live] > i {
-  bottom: 13px;
+.moon-waterfall-pull {
+  --moon-waterfall-ridge: color-mix(in oklab, var(--plot-live) 62%, transparent);
+  --moon-waterfall-knob: var(--plot-surface);
 }
-.moon-waterfall-pull[data-held] > i {
-  background: var(--plot-live);
+.moon-waterfall-pull[data-live] > i {
+  bottom: 9px;
+}
+.moon-waterfall-pull[data-held] {
+  --moon-waterfall-ridge: var(--moon-brand-foreground);
+  --moon-waterfall-knob: var(--plot-live);
 }
 @media (hover: hover) {
-  .moon-waterfall-pull:not([data-held]):hover > i {
-    background: color-mix(in oklab, var(--plot-live) 14%, var(--plot-surface));
+  .moon-waterfall-pull:not([data-held]):hover {
+    --moon-waterfall-knob: color-mix(in oklab, var(--plot-live) 14%, var(--plot-surface));
   }
 }
 .moon-waterfall-pull:focus-visible > i {

@@ -232,4 +232,12 @@ export const SEARCH_WORDS: Record<string, string> = {
   "api-keys": "tokens secrets credentials developer access revoke rotate",
   trip: "travel itinerary train connection delay route timetable plan",
   availability: "time zones world clock meeting planner schedule team hours",
+  "data-grid": "spreadsheet table virtual rows edit cells resize columns sort select excel large dataset",
+  cohort: "retention cohort analysis heatmap churn months since signup triangle",
+  funnel: "conversion funnel chart drop off steps checkout pipeline leads",
+  "small-multiples": "trellis facet grid of line charts metrics correlation lag compare series dashboard sparkline",
+  beeswarm: "beeswarm dot plot strip plot distribution percentile rank salary benchmark compare yourself",
+  radar: "radar spider web chart star plot compare products match finder recommend profile",
+  pivot: "pivot table cross tab group by aggregate simpson paradox mix breakdown",
+  "json-viewer": "json tree inspector object explorer api response payload debug schema",
 };

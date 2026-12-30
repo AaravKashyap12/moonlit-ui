@@ -43,8 +43,9 @@ export type NetworkProps = Omit<React.ComponentProps<"figure">, "children"> & {
 
 const CHIP = 28;
 const LINE = 58;
-/** Room under the lowest row for two to lie on top of each other. */
+/** Room under the lowest row for two to lie on top of each other. It is only made when something falls. */
 const FLOOR = 76;
+const FOOT = 10;
 const GAP = 12;
 /** A thread with a little give: it sways once and is still. */
 const HOLD = { pull: 92, drag: 13.5 };
@@ -427,7 +428,7 @@ export function Network({ nodes, links, label, taken: takenProp, defaultTaken, o
   const at = (i: number): Body => bodies.current[i] ?? { x: plan?.homes[i]?.x ?? 0, y: plan?.homes[i]?.y ?? 0, vx: 0, vy: 0, turn: 0, spin: 0 };
   return (
     <figure data-slot="moon-network" className={cn("moon-plot moon-network m-0 min-w-0", className)} aria-label={label} {...props}>
-      <div ref={stage} dir="ltr" className="moon-network-stage" style={{ height }} onPointerLeave={() => setOver(null)}>
+      <div ref={stage} dir="ltr" className="moon-network-stage" style={{ height: cut.length ? height : height - FLOOR + FOOT }} onPointerLeave={() => setOver(null)}>
         {!n && <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Nothing is joined up yet</p>}
         {plan && (
           <svg className="absolute inset-0 block" width={w} height={height} aria-hidden focusable="false">

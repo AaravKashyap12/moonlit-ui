@@ -50,7 +50,7 @@ for (const width of [1000, 320])
         .poll(() =>
           line.evaluate((el) => {
             const y = el.getBoundingClientRect().y + 1;
-            const struck = [...document.querySelectorAll<HTMLElement>(".moon-treemap-words .moon-treemap-name, .moon-treemap-words .moon-treemap-value")].filter((w) => {
+            const struck = [...document.querySelectorAll<HTMLElement>(".moon-treemap-words .moon-treemap-name, .moon-treemap-words .moon-treemap-value, .moon-treemap-mark")].filter((w) => {
               const box = w.getBoundingClientRect();
               return y > box.top + 2 && y < box.bottom - 2;
             });
@@ -60,3 +60,14 @@ for (const width of [1000, 320])
         .toEqual([]);
     }
   });
+
+test("a name is never cut short, and one with no room is said when pointed at", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await open(page, "/preview/treemap?state=storage");
+  const cut = await page.locator(".moon-treemap-name").evaluateAll((all) => all.filter((n) => !n.closest(".sr-only") && [n, n.querySelector(":scope > span")!].some((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline")).map((n) => n.textContent));
+  expect(cut).toEqual([]);
+  const small = page.locator('.moon-treemap-tile[data-way="mark"]').first();
+  const name = (await small.locator(".moon-treemap-words > .sr-only").first().textContent())!;
+  await small.hover();
+  await expect(page.locator(".moon-treemap-told")).toContainText(name);
+});

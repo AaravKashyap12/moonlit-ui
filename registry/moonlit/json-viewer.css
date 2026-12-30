@@ -1,0 +1,236 @@
+/* json viewer: lines to open, and what many have in common */
+
+.moon-json {
+  --moon-json-step: 18px;
+  container-type: inline-size;
+  color: var(--foreground);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.moon-json-find {
+  display: flex;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 11px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+}
+.moon-json-find:focus-within {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.moon-json-find svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--muted-foreground);
+}
+.moon-json-find input {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  background: none;
+  font-size: 13px;
+  outline: none;
+}
+.moon-json-find input::placeholder {
+  color: var(--muted-foreground);
+}
+.moon-json-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.moon-json-find span {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+@media (pointer: coarse) {
+  .moon-json-find {
+    height: 44px;
+  }
+  .moon-json-find input {
+    font-size: 16px;
+  }
+}
+
+.moon-json-tree {
+  overflow: auto;
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  overscroll-behavior: contain;
+}
+.moon-json-line {
+  display: flex;
+  min-height: 26px;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 8px 4px calc(4px + var(--level) * var(--moon-json-step));
+  border-radius: 6px;
+  cursor: default;
+  line-height: 18px;
+  outline: none;
+  /* the guides, one for each level it lies in */
+  background-image: repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px var(--moon-json-step));
+  background-position: 12px 0;
+  background-repeat: no-repeat;
+  background-size: calc(var(--level) * var(--moon-json-step) - 6px) 100%;
+}
+.moon-json-line[aria-expanded] {
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .moon-json-line {
+    min-height: 44px;
+    align-items: center;
+  }
+}
+@media (hover: hover) {
+  .moon-json-line:hover {
+    background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+  }
+}
+.moon-json-line[data-on] {
+  background-color: color-mix(in oklab, var(--moon-brand) 9%, transparent);
+}
+.moon-json-line:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+}
+.moon-json-line > i {
+  width: 14px;
+  flex: none;
+  align-self: center;
+  color: var(--muted-foreground);
+}
+.moon-json-line > i > svg {
+  width: 14px;
+  height: 14px;
+  transition: rotate var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-json-line > i > svg[data-open] {
+  rotate: 90deg;
+}
+.moon-json-line b {
+  margin-inline-end: 4px;
+  font-weight: 600;
+}
+.moon-json-line > span {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.moon-json-text {
+  color: color-mix(in oklab, var(--foreground) 82%, transparent);
+}
+.moon-json-number {
+  color: var(--moon-brand-text);
+}
+.moon-json-plain {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+.moon-json-note {
+  color: var(--muted-foreground);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+}
+/* somebody is different here */
+.moon-json-line[data-odd] {
+  color: var(--moon-warning);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-weight: 540;
+}
+.moon-json-line[data-odd] > i {
+  color: inherit;
+}
+.moon-json-spread {
+  display: inline-block;
+  margin-inline: 8px 4px;
+  vertical-align: -1px;
+}
+.moon-json-spread > rect {
+  fill: color-mix(in oklab, var(--foreground) 34%, transparent);
+}
+.moon-json-each {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.moon-json-each small {
+  color: var(--muted-foreground);
+  font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 12px;
+}
+.moon-json-shares {
+  display: flex;
+  width: 64px;
+  height: 7px;
+  align-self: center;
+  gap: 1.5px;
+}
+.moon-json-shares > i {
+  min-width: 2px;
+  flex: 1 1 0;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--foreground) 62%, transparent);
+}
+.moon-json-shares > i[data-shade="1"] {
+  background: color-mix(in oklab, var(--foreground) 38%, transparent);
+}
+.moon-json-shares > i[data-shade="2"] {
+  background: color-mix(in oklab, var(--foreground) 24%, transparent);
+}
+.moon-json-shares > i[data-shade="3"] {
+  background: color-mix(in oklab, var(--foreground) 15%, transparent);
+}
+
+.moon-json-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  line-height: 20px;
+}
+.moon-json-foot > code {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moon-json-foot > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  border-radius: 5px;
+  color: var(--foreground);
+  cursor: pointer;
+  font-weight: 500;
+  outline: none;
+}
+.moon-json-foot svg {
+  width: 13px;
+  height: 13px;
+  color: var(--muted-foreground);
+}
+.moon-json-foot > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.moon-json-words {
+  margin: 2px 0 10px;
+  font-size: 13px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+@container (max-width: 420px) {
+  .moon-json-tree {
+    --moon-json-step: 12px;
+    padding: 4px;
+  }
+}

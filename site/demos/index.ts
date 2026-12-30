@@ -241,6 +241,14 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   "api-keys": () => import("./api-keys"),
   trip: () => import("./trip"),
   availability: () => import("./availability"),
+  "data-grid": () => import("./data-grid"),
+  cohort: () => import("./cohort"),
+  funnel: () => import("./funnel"),
+  "small-multiples": () => import("./small-multiples"),
+  beeswarm: () => import("./beeswarm"),
+  radar: () => import("./radar"),
+  pivot: () => import("./pivot"),
+  "json-viewer": () => import("./json-viewer"),
 };
 
 export const demos: Record<string, Demo> = Object.fromEntries(Object.entries(files).map(([id, load]) => [id, lazyDemo(partById[id], load)]));
