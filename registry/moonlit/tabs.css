@@ -96,6 +96,8 @@
 [data-slot="moon-tabs"][data-orientation="horizontal"] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  /* in a box of fixed height the panel takes what is left, and the list keeps its own */
+  grid-template-rows: auto minmax(0, 1fr);
   position: relative;
 }
 [data-slot="moon-tabs-panel"] {
