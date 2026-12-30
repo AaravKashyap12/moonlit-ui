@@ -108,7 +108,7 @@
     color: var(--moon-warning);
   }
   .moon-voice-word[data-unsure] i {
-    background: oklch(from var(--moon-warning) 0.78 0.155 h);
+    background: oklch(from var(--moon-warning) 0.82 0.15 84);
   }
   .moon-voice-word[data-unsure] > span:last-child {
     text-decoration: underline dotted 1.5px;

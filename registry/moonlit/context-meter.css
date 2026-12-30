@@ -89,7 +89,7 @@
   }
   .moon-context-strip > [data-state="leaving"] {
     /* the theme's amber is dark enough to read as text; a block of it wants to be lighter */
-    background: oklch(from var(--moon-warning) 0.78 0.155 h);
+    background: oklch(from var(--moon-warning) 0.82 0.15 84);
   }
   .moon-context-strip > [data-state="gone"] {
     opacity: 0;

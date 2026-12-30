@@ -43,6 +43,7 @@ test.describe("the small parts on the winter page", () => {
     // the list opens on the choice already made; only then does the next key mean "the one after it"
     await expect(page.getByRole("option", { name: "Net 30" })).toHaveAttribute("data-highlighted", "");
     await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("option", { name: "Net 60" })).toHaveAttribute("data-highlighted", "");
     await page.keyboard.press("Enter");
     await expect(terms).toContainText("Net 60");
   });
