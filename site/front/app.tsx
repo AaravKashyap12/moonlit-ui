@@ -12,8 +12,8 @@ import { Sidebar, SidebarBody, SidebarFooter, SidebarGroup, SidebarHeader, Sideb
 import { Stat } from "@/registry/moonlit/stat";
 import type { WitnessSource } from "@/registry/moonlit/witness";
 import { cn } from "@/lib/utils";
-import { Hand, Stopped } from "@/site/sheet/hand";
-import sheet from "@/site/sheet/sheet.module.css";
+import { Hand, Stopped } from "@/site/table/hand";
+import table from "@/site/table/table.module.css";
 import s from "./front.module.css";
 
 /*
@@ -255,7 +255,7 @@ export function App({ className }: { className?: string }) {
           </SidebarPage>
         </SidebarLayout>
       </div>
-      <svg ref={pointer} aria-hidden viewBox="0 0 20 20" className={cn(sheet.hand, "!z-20")}>
+      <svg ref={pointer} aria-hidden viewBox="0 0 20 20" className={cn(table.hand, "!z-20")}>
         <path d="M2.2 1.6l14 6.5-5.9 1.8-2.6 5.6z" fill="#0c0d10" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" />
       </svg>
     </div>

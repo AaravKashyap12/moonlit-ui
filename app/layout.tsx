@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Big_Shoulders, Geist_Mono, Inter, Newsreader, Bricolage_Grotesque, Funnel_Display, Mona_Sans } from "next/font/google";
+import { Big_Shoulders, Geist_Mono, Inter, Newsreader, Host_Grotesk } from "next/font/google";
 import { themeScript } from "@/registry/moonlit/use-theme";
 import { Toaster } from "@/registry/moonlit/toast";
 import { LAUNCHED, LIBRARY_NAME, SITE_URL, TAGLINE } from "@/site/config";
@@ -8,10 +8,8 @@ import { SkipLink } from "@/site/skip-link";
 import "./globals.css";
 
 // Inter with optical sizes: text cut at small sizes, display cut at headline sizes.
-// the first line of the home page, being chosen between
-const lineA = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-line-a", axes: ["opsz", "wdth"] });
-const lineB = Mona_Sans({ subsets: ["latin"], variable: "--font-line-b", axes: ["wdth"] });
-const lineC = Funnel_Display({ subsets: ["latin"], variable: "--font-line-c" });
+// Host Grotesk by Element Type, SIL OFL 1.1: the headlines of the home page.
+const host = Host_Grotesk({ subsets: ["latin"], variable: "--font-host" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", axes: ["opsz"], style: ["normal", "italic"] });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 // Big Shoulders, SIL OFL 1.1: the face on rubber stamps, fetched where there is one.
@@ -40,8 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      data-default-theme="light"
       suppressHydrationWarning
-      className={`${inter.variable} ${lineA.variable} ${lineB.variable} ${lineC.variable} ${geistMono.variable} ${bigShoulders.variable} ${newsreader.variable}`}
+      className={`${inter.variable} ${host.variable} ${geistMono.variable} ${bigShoulders.variable} ${newsreader.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

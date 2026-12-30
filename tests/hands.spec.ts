@@ -7,21 +7,25 @@ import { expect, open, test } from "./watch";
 test("the hands use the parts, and keep off what is the reader's", async ({ page }) => {
   await page.setViewportSize({ width: 1470, height: 804 });
   await page.addInitScript(() => {
-    const seen = { clipboard: 0, keyboard: 0, most: 0 };
+    const seen = { clipboard: 0, keyboard: 0, most: 0, used: {} as Record<string, true> };
     Object.assign(window, { seen });
     if (navigator.clipboard) navigator.clipboard.writeText = async () => void seen.clipboard++;
     setInterval(() => {
       if (document.activeElement?.closest("[data-cell]")) seen.keyboard++;
-      seen.most = Math.max(seen.most, document.querySelectorAll("[data-by-hand]").length);
+      const busy = [...document.querySelectorAll<HTMLElement>("[data-by-hand]")];
+      seen.most = Math.max(seen.most, busy.length);
+      for (const b of busy) seen.used[b.dataset.cell ?? ""] = true;
     }, 40);
   });
-  await open(page, "/sheet");
+  await open(page, "/");
   const state = () => page.locator("[data-cell]").evaluateAll((all) => all.map((c) => [...c.querySelectorAll("[aria-checked],[aria-pressed],[aria-selected],[aria-valuenow],input")].map((x) => [x.getAttribute("aria-checked"), x.getAttribute("aria-pressed"), x.getAttribute("aria-selected"), x.getAttribute("aria-valuenow"), (x as HTMLInputElement).value].join()).join("|")));
   const first = await state();
   const changed = new Set<number>();
   await expect(async () => {
     (await state()).forEach((s, i) => s !== first[i] && changed.add(i));
-    expect(changed.size, "parts a hand has changed").toBeGreaterThan(7);
+    // some of them only show a name or turn a globe, which leaves no value to read
+    expect(changed.size, "parts a hand has changed").toBeGreaterThan(3);
+    expect(Object.keys(await page.evaluate(() => (window as unknown as { seen: { used: object } }).seen.used)).length, "parts a hand has used").toBeGreaterThan(5);
   }).toPass({ timeout: 50_000, intervals: [150] });
   const seen = await page.evaluate(() => (window as unknown as { seen: { clipboard: number; keyboard: number; most: number } }).seen);
   expect(seen.clipboard).toBe(0);
@@ -32,12 +36,15 @@ test("the hands use the parts, and keep off what is the reader's", async ({ page
 
 for (const [when, ready] of [
   ["the hands are busy elsewhere", null],
-  ["another hand is holding something", "[data-cell=dial] svg[data-holding]"],
+  ["another hand is holding something", "[data-cell=time] svg[data-holding]"],
   ["its own hand is holding it", "[data-cell=slider] svg[data-holding]"],
 ] as const)
   test(`the reader's drag is theirs, when ${when}`, async ({ page }) => {
     await page.setViewportSize({ width: 1470, height: 804 });
-    await open(page, "/sheet");
+    await open(page, "/");
+    // down the table, where the slider and the tape of the day lie side by side
+    const centre = () => page.locator("[data-cell=slider]").evaluate((e) => (e.scrollIntoView({ block: "center", behavior: "instant" }), scrollY));
+    await expect(async () => expect(await centre()).toBe((await page.waitForTimeout(400), await centre()))).toPass();
     if (ready) await page.waitForSelector(ready, { state: "attached", timeout: 60_000 });
     else await page.waitForTimeout(3500);
     const track = (await page.locator("[data-cell=slider] [data-slot=moon-slider-track]").boundingBox())!;
@@ -57,7 +64,7 @@ for (const [when, ready] of [
   });
 
 test("the hands can be stopped", async ({ page }) => {
-  await open(page, "/sheet");
+  await open(page, "/");
   await page.getByRole("button", { name: "Stop the hands" }).click();
   await page.waitForTimeout(400);
   await expect(page.locator("[data-by-hand]")).toHaveCount(0);

@@ -7,23 +7,22 @@ import { Ask } from "@/site/home/ask";
 import { HomeFooter } from "@/site/home/footer";
 import { Questions } from "@/site/home/questions";
 import { Nav } from "@/site/nav";
-import { Sheet } from "@/site/sheet/sheet";
+import { Table } from "@/site/table/table";
 import { Night } from "./night";
 import { Screens } from "./screens";
 import s from "./front.module.css";
 
 /*
- * The home page is a day. It opens on a ruled sheet in full light, where
- * everything can be used. At the foot of it the sheet's own rules draw
- * together and thicken into dusk, and then it is night: the hare, on our
- * engraving, sitting on a working app.
+ * The home page is a day. It opens in full light on a table of things that
+ * work. At the foot of it rules draw together and thicken into dusk, and then
+ * it is night: the hare, on our engraving, sitting on a working app.
  */
 export function Front() {
   return (
     <>
       <Nav current="home" />
       <main id="main">
-        <Sheet front />
+        <Table />
         <Screens />
         <div className={s.rest}>
           <div className="pt-36 sm:pt-52"><Ask /></div>

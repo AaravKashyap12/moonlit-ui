@@ -16,7 +16,7 @@ const toNight = async (page: Page, up = 120) => {
 test("it opens in daylight, and night comes to the window and the header at the foot", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page, front);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Please touch.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Try it before you copy it.");
   const hour = page.locator("main .dark, main .light").filter({ has: page.getByRole("heading", { name: "Release 4.2" }) }).last();
   const header = page.locator("header.site-nav");
   await expect(header).not.toHaveClass(/\bdark\b/);

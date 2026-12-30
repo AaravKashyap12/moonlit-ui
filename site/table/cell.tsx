@@ -6,8 +6,7 @@ import { CopyButton } from "@/registry/moonlit/copy-button";
 import { partById } from "@/site/catalogue";
 import { installCommand } from "@/site/prompt";
 import { Hand, Stopped } from "./hand";
-import { used } from "./last";
-import styles from "./sheet.module.css";
+import styles from "./table.module.css";
 
 /** What a hand does in a cell, once through. It is run again after a rest. */
 export type Act = (hand: Hand) => Promise<void>;
@@ -29,17 +28,12 @@ const give = () => {
 export const Quiet = createContext(false);
 
 
-/** `w`, `h`: how much of the sheet it takes when the sheet is narrower and everything flows. */
-export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, bare, className, children }: {
+/** One thing on the table: the part itself, a hand that uses it, and its name and command for whoever reaches in. */
+export function Cell({ id, act, rest = 2600, name, className, children }: {
   id: string;
-  at?: string;
-  w?: number;
-  h?: number;
   act?: Act;
   rest?: number;
   name?: string;
-  /** Without the card its example lies on. */
-  bare?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -59,10 +53,10 @@ export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, bare, class
     let near = false;
     let wake: (() => void) | null = null;
     const io = new IntersectionObserver(([e]) => {
-      near = e.intersectionRatio > 0.6;
+      near = e.intersectionRatio > 0.45;
       if (near) wake?.();
       else hand?.stop();
-    }, { threshold: [0, 0.6, 1] });
+    }, { threshold: [0, 0.45, 1] });
     io.observe(el);
     const seen = () => new Promise<void>((ok) => (near && !document.hidden ? ok() : (wake = ok)));
     const shown = () => near && !document.hidden && wake?.();
@@ -74,7 +68,6 @@ export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, bare, class
         await take();
         if (!over && near) {
           el.dataset.byHand = "";
-          used(id, false);
           hand = new Hand(el, inside.current!, pointer.current);
           try {
             await run.current!(hand);
@@ -99,14 +92,13 @@ export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, bare, class
       io.disconnect();
       document.removeEventListener("visibilitychange", shown);
     };
-  }, [id, theirs, quiet, rest]);
+  }, [theirs, quiet, rest]);
 
   // someone has reached in: it is theirs, until a moment after they have gone
   const back = useRef(0);
   const reach = (e: { nativeEvent: Event }) => {
     if (!e.nativeEvent.isTrusted) return;
     clearTimeout(back.current);
-    used(id, true);
     setTheirs(true);
   };
   const leave = (e: { nativeEvent: Event }) => {
@@ -123,9 +115,6 @@ export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, bare, class
       data-cell={id}
       data-theirs={theirs || undefined}
       className={cn(styles.cell, className)}
-      data-bare={bare || undefined}
-      data-placed={at ? "" : undefined}
-      style={{ "--at": at, "--w": w, "--h": h } as React.CSSProperties}
       onPointerEnter={reach}
       onPointerDownCapture={reach}
       onPointerLeave={leave}
