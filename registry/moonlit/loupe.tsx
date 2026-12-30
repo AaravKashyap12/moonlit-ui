@@ -132,7 +132,9 @@ class Glass {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   close() {
-    this.gl.getExtension("WEBGL_lose_context")?.loseContext();
+    const { gl } = this;
+    // while a page is being made, React takes a part away and puts it straight back, on the same canvas: its context has to be there still
+    setTimeout(() => !(gl.canvas as HTMLCanvasElement).isConnected && gl.getExtension("WEBGL_lose_context")?.loseContext());
   }
 }
 
