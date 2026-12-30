@@ -1,0 +1,202 @@
+@property --background { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --foreground { syntax: "<color>"; inherits: true; initial-value: #111113; }
+@property --card { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --muted-foreground { syntax: "<color>"; inherits: true; initial-value: #6b6b70; }
+
+.page {
+  --red: #e0301e;
+  --edge: clamp(24px, 5.2vw, 104px);
+  position: relative;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  overflow: clip;
+  background: var(--background);
+  color: var(--foreground);
+  transition: --background 900ms, --foreground 700ms, --card 900ms, --muted-foreground 700ms;
+}
+.page:global(.light) {
+  --background: #ffffff;
+  --foreground: #111113;
+  --card: #ffffff;
+  --card-foreground: #111113;
+  --popover: #ffffff;
+  --popover-foreground: #111113;
+  --primary: #111113;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f0f1;
+  --muted: #f4f4f5;
+  --muted-foreground: #6b6b70;
+  --subtle-foreground: #737378;
+  --accent: #f2f2f3;
+  --border: rgb(17 17 19 / 0.1);
+  --border-strong: rgb(17 17 19 / 0.17);
+}
+.page:global(.dark) {
+  --red: #ff5a44;
+  --background: #0a0a0c;
+  --foreground: #f1f1f3;
+  --card: #141417;
+  --card-foreground: #f1f1f3;
+  --popover: #19191d;
+  --popover-foreground: #f1f1f3;
+  --primary: #f1f1f3;
+  --primary-foreground: #0a0a0c;
+  --secondary: #202024;
+  --muted: #1b1b1f;
+  --muted-foreground: #9c9ca4;
+  --subtle-foreground: #86868e;
+  --accent: #212126;
+  --border: rgb(255 255 255 / 0.1);
+}
+.page :global(.site-nav) {
+  padding-inline: calc(var(--edge) - 16px);
+}
+.page :global(.site-nav) > div:last-child {
+  max-width: none;
+}
+.page :global(.nav-capsule) {
+  display: none;
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 620px);
+  align-items: center;
+  gap: clamp(32px, 5vw, 96px);
+  padding: 84px var(--edge) 0;
+}
+.sentence {
+  font-size: clamp(46px, 6.1vw, 104px);
+  line-height: 0.97;
+}
+.sentence .need {
+  display: block;
+}
+.asked {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.035em;
+  outline: none;
+  cursor: text;
+  caret-color: var(--red);
+  overflow-wrap: anywhere;
+}
+.asked::selection {
+  background: color-mix(in srgb, var(--red) 18%, transparent);
+}
+.caret {
+  display: inline-block;
+  width: 0.035em;
+  min-width: 2px;
+  height: 0.82em;
+  margin-left: 0.05em;
+  vertical-align: -0.1em;
+  background: var(--red);
+  animation: blink 1.15s steps(1) infinite;
+}
+.caret[data-busy] {
+  animation: none;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+/* three lines are always kept, so nothing under the sentence moves as it is typed */
+.hold {
+  min-height: calc(3 * 0.97em);
+}
+
+/* ---- the one thing */
+.stage {
+  position: relative;
+  display: grid;
+  height: min(600px, calc(100svh - 250px));
+  min-height: 420px;
+  align-items: center;
+}
+.thing {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  background: var(--card);
+  box-shadow: var(--moon-elevation-sheet);
+  border-radius: 14px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- the edge of the book: a line for every part */
+.edge {
+  position: relative;
+  display: flex;
+  height: 92px;
+  align-items: flex-end;
+  margin: 0 var(--edge);
+  padding-bottom: 30px;
+  touch-action: none;
+  cursor: ew-resize;
+  outline: none;
+}
+.edge span {
+  display: block;
+  flex: 1;
+  height: 34px;
+}
+.edge span::before {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 34px;
+  background: var(--foreground);
+  opacity: calc(0.26 + 0.74 * var(--k, 0));
+  transform-origin: 50% 100%;
+  transform: scaleY(calc(0.26 + 0.74 * var(--k, 0)));
+  transition: transform 420ms var(--moon-ease-quiet), opacity 420ms var(--moon-ease-quiet), background-color 200ms;
+}
+.edge span[data-here]::before {
+  width: 2px;
+  background: var(--red);
+  opacity: 1;
+  transform: none;
+}
+.edge:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+.said {
+  position: absolute;
+  bottom: 74px;
+  left: 0;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.edge:hover .said,
+.edge[data-held] .said {
+  opacity: 1;
+}
+
+@media (max-width: 1000px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 28px;
+    padding-top: 104px;
+  }
+  .hold { min-height: calc(3 * 0.97em); }
+  .sentence { font-size: clamp(46px, 12.4vw, 92px); }
+  .stage { height: auto; min-height: 380px; align-items: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caret { animation: none; }
+}
