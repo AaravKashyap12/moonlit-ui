@@ -264,6 +264,9 @@
     font-weight: 500;
     opacity: 0.85;
   }
+  [data-slot="moon-calendar-slip"]::before {
+    content: attr(data-word);
+  }
   [data-size="sm"] [data-slot="moon-calendar-slip"] {
     display: none;
   }

@@ -305,9 +305,8 @@ function DayButton({ day, modifiers, className, children, ...props }: DayButtonP
       {ctx.pencil && !mark && !end && isSameDay(day.date, ctx.pencil) && <PencilRing key={ctx.pencil.getTime()} className="moon-calendar-ring" />}
       <span data-slot="moon-calendar-num">{children}</span>
       {ctx.mode === "range" && (mark === "start" || end) && (
-        <span aria-hidden data-slot="moon-calendar-slip">
-          {mark === "start" ? ctx.labels.start : ctx.labels.end}
-        </span>
+        // printed by the style sheet: words of its own here would be words the day's name doesn't have
+        <span aria-hidden data-slot="moon-calendar-slip" data-word={mark === "start" ? ctx.labels.start : ctx.labels.end} />
       )}
     </button>
   );
@@ -364,6 +363,8 @@ const midnight = () => startOfDay(new Date()).getTime();
 /** Today, as the reader's browser has it. Undefined while a page is made ahead of time, which can't know. */
 const useToday = () => useSyncExternalStore(never, midnight, () => undefined);
 const SOME_DAY = new Date(2000, 0, 1);
+/** A day's whole name, its number written as it is printed: "Monday 30 November 2026", not "November 30th", so that it can be asked for by what is seen. */
+const dayName = (date: Date, locale?: Partial<Locale>, timeZone?: string) => new Intl.DateTimeFormat(locale?.code ?? "en-US", { dateStyle: "full", timeZone }).format(date);
 
 function rangeKey(r?: DateRange) {
   return r?.from && r.to ? `${r.from.toDateString()}|${r.to.toDateString()}` : "";
@@ -456,7 +457,8 @@ export function Calendar({ className, size = "md", rangeLabels, pencil, month: m
       <div data-slot="moon-calendar" data-size={size} data-mode={ctx.mode} style={waiting ? { visibility: "hidden" } : undefined} {...handlers}>
         <DayPicker
           key={waiting ? "waiting" : "set"}
-          today={today === undefined ? SOME_DAY : new Date(today)}
+          // in a time zone of its own it is asked what day it is there now, not what day this midnight was
+          today={today === undefined ? SOME_DAY : props.timeZone ? new Date() : new Date(today)}
           fixedWeeks
           showOutsideDays
           navLayout="after"
@@ -466,6 +468,10 @@ export function Calendar({ className, size = "md", rangeLabels, pencil, month: m
             setDir(next > month ? 1 : -1);
             if (monthProp === undefined) setOwn(next);
             onMonthChange?.(next);
+          }}
+          labels={{
+            labelDayButton: (date, m) => `${m.today ? "Today, " : ""}${dayName(date, props.locale, props.timeZone)}${m.selected ? ", selected" : ""}`,
+            ...props.labels,
           }}
           onDayMouseEnter={(d, m, e) => {
             hover(d);
@@ -669,11 +675,11 @@ function CalendarButton({ label, disabled }: { label: string; disabled?: boolean
 
 type PopupContainer = React.ComponentProps<typeof Popover.Portal>["container"];
 
-function CalendarPopup({ anchor, container, typing, children }: { anchor: React.RefObject<HTMLDivElement | null>; container?: PopupContainer; typing: React.RefObject<boolean>; children: React.ReactNode }) {
+function CalendarPopup({ label, anchor, container, typing, children }: { label: string; anchor: React.RefObject<HTMLDivElement | null>; container?: PopupContainer; typing: React.RefObject<boolean>; children: React.ReactNode }) {
   return (
     <Popover.Portal container={container}>
       <Popover.Positioner anchor={anchor} side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-50 outline-none">
-        <Popover.Popup data-slot="moon-date-picker-popup" initialFocus={false} finalFocus={() => !typing.current} className="moon-date-popup">
+        <Popover.Popup data-slot="moon-date-picker-popup" aria-label={label} initialFocus={false} finalFocus={() => !typing.current} className="moon-date-popup">
           {children}
         </Popover.Popup>
       </Popover.Positioner>
@@ -833,7 +839,7 @@ export function DatePicker({
           <CalendarButton disabled={disabled} label={value ? `Choose date, ${format(value, "PPPP", { locale })} selected` : "Choose date"} />
           <span aria-hidden data-slot="moon-input-rule" />
         </div>
-        <CalendarPopup anchor={whole} container={container} typing={typing}>
+        <CalendarPopup label="Choose a date" anchor={whole} container={container} typing={typing}>
           <Calendar
             mode="single"
             autoFocus={!typing.current}
@@ -962,7 +968,7 @@ export function DateRangePicker({
           <CalendarButton disabled={disabled} label={`Choose dates. ${summary}`} />
           <span aria-hidden data-slot="moon-input-rule" />
         </div>
-        <CalendarPopup anchor={whole} container={container} typing={typing}>
+        <CalendarPopup label="Choose dates" anchor={whole} container={container} typing={typing}>
           <Calendar
             mode="range"
             resetOnSelect
@@ -972,8 +978,8 @@ export function DateRangePicker({
             selected={value}
             rangeLabels={{ start, end }}
             labels={{
-              labelDayButton: (date, m, _options, lib) => {
-                let label = (lib ? lib.format(date, "PPPP") : format(date, "PPPP", { locale }));
+              labelDayButton: (date, m) => {
+                let label = dayName(date, locale);
                 if (m.today) label = `Today, ${label}`;
                 if (value?.from && isSameDay(date, value.from)) label += `, ${start.toLowerCase()}`;
                 else if (value?.to && isSameDay(date, value.to)) label += `, ${end.toLowerCase()}`;
