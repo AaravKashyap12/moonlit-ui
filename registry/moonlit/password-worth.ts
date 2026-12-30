@@ -1,3 +1,5 @@
+import { others, usual } from "./password-words";
+
 /*
  * What a password is worth, seen by someone guessing it.
  *
@@ -5,8 +7,8 @@
  * years, keys that sit together, the same thing again. So the password is cut into the pieces that would take
  * the fewest guesses, and each piece is worth as many digits as its guesses have: 3 digits is a thousand.
  *
- * It all happens on the page and nothing is sent. The lists here are short, so that they cost little to load; a
- * word that is not in them is known by its shape. Your server should still refuse passwords known to be stolen.
+ * It all happens on the page and nothing is sent. It knows about 5,000 words, names and places, and their endings;
+ * any other is known by its shape. No list is whole, so your server should still refuse passwords known to be stolen.
  */
 
 export type PieceKind = "common" | "own" | "word" | "year" | "date" | "run" | "keys" | "again" | "random" | "join";
@@ -23,24 +25,54 @@ const WORDS =
     .split(" ");
 const LISTED = WORDS.length;
 
-const RANK = new Map<string, number>();
-COMMON.forEach((w, i) => RANK.set(w, i + 1));
-WORDS.forEach((w) => RANK.has(w) || RANK.set(w, LISTED));
+let ranks: Map<string, number> | null = null;
+/** How far down a guesser's list each word is. Unpacked the first time it is wanted. */
+function ranked() {
+  if (ranks) return ranks;
+  const map = new Map<string, number>();
+  const add = (list: string[], place: (i: number) => number) => list.forEach((w, i) => map.has(w) || map.set(w, place(i)));
+  add(COMMON, (i) => i + 1);
+  add(WORDS, () => LISTED);
+  add(usual(), () => 1600);
+  add(others(), () => 5000);
+  return (ranks = map);
+}
+/* walks, walked, walking, walker: the same guess, with an ending */
+const ENDINGS: [RegExp, string][] = [
+  [/ies$/, "y"], [/ied$/, "y"], [/(ss|sh|ch|x|z)es$/, "$1"], [/s$/, ""], [/(.)\1ed$/, "$1"], [/ed$/, ""], [/ed$/, "e"], [/(.)\1ing$/, "$1"], [/ing$/, ""], [/ing$/, "e"],
+  [/ily$/, "y"], [/ly$/, ""], [/(.)\1er$/, "$1"], [/er$/, ""], [/er$/, "e"], [/est$/, ""], [/iness$/, "y"], [/ness$/, ""], [/ful$/, ""], [/less$/, ""],
+];
+function rankOf(word: string) {
+  const map = ranked();
+  const own = map.get(word);
+  if (own || word.length < 5) return own;
+  for (const [re, to] of ENDINGS) {
+    if (!re.test(word)) continue;
+    const stem = map.get(word.replace(re, to));
+    if (stem) return Math.max(1600, stem) * 2;
+  }
+}
 
 const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890", "qazwsxedcrfvtgbyhnujm", "1q2w3e4r5t6y7u8i9o0p", "azertyuiop"];
 const ROWS_BOTH = ROWS.flatMap((r) => [r, [...r].reverse().join("")]);
 const SWAPS: Record<string, string> = { "@": "a", "4": "a", "3": "e", "1": "i", "!": "i", "0": "o", $: "s", "5": "s", "7": "t", "+": "t", "8": "b" };
-/** Pairs of letters that English is full of. A run made mostly of them is a word, or near enough to one. */
-const PAIRS = new Set(
-  "th he in er an re nd at on nt ha es st en ed to it ou ea hi is or ti as te et ng of al de se le sa si ar ve ra ld ur ro li ri io ic ne me ll co ta el ma ec no ch ce la ho us be ca ma om wa sh ow ly ot ee ss tt ut un ir ac pe pa po pl pr ai ay ad ag ab am ap da di do ev ey fi fo ga ge go gr ie ig il im ke ki ki lo lu mo mp mi mu na ni nn oa ob od og oi ok ol oo op os pi pp qu rd rk rm rn rr rs rt ry sc so sp su sw tr tu ty ub uc ue ug ui ul um up vi wh wi wo ye bi bl bo br bu cl cr cu ck ct dr du ef ei em ep ex fa fe fl fr fu gh gi gl gu gy hu ia id if iv iz ja je jo ju ka kn ks lt ls lk lf mb my ns oy ov pt sk sl sm sn ds dy ff gg hy lm ny nk nc rl rc rg rb rf rv rp rw ts tc tl tw yo ym zo ze za zz bb tb ph ew aw au av ax ak sb hd dw iv va gt ngs xt xp xc xa af yt ee aff".split(" "),
-);
 const log = Math.log10;
 
+let threes: Set<string> | null = null;
+/**
+ * Whether it is made like a word: most of its letters, taken three at a time, stand together in words it does know.
+ * Letters picked at random hardly ever do.
+ */
 function wordly(s: string) {
-  if (s.length < 5 || s.length > 10 || !/^[a-z]+$/.test(s) || !/[aeiouy]/.test(s) || /[^aeiouy]{5}/.test(s)) return false;
-  let good = 0;
-  for (let i = 1; i < s.length; i++) if (PAIRS.has(s.slice(i - 1, i + 1))) good++;
-  return good / (s.length - 1) >= 0.86;
+  if (s.length < 5 || s.length > 15 || !/^[a-z]+$/.test(s) || !/[aeiouy]/.test(s)) return false;
+  if (!threes) {
+    threes = new Set();
+    for (const w of ranked().keys()) if (/^[a-z]{3,}$/.test(w)) for (let i = 0, p = `^${w}$`; i < p.length - 2; i++) threes.add(p.slice(i, i + 3));
+  }
+  const p = `^${s}$`;
+  let known = 0;
+  for (let i = 0; i < p.length - 2; i++) if (threes.has(p.slice(i, i + 3))) known++;
+  return known / (p.length - 2) >= (s.length < 7 ? 0.84 : 0.74);
 }
 
 /** Everything a guesser would know at sight. */
@@ -61,15 +93,18 @@ function known(password: string, own: string[]): Piece[] {
       const s = low.slice(i, j);
       const t = plain.slice(i, j);
       const caps = capitals(password.slice(i, j));
+      // a long one may be two run together
+      const shape = j - i > 10 ? 5.5 : 4.5;
       const swaps = [...s].filter((c, k) => c !== t[k]).length;
       if (mine.includes(s) || mine.includes(t)) add(i, j, "own", 0.7 + caps, mine.includes(s) ? undefined : true);
       if (j - i < 3) continue;
-      const rank = RANK.get(s) ?? RANK.get(t);
+      const plainly = rankOf(s);
+      const rank = plainly ?? (s === t ? undefined : rankOf(t));
       if (rank) {
-        const swapped = !RANK.has(s);
+        const swapped = !plainly;
         add(i, j, rank <= COMMON.length && COMMON[rank - 1] === (swapped ? t : s) ? "common" : "word", log(rank + 1) + caps + (swapped ? 0.3 * swaps : 0), swapped || undefined);
-      } else if (wordly(s)) add(i, j, "word", 4.5 + caps);
-      else if (swaps && swaps <= 3 && wordly(t)) add(i, j, "word", 4.5 + caps + 0.3 * swaps, true);
+      } else if (wordly(s)) add(i, j, "word", shape + caps);
+      else if (swaps && swaps <= 3 && wordly(t)) add(i, j, "word", shape + caps + 0.3 * swaps, true);
       if ((j - i > 3 || /^\d+$/.test(s)) && ROWS_BOTH.some((r) => r.includes(s))) add(i, j, "keys", 0.9 + log(s.length));
     }
     // abc, 321
@@ -127,6 +162,15 @@ export function worthOf(password: string, { own = [], rate = 1e5 }: { own?: stri
   return { pieces, digits, seconds: 10 ** digits / 2 / rate };
 }
 
+/** Letters it could make nothing of, but which could be said: a word or a name it doesn't know, perhaps. */
+export function unknownWord(password: string, worth: Worth) {
+  for (const p of worth.pieces) {
+    const run = p.kind === "random" ? /[a-z]{5,}/i.exec(password.slice(p.from, p.to))?.[0] : undefined;
+    if (run && (run.match(/[aeiouy]/gi)?.length ?? 0) / run.length >= 0.2) return run;
+  }
+  return null;
+}
+
 /** "at once", "in 3 hours", "in 40 years". */
 export function guessedIn(seconds: number) {
   if (seconds < 1) return "at once";
@@ -140,14 +184,17 @@ export function guessedIn(seconds: number) {
 }
 
 /** Makes one up: words picked at random by the browser, enough of them to be worth `digits`. */
-export function makePassword(digits = 13.5, between = "-") {
-  const count = Math.ceil(digits / log(LISTED));
-  const picked: string[] = [];
+export function makePassword(digits = 13.5, between = "-", own: string[] = []) {
   const buffer = new Uint32Array(1);
-  while (picked.length < count) {
+  const word = (): string => {
     crypto.getRandomValues(buffer);
     // throw away the few numbers at the top that would favour the first words
-    if (buffer[0] < Math.floor(2 ** 32 / LISTED) * LISTED) picked.push(WORDS[buffer[0] % LISTED]);
+    return buffer[0] < Math.floor(2 ** 32 / LISTED) * LISTED ? WORDS[buffer[0] % LISTED] : word();
+  };
+  const count = Math.ceil(digits / log(LISTED));
+  for (let tries = 0; ; tries++) {
+    // one with a word everybody tries, or the same word twice, may fall short: it is thrown away whole, and another made
+    const made = Array.from({ length: count + Math.floor(tries / 40) }, word).join(between);
+    if (worthOf(made, { own }).digits >= digits || tries > 400) return made;
   }
-  return picked.join(between);
 }

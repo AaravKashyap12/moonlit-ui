@@ -44,3 +44,20 @@ test("walks the house by keyboard, and the view goes with it", async ({ page }) 
   });
   expect(tones).toBeGreaterThan(40);
 });
+
+test("hangs the owner's own picture, and writes prices their way", async ({ page }) => {
+  await open(page, "/preview/seats?state=yours");
+  await expect(page.locator(".moon-seats-total")).toContainText(/116\s€/);
+  // the middle of the set is grey engraving now, where ours is blue
+  await expect
+    .poll(() =>
+      page.locator("canvas").evaluate((el) => {
+        const c = el as HTMLCanvasElement;
+        const d = c.getContext("2d")!.getImageData(Math.round(c.width * 0.42), Math.round(c.height * 0.2), 60, 40).data;
+        let blue = 0;
+        for (let i = 0; i < d.length; i += 4) blue += d[i + 2] - d[i];
+        return blue / (d.length / 4);
+      }),
+    )
+    .toBeLessThan(12);
+});

@@ -32,6 +32,7 @@ function Show({ title, when, children }: { title: string; when: string; children
 
 function Proof({ state }: { state: string }) {
   if (state === "cinema") return <Show title="Night Train North" when="Screen 2, Sunday 18:10"><SeatPicker scene="screen" plan={theatre.map((r) => ({ ...r, price: "EF".includes(r.id) ? 14 : 11 }))} taken={taken} defaultParty={3} /></Show>;
+  if (state === "yours") return <Show title="The Boat on the Mere" when="Friday, 20:00"><SeatPicker plan={theatre} taken={taken} picture="/art/sheet-mere.avif" currency="EUR" locale="de-DE" defaultValue={["F9", "F10"]} /></Show>;
   return <Show title="The Hare and the Moon" when="Saturday, 19:30"><SeatPicker key={state} plan={theatre} taken={taken} defaultValue={state === "chosen" ? ["E7", "E8"] : []} /></Show>;
 }
 

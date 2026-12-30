@@ -16,6 +16,7 @@ export const part: PartMeta = {
   ],
   checklist: [
     "Reads 930, 9.30pm, half nine, quarter to three, noon, in 20 minutes, an hour later, after lunch",
+    "Words are read in English only. In other languages people can still type figures, such as 14:30 or 1430, and pull the tape",
     "A bare 3 is the afternoon and a bare 9 the morning; the words beside the figures always say which",
     "Says how the time stands: free until when, straight after what, or during what",
     "Typing can give any minute; the tape rests on steps",

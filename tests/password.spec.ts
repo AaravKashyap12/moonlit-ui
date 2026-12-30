@@ -1,3 +1,4 @@
+import { makePassword, worthOf } from "../registry/moonlit/password-worth";
 import { expect, open, test } from "./watch";
 
 test("says why it is weak without printing it while it is hidden", async ({ page }) => {
@@ -31,6 +32,14 @@ test("makes one that is strong enough, and different each time", async ({ page }
   expect(await field.evaluate((el) => (el as HTMLInputElement).name)).toBe("password");
 });
 
+test("makes hundreds, and none of them short of its own mark", () => {
+  const own = ["Quill", "mara@quill.example", "winter"];
+  for (let i = 0; i < 400; i++) {
+    const made = makePassword(13.5, "-", own);
+    expect(worthOf(made, { own }).digits, made).toBeGreaterThanOrEqual(13.5);
+  }
+});
+
 test("for signing in it is a plain field with an eye", async ({ page }) => {
   await open(page, "/preview/password?state=signin");
   const field = page.locator("#password");
@@ -39,4 +48,20 @@ test("for signing in it is a plain field with an eye", async ({ page }) => {
   await expect(page.locator(".moon-password-strip")).toHaveCount(0);
   await page.getByRole("button", { name: "Show the password" }).click();
   await expect(field).toHaveAttribute("type", "text");
+});
+
+test("knows an ordinary word, with a number after it", async ({ page }) => {
+  await open(page, "/preview/password?state=empty");
+  const field = page.locator("#choose");
+  const box = page.locator(".moon-password");
+  for (const word of ["moonlight1", "Moonlight!", "m00nlight", "umbrellas7", "walking99", "butterfly2026", "kitchentable", "siobhan99", "worcestershire1"]) {
+    await field.fill(word);
+    await expect(box, word).toHaveAttribute("data-state", /little|some/);
+  }
+  // letters it can make nothing of, but that could be somebody's name
+  await field.fill("Tzivoluqem-Wokazibu");
+  await expect(page.locator(".moon-password-why")).toContainText("is a name or a word");
+  await field.fill("x9$Kq2!mWz7Lp");
+  await expect(box).toHaveAttribute("data-state", "enough");
+  await expect(page.locator(".moon-password-why")).toContainText("No word, name or pattern in it.");
 });

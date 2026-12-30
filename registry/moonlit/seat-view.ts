@@ -44,7 +44,28 @@ export function headsInTheWay(eye: Eye, heads: Head[]) {
   }).length;
 }
 
-export function drawView(c: CanvasRenderingContext2D, w: number, h: number, eye: Eye, chairs: Place[], heads: Head[], scene: "stage" | "screen") {
+/** A picture hung flat in the house, seen from the side as well as from the front: cut in strips, each its own size. */
+function hang(c: CanvasRenderingContext2D, at: (x: number, y: number, z: number) => P2, picture: HTMLImageElement, half: number, low: number, high: number, z: number) {
+  const shape = (half * 2) / (high - low);
+  const [iw, ih] = [picture.naturalWidth, picture.naturalHeight];
+  // fills the space, keeping its middle
+  const w = Math.min(iw, ih * shape);
+  const h = w / shape;
+  const [left, top] = [(iw - w) / 2, (ih - h) / 2];
+  const strips = 56;
+  for (let i = 0; i < strips; i++) {
+    const [a, b] = [i / strips, (i + 1) / strips];
+    const [x0, y0] = at(-half + a * half * 2, high, z);
+    const [x1, y1] = at(-half + b * half * 2, high, z);
+    const [, f0] = at(-half + a * half * 2, low, z);
+    const [, f1] = at(-half + b * half * 2, low, z);
+    const [t, f] = [Math.min(y0, y1), Math.max(f0, f1)];
+    c.drawImage(picture, left + a * w, top, w / strips, h, x0, t, x1 - x0 + 0.8, f - t);
+  }
+}
+
+/** Draws it all. With a `picture`, that hangs on the back wall or fills the screen in place of ours. */
+export function drawView(c: CanvasRenderingContext2D, w: number, h: number, eye: Eye, chairs: Place[], heads: Head[], scene: "stage" | "screen", picture?: HTMLImageElement | null) {
   const at = lens(eye, w, h);
   const shape = (points: [number, number, number][], fill: string | CanvasGradient) => {
     c.beginPath();
@@ -81,7 +102,8 @@ export function drawView(c: CanvasRenderingContext2D, w: number, h: number, eye:
     c.beginPath();
     wide.forEach((p, i) => (i ? c.lineTo(...(at(...p).slice(0, 2) as [number, number])) : c.moveTo(...(at(...p).slice(0, 2) as [number, number]))));
     c.clip();
-    night(c, at, fade, w, x0, y0, y1, 1.3, 5.9, 0);
+    if (picture) hang(c, at, picture, half + 0.6, 1.3, 5.9, 0);
+    else night(c, at, fade, w, x0, y0, y1, 1.3, 5.9, 0);
     c.restore();
   } else {
     /* through the arch */
@@ -101,7 +123,8 @@ export function drawView(c: CanvasRenderingContext2D, w: number, h: number, eye:
     c.clip();
     const [x0, y0] = at(-half, 7, -deep);
     const [, y1] = at(-half, floor, -deep);
-    night(c, at, fade, w, x0, y0, y1, floor, 7, -deep);
+    if (picture) hang(c, at, picture, half + 0.6, floor, 7, -deep);
+    else night(c, at, fade, w, x0, y0, y1, floor, 7, -deep);
 
     // the boards, lit from the front
     const [, near] = at(0, floor, 0);
@@ -130,7 +153,7 @@ export function drawView(c: CanvasRenderingContext2D, w: number, h: number, eye:
     c.fillStyle = pool;
     c.fillRect(px - 2 * ps, py - 2 * ps, 4 * ps, 4 * ps);
     c.restore();
-    hare(c, px, py, ps * 1.95);
+    if (!picture) hare(c, px, py, ps * 1.95);
 
     // wings, then the curtain drawn back, in folds
     for (const [z, reach, tone] of [[-4.4, 1.25, "#3a0f1c"], [-2.4, 1.0, "#4c1220"], [-0.95, 0.72, "#5d1522"]] as const)

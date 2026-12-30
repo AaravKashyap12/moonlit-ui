@@ -21,7 +21,7 @@ export const part: PartMeta = {
     "Turning the hue keeps the lightness, so words you could read on it can still be read",
     "Counts contrast against the paper you name, and says it in a number and a colour",
     "Grey keeps its hue, so going to grey and back loses nothing",
-    "Words it doesn’t know change nothing, and it says so",
+    "Words are read in English only. Words it doesn’t know change nothing, and it says so",
     "Two sliders to a screen reader, lightness and strength, each read out with the colour’s name",
     "The eyedropper is there only in browsers that have one",
     "Reduced motion: the marker is simply at the new colour",

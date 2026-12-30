@@ -16,7 +16,9 @@ export const part: PartMeta = {
     { id: "signin", label: "Signing in" },
   ],
   checklist: [
-    "Knows common passwords, words, names you give it, years, dates, runs, keys that sit together, repeats, and @ for a",
+    "Knows common passwords, words and their endings, names, places, years, dates, runs, keys that sit together, repeats, and @ for a",
+    "Its list of about 5,000 English words, names and places is 12 KB as sent. In three books it had never seen, it knew 99 words in 100, some by their shape",
+    "It can’t know every name. When it sees letters that could be one, it says so instead of calling them safe",
     "Says what is wrong in a sentence, and what would put it right",
     "While it is hidden, nothing it recognises is printed: it says “the first 8” instead",
     "Worked out on the page. Nothing is sent, and nothing is kept",

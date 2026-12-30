@@ -3,7 +3,7 @@
 import { ArrowBigUp, Check, Copy, Lock, LockOpen, Shuffle } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { guessedIn, makePassword, worthOf, type Piece, type Worth } from "./password-worth";
+import { guessedIn, makePassword, unknownWord, worthOf, type Piece, type Worth } from "./password-worth";
 import "./moonlit.css";
 import "./password-field.css";
 
@@ -163,7 +163,7 @@ export function PasswordField({ value: valueProp, defaultValue = "", onValueChan
               onClick={() => {
                 setMade((n) => n + 1);
                 setShown(true);
-                change(makePassword(enough));
+                change(makePassword(enough, "-", own));
               }}
             >
               <Shuffle aria-hidden /> Make one for me
@@ -244,7 +244,10 @@ function why(w: Worth, password: string, shown: boolean, enough: boolean): [stri
   const words = known.filter((p) => p.kind === "word");
   if (enough) {
     const lead = time.startsWith("in longer") ? "Longer than anyone will try." : `It would take ${time.replace(/^in /, "")}.`;
-    return [lead, words.length > 2 ? "Words that don’t belong together are hard to guess and easy to keep." : "Nothing in it to guess from."];
+    // it can't know every name, so it doesn't promise what it can't see
+    const strange = unknownWord(password, w);
+    if (strange) return [lead, `Unless ${shown ? `“${strange}”` : "part of it"} is a name or a word. Then it is worth far less.`];
+    return [lead, words.length > 2 ? "Words that don’t belong together are hard to guess and easy to keep." : "No word, name or pattern in it."];
   }
   const lead = `Guessed ${time}.`;
   const rank = ["own", "common", "date", "year", "run", "keys", "again", "word"];

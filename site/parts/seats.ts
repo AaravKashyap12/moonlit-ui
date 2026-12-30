@@ -13,9 +13,10 @@ export const part: PartMeta = {
     { id: "theatre", label: "A theatre" },
     { id: "chosen", label: "Seats chosen" },
     { id: "cinema", label: "A cinema" },
+    { id: "yours", label: "Your own picture, in euros" },
   ],
   checklist: [
-    "The view is worked out from your plan, so there are no photographs to take",
+    "The view is worked out from your plan, so there are no photographs to take from every seat",
     "Counts the heads between you and the stage, and says how far away it is",
     "Finds seats together: never across an aisle, and rather not leaving one alone",
     "Best left looks for the middle, seven or eight metres back, with nobody in the way",
@@ -36,9 +37,12 @@ export const part: PartMeta = {
     ["plan", "{ id, seats, price, aisles }[]", "Required. The rows, from the front. aisles are seat numbers with a gap after them"],
     ["taken", "string[]", "Seats already gone: [“F7”, “F8”]"],
     ["value, defaultValue, onValueChange", "(seats, total) => void", "[“E6”, “E7”], and what they come to"],
+    ["onChange", "({ id, row, seat, price }[], total) => void", "The same, with what a basket needs"],
     ["party, defaultParty, onPartyChange, maxParty", "number", "How many are coming. 2 to begin with, 8 at most"],
     ["scene", "“stage” · “screen”", "What they are looking at"],
-    ["format", "(price) => string", "£58"],
+    ["picture", "string", "A picture of your own: on the stage’s back wall, or filling the screen"],
+    ["currency, locale", "string = “GBP”, “en-GB”", "How prices are written: £58, 58 €"],
+    ["format", "(price) => string", "Or write them yourself"],
   ],
   motion: [
     ["Seat to seat", "the view walks there: most of the way in 200 ms, still in about 700"],
@@ -58,7 +62,9 @@ export const part: PartMeta = {
     { id: "B", seats: 12, price: 58, aisles: [3, 9] },
   ]}
   taken={["A4", "A5"]}
-  onValueChange={(seats, total) => hold(seats)}
+  currency="GBP"
+  picture="/shows/the-hare.jpg"
+  onChange={(seats, total) => hold(seats, total)}
 />`,
   },
 };

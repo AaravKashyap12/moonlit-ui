@@ -36,6 +36,7 @@ export type SeatRow = {
   /** Seat numbers with an aisle after them. */
   aisles?: number[];
 };
+export type SeatChoice = { id: string; row: string; seat: number; price: number };
 type Seat = Place & { id: string; row: number; n: number; price: number; along: number; free: boolean; split: boolean };
 
 export type SeatPickerProps = {
@@ -46,12 +47,21 @@ export type SeatPickerProps = {
   value?: string[];
   defaultValue?: string[];
   onValueChange?: (seats: string[], total: number) => void;
+  /** The same, with the row, number and price of each: what a basket needs. */
+  onChange?: (seats: SeatChoice[], total: number) => void;
   /** How many are coming. */
   party?: number;
   defaultParty?: number;
   onPartyChange?: (party: number) => void;
   maxParty?: number;
   scene?: "stage" | "screen";
+  /** A picture of your own for the stage's back wall, or for the screen. Ours is there until it has loaded. */
+  picture?: string;
+  /** "GBP", "EUR", "USD". */
+  currency?: string;
+  /** How the price is written: "en-GB", "de-DE". */
+  locale?: string;
+  /** Or write the price yourself. */
   format?: (price: number) => string;
   className?: string;
   "aria-label"?: string;
@@ -106,8 +116,14 @@ export function SeatPicker(props: SeatPickerProps) {
   return props.plan.some((r) => r.seats > 0) ? <House {...props} /> : null;
 }
 
-function House({ plan, taken = [], value, defaultValue = [], onValueChange, party: partyProp, defaultParty = 2, onPartyChange, maxParty = 8, scene = "stage", format = (p) => `£${p}`, className, "aria-label": label = "Seats" }: SeatPickerProps) {
+function House({ plan, taken = [], value, defaultValue = [], onValueChange, onChange, party: partyProp, defaultParty = 2, onPartyChange, maxParty = 8, scene = "stage", picture, currency = "GBP", locale = "en-GB", format: written, className, "aria-label": label = "Seats" }: SeatPickerProps) {
   const gone = taken.join();
+  const format = useMemo(() => {
+    if (written) return written;
+    // whole prices are written whole
+    const [whole, exact] = [0, undefined].map((n) => new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: n, maximumFractionDigits: n }));
+    return (p: number) => (Number.isInteger(p) ? whole : exact).format(p);
+  }, [written, locale, currency]);
   const seats = useMemo(() => house(plan, new Set(gone.split(","))), [plan, gone]);
   const rows = useMemo(() => plan.map((_, r) => seats.filter((s) => s.row === r)), [plan, seats]);
   const heads = useMemo<Head[]>(() => seats.filter((s) => !s.free).map((s) => ({ ...s, seed: (s.row * 31 + s.n * 17) % 97 })), [seats]);
@@ -152,14 +168,19 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, part
   const py = (z: number) => `${(((z - FIRST + TOP) / (high - FIRST + TOP)) * 100).toFixed(3)}%`;
   const tall = (high - FIRST + TOP) / (half * 2);
 
+  const give = (run: Seat[]) => {
+    const ids = run.map((s) => s.id);
+    const sum = run.reduce((n, s) => n + s.price, 0);
+    if (value === undefined) setOwn(ids);
+    onValueChange?.(ids, sum);
+    onChange?.(run.map((s) => ({ id: s.id, row: plan[s.row].id, seat: s.n, price: s.price })), sum);
+  };
   const choose = (run: Seat[] | null) => {
     if (!run) return setNone(true);
     const ids = run.map((s) => s.id);
     const same = ids.length === chosen.length && ids.every((i) => chosen.includes(i));
-    const next = same ? [] : ids;
     setNone(false);
-    if (value === undefined) setOwn(next);
-    onValueChange?.(next, same ? 0 : run.reduce((n, s) => n + s.price, 0));
+    give(same ? [] : run);
   };
   const at = (e: { clientX: number; clientY: number }) => {
     const b = box.current!.getBoundingClientRect();
@@ -183,9 +204,7 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, part
       const middle = (mine[0].along + mine[mine.length - 1].along) / 2;
       const free = rows[mine[0].row];
       const run = together(free, middle, n)?.seats ?? null;
-      const ids = run?.map((s) => s.id) ?? [];
-      if (value === undefined) setOwn(ids);
-      onValueChange?.(ids, run?.reduce((t, s) => t + s.price, 0) ?? 0);
+      give(run ?? []);
       setNone(!run);
     }
   };
@@ -204,7 +223,7 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, part
   return (
     <div role="group" aria-label={label} data-slot="moon-seats" className={cn("moon-seats", className)}>
       <div className="moon-seats-panel">
-        <View eye={eye} seats={seats} heads={heads} scene={scene} label={`The ${scene === "stage" ? "stage" : "screen"} from row ${plan[seen[0].row].id}, ${numbers(seen)}`} />
+        <View eye={eye} seats={seats} heads={heads} scene={scene} picture={picture} label={`The ${scene === "stage" ? "stage" : "screen"} from row ${plan[seen[0].row].id}, ${numbers(seen)}`} />
         <p className="moon-seats-about" aria-live="polite">
           <b>
             Row {plan[seen[0].row].id}, {numbers(seen)}
@@ -323,10 +342,11 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, part
 
 /* ---- the view */
 
-function View({ eye, seats, heads, scene, label }: { eye: Eye; seats: Place[]; heads: Head[]; scene: "stage" | "screen"; label: string }) {
+function View({ eye, seats, heads, scene, picture, label }: { eye: Eye; seats: Place[]; heads: Head[]; scene: "stage" | "screen"; picture?: string; label: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const at = useRef<Eye>(eye);
   const frame = useRef(0);
+  const hung = useRef<HTMLImageElement | null>(null);
   const draw = useRef(() => {});
   draw.current = () => {
     const el = canvas.current;
@@ -335,7 +355,7 @@ function View({ eye, seats, heads, scene, label }: { eye: Eye; seats: Place[]; h
     const sharp = Math.min(2, window.devicePixelRatio || 1);
     const [w, h] = [Math.round(el.clientWidth * sharp), Math.round(el.clientHeight * sharp)];
     if (el.width !== w || el.height !== h) Object.assign(el, { width: w, height: h });
-    drawView(c, w, h, at.current, seats, heads, scene);
+    drawView(c, w, h, at.current, seats, heads, scene, hung.current);
   };
   useEffect(() => {
     const watch = new ResizeObserver(() => draw.current());
@@ -346,6 +366,23 @@ function View({ eye, seats, heads, scene, label }: { eye: Eye; seats: Place[]; h
     };
   }, []);
   useEffect(() => draw.current(), [seats, heads, scene]);
+  useEffect(() => {
+    hung.current = null;
+    if (!picture) return draw.current();
+    let here = true;
+    const image = new Image();
+    image.src = picture;
+    // one that never comes leaves ours in its place
+    image.decode().then(
+      () => {
+        if (!here) return;
+        hung.current = image;
+        draw.current();
+      },
+      () => {},
+    );
+    return () => void (here = false);
+  }, [picture]);
   useEffect(() => {
     cancelAnimationFrame(frame.current);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
