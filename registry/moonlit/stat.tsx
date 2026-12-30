@@ -120,13 +120,15 @@ export type StatProps = Omit<ComponentProps<"div">, "children"> & {
   invert?: boolean;
   /** Announce the summary politely when it changes. */
   live?: boolean;
+  /** Roll the digits to a new value. On by default; turn it off while the value follows a drag, so it can be read. */
+  animated?: boolean;
 };
 
 /**
  * A headline number: label, value, change and sparkline. The value rolls when
  * it changes; the arrow tilts with the sign; the sparkline draws once.
  */
-export function Stat({ label, value, format, locale, change, period, data, invert, live, className, ...props }: StatProps) {
+export function Stat({ label, value, format, locale, change, period, data, invert, live, animated = true, className, ...props }: StatProps) {
   const reduced = useReducedMotion() ?? false;
   const trend = change == null || change === 0 ? "flat" : change > 0 ? "up" : "down";
   const tone = trend === "flat" ? "neutral" : (trend === "up") !== !!invert ? "positive" : "negative";
@@ -146,7 +148,7 @@ export function Stat({ label, value, format, locale, change, period, data, inver
       </p>
       <NumberFlowGroup>
         <div aria-hidden className="moon-stat-value">
-          <NumberFlow value={value} format={format} locales={locale} animated={!reduced} transformTiming={ROLL} spinTiming={ROLL} opacityTiming={FADE} />
+          <NumberFlow value={value} format={format} locales={locale} animated={animated && !reduced} transformTiming={ROLL} spinTiming={ROLL} opacityTiming={FADE} />
         </div>
         {change != null && (
           <p aria-hidden className="moon-stat-change">
@@ -159,7 +161,7 @@ export function Stat({ label, value, format, locale, change, period, data, inver
               value={change}
               format={CHANGE_FORMAT}
               locales={locale}
-              animated={!reduced}
+              animated={animated && !reduced}
               transformTiming={ROLL}
               spinTiming={ROLL}
               opacityTiming={FADE}
