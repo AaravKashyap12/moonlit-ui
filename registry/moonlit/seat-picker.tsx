@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, Sparkles } from "lucide-react";
+import { Armchair, Minus, Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { drawView, EYES, headsInTheWay, type Eye, type Head, type Place } from "./seat-view";
@@ -312,7 +312,7 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, part
         ) : (
           best && (
             <button type="button" className="moon-seats-best" onPointerEnter={(e) => e.pointerType !== "touch" && setLook(best.seats)} onPointerLeave={() => setLook(null)} onClick={() => (setLook(null), choose(best.seats))}>
-              <Sparkles aria-hidden /> Best left
+              <Armchair aria-hidden /> Best left
             </button>
           )
         )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import { Brain, Code, Globe, Image as ImageIcon } from "lucide-react";
+import { Code, Globe, Hourglass, Image as ImageIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { PromptBox, type PromptBoxProps, type PromptMessage } from "@/registry/moonlit/prompt-box";
 import { wait } from "./agent";
@@ -10,7 +10,7 @@ import { part } from "@/site/parts/prompt";
 
 const TOOLS: PromptBoxProps["tools"] = [
   { id: "search", label: "Search", icon: <Globe />, cues: ["latest", "today", "news", "this week", "right now", /https?:\/\/\S+/] },
-  { id: "think", label: "Think", icon: <Brain />, cues: ["carefully", "step by step", "compare", "prove", "why"] },
+  { id: "think", label: "Think", icon: <Hourglass />, cues: ["carefully", "step by step", "compare", "prove", "why"] },
   { id: "code", label: "Code", icon: <Code />, cues: ["function", "script", "query", "regex", "bug"] },
   { id: "draw", label: "Draw", icon: <ImageIcon />, cues: ["draw", "picture", "poster", "diagram"] },
 ];
@@ -79,7 +79,7 @@ function State({ state }: { state: string }) {
       return (
         <DirectionProvider direction="rtl">
           <div dir="rtl">
-            <Ask defaultValue="ما هي آخر الأخبار اليوم؟" tools={[{ id: "search", label: "بحث", icon: <Globe />, cues: ["اليوم"] }, { id: "think", label: "تفكير", icon: <Brain /> }]} models={[{ id: "quick", label: "سريع" }]} />
+            <Ask defaultValue="ما هي آخر الأخبار اليوم؟" tools={[{ id: "search", label: "بحث", icon: <Globe />, cues: ["اليوم"] }, { id: "think", label: "تفكير", icon: <Hourglass /> }]} models={[{ id: "quick", label: "سريع" }]} />
           </div>
         </DirectionProvider>
       );

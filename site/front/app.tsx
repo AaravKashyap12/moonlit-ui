@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bell, ChevronsUpDown, FileText, GitPullRequest, Inbox, LayoutGrid, Mail, Search, Settings2, Sparkles, Users } from "lucide-react";
+import { Bell, BookOpen, ChevronsUpDown, FileText, GitPullRequest, Inbox, LayoutGrid, Mail, Search, Settings2, Users } from "lucide-react";
 import { Answer, type AnswerPart } from "@/registry/moonlit/answer";
 import { Approval, type ApprovalReach, type ApprovalValue } from "@/registry/moonlit/approval";
 import { Avatar } from "@/registry/moonlit/avatar";
@@ -237,7 +237,7 @@ export function App({ className }: { className?: string }) {
                 </div>
               </div>
               <div className="shrink-0 px-3 pb-3">
-                <PromptBox value={draft} onValueChange={setDraft} busy={busy} onStop={() => setBusy(false)} onSend={(m) => send(m.text)} tools={[{ id: "check", label: "Check the docs", icon: <Sparkles />, cues: ["check"] }]} words={{ placeholder: "Ask for a change" }} />
+                <PromptBox value={draft} onValueChange={setDraft} busy={busy} onStop={() => setBusy(false)} onSend={(m) => send(m.text)} tools={[{ id: "check", label: "Check the docs", icon: <BookOpen />, cues: ["check"] }]} words={{ placeholder: "Ask for a change" }} />
               </div>
             </div>
             <aside className="hidden min-h-0 flex-col gap-3 border-s p-3 lg:flex">
