@@ -1,0 +1,200 @@
+/* correction: an answer in plain words, a pen line through the wrong ones, and a slip to write the right ones on */
+
+@layer components {
+  .moon-correct {
+    width: 100%;
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 15.5px;
+    line-height: 27px;
+    letter-spacing: -0.006em;
+    text-align: start;
+  }
+  .moon-correct-text {
+    border-radius: 8px;
+    cursor: text;
+    outline: none;
+    overflow-wrap: anywhere;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* the arrows move this from word to word; nothing is struck until it's chosen */
+  .moon-correct-text:focus-visible:not(:has([data-caret])) {
+    outline: 2px solid var(--ring);
+    outline-offset: 5px;
+  }
+  .moon-correct-text [data-caret] {
+    border-radius: 4px;
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  /* the pen: red while it's being drawn through what's wrong */
+  .moon-correct-text [data-word] {
+    background: linear-gradient(var(--destructive), var(--destructive)) no-repeat 0 calc(50% + 1px) / 0 2px;
+  }
+  .moon-correct-text [data-struck] {
+    color: var(--muted-foreground);
+    background: linear-gradient(var(--destructive), var(--destructive)) no-repeat 0 calc(50% + 1px) / 100% 2px;
+    transition: background-size 110ms linear;
+  }
+  @media (hover: hover) {
+    .moon-correct-text [data-word]:not([data-struck]):hover {
+      background: rgb(from var(--foreground) r g b / 0.05);
+      border-radius: 4px;
+    }
+  }
+  .moon-correct-made {
+    display: inline;
+    margin-inline: -3px;
+    padding: 1px 3px;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    border-radius: 5px;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-correct-made:hover {
+    background: var(--accent);
+  }
+  .moon-correct-made:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-correct-made > del {
+    font-size: 0.86em;
+    color: var(--muted-foreground);
+    text-decoration: line-through 1.5px var(--destructive);
+  }
+  /* yours, in ink */
+  .moon-correct-made > ins {
+    font-weight: 560;
+    text-decoration: underline 2px var(--foreground);
+    text-underline-offset: 4px;
+    animation: moon-correct-write var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-correct-sentence {
+    border-radius: 4px;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 5px;
+    transition:
+      text-decoration-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-correct-sentence[data-rests] {
+    text-decoration: underline dotted 2px oklch(from var(--moon-warning) 0.82 0.15 84);
+  }
+  .moon-correct[data-busy] .moon-correct-sentence[data-rests] {
+    color: var(--muted-foreground);
+  }
+  .moon-correct-sentence[data-new] {
+    animation: moon-correct-dry 1400ms var(--moon-ease-standard);
+  }
+
+  .moon-correct-foot,
+  .moon-correct-form {
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0;
+  }
+  .moon-correct-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    color: var(--muted-foreground);
+  }
+  .moon-correct-foot[data-rests] {
+    color: var(--moon-warning);
+  }
+  .moon-correct-foot > span {
+    flex: 1;
+  }
+  .moon-correct-foot > svg {
+    width: 14px;
+    height: 14px;
+  }
+  .moon-correct-form {
+    display: grid;
+    gap: 8px;
+    padding: 11px 6px 6px;
+    border-radius: 14px;
+    background: var(--muted);
+    animation: moon-correct-come var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-correct-form > label {
+    padding-inline: 8px;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .moon-correct-form > input {
+    height: 36px;
+    min-width: 0;
+    padding-inline: 11px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--card);
+    box-shadow: 0 0 0 1.5px var(--foreground);
+    outline: none;
+  }
+  .moon-correct-form > input::placeholder {
+    font-weight: 400;
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .moon-correct-form > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .moon-correct-keep {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-inline-end: auto;
+    padding: 7px 8px;
+    cursor: pointer;
+  }
+  .moon-correct-keep > input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--foreground);
+  }
+  @media (pointer: coarse) {
+    .moon-correct-form > input {
+      height: 42px;
+      font-size: 16px;
+    }
+  }
+}
+@keyframes moon-correct-write {
+  from {
+    opacity: 0;
+    translate: 0 3px;
+  }
+}
+@keyframes moon-correct-dry {
+  0%,
+  30% {
+    color: var(--moon-brand);
+  }
+}
+@keyframes moon-correct-come {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-correct-made > ins,
+  .moon-correct-sentence[data-new],
+  .moon-correct-form {
+    animation: none;
+  }
+}

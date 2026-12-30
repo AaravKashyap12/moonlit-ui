@@ -252,6 +252,14 @@ import { demo as d_text_size } from "./text-size";
 import { demo as d_opening } from "./opening";
 import { demo as d_currency } from "./currency";
 import { demo as d_tables } from "./tables";
+import { demo as d_agent_screen } from "./agent-screen";
+import { demo as d_fill_in } from "./fill-in";
+import { demo as d_correction } from "./correction";
+import { demo as d_what_it_read } from "./what-it-read";
+import { demo as d_usage_line } from "./usage-line";
+import { demo as d_model_picker } from "./model-picker";
+import { demo as d_data_answer } from "./data-answer";
+import { demo as d_thread } from "./thread";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -502,4 +510,12 @@ export const all: Record<string, Demo> = {
   opening: d_opening,
   currency: d_currency,
   tables: d_tables,
+  "agent-screen": d_agent_screen,
+  "fill-in": d_fill_in,
+  correction: d_correction,
+  "what-it-read": d_what_it_read,
+  "usage-line": d_usage_line,
+  "model-picker": d_model_picker,
+  "data-answer": d_data_answer,
+  thread: d_thread,
 };

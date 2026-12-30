@@ -248,4 +248,12 @@ export const SEARCH_WORDS: Record<string, string> = {
   opening: "opening hours business hours weekly schedule working hours shop availability shifts",
   currency: "currency converter exchange rate foreign money fees travel price abroad forex",
   tables: "restaurant booking table reservation floor plan seating dining seat map",
+  "agent-screen": "computer use browser agent watch take over live view cursor remote control handoff",
+  "fill-in": "document extraction form autofill ocr invoice source confidence review",
+  correction: "feedback thumbs down report wrong answer edit teach fix",
+  "what-it-read": "files documents pdf pages sources coverage knowledge attachments",
+  "usage-line": "usage limits quota billing credits allowance forecast burn rate",
+  "model-picker": "model select switcher effort cost price speed latency tokens",
+  "data-answer": "data query chart analytics question assumptions sql table figures",
+  thread: "chat conversation history messages long find search scroll",
 };

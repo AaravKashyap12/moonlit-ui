@@ -1,0 +1,246 @@
+/* usage line: what's gone so far in the live colour, the pace carried on, and the days without in amber */
+
+@layer components {
+  .moon-usage {
+    --usage-amber: oklch(from var(--moon-warning) 0.82 0.15 84);
+    container-type: inline-size;
+    width: 100%;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-usage > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 14px;
+    padding: 14px 18px 0;
+  }
+  .moon-usage > header > h3 {
+    min-width: 0;
+    font-weight: 560;
+    overflow-wrap: anywhere;
+  }
+  .moon-usage > header > span {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+  }
+  /* where it can take two lines both are kept, so nothing under it moves as the end is pulled */
+  .moon-usage-say {
+    min-height: 60px;
+    padding: 4px 18px 0;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  @container (min-width: 470px) {
+    .moon-usage-say {
+      min-height: 32px;
+    }
+  }
+
+  .moon-usage-chart {
+    padding: 0 18px;
+  }
+  .moon-usage-plot {
+    position: relative;
+    height: 132px;
+    margin-top: 26px;
+    border-top: 1px dashed rgb(from var(--foreground) r g b / 0.4);
+    border-bottom: 1px solid var(--border);
+  }
+  .moon-usage-limit {
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: calc(100% + 4px);
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .moon-usage-plot > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  [dir="rtl"] .moon-usage-plot > svg {
+    transform: scaleX(-1);
+  }
+  .moon-usage-plot path {
+    fill: none;
+    stroke: var(--moon-brand);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .moon-usage-plot > svg > .moon-usage-under {
+    stroke: none;
+    fill: rgb(from var(--moon-brand) r g b / 0.12);
+  }
+  .moon-usage-plot > svg > .moon-usage-ahead {
+    stroke-dasharray: 1 6;
+  }
+  .moon-usage-gap {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: rgb(from var(--usage-amber) r g b / 0.26);
+    border-inline-start: 2px solid var(--usage-amber);
+  }
+  .moon-usage-gap > span {
+    padding-inline: 6px;
+    font-weight: 560;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--foreground);
+  }
+  .moon-usage-now,
+  .moon-usage-end {
+    position: absolute;
+    translate: -50% 50%;
+  }
+  [dir="rtl"] :is(.moon-usage-now, .moon-usage-end) {
+    translate: 50% 50%;
+  }
+  .moon-usage-now {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--moon-brand);
+    box-shadow: 0 0 0 3px var(--card);
+  }
+  .moon-usage-end {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    outline: none;
+    cursor: ew-resize;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-usage-end[aria-disabled] {
+    cursor: default;
+  }
+  .moon-usage-end > i {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 18px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1.5px var(--foreground),
+      0 2px 5px rgb(from var(--foreground) r g b / 0.16);
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-usage-end:not([aria-disabled]) > i::before,
+  .moon-usage-end:not([aria-disabled]) > i::after {
+    content: "";
+    width: 1.5px;
+    height: 10px;
+    border-radius: 1px;
+    background: rgb(from var(--foreground) r g b / 0.5);
+  }
+  .moon-usage[data-held] .moon-usage-end > i {
+    scale: 1.12;
+    transition-duration: 80ms;
+  }
+  .moon-usage-end:focus-visible > i {
+    outline: 2px solid var(--ring);
+    outline-offset: 3.5px;
+  }
+  .moon-usage-days {
+    position: relative;
+    height: 24px;
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+  .moon-usage-days > span {
+    position: absolute;
+    top: 6px;
+  }
+
+  .moon-usage-changes {
+    margin-top: 12px;
+    padding: 0 0 8px;
+    border-top: 1px solid var(--border);
+  }
+  .moon-usage-changes > legend {
+    float: left;
+    width: 100%;
+    padding: 12px 18px 4px;
+    color: var(--muted-foreground);
+  }
+  .moon-usage-changes > label {
+    display: flex;
+    clear: both;
+    align-items: center;
+    gap: 12px;
+    min-height: 38px;
+    padding: 5px 18px;
+    cursor: pointer;
+  }
+  .moon-usage-changes > label > span:first-child {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .moon-usage-changes > label > small {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  /* on a phone the time goes under what gives it */
+  @container (max-width: 360px) {
+    .moon-usage-changes > label {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 12px;
+    }
+    .moon-usage-changes > label > small {
+      grid-row: 2;
+    }
+    .moon-usage-changes > label > small:empty {
+      display: none;
+    }
+    .moon-usage-changes > label > :last-child {
+      grid-area: 1 / 2 / 3;
+    }
+  }
+  @media (hover: hover) {
+    .moon-usage-changes > label:hover {
+      background: rgb(from var(--foreground) r g b / 0.03);
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-usage-changes > label {
+      min-height: 44px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-usage-end > i {
+    transition: none;
+  }
+}

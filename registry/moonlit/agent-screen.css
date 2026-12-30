@@ -1,0 +1,196 @@
+/* agent screen: a page in a tray. Its edge is blue while the agent has it, and ink while it's yours */
+
+@layer components {
+  .moon-screen {
+    --screen-edge: var(--moon-brand);
+    width: 100%;
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: start;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-screen[data-yours] {
+    --screen-edge: var(--foreground);
+  }
+  .moon-screen[data-phase="done"]:not([data-yours]) {
+    --screen-edge: var(--moon-border-strong);
+  }
+  .moon-screen-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .moon-screen-head > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .moon-screen-head > h3 {
+    font-weight: 540;
+  }
+  .moon-screen-head > span {
+    color: var(--muted-foreground);
+  }
+  .moon-screen-glass {
+    position: relative;
+    overflow: clip;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 0 0 1.5px var(--screen-edge);
+    transition: box-shadow var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-screen-page {
+    position: relative;
+  }
+  .moon-screen-over {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: grab;
+  }
+  /* the warning: an outline that closes round what it's about to press */
+  .moon-screen-ring {
+    position: absolute;
+    z-index: 2;
+    overflow: visible;
+    fill: rgb(from var(--moon-brand) r g b / 0.07);
+    stroke: var(--moon-brand);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .moon-screen-ring > rect {
+    stroke-dasharray: 100 100;
+    stroke-dashoffset: 100;
+    animation: moon-screen-close var(--screen-warning) linear 720ms forwards;
+  }
+  /* it won't close by itself */
+  .moon-screen-ring[data-ask] {
+    fill: rgb(from var(--moon-warning) r g b / 0.08);
+    stroke: oklch(from var(--moon-warning) 0.82 0.15 84);
+  }
+  .moon-screen-ring[data-ask] > rect {
+    stroke-dasharray: 78 22;
+    stroke-dashoffset: 78;
+    animation: moon-screen-close 900ms var(--moon-ease-quiet) 720ms forwards;
+  }
+
+  .moon-screen-hand {
+    position: absolute;
+    z-index: 3;
+    width: 44px;
+    height: 44px;
+    margin: -11px 0 0 -11px;
+    padding: 9px;
+    cursor: grab;
+    touch-action: none;
+    transition:
+      left 720ms var(--moon-ease-turn),
+      top 720ms var(--moon-ease-turn),
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-screen-hand > svg {
+    display: block;
+    width: 22px;
+    height: 24px;
+    overflow: visible;
+    fill: var(--moon-brand);
+    stroke: var(--card);
+    stroke-width: 1.75;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
+    transform-origin: 3px 2px;
+    transition:
+      scale 110ms var(--moon-ease-quiet),
+      fill var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-screen[data-phase="pressing"] .moon-screen-hand > svg {
+    scale: 0.8;
+  }
+  .moon-screen-hand[data-caught] {
+    cursor: grabbing;
+    transition: none;
+  }
+  .moon-screen-hand[data-caught] > svg {
+    fill: var(--foreground);
+    rotate: -9deg;
+  }
+  /* put down in the corner, waiting */
+  .moon-screen-hand[data-parked] {
+    left: calc(100% - 26px);
+    top: calc(100% - 30px);
+    opacity: 0.45;
+    pointer-events: none;
+    transition-duration: 520ms, 520ms, var(--moon-tempo-swap);
+  }
+
+  .moon-screen-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 3px 3px 12px;
+  }
+  [dir="rtl"] .moon-screen-foot {
+    padding: 6px 12px 3px 3px;
+  }
+  .moon-screen-foot > span {
+    display: flex;
+    gap: 6px;
+    margin-inline-start: auto;
+  }
+  .moon-screen-foot > p {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 9px;
+    min-width: 170px;
+    font-weight: 500;
+  }
+  .moon-screen-foot > p > i {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--screen-edge);
+    transition: background-color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-screen-foot > p[data-ask] > i {
+    background: oklch(from var(--moon-warning) 0.82 0.15 84);
+  }
+  .moon-screen-foot > p > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    animation: moon-screen-come var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-screen-foot small {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+}
+@keyframes moon-screen-close {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes moon-screen-come {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-screen-hand {
+    transition: none;
+  }
+  .moon-screen-foot > p > span {
+    animation: none;
+  }
+}

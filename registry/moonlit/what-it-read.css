@@ -1,0 +1,226 @@
+/* what it read: a field of small sheets, inked where it read, blank where it never looked, and in the live colour where the answer came from */
+
+@layer components {
+  .moon-read {
+    width: 100%;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: start;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-read > header,
+  .moon-read-name {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 14px;
+  }
+  .moon-read > header {
+    padding: 14px 18px 0;
+  }
+  .moon-read > header > h3 {
+    font-weight: 560;
+  }
+  .moon-read > header > span {
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-read > ul {
+    display: grid;
+    gap: 14px;
+    padding: 14px 18px 12px;
+  }
+  .moon-read-empty {
+    padding: 8px 18px 0;
+    color: var(--muted-foreground);
+  }
+  .moon-read-empty + ul {
+    padding-top: 0;
+  }
+  .moon-read-name > strong {
+    min-width: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .moon-read-name > span {
+    flex-shrink: 0;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-read-error {
+    color: var(--moon-destructive-text);
+  }
+
+  .moon-read-missed {
+    margin-top: 5px;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+
+  .moon-read-pages {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 5px -2px 0;
+    border-radius: 6px;
+    outline: none;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-read-pages:focus-visible:not(:has([data-caret])) {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* the sheet is smaller than what can be pointed at, so there's nothing between two of them */
+  .moon-read-pages > i {
+    position: relative;
+    width: 11px;
+    height: 17px;
+  }
+  .moon-read-pages > i[data-part] {
+    width: 18px;
+    padding-inline-start: 7px;
+  }
+  .moon-read-pages > i::before,
+  .moon-read-key i {
+    content: "";
+    display: block;
+    width: 8px;
+    height: 11px;
+    border-radius: 1.5px;
+    box-shadow: inset 0 0 0 1px rgb(from var(--foreground) r g b / 0.2);
+  }
+  .moon-read-pages > i::before {
+    margin: 4px 1.5px 2px;
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      translate var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-read-pages > [data-state="read"]::before,
+  .moon-read-key [data-state="read"] {
+    background: rgb(from var(--foreground) r g b / 0.42);
+    box-shadow: none;
+  }
+  .moon-read-pages > [data-state="skimmed"]::before,
+  .moon-read-key [data-state="skimmed"] {
+    background: linear-gradient(rgb(from var(--foreground) r g b / 0.42) 0 0) 50% 3px / 4px 1.5px no-repeat;
+  }
+  /* what the answer came from stands out of the row, as if it had been pulled up to look at */
+  .moon-read-pages > [data-state="used"]::before,
+  .moon-read-key [data-state="used"] {
+    background: var(--moon-brand);
+    box-shadow: none;
+  }
+  .moon-read-pages > [data-state="used"]::before {
+    translate: 0 -3px;
+  }
+  .moon-read-pages > [data-state="lost"]::before,
+  .moon-read-key [data-state="lost"] {
+    background: oklch(from var(--moon-warning) 0.82 0.15 84);
+    box-shadow: none;
+  }
+  .moon-read-pages > [data-state="asked"]::before,
+  .moon-read-key [data-state="asked"] {
+    background: rgb(from var(--moon-brand) r g b / 0.14);
+    box-shadow: inset 0 0 0 1px var(--moon-brand);
+  }
+  .moon-read-pages > [data-marked]::before {
+    box-shadow: 0 0 0 1.5px var(--moon-brand);
+    transition: none;
+  }
+  .moon-read-pages > [data-marked]:not([data-state="read"], [data-state="used"])::before {
+    background-color: rgb(from var(--moon-brand) r g b / 0.2);
+  }
+  .moon-read-pages > [data-caret]::before {
+    outline: 2px solid var(--ring);
+    outline-offset: 1.5px;
+  }
+  .moon-read-pages[data-live] {
+    cursor: crosshair;
+  }
+  @media (hover: hover) {
+    .moon-read-pages > i:hover::before {
+      translate: 0 -3px;
+      transition-duration: 80ms;
+    }
+  }
+
+  .moon-read-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    min-height: 60px;
+    padding: 10px 12px 10px 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+  }
+  [dir="rtl"] .moon-read-foot {
+    padding: 10px 18px 10px 12px;
+  }
+  .moon-read-foot > p {
+    padding-inline-end: 8px;
+  }
+  .moon-read-foot > p > :is(strong, span) {
+    display: block;
+  }
+  .moon-read-foot > p > strong {
+    font-weight: 560;
+    color: var(--foreground);
+  }
+  .moon-read-foot > p,
+  .moon-read-foot > p > strong {
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-read-foot > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .moon-read-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+  .moon-read-key > li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  @media (pointer: coarse) {
+    .moon-read-pages > i {
+      width: 13px;
+      height: 20px;
+    }
+    .moon-read-pages > i[data-part] {
+      width: 20px;
+    }
+    .moon-read-pages > i::before {
+      width: 10px;
+      height: 14px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-read-pages > i::before {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .moon-read-pages > i::before,
+  .moon-read-key i {
+    border: 1px solid;
+  }
+  .moon-read-pages > :is([data-state="used"], [data-state="read"])::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

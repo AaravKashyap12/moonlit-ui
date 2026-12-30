@@ -257,4 +257,12 @@
 @import "../registry/moonlit/table-picker.css";
 @import "../registry/moonlit/text-size.css";
 @import "../registry/moonlit/week-sheet.css";
+@import "../registry/moonlit/agent-screen.css";
+@import "../registry/moonlit/correction.css";
+@import "../registry/moonlit/data-answer.css";
+@import "../registry/moonlit/fill-in.css";
+@import "../registry/moonlit/model-picker.css";
+@import "../registry/moonlit/thread.css";
+@import "../registry/moonlit/usage-line.css";
+@import "../registry/moonlit/what-it-read.css";
 @import "./demos/demos.css";

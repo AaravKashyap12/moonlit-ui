@@ -1,0 +1,233 @@
+/* fill in: the document on a sheet, the form beside it, or under it where there's no room */
+
+@layer components {
+  .moon-fill {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 268px), 1fr));
+    gap: 4px;
+    width: 100%;
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13.5px;
+    line-height: 20px;
+    text-align: start;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-fill-document {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .moon-fill-document > h3 {
+    padding: 7px 12px 8px;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 540;
+    overflow-wrap: anywhere;
+  }
+  .moon-fill-paper {
+    flex: 1;
+    max-height: 340px;
+    padding: 14px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+    outline: none;
+    line-height: 23px;
+    transition: box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-fill-paper[data-pointing] {
+    cursor: text;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-fill-paper:focus-visible {
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  .moon-fill-paper > p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 14px;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-fill-paper > p > span {
+    min-width: 0;
+  }
+  .moon-fill-paper [data-caret] {
+    border-radius: 3px;
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-fill-paper span {
+    border-radius: 3px;
+    transition:
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet),
+      color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  /* the words the other answers came from */
+  .moon-fill-paper [data-other]:not([data-lit]) {
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  }
+  .moon-fill-paper [data-lit] {
+    color: var(--moon-brand-foreground);
+    background: var(--moon-brand);
+    border-radius: 0;
+    transition-duration: 60ms;
+  }
+  .moon-fill-paper p > span > span:not(:has(> [data-lit])) + span > [data-lit]:first-child,
+  .moon-fill-paper p > span > span:first-child > [data-lit]:first-child {
+    border-start-start-radius: 4px;
+    border-end-start-radius: 4px;
+  }
+  .moon-fill-paper p > span > span > [data-lit]:last-child:not(:has(+ [data-lit])):is([data-word]) {
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
+  }
+  .moon-fill-hint {
+    padding: 7px 12px 5px;
+    font-size: 12.5px;
+    line-height: 17px;
+    color: var(--muted-foreground);
+  }
+  .moon-fill-hint[data-on] {
+    color: var(--moon-brand-text);
+    font-weight: 500;
+  }
+
+  .moon-fill-form {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 6px 6px 4px;
+  }
+  .moon-fill-field {
+    position: relative;
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 8px;
+    padding: 3px 4px 3px 10px;
+  }
+  [dir="rtl"] .moon-fill-field {
+    padding: 3px 10px 3px 4px;
+  }
+  /* a line of ink: you've put this one right, or said it is */
+  .moon-fill-field::before {
+    content: "";
+    position: absolute;
+    inset-block: 9px;
+    inset-inline-start: 1px;
+    width: 2.5px;
+    border-radius: 1.25px;
+    background: var(--foreground);
+    scale: 1 0;
+    transform-origin: 50% 0;
+    transition: scale var(--moon-tempo-swap) var(--moon-ease-pen);
+  }
+  .moon-fill-field[data-yours]::before {
+    scale: 1 1;
+  }
+  .moon-fill-field > label {
+    font-size: 13px;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+  .moon-fill-field > input {
+    width: 100%;
+    height: 34px;
+    padding-inline: 10px;
+    border: 0;
+    border-radius: 9px;
+    font: inherit;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
+    outline: none;
+  }
+  .moon-fill-field[data-look] > input {
+    box-shadow: 0 0 0 1.5px oklch(from var(--moon-warning) 0.82 0.15 84);
+  }
+  .moon-fill-field[data-active] > input {
+    box-shadow: 0 0 0 1.5px var(--moon-brand);
+  }
+  .moon-fill-look {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 8px;
+    padding: 4px 2px 3px 10px;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--moon-warning);
+  }
+  .moon-fill-look > button {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 500;
+    color: var(--foreground);
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-fill-look > button:hover {
+    background: var(--card);
+  }
+  .moon-fill-look > button:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-fill-look svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.6;
+  }
+  .moon-fill-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding: 9px 1px 1px 10px;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  @media (pointer: coarse) {
+    .moon-fill-field > input {
+      height: 40px;
+      font-size: 16px;
+    }
+    .moon-fill-look > button {
+      padding-block: 8px;
+    }
+  }
+}
+@media (max-width: 440px) {
+  .moon-fill .moon-fill-look > button {
+    margin-inline-start: -7px;
+  }
+}
+@media (max-width: 600px) {
+  .moon-fill .moon-fill-paper {
+    max-height: 232px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-fill-field::before {
+    transition: none;
+  }
+}

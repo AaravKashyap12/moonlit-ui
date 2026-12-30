@@ -240,6 +240,14 @@ const FITS: Record<string, Fit> = {
   opening: "sheet",
   currency: "sheet",
   tables: "sheet",
+  "agent-screen": "broad",
+  "fill-in": "broad",
+  correction: "broad",
+  "what-it-read": "broad",
+  "usage-line": "broad",
+  "model-picker": "broad",
+  "data-answer": "broad",
+  thread: "broad",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 

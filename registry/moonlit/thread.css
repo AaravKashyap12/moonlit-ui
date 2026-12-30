@@ -1,0 +1,265 @@
+/* thread: your questions with ink down the side, and the answers between them, which fold */
+
+@layer components {
+  .moon-thread {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 520px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--card);
+    color: var(--card-foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 15px;
+    line-height: 24px;
+    letter-spacing: -0.004em;
+    text-align: start;
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px rgb(from var(--foreground) r g b / 0.05);
+  }
+  .moon-thread > header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0;
+  }
+  .moon-thread > header > label {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 32px;
+    padding-inline: 10px 4px;
+    border-radius: 9px;
+    color: var(--muted-foreground);
+    cursor: text;
+  }
+  .moon-thread > header > label:focus-within {
+    background: var(--muted);
+  }
+  .moon-thread > header > label > svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+  .moon-thread > header input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 14px;
+    color: var(--foreground);
+    background: none;
+    outline: none;
+    text-overflow: ellipsis;
+  }
+  .moon-thread > header input::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+  }
+  .moon-thread > header > label > button {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    outline: none;
+    cursor: pointer;
+  }
+  .moon-thread > header > label > button:hover {
+    color: var(--foreground);
+  }
+  .moon-thread > header > label > button:focus-visible {
+    outline: 2px solid var(--ring);
+  }
+  .moon-thread > header > label > button > svg {
+    width: 14px;
+    height: 14px;
+  }
+  .moon-thread-found {
+    padding: 8px 18px 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+  }
+
+  .moon-thread-box {
+    --thread-open: 1fr;
+    --thread-short: 0fr;
+    --thread-part: 1;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    overflow-anchor: none;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    outline: none;
+  }
+  .moon-thread[data-back] > .moon-thread-box {
+    --thread-open: 0fr;
+    --thread-short: 1fr;
+    --thread-part: 0;
+  }
+  .moon-thread-box:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--ring);
+    border-radius: 6px;
+  }
+  .moon-thread-box > ol {
+    padding: 10px 10px 14px;
+  }
+  .moon-thread-empty {
+    padding: 14px 18px;
+    color: var(--muted-foreground);
+  }
+  .moon-thread-day {
+    padding: 14px 8px 4px;
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0;
+    color: var(--muted-foreground);
+  }
+  .moon-thread-day:first-child {
+    padding-top: 4px;
+  }
+  .moon-thread-asked {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    width: 100%;
+    margin-block: 2px;
+    padding: 5px 8px 5px 18px;
+    position: relative;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    border-radius: 10px;
+    outline: none;
+  }
+  [dir="rtl"] .moon-thread-asked {
+    padding: 5px 18px 5px 8px;
+  }
+  /* theirs, so in ink */
+  .moon-thread-asked::before {
+    content: "";
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 8px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--foreground);
+  }
+  .moon-thread-asked > span:first-child {
+    font-weight: 560;
+    overflow-wrap: anywhere;
+  }
+  .moon-thread-asked > time {
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  button.moon-thread-asked {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  button.moon-thread-asked:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  @media (hover: hover) {
+    button.moon-thread-asked:hover {
+      background: rgb(from var(--foreground) r g b / 0.045);
+      transition-duration: 60ms;
+    }
+  }
+  .moon-thread-short,
+  .moon-thread-answer {
+    display: grid;
+  }
+  .moon-thread-short {
+    grid-column: 1 / -1;
+    grid-template-rows: var(--thread-short);
+    opacity: calc(1 - var(--thread-part) * 1.6);
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--muted-foreground);
+  }
+  .moon-thread-short > span {
+    min-height: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+  .moon-thread-asked mark {
+    border-radius: 3px;
+    color: inherit;
+    background: rgb(from var(--moon-brand) r g b / 0.22);
+  }
+  .moon-thread-short mark {
+    color: var(--foreground);
+  }
+  .moon-thread-answer {
+    grid-template-rows: var(--thread-open);
+    opacity: calc(var(--thread-part) * 1.5 - 0.5);
+  }
+  .moon-thread-answer > div {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    padding-inline: 18px 8px;
+  }
+  .moon-thread-box[data-open] .moon-thread-answer > div {
+    overflow: visible;
+  }
+  .moon-thread-answer > div > :first-child {
+    padding-top: 6px;
+  }
+  .moon-thread-answer > div > p {
+    padding-bottom: 12px;
+    text-wrap: pretty;
+  }
+  /* where they came back in */
+  [data-came] > .moon-thread-asked::before {
+    animation: moon-thread-here 2200ms var(--moon-ease-standard);
+  }
+  [data-came] > .moon-thread-asked {
+    animation: moon-thread-lit 2200ms var(--moon-ease-standard);
+  }
+  .moon-thread > footer {
+    border-top: 1px solid var(--border);
+  }
+  @media (pointer: coarse) {
+    .moon-thread > header input {
+      font-size: 16px;
+    }
+  }
+}
+@keyframes moon-thread-here {
+  0%,
+  50% {
+    background: var(--moon-brand);
+  }
+}
+@keyframes moon-thread-lit {
+  0%,
+  50% {
+    background: rgb(from var(--moon-brand) r g b / 0.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-came] > .moon-thread-asked {
+    animation: none;
+  }
+}
