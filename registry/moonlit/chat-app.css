@@ -1,0 +1,53 @@
+/* chat: a talk, and the line it is folded up behind */
+@layer components {
+  .moon-chat-message {
+    position: relative;
+    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  /* what is about to be folded is bracketed in the margin */
+  .moon-chat-message[data-in]::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 5px;
+    top: 0;
+    bottom: 0;
+    width: 7px;
+    border-inline-start: 2px solid var(--moon-brand);
+  }
+  .moon-chat-message[data-in="first"]::before {
+    top: 7px;
+    border-top: 2px solid var(--moon-brand);
+    border-start-start-radius: 5px;
+  }
+  .moon-chat-message[data-in="last"]::before {
+    bottom: 7px;
+    border-bottom: 2px solid var(--moon-brand);
+    border-end-start-radius: 5px;
+  }
+  .moon-chat-message[data-in="only"]::before {
+    top: 7px;
+    bottom: 7px;
+    border-block: 2px solid var(--moon-brand);
+    border-start-start-radius: 5px;
+    border-end-start-radius: 5px;
+  }
+  .moon-chat-act {
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-chat-message:is(:hover, :focus-within) .moon-chat-act,
+  .moon-chat-act[data-stay] {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .moon-chat-act {
+      opacity: 1;
+    }
+  }
+  .moon-chat-decided {
+    transition: box-shadow var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-chat-decided[data-found] {
+    box-shadow: 0 0 0 2px var(--moon-brand);
+  }
+}

@@ -127,4 +127,12 @@
 @import "../registry/moonlit/thinking.css";
 @import "../registry/moonlit/tool-call.css";
 @import "../registry/moonlit/voice.css";
+@import "../registry/moonlit/calendar-app.css";
+@import "../registry/moonlit/call-to-action.css";
+@import "../registry/moonlit/chat-app.css";
+@import "../registry/moonlit/features.css";
+@import "../registry/moonlit/not-found.css";
+@import "../registry/moonlit/onboarding.css";
+@import "../registry/moonlit/questions.css";
+@import "../registry/moonlit/team-members.css";
 @import "./demos/demos.css";

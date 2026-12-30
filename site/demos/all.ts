@@ -123,6 +123,14 @@ import { demo as d_code_stream } from "./code-stream";
 import { demo as d_context } from "./context";
 import { demo as d_branches } from "./branches";
 import { demo as d_voice } from "./voice";
+import { demo as d_team_members } from "./team-members";
+import { demo as d_calendar_app } from "./calendar-app";
+import { demo as d_questions } from "./questions";
+import { demo as d_call_to_action } from "./call-to-action";
+import { demo as d_onboarding } from "./onboarding";
+import { demo as d_features } from "./features";
+import { demo as d_not_found } from "./not-found";
+import { demo as d_chat_app } from "./chat-app";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -244,4 +252,12 @@ export const all: Record<string, Demo> = {
   context: d_context,
   branches: d_branches,
   voice: d_voice,
+  "team-members": d_team_members,
+  "calendar-app": d_calendar_app,
+  questions: d_questions,
+  "call-to-action": d_call_to_action,
+  onboarding: d_onboarding,
+  features: d_features,
+  "not-found": d_not_found,
+  "chat-app": d_chat_app,
 };

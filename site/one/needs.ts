@@ -67,6 +67,14 @@ export const NEEDS: Record<string, string> = {
   context: "to show how much an AI remembers.",
   branches: "to change a question and keep both answers.",
   voice: "to let someone speak to an AI.",
+  "team-members": "a team members page.",
+  "calendar-app": "a calendar for the week.",
+  questions: "a list of frequent questions.",
+  "call-to-action": "a call to action.",
+  onboarding: "an onboarding screen.",
+  features: "a features section.",
+  "not-found": "a 404 page.",
+  "chat-app": "a team chat.",
 };
 export const needOf = (id: string) => NEEDS[id] ?? `${/^[aeiou]/i.test(partById[id].name) ? "an" : "a"} ${partById[id].name.toLowerCase()}.`;
 

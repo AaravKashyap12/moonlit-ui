@@ -154,7 +154,7 @@ export function Pricing({
               {n === 1 ? unit[0] : unit[1]}
             </div>
             {plans.some((p) => p.yearly) && (
-              <Tabs value={by} onValueChange={(v) => ((pace.current.quick = false), setBy(String(v)))}>
+              <Tabs className="gap-0" value={by} onValueChange={(v) => ((pace.current.quick = false), setBy(String(v)))}>
                 <TabsList aria-label="Paid by">
                   <TabsTab value="month" className="h-[26px] px-2.5 text-[12.5px]">
                     Monthly

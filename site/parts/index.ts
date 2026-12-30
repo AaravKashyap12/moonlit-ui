@@ -118,6 +118,14 @@ import { part as p_code_stream } from "./code-stream";
 import { part as p_context } from "./context";
 import { part as p_branches } from "./branches";
 import { part as p_voice } from "./voice";
+import { part as p_team_members } from "./team-members";
+import { part as p_calendar_app } from "./calendar-app";
+import { part as p_questions } from "./questions";
+import { part as p_call_to_action } from "./call-to-action";
+import { part as p_onboarding } from "./onboarding";
+import { part as p_features } from "./features";
+import { part as p_not_found } from "./not-found";
+import { part as p_chat_app } from "./chat-app";
 
 /**
  * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
@@ -126,7 +134,7 @@ import { part as p_voice } from "./voice";
 export const partGroups = [
   { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints, p_seats] },
   { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice] },
-  { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing] },
+  { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing, p_team_members, p_calendar_app, p_questions, p_call_to_action, p_onboarding, p_features, p_not_found, p_chat_app] },
   { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle] },
   { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty, p_live_pill, p_notifications] },
   { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_dial, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload, p_colour, p_time, p_curve, p_password, p_range, p_shortcut, p_crop] },

@@ -1,0 +1,156 @@
+"use client";
+
+import { Tabs } from "@base-ui/react/tabs";
+import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+import "./moonlit.css";
+import "./block.css";
+import "./questions.css";
+
+/*
+ * Questions that are answered before you open them.
+ *
+ * Someone reading a page of questions wants a word: yes, no, eight pounds. Everywhere else that word is the first
+ * thing in a paragraph, inside a box, behind a plus sign. Here it is as big as there is room for. Run down the list
+ * and it changes with you: yes, never, two minutes, no. The why of it is one short paragraph underneath, for whoever
+ * wants it. It has a way of making you answer honestly, because “It depends” looks terrible at this size.
+ */
+
+export type Question = {
+  /** The question, as somebody would ask it. */
+  ask: string;
+  /** The answer in a word or two: “Yes”, “Never”, “£8”. Up to about twelve letters. */
+  word: string;
+  /** The why of it, in a sentence or three. */
+  why: React.ReactNode;
+  link?: { label: string; href: string };
+};
+export type QuestionsProps = Omit<React.ComponentProps<"section">, "children" | "title"> & {
+  questions?: Question[];
+  title?: React.ReactNode;
+  /** The last line, for a question that isn’t here. */
+  other?: { text: string; label: string; href: string } | null;
+  /** The question answered at first. */
+  defaultOpen?: number;
+};
+
+/** About how wide a word is, in letters: an i is not an m. */
+const breadth = (word: string) => [...word].reduce((n, c) => n + (/[ijlI1.,’'!]/.test(c) ? 0.5 : /[mwMW%]/.test(c) ? 1.42 : /[A-Z£€$0-9]/.test(c) ? 1.1 : c === " " ? 0.48 : 1), 0);
+
+function Word({ children, leaving, still }: { children: string; leaving?: boolean; still?: boolean }) {
+  return (
+    <span aria-hidden className="moon-questions-word block" data-leaving={leaving ? "" : undefined}>
+      <span style={{ "--n": Math.max(1.6, breadth(children)).toFixed(2) } as React.CSSProperties}>
+        {[...children].map((c, i) => (
+          <span key={i} className={still ? undefined : "moon-questions-letter"} style={{ "--i": i } as React.CSSProperties}>
+            {c}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** A list of questions, and the answer to the one in hand, as large as it will go. */
+export function Questions({ questions = SAMPLE, title = "Asked, and answered", other = { text: "Something else?", label: "Ask us", href: "#" }, defaultOpen = 0, className, ...props }: QuestionsProps) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [near, setNear] = useState<number | null>(null);
+  const [gone, setGone] = useState<{ word: string; key: number } | null>(null);
+  const last = useRef<{ i: number; n: number }>({ i: defaultOpen, n: 0 });
+  const wait = useRef(0);
+  const at = near ?? open;
+  const now = questions[at];
+
+  // the word that is leaving goes on above while the next comes up under it
+  if (last.current.i !== at) {
+    const was = questions[last.current.i];
+    last.current = { i: at, n: last.current.n + 1 };
+    if (was) setGone({ word: was.word, key: last.current.n });
+  }
+  useEffect(() => {
+    if (!gone) return;
+    const t = setTimeout(() => setGone(null), 460);
+    return () => clearTimeout(t);
+  }, [gone]);
+  useEffect(() => () => clearTimeout(wait.current), []);
+
+  /** A pointer that only passes over a question on its way somewhere doesn’t count as asking it. */
+  const pass = (i: number | null) => {
+    clearTimeout(wait.current);
+    wait.current = window.setTimeout(() => setNear(i), i === null ? 180 : 70);
+  };
+
+  if (!now) return null;
+  return (
+    <section data-slot="moon-questions" className={cn("@container min-w-0 [overflow-wrap:anywhere] text-foreground", className)} {...props}>
+      <Tabs.Root value={open} onValueChange={(v) => (setNear(null), setOpen(Number(v)))} orientation="vertical" className="grid grid-cols-[minmax(0,1fr)] gap-x-12 @[860px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] @[860px]:gap-x-16">
+        <div className="contents @[860px]:block">
+          <h2 className="order-1 text-[clamp(28px,5cqw,40px)] leading-[1.1] font-[580] tracking-[-0.038em]">{title}</h2>
+          <Tabs.List activateOnFocus loopFocus={false} aria-label={typeof title === "string" ? title : "Questions"} className="order-3 @[860px]:mt-7 @[860px]:border-t" onPointerLeave={() => pass(null)}>
+            {questions.map((q, i) => (
+              <Tabs.Tab
+                key={q.ask}
+                value={i}
+                onPointerEnter={(e) => e.pointerType === "mouse" && pass(i)}
+                className={cn(
+                  "moon-questions-ask flex min-h-[50px] w-full items-center gap-4 border-b py-2.5 text-start text-[16px]/[23px] tracking-[-0.013em] outline-none focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  i === at ? "font-[560] text-foreground" : "text-muted-foreground",
+                )}
+              >
+                <span className="flex-1">{q.ask}</span>
+                <span aria-hidden className={cn("shrink-0 text-[13px] font-[480] text-(--moon-subtle-foreground) transition-opacity duration-(--moon-tempo-hover)", i === at && "opacity-0")}>
+                  {q.word}
+                </span>
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+          {other && (
+            <p className="order-4 mt-5 text-[14px]/[21px] text-muted-foreground">
+              {other.text}{" "}
+              <a href={other.href} className="rounded-sm font-[540] text-foreground underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                {other.label}
+              </a>
+            </p>
+          )}
+        </div>
+
+        {/* on a narrow screen the answer stands over the list, and stays there as the list goes by */}
+        <div className="sticky top-0 z-10 order-2 -mx-1 border-b bg-background px-1 pt-1 pb-3 [--tallest:150px] @[860px]:static @[860px]:order-none @[860px]:mx-0 @[860px]:border-b-0 @[860px]:px-0 @[860px]:pt-0 @[860px]:pb-0 @[860px]:flex @[860px]:flex-col @[860px]:justify-between @[860px]:[--tallest:290px]">
+          <div className="relative">
+            <Word key={last.current.n} still={last.current.n === 0}>
+              {now.word}
+            </Word>
+            {gone && (
+              <Word key={`gone-${gone.key}`} leaving>
+                {gone.word}
+              </Word>
+            )}
+          </div>
+          {questions.map((q, i) => (
+            <Tabs.Panel key={q.ask} value={i} keepMounted hidden={i !== at} className={cn("min-h-[92px] max-w-[46ch] text-[15px]/[23px] tracking-[-0.011em] text-pretty outline-none focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring @[860px]:min-h-[132px] @[860px]:text-[17px]/[27px]", last.current.n > 0 && "moon-arrive")}>
+              <p className="sr-only">{q.word}</p>
+              <p className="text-muted-foreground">{q.why}</p>
+              {q.link && (
+                <a href={q.link.href} className="mt-3 inline-flex items-center gap-1.5 rounded-sm font-[540] underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                  {q.link.label}
+                  <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+                </a>
+              )}
+            </Tabs.Panel>
+          ))}
+        </div>
+      </Tabs.Root>
+    </section>
+  );
+}
+
+const SAMPLE: Question[] = [
+  { ask: "Can I leave whenever I like?", word: "Yes", why: "Press one button and it stops at the end of the month. Nobody rings you up to talk you out of it." },
+  { ask: "What does it cost?", word: "£8", why: "A month, for each person. Paid by the year it comes to £6. Up to three people is free, and stays free.", link: { label: "See the plans", href: "#" } },
+  { ask: "Do you read what we write?", word: "Never", why: "Your notes are locked with a key that only your team holds. We couldn’t read them if we wanted to." },
+  { ask: "How long does it take to set up?", word: "2 minutes", why: "Paste a list of your people and you’re in. Bringing your old notes over takes a little longer, and happens while you work." },
+  { ask: "Does it work without the internet?", word: "Partly", why: "You can read and write everything you’ve opened this week. It is all sent when you’re back. Search needs a connection." },
+  { ask: "Is there an app for my phone?", word: "Not yet", why: "The website works well on a phone and can be kept on your home screen. An app is on the list for spring, and we’d sooner say so than call the website one." },
+  { ask: "Can I take my work with me?", word: "All of it", why: "As plain text and pictures, in folders named the way you named them. You don’t have to ask us first." },
+];

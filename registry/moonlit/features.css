@@ -1,0 +1,86 @@
+/* features: one table, and what each feature does to it */
+@layer components {
+  .moon-features-table {
+    display: grid;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-features-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 0fr 116px;
+    align-items: center;
+    column-gap: 14px;
+    min-height: 52px;
+    border-bottom: 1px solid var(--border);
+    transition: grid-template-columns 620ms var(--moon-ease-quiet);
+  }
+  [data-draw] > .moon-features-row {
+    grid-template-columns: minmax(0, 1fr) 1.3fr 116px;
+  }
+  @container (width < 520px) {
+    .moon-features-row {
+      min-height: 41px;
+      column-gap: 10px;
+      grid-template-columns: minmax(0, 1fr) 0fr 92px;
+    }
+    [data-draw] > .moon-features-row {
+      grid-template-columns: minmax(0, 1.2fr) 1fr 84px;
+    }
+  }
+  /* two ways of writing one thing, in the same place */
+  .moon-features-swap {
+    display: grid;
+    min-width: 0;
+  }
+  .moon-features-swap > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+    transition:
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet),
+      translate var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      filter var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-features-swap > [data-off] {
+    opacity: 0;
+    translate: 0 4px;
+    filter: blur(3px);
+  }
+  .moon-features-bar {
+    display: block;
+    height: 10px;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 5px;
+  }
+  .moon-features-bar > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--moon-brand);
+    translate: calc(-100% + var(--share) * 100%) 0;
+    transition: translate 760ms var(--moon-ease-quiet);
+  }
+  [dir="rtl"] .moon-features-bar > span {
+    translate: calc(100% - var(--share) * 100%) 0;
+  }
+  .moon-features-out {
+    border-radius: 7px;
+    padding: 3px 8px;
+    margin-inline: -8px;
+    background: transparent;
+    transition: background-color var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-features-out[data-on] {
+    background: var(--moon-warning-soft);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-features-row,
+    .moon-features-bar > span {
+      transition: none;
+    }
+    .moon-features-swap > * {
+      translate: none !important;
+      filter: none !important;
+    }
+  }
+}

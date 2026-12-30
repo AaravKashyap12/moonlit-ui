@@ -165,7 +165,7 @@ export function Dashboard({ days = SAMPLE, measures = MEASURES, name = "Small Ho
             <span aria-hidden className="@[420px]:hidden">Today</span>
           </Button>
         </div>
-        <Tabs value={String(range)} onValueChange={(v) => (setRange(Number(v)), go(null))}>
+        <Tabs className="gap-0" value={String(range)} onValueChange={(v) => (setRange(Number(v)), go(null))}>
           <TabsList aria-label="How far back">
             {ranges.map((r) => (
               <TabsTab key={r} value={String(r)} className="h-[26px] px-2.5 text-[12.5px]">

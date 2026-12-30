@@ -1,0 +1,28 @@
+/* not found: the parts of an address, each over its own lamp */
+@layer components {
+  .moon-lost-sign {
+    position: absolute;
+    left: calc(var(--at) * 100%);
+    bottom: calc(100% - var(--up) * 1%);
+    max-width: calc(var(--room) * 100% - 6px);
+    translate: -50% 0;
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 560;
+    color: #ecf1ff;
+    outline: none;
+    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  a.moon-lost-sign:hover {
+    background: rgb(236 241 255 / 0.14);
+  }
+  .moon-lost-sign:focus-visible {
+    outline: 2px solid #ecf1ff;
+  }
+  .moon-lost-sign[data-dark] {
+    color: #a3aed0;
+    font-weight: 480;
+  }
+}

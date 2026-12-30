@@ -111,6 +111,14 @@ const FITS: Record<string, Fit> = {
   context: "sheet",
   branches: "broad",
   voice: "broad",
+  "team-members": "broad",
+  "calendar-app": "broad",
+  questions: "broad",
+  "call-to-action": "broad",
+  onboarding: "broad",
+  features: "broad",
+  "not-found": "broad",
+  "chat-app": "broad",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 

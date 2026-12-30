@@ -136,7 +136,7 @@ export function Changelog({
           </p>
         </div>
 
-        <div className="moon-changelog-fold" data-shut={hand.length ? undefined : ""} inert={!hand.length}>
+        <div className="moon-fold" data-shut={hand.length ? undefined : ""} inert={!hand.length}>
           <div>
             <div className="px-4 pt-3.5 pb-1.5">
               <p className="flex items-center gap-2 font-[560]">
@@ -175,7 +175,7 @@ export function Changelog({
           return (
             <li key={r.version}>
               {/* where you are */}
-              <div className="moon-changelog-fold" data-shut={i === mine ? undefined : ""} aria-hidden={i !== mine}>
+              <div className="moon-fold" data-shut={i === mine ? undefined : ""} aria-hidden={i !== mine}>
                 <div>
                   <p className="flex items-center gap-3 pb-7 text-[12.5px]/[18px] font-[560] text-(--moon-brand-text) after:h-px after:flex-1 after:bg-(--moon-brand) after:opacity-40">You are here. You have what’s below.</p>
                 </div>
@@ -203,7 +203,7 @@ export function Changelog({
                       </Button>
                     )}
                   </div>
-                  <div className="moon-changelog-fold" data-shut={open ? undefined : ""} inert={!open}>
+                  <div className="moon-fold" data-shut={open ? undefined : ""} inert={!open}>
                     <div className="-mx-px px-px pb-px">
                       {r.text && <p className="mt-2 max-w-[58ch] text-pretty text-muted-foreground">{r.text}</p>}
                       <ul className="mt-4 space-y-2.5">
@@ -234,7 +234,7 @@ export function Changelog({
 }
 
 const Figure = ({ n, one, many, reduced, strong, warn }: { n: number; one: string; many: string; reduced: boolean | null; strong?: boolean; warn?: boolean }) => (
-  <span className={cn("flex items-center gap-1.5 whitespace-nowrap", strong && "text-foreground", warn && "text-(--moon-warning)")}>
+  <span className={cn("flex items-center gap-1.5", strong && "text-foreground", warn && "text-(--moon-warning)")}>
     <NumberFlow value={n} animated={!reduced} transformTiming={ROLL} spinTiming={ROLL} className="font-[580]" />
     {n === 1 ? one : many}
   </span>

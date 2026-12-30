@@ -1,0 +1,29 @@
+/* onboarding: a mess on the left, and a place for everything on the right */
+@layer components {
+  /* where a line was, once it has gone to its place */
+  .moon-mess-gone {
+    color: var(--moon-subtle-foreground);
+    text-decoration: line-through;
+    text-decoration-color: rgb(from var(--foreground) r g b / 0.4);
+    transition: color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  /* places kept for what is coming */
+  .moon-mess-place {
+    height: 30px;
+    border-radius: 8px;
+    background: repeating-linear-gradient(to right, var(--moon-border-strong) 0 4px, transparent 4px 8px) 0 100% / 100% 1px no-repeat;
+  }
+  .moon-mess-row > button {
+    opacity: 0;
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-mess-row:is(:hover, :focus-within) > button,
+  .moon-mess-row > button[data-popup-open] {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .moon-mess-row > button {
+      opacity: 1;
+    }
+  }
+}

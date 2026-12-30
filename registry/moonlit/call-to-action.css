@@ -1,0 +1,72 @@
+/* call to action: a ruler of minutes, from now until it is done */
+@layer components {
+  .moon-cta-face {
+    opacity: 0;
+    transition: opacity var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-cta-face[data-set] {
+    opacity: 1;
+  }
+  /* the hands sweep, and the minutes go round with them */
+  .moon-cta-hand {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    transition: rotate 1100ms var(--moon-ease-turn);
+  }
+  .moon-cta-ticks {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 14px;
+    border-top: 1px solid var(--moon-border-strong);
+    background: repeating-linear-gradient(to right, var(--moon-border-strong) 0 1px, transparent 1px calc((100% - 1px) / var(--minutes))) 0 0 / 100% 6px no-repeat;
+  }
+  [dir="rtl"] .moon-cta-ticks {
+    scale: -1 1;
+  }
+  .moon-cta-way {
+    position: absolute;
+    inset-inline: 0;
+    top: -1px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--moon-brand);
+    transform-origin: 0 50%;
+    animation: moon-cta-way 1500ms var(--moon-ease-turn) backwards;
+  }
+  [dir="rtl"] .moon-cta-way {
+    transform-origin: 100% 50%;
+  }
+  .moon-cta-way[data-wait] {
+    animation: none;
+    scale: 0 1;
+  }
+  .moon-cta-step {
+    animation: moon-arrive var(--moon-tempo-sheet) var(--moon-ease-quiet) calc(var(--at) * 1000ms + 80ms) backwards;
+  }
+  .moon-cta-step[data-wait] {
+    animation: none;
+    opacity: 0;
+  }
+  .moon-cta-dot {
+    display: block;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: var(--moon-brand);
+    box-shadow: 0 0 0 3px var(--moon-cta-ground, var(--card));
+  }
+}
+@keyframes moon-cta-way {
+  from {
+    scale: 0 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moon-cta-way {
+    animation: none;
+  }
+  .moon-cta-hand {
+    transition: none;
+  }
+}

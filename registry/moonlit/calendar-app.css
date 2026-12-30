@@ -1,0 +1,168 @@
+/* calendar: the time you have left is what is in colour */
+@layer components {
+  .moon-week {
+    --hour: 62px;
+    position: relative;
+    container-type: inline-size;
+    height: calc(var(--hour) * var(--hours));
+    background-image: linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 100% var(--hour);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-week-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--day) * 100% / var(--days));
+    width: 1px;
+    background: var(--border);
+  }
+  /* everything in the week is placed the same way, so it can be moved the same way */
+  .moon-week-at {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100cqw / var(--days) * var(--wide, 1));
+    height: calc(var(--hour) * var(--long) / 60);
+    translate: calc(100cqw / var(--days) * (var(--day) + var(--in, 0))) calc(var(--hour) * var(--from) / 60);
+    transition:
+      translate 620ms var(--moon-ease-quiet),
+      height 620ms var(--moon-ease-quiet),
+      width 420ms var(--moon-ease-quiet);
+  }
+  .moon-week-clear {
+    pointer-events: none;
+    padding: 3px;
+  }
+  .moon-week-clear > span {
+    display: grid;
+    height: 100%;
+    place-content: center;
+    border-radius: 9px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--moon-subtle-foreground);
+    transition:
+      background-color var(--moon-tempo-swap) var(--moon-ease-quiet),
+      color var(--moon-tempo-swap) var(--moon-ease-quiet);
+  }
+  .moon-week-clear[data-most] > span {
+    background: color-mix(in oklab, var(--moon-brand) 11%, transparent);
+    color: var(--moon-brand-text);
+    font-weight: 560;
+  }
+  .moon-week-event {
+    z-index: 1;
+    padding: 1.5px 3px;
+    touch-action: pan-y;
+  }
+  .moon-week-event > button {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow: hidden;
+    border-radius: 8px;
+    padding: 4px 8px;
+    text-align: start;
+    outline: none;
+    background: var(--moon-well);
+    color: var(--foreground);
+    transition:
+      box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  /* half an hour or less is one line: what it is, then when */
+  .moon-week-event[data-short] > button {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding-block: 0;
+  }
+  .moon-week-event[data-loose] > button {
+    cursor: grab;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 2px var(--moon-panel-shade);
+  }
+  .moon-week-grip {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .moon-week-grip {
+      position: absolute;
+      inset-block: 0;
+      right: 3px;
+      display: grid;
+      width: 44px;
+      place-items: center;
+      color: var(--moon-subtle-foreground);
+      touch-action: none;
+    }
+  }
+  .moon-week-event > button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  /* in the hand: it follows at once, and everything round it makes way */
+  .moon-week-event[data-lifted] {
+    z-index: 3;
+    transition-duration: 130ms;
+  }
+  .moon-week-event[data-lifted] > button {
+    cursor: grabbing;
+    scale: 1.025;
+    box-shadow:
+      0 0 0 1.5px var(--moon-brand),
+      0 6px 14px -5px rgb(12 13 16 / 0.3);
+  }
+  .moon-week[data-lifting] .moon-week-clear {
+    transition-duration: 280ms;
+  }
+  .moon-week-now {
+    position: absolute;
+    z-index: 2;
+    left: calc(var(--day) * 100% / var(--days));
+    width: calc(100% / var(--days));
+    top: calc(var(--hour) * var(--from) / 60);
+    height: 1.5px;
+    background: var(--destructive);
+    pointer-events: none;
+  }
+  .moon-week-now::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: -2.75px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: inherit;
+  }
+  .moon-week-share {
+    display: block;
+    height: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: var(--moon-well);
+  }
+  .moon-week-share > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--moon-brand);
+    translate: calc(-100% + var(--share) * 100%) 0;
+    transition: translate 620ms var(--moon-ease-quiet);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-week-at,
+    .moon-week-share > span {
+      transition: none;
+    }
+  }
+}

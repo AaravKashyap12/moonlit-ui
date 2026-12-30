@@ -119,4 +119,12 @@ export const SEARCH_WORDS: Record<string, string> = {
   context: "token counter context window memory usage limit tokens used",
   branches: "edit and resend edit message regenerate message versions conversation branches retry",
   voice: "speech dictation microphone waveform transcript talk to ai voice mode speech to text",
+  "team-members": "people users roles permissions access invite seats workspace admin",
+  "calendar-app": "week view schedule diary agenda meetings planner time blocking focus time",
+  questions: "faq frequently asked help answers support",
+  "call-to-action": "cta sign up banner get started conversion end of page",
+  onboarding: "setup welcome first run get started import paste workspace wizard",
+  features: "feature section benefits toggle before after tabs product tour landing",
+  "not-found": "404 error page missing broken link lost wrong address",
+  "chat-app": "messages messenger team channels rooms thread conversation decisions",
 };

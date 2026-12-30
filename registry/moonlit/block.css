@@ -37,6 +37,30 @@
       0 1px 2px var(--moon-panel-shade),
       inset 0 1px 0 var(--moon-panel-lip);
   }
+  /* something that closes up when it isn't needed: its height is always its own */
+  .moon-fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+      grid-template-rows var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      opacity var(--moon-tempo-swap) var(--moon-ease-quiet),
+      visibility 0s;
+  }
+  .moon-fold > * {
+    min-height: 0;
+    overflow: clip;
+  }
+  .moon-fold[data-shut] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0ms, 0ms, var(--moon-tempo-swap);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-fold {
+      transition: opacity 100ms;
+    }
+  }
   /* something new arriving in a panel: there at once, settled a moment later */
   .moon-arrive {
     animation: moon-arrive var(--moon-tempo-sheet) var(--moon-ease-quiet) backwards;
