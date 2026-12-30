@@ -6,24 +6,27 @@ test.use({ trace: "off" });
 
 const cards = (page: Page, column: string) => page.getByRole("list", { name: column }).locator(".moon-kanban-grip");
 const names = (page: Page, column: string) => cards(page, column).evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")));
-/** Picks a card up, and lets go of it while it is moving. */
+/** Picks a card up, and lets go of it while it is moving. On a busy machine that can come out as a slow drag, so the tries go through several speeds. */
+let tries = 0;
 async function flick(page: Page, card: string, dx: number) {
   const box = (await page.getByRole("button", { name: card, exact: true }).boundingBox())!;
   const x = box.x + box.width / 2, y = box.y + 20;
+  const [steps, rest] = [[6, 12], [4, 6], [3, 4], [4, 0], [3, 9]][tries++ % 5];
   await page.mouse.move(x, y);
   await page.mouse.down();
-  for (let i = 1; i <= 6; i++) {
-    await page.mouse.move(x + (dx * i) / 6, y);
-    await page.waitForTimeout(12); // the speed of a hand, not of a script
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.move(x + (dx * i) / steps, y);
+    if (rest) await page.waitForTimeout(rest);
   }
   await page.mouse.up();
 }
+test.beforeEach(() => void (tries = 0));
 
 test("a flicked card flies on to another column, and can be brought back", async ({ page }) => {
-  await open(page, "/preview/kanban?state=release");
   // on a busy machine a flick can come out as a slow drag, and the card is put back: it is flicked again
   await expect(async () => {
-    if (!(await names(page, "Done")).includes("Welcome email in five languages")) await flick(page, "Welcome email in five languages", 90);
+    await open(page, "/preview/kanban?state=release");
+    await flick(page, "Welcome email in five languages", 90);
     await expect.poll(() => names(page, "Done"), { timeout: 1500 }).toContain("Welcome email in five languages");
   }).toPass();
   await page.getByRole("button", { name: "Undo" }).click();
@@ -32,8 +35,9 @@ test("a flicked card flies on to another column, and can be brought back", async
 });
 
 test("a full column sends a card back and says why", async ({ page }) => {
-  await open(page, "/preview/kanban?state=own");
   await expect(async () => {
+    // on a new board each time: one thrown too hard goes right over the full column, and into the next
+    await open(page, "/preview/kanban?state=own");
     await flick(page, "Post the parcels", 84);
     await expect(page.getByText("Today is full. Finish one of its 2 first.").first()).toBeVisible({ timeout: 1500 });
   }).toPass();

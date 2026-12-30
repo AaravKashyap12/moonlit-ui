@@ -3,7 +3,15 @@ import { expect, test } from "./watch";
 
 /* Every state of every part: it shows, nothing fails, and it fits a phone. */
 
-const sideways = () => document.documentElement.scrollWidth - document.documentElement.clientWidth;
+/** How far the page can be pulled sideways. Safari's engine goes on reporting the old width when a window with something open in it is made narrow, so it is pulled, and not only asked. */
+const sideways = () => {
+  const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  if (over <= 0) return over;
+  scrollTo(over, 0);
+  const x = scrollX;
+  scrollTo(0, 0);
+  return x;
+};
 
 for (const part of partList)
   test(part.name, async ({ page }) => {
