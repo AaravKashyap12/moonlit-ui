@@ -21,7 +21,7 @@ import s from "./front.module.css";
 export function Front() {
   return (
     <>
-      <Nav current="home" wide />
+      <Nav current="home" />
       <main id="main">
         <Sheet front />
         <Screens />
@@ -31,7 +31,7 @@ export function Front() {
         </div>
         <Night>
           <h2 className={s.head}>Interfaces that work<br />at any hour.</h2>
-          <p className="mt-4 max-w-[42ch] text-[16px]/[24px] text-pretty text-[#a9b2c6]">This one is ten of the parts above, put together. The dark was drawn for them too.</p>
+          <p className="mt-4 max-w-[42ch] text-[16px]/[24px] text-pretty text-[#a9b2c6]">Everything that works in this window is a part you can take. The dark was drawn for them, too.</p>
           <div className="mt-6 flex items-center gap-2.5 max-sm:gap-2">
             <a href="/components" className={s.go}>Browse components<ArrowRight aria-hidden className="size-4" /></a>
             <a href={SOURCE_URL} className={s.plain}><span className="max-sm:hidden">Free and open source</span><span className="sm:hidden">Open source</span></a>

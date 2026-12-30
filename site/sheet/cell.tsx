@@ -6,6 +6,7 @@ import { CopyButton } from "@/registry/moonlit/copy-button";
 import { partById } from "@/site/catalogue";
 import { installCommand } from "@/site/prompt";
 import { Hand, Stopped } from "./hand";
+import { used } from "./last";
 import styles from "./sheet.module.css";
 
 /** What a hand does in a cell, once through. It is run again after a rest. */
@@ -72,6 +73,7 @@ export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, bare, class
         await take();
         if (!over && near) {
           el.dataset.byHand = "";
+          used(id, false);
           hand = new Hand(el, inside.current!, pointer.current);
           try {
             await run.current!(hand);
@@ -96,13 +98,14 @@ export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, bare, class
       io.disconnect();
       document.removeEventListener("visibilitychange", shown);
     };
-  }, [theirs, quiet, rest]);
+  }, [id, theirs, quiet, rest]);
 
   // someone has reached in: it is theirs, until a moment after they have gone
   const back = useRef(0);
   const reach = (e: { nativeEvent: Event }) => {
     if (!e.nativeEvent.isTrusted) return;
     clearTimeout(back.current);
+    used(id, true);
     setTheirs(true);
   };
   const leave = (e: { nativeEvent: Event }) => {

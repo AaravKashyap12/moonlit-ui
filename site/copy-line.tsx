@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
  * read-only field with the text selected, so it can be copied by hand; it
  * stays until it loses focus or Escape is pressed.
  */
-export function CopyLine({ value, className }: { value: string; className?: string }) {
+export function CopyLine({ value, bare = false, children, className }: { value: string; /** No box of its own: it lies in something that has one. */ bare?: boolean; /** The command as it is shown, where some of it is set apart. */ children?: React.ReactNode; className?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const self = useRef<HTMLButtonElement>(null);
@@ -43,8 +43,8 @@ export function CopyLine({ value, className }: { value: string; className?: stri
   };
 
   const box = cn(
-    "flex h-11 w-full min-w-0 items-center gap-3 rounded-xl bg-background/80 pr-3 pl-4 text-left font-mono text-[12.5px]",
-    "shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.28)]",
+    "flex h-11 w-full min-w-0 items-center gap-3 text-left font-mono text-[12.5px]",
+    !bare && "rounded-xl bg-background/80 pr-3 pl-4 shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.28)]",
   );
   return (
     <div className={cn("flex min-w-0", className)}>
@@ -84,16 +84,21 @@ export function CopyLine({ value, className }: { value: string; className?: stri
           className={cn(
             box,
             "quiet group/copy text-muted-foreground [--copy-surface-border:0px]",
-            "hover:text-foreground hover:shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.45)] active:scale-[0.98]",
+            "hover:text-foreground",
+            !bare && "hover:shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.45)] active:scale-[0.98]",
             "outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-ring",
           )}
         >
           <span aria-hidden className="text-muted-foreground select-none">
             $
           </span>
-          <Turn to="Copied to clipboard" turned={state === "copied"} className="flex-1">
-            {value}
-          </Turn>
+          {children ? (
+            <span className="min-w-0 flex-1 truncate">{state === "copied" ? <span className="text-foreground">Copied. Paste it in your project.</span> : children}</span>
+          ) : (
+            <Turn to="Copied to clipboard" turned={state === "copied"} className="flex-1">
+              {value}
+            </Turn>
+          )}
           <CopyMark state={state === "copied" ? "copied" : "idle"} className="ml-auto" />
         </button>
       )}

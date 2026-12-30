@@ -469,76 +469,194 @@
   62% { transform: rotate(7deg); }
 }
 
-/* ---- The floating nav (site/nav.tsx) ----
-   --o is the capsule's opacity, read straight off the scroll position; --d is its depth, which
-   eases after it. The capsule never moves; only its scale (0.988 to 1) and shadow follow --d. */
+/* ---- The bar at the top (site/nav.tsx): one small panel, a hairline and a breath of shadow. Everything in it is
+   40 px high on a 5 px margin, and its corners follow from that: 16 outside, 11 inside. */
 .site-nav {
-  transition: translate var(--tempo-swap) var(--ease-quiet);
-}
-.site-nav[data-away]:not(:focus-within) {
-  translate: 0 -84px;
-  transition: translate var(--tempo-drift) var(--ease-turn);
-}
-.nav-capsule {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 9999px;
+  position: fixed;
+  z-index: 100;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: 15px 12px 0;
   pointer-events: none;
-  opacity: var(--o);
-  background: var(--background);
-  transform: scale(calc(0.988 + var(--d) * 0.012));
-  box-shadow:
-    inset 0 0 0 0.5px rgb(from var(--foreground) r g b / 0.13),
-    0 1px 2px rgb(0 0 0 / calc(0.04 * var(--d))),
-    0 6px 18px -8px rgb(0 0 0 / calc(0.13 * var(--d)));
 }
-.dark .nav-capsule {
-  box-shadow:
-    inset 0 0 0 0.5px rgb(from var(--foreground) r g b / 0.12),
-    0 8px 22px -10px rgb(0 0 0 / calc(0.48 * var(--d)));
-}
-/* a modal (menu, lightbox, drawer, confirm) owns the screen: the nav steps under its scrim */
+/* a modal (menu, lightbox, drawer, confirm) owns the screen: the bar steps under its scrim */
 html:has([aria-modal="true"]) .site-nav,
 .site-nav[data-base-ui-inert] {
   z-index: 40;
 }
-/* the veil: paper behind the bar, its width plus 24 px a side, gone by 68 px and feathered at the ends.
-   No blur of its own; it never takes a click or covers a ring. */
-.nav-veil {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(100%, calc(min(760px, 100% - 24px) + 48px));
-  height: 68px;
-  translate: -50% 0;
-  pointer-events: none;
-  opacity: var(--o);
-  background: linear-gradient(
-    to bottom,
-    rgb(from var(--background) r g b / 0.88) 0,
-    rgb(from var(--background) r g b / 0.7) 12px,
-    rgb(from var(--background) r g b / 0.2) 24px,
-    rgb(from var(--background) r g b / 0) 68px
-  );
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+.nav-bar {
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  border-radius: 16px;
+  padding: 5px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(12 13 16 / 0.06), 0 10px 28px -14px rgb(12 13 16 / 0.22);
+  pointer-events: auto;
+  /* it unrolls out of the hare, and rolls up again; the room round it is for its shadow */
+  clip-path: inset(-40px -40px -40px -40px round 16px);
+  transition: clip-path 620ms var(--ease-quiet), translate 620ms var(--ease-quiet), opacity 200ms, visibility 0s;
 }
-@media (prefers-reduced-transparency: reduce) {
-  .nav-veil {
+.dark .nav-bar {
+  box-shadow: 0 0 0 1px var(--border-strong), 0 12px 30px -12px rgb(0 0 0 / 0.7);
+}
+.site-nav[data-away]:not(:focus-within) .nav-bar {
+  clip-path: inset(0 calc(100% - 50px) 0 0 round 16px);
+  opacity: 0;
+  translate: 0 -10px;
+  visibility: hidden;
+  transition: clip-path 320ms var(--ease-quiet), translate 320ms var(--ease-quiet), opacity 180ms 120ms, visibility 0s 320ms;
+}
+/* out of sight it can still be reached: the first Tab brings it out */
+.site-nav[data-away] .nav-bar:is(:focus-within, :has(:focus-visible)) {
+  visibility: visible;
+}
+.nav-bar :is(a, button) {
+  border-radius: 11px;
+  outline: none;
+}
+.nav-bar :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.nav-home {
+  display: flex;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px 0 7px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+}
+.nav-links {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  isolation: isolate;
+}
+.nav-link {
+  display: flex;
+  height: 40px;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  transition: color 240ms;
+}
+.nav-link[aria-current] {
+  color: var(--foreground);
+}
+.nav-plate {
+  position: absolute;
+  z-index: -1;
+  top: 4px;
+  left: 0;
+  width: 0;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--muted);
+  opacity: 0;
+  transition: translate 420ms var(--ease-quiet), width 420ms var(--ease-quiet), opacity 200ms;
+}
+.nav-plate[data-on] {
+  opacity: 1;
+}
+.nav-search {
+  display: flex;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0 5px 0 14px;
+  padding: 0 7px 0 12px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 14px;
+  letter-spacing: -0.008em;
+  cursor: pointer;
+  transition: background-color 240ms, color 240ms;
+}
+.nav-search svg,
+.nav-icon svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.nav-search span {
+  min-width: 84px;
+  text-align: left;
+}
+.nav-search kbd {
+  display: grid;
+  min-width: 26px;
+  height: 24px;
+  place-items: center;
+  border-radius: 7px;
+  padding: 0 6px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 1px rgb(12 13 16 / 0.05);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.nav-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  color: var(--muted-foreground);
+  transition: color 240ms, background-color 240ms;
+}
+@media (hover: hover) {
+  .nav-link:hover,
+  .nav-icon:hover,
+  .nav-search:hover {
+    color: var(--foreground);
+  }
+  .nav-icon:hover {
+    background: var(--muted);
+  }
+}
+@media (max-width: 767px) {
+  .nav-search {
+    width: 40px;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .nav-search :is(span, kbd) {
     display: none;
+  }
+}
+@media (max-width: 639px) {
+  .nav-home {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+  .nav-link {
+    padding: 0 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-bar,
+  .site-nav[data-away]:not(:focus-within) .nav-bar {
+    clip-path: none;
+    translate: none;
+    transition: opacity 160ms, visibility 0s;
   }
 }
 @media (forced-colors: active) {
-  .nav-capsule,
-  .dark .nav-capsule {
-    opacity: 1;
-    background: Canvas;
+  .nav-bar {
     border: 1px solid CanvasText;
-    box-shadow: none;
-    transform: none;
-  }
-  .nav-veil {
-    display: none;
   }
 }
