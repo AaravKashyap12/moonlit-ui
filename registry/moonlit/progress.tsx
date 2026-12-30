@@ -240,7 +240,7 @@ export function Progress({
         {/* batch ticks, then their inked copies */}
         {ticks.map((t, i) => (
           <span key={i} aria-hidden className="absolute top-0 h-full w-px -translate-x-1/2 bg-(--moon-border-strong)" style={{ left: `${t * 100}%` }}>
-            <span ref={(n) => void (inkRefs.current[i] = n)} className="absolute inset-0 bg-foreground opacity-0" />
+            <span ref={(n) => void (inkRefs.current[i] = n)} className="absolute inset-0 bg-[var(--moon-progress-ink,var(--foreground))] opacity-0" />
           </span>
         ))}
         {/* the end of the run */}
@@ -250,7 +250,7 @@ export function Progress({
           aria-hidden
           data-slot="moon-progress-fill"
           className={cn(
-            "progress-fill absolute inset-x-0 top-1/2 -mt-px h-[2px] origin-left bg-foreground",
+            "progress-fill absolute inset-x-0 top-1/2 -mt-px h-[2px] origin-left bg-[var(--moon-progress-ink,var(--foreground))]",
             "transition-opacity duration-(--moon-tempo-swap) ease-(--moon-ease-quiet)",
             !known && "opacity-0",
           )}

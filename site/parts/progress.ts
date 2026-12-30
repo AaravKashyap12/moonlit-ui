@@ -44,6 +44,7 @@ export const part: PartMeta = {
     ["Readout swap", "out 220 ms (opacity, scale .985, 2 px blur) · in 400 ms · cubic-bezier(.2,.8,.12,1)"],
   ],
   rules: [
+    "Set --moon-progress-ink to give the bar its own colour.",
     "Only pass value={max} when the work is really finished; the tick means done.",
     "Use null rather than a fake value when there is no estimate.",
     "Pick a batch that means something to people: 500 sheets, 10 files, one chapter.",

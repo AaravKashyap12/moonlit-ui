@@ -2,6 +2,7 @@
   --cols: 6;
   --row: max(152px, calc(100svh / 5));
   --rule: var(--hair);
+  --moon-progress-ink: var(--hot);
   position: relative;
   background: var(--background);
   color: var(--foreground);
@@ -37,7 +38,7 @@
   --moon-plate-c: rgb(12 13 16 / 0.42);
   --moon-plate-m: rgb(12 13 16 / 0.24);
   --moon-elevation-control: 0 1px 2px rgb(12 13 16 / 0.06);
-  --moon-elevation-float: 0 0 0 1px rgb(12 13 16 / 0.07), 0 1px 2px rgb(12 13 16 / 0.05), 0 10px 26px -8px rgb(12 13 16 / 0.14);
+  --moon-elevation-float: 0 0 0 1px rgb(12 13 16 / 0.08), 0 1px 2px rgb(12 13 16 / 0.05), 0 6px 14px -8px rgb(12 13 16 / 0.16);
   --moon-elevation-sheet: 0 0 0 1px rgb(12 13 16 / 0.07), 0 1px 2px rgb(12 13 16 / 0.05);
 }
 :global(:root.dark) .sheet {
@@ -72,6 +73,7 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   grid-auto-rows: var(--row);
+  grid-auto-flow: dense;
   overflow: clip;
 }
 .cell {
@@ -85,6 +87,12 @@
 }
 .cell[data-theirs] {
   background: var(--card);
+}
+/* on a wide window the small ones go round the words */
+@media (min-width: 1101px) {
+  .cell[data-placed] {
+    grid-area: var(--at);
+  }
 }
 .inside {
   display: grid;
@@ -102,10 +110,14 @@
   pointer-events: none;
   filter: drop-shadow(0 2px 3px rgb(12 13 16 / 0.28));
   transform-origin: 2px 2px;
+  opacity: 0;
   transition: opacity 260ms;
 }
-.cell[data-theirs] .hand,
-.sheet[data-still] .hand {
+.hand[data-here] {
+  opacity: 1;
+}
+.cell[data-theirs] .hand[data-here],
+.sheet[data-still] .hand[data-here] {
   opacity: 0;
 }
 .name {
@@ -140,6 +152,22 @@
   .name {
     opacity: 0.72;
     translate: none;
+  }
+}
+
+/* the larger parts: laid by how many squares they take, and without cards of their own */
+.large > .wide {
+  grid-column: span var(--w);
+  grid-row: span var(--h);
+}
+.wide :global([class*="bg-card"][class*="shadow-"]) {
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (min-width: 1101px) {
+  .wide[data-cell="witness"] > .inside {
+    zoom: 0.93;
   }
 }
 
@@ -199,10 +227,21 @@
   box-shadow: 0 0 0 1px var(--border-strong), 0 1px 2px rgb(12 13 16 / 0.05);
 }
 .still {
-  position: fixed;
-  z-index: 90;
-  right: 16px;
-  bottom: 16px;
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9px;
+  padding: 0 11px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  outline-offset: 0;
+  transition: color 260ms, background-color 260ms;
+}
+.still:hover {
+  background: var(--muted);
+  color: var(--foreground);
 }
 
 /* a tray with a panel in it: what the larger things lie on */
@@ -215,12 +254,17 @@
   .grid { grid-auto-flow: dense; }
   .grid > * { grid-area: auto; grid-column: span var(--w, 1); grid-row: span var(--h, 1); }
   .words { order: -1; grid-column: 1 / -1; grid-row: span 3; }
+  /* here the larger ones are as tall as they are */
+  .large { grid-auto-rows: auto; }
+  .large > .wide { grid-row: auto; padding-block: 44px 52px; }
 }
 @media (max-width: 640px) {
   .sheet { --cols: 2; --row: 160px; }
-  .grid > * { grid-column: span min(2, var(--w, 1)); }
-  .words { grid-column: 1 / -1; grid-row: span 3; padding: 96px 20px 24px; }
+  .grid > *, .large > .wide { grid-column: span min(2, var(--w, 1)); }
+  .words { grid-column: 1 / -1; grid-row: span 3; padding: 40px 20px 24px; }
+  .wide > .inside > div { padding-inline: 16px; }
+  .cell[data-placed] > .inside { zoom: 0.88; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hand { display: none; }
+  .hand, .still { display: none; }
 }

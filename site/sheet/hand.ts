@@ -1,19 +1,28 @@
 /*
  * A hand that uses the page. It doesn't act out a press: it sends the part the
  * same events a mouse would, at the place where it is, so what happens is what
- * the part does. Three things it must never do: take the keyboard from the
- * person reading, touch their clipboard, or go on once they reach in.
+ * the part does. What it must never do: take the keyboard from the person
+ * reading, touch their clipboard, go on once they reach in, or get between
+ * them and something they are dragging.
  */
 
 /** Pointer ids nobody's real mouse or finger will have. */
 let nextId = 9000;
 const holding = new Map<number, Element>();
 let taught = false;
+/** The hand that has something held. Parts listen to the whole page while they are dragged, so while one holds, no other is heard. */
+let holder: object | null = null;
+/** A real button or finger is down somewhere: until it is up, no hand says anything. */
+let person = false;
 
 /** The browser only lets a real pointer be captured. For the hand's own ids, capture is kept here. */
 function teach() {
   if (taught) return;
   taught = true;
+  const real = (now: boolean) => (e: PointerEvent) => void (e.isTrusted && (person = now));
+  addEventListener("pointerdown", real(true), true);
+  for (const t of ["pointerup", "pointercancel"] as const) addEventListener(t, real(false), true);
+  addEventListener("pointermove", (e) => e.isTrusted && !e.buttons && (person = false), { capture: true, passive: true });
   const el = Element.prototype;
   const { setPointerCapture, releasePointerCapture, hasPointerCapture } = el;
   el.setPointerCapture = function (id) {
@@ -48,31 +57,37 @@ export class Hand {
   private over: Element | null = null;
   private stopped = false;
 
-  constructor(private cell: HTMLElement, private el: SVGSVGElement | null) {
+  /** `part`: the only thing it may touch. The rest of the square, with its link and its copy button, is not its business. */
+  constructor(private cell: HTMLElement, private part: HTMLElement, private el: SVGSVGElement | null) {
     teach();
-    // it waits at the lower right, out of the way
-    this.x = cell.clientWidth * 0.74;
-    this.y = cell.clientHeight * 0.76;
+    // it comes back to where it last was; the first time, to the lower right, out of the way
+    this.x = Number(el?.dataset.x ?? cell.clientWidth * 0.74);
+    this.y = Number(el?.dataset.y ?? cell.clientHeight * 0.76);
     this.show();
+    if (el) el.dataset.here = "";
   }
 
   private show() {
+    if (this.el) Object.assign(this.el.dataset, { x: this.x, y: this.y });
     if (this.el) this.el.style.transform = `translate(${this.x.toFixed(1)}px, ${this.y.toFixed(1)}px) scale(${this.down ? 0.86 : 1})`;
   }
   private check() {
+    // someone has pressed something while this was holding: let go, and leave it
+    if (person && this.down) this.stop();
     if (this.stopped) throw new Stopped();
   }
   /** Lets go of whatever it has, and is gone. */
   stop() {
     if (this.stopped) return;
     if (this.down) this.fire("pointercancel", 0);
+    if (holder === this) holder = null;
     if (this.over) this.cross(null, 0, 0);
     this.stopped = true;
     holding.delete(this.id);
   }
 
-  find = (sel: string) => this.cell.querySelector<HTMLElement>(sel);
-  all = (sel: string) => [...this.cell.querySelectorAll<HTMLElement>(sel)];
+  find = (sel: string) => this.part.querySelector<HTMLElement>(sel);
+  all = (sel: string) => [...this.part.querySelectorAll<HTMLElement>(sel)];
 
   wait = (ms: number) =>
     new Promise<void>((ok, no) => {
@@ -94,7 +109,7 @@ export class Hand {
   }
   private under(x: number, y: number) {
     const hit = document.elementFromPoint(x, y);
-    return hit && this.cell.contains(hit) ? hit : null;
+    return hit && this.part.contains(hit) ? hit : null;
   }
   /** Crossing from one thing to the next, as a pointer does. */
   private cross(to: Element | null, x: number, y: number) {
@@ -105,6 +120,7 @@ export class Hand {
     if (to) for (const t of ["pointerover", "mouseover"]) to.dispatchEvent(new (t[0] === "p" ? PointerEvent : MouseEvent)(t, this.init(t, 0, x, y, 0, 0, from)));
   }
   private fire(type: string, buttons: number, dx = 0, dy = 0) {
+    if (type === "pointermove" && (person || (holder && holder !== this))) return null;
     const [x, y] = this.client();
     const held = holding.get(this.id);
     const on = held ?? this.under(x, y);
@@ -144,8 +160,10 @@ export class Hand {
       if (k >= 1) return;
     }
   };
-  press = () => {
+  press = async () => {
+    while (person || holder) await this.wait(60);
     this.check();
+    holder = this;
     this.down = true;
     this.show();
     return this.fire("pointerdown", 1);
@@ -153,6 +171,7 @@ export class Hand {
   release = () => {
     this.check();
     const on = this.fire("pointerup", 0);
+    holder = null;
     this.down = false;
     this.show();
     return on;
@@ -161,19 +180,27 @@ export class Hand {
     if (!el) return;
     await this.to(el, fx, fy);
     await this.wait(110);
-    const on = this.press();
+    const on = await this.press();
     await this.wait(105);
     const off = this.release();
     // what was pressed and let go of is clicked, or whatever holds them both
     const [x, y] = this.client();
     const target = on && off ? (on.contains(off) ? on : off.contains(on) ? off : on) : null;
+    // a click on a label gives its field the keyboard, whoever clicked: it goes straight back to where it was
+    const had = document.activeElement;
     (target ?? el).dispatchEvent(new MouseEvent("click", { ...this.init("click", 0, x, y), button: 0, detail: 1 }));
+    const has = document.activeElement;
+    if (has !== had && has instanceof HTMLElement && this.cell.contains(has)) {
+      has.blur();
+      if (had instanceof HTMLElement && had !== document.body) had.focus({ preventScroll: true });
+    }
   };
   /** Follows a path while pressed. `path` gives a place in the cell for each moment from 0 to 1. */
   draw = async (path: (k: number) => At, ms: number, soft = true) => {
     const t0 = performance.now();
     for (;;) {
       const k = Math.min(1, Math.max(0, ((await this.frame()) - t0) / ms));
+      this.check();
       const [x, y] = path(soft ? ease(k) : k);
       this.put(x, y);
       if (k >= 1) return;
@@ -183,7 +210,7 @@ export class Hand {
     if (!el) return;
     await this.to(el, ...from);
     await this.wait(120);
-    this.press();
+    await this.press();
     const a = this.at(el, ...from), b = this.at(el, ...to);
     await this.draw((k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], ms);
     await this.wait(60);
