@@ -215,6 +215,22 @@ import { part as p_undo_bar } from "./undo-bar";
 import { part as p_side_form } from "./side-form";
 import { part as p_overview } from "./overview";
 import { part as p_side_by_side } from "./side-by-side";
+import { part as p_article } from "./article";
+import { part as p_newsletter } from "./newsletter";
+import { part as p_numbers } from "./numbers";
+import { part as p_logo_row } from "./logo-row";
+import { part as p_photographs } from "./photographs";
+import { part as p_owed } from "./owed";
+import { part as p_shop_week } from "./shop-week";
+import { part as p_time_off } from "./time-off";
+import { part as p_comparison } from "./comparison";
+import { part as p_roadmap } from "./roadmap";
+import { part as p_status_page } from "./status-page";
+import { part as p_contact } from "./contact";
+import { part as p_product } from "./product";
+import { part as p_api_keys } from "./api-keys";
+import { part as p_trip } from "./trip";
+import { part as p_availability } from "./availability";
 
 /**
  * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
@@ -223,7 +239,7 @@ import { part as p_side_by_side } from "./side-by-side";
 export const partGroups = [
   { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints, p_seats, p_gradient, p_pad, p_address, p_swatches] },
   { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice, p_suggestions, p_artifact, p_research, p_task_queue, p_rewind, p_memory, p_variations, p_answer_compare, p_steer] },
-  { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing, p_team_members, p_calendar_app, p_questions, p_call_to_action, p_onboarding, p_features, p_not_found, p_chat_app, p_search_results, p_quotes, p_checkout, p_order_tracking, p_invoice, p_billing, p_file_library, p_booking, p_nights, p_replies, p_spending, p_subscriptions, p_keep_in_touch, p_meetings, p_home_energy, p_bookshelf] },
+  { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing, p_team_members, p_calendar_app, p_questions, p_call_to_action, p_onboarding, p_features, p_not_found, p_chat_app, p_search_results, p_quotes, p_checkout, p_order_tracking, p_invoice, p_billing, p_file_library, p_booking, p_nights, p_replies, p_spending, p_subscriptions, p_keep_in_touch, p_meetings, p_home_energy, p_bookshelf, p_article, p_newsletter, p_numbers, p_logo_row, p_photographs, p_owed, p_shop_week, p_time_off, p_comparison, p_roadmap, p_status_page, p_contact, p_product, p_api_keys, p_trip, p_availability] },
   { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle, p_swipe, p_reactions] },
   { id: "feedback", title: "Feedback and status", parts: [p_toast, p_alert, p_progress, p_meter, p_skeleton, p_empty, p_live_pill, p_notifications, p_announcement_bar, p_undo_bar] },
   { id: "inputs", title: "Inputs", parts: [p_field, p_combobox, p_select, p_choice, p_checkbox, p_radio, p_switch, p_stepper, p_slider, p_dial, p_date, p_otp, p_rating, p_tags, p_inline_edit, p_composer, p_signature, p_file, p_upload, p_colour, p_time, p_curve, p_password, p_range, p_shortcut, p_crop, p_wheel, p_phone, p_money, p_size, p_transfer, p_segmented, p_search, p_mention, p_emoji, p_quantity] },

@@ -1,0 +1,212 @@
+/* numbers: four lines on one length of time, and one hand through all of them */
+@layer components {
+  .moon-years {
+    --told: 0px;
+    --lane: 124px;
+    --plot: 58px;
+    position: relative;
+    /* the hand is wider than its line, and at either end half of it would push the page sideways */
+    margin-inline: -8px;
+    padding: 0 8px 46px;
+    overflow-x: clip;
+  }
+  .moon-years-lane + .moon-years-lane .moon-years-told {
+    top: 8px;
+  }
+  @container (width >= 680px) {
+    .moon-years {
+      --told: 270px;
+      --lane: 92px;
+      --plot: 68px;
+    }
+  }
+  .moon-years-lane {
+    position: relative;
+    height: var(--lane);
+  }
+  .moon-years-told {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+  }
+  @container (width >= 680px) {
+    .moon-years-told {
+      display: block;
+      width: calc(var(--told) - 28px);
+      padding-top: 7px;
+    }
+    .moon-years-told > p > span {
+      display: none;
+    }
+  }
+  @container (width >= 860px) {
+    .moon-years {
+      --told: 330px;
+      --lane: 104px;
+      --plot: 78px;
+    }
+    .moon-years-told > p > span {
+      display: block;
+    }
+    .moon-years-told {
+      display: grid;
+      grid-template-columns: 138px minmax(0, 1fr);
+      align-items: center;
+      height: var(--lane);
+      padding-top: 14px;
+    }
+  }
+  /* its foot is nothing */
+  .moon-years-plot {
+    position: absolute;
+    left: var(--told);
+    right: 0;
+    bottom: 0;
+    height: var(--plot);
+    border-bottom: 1px solid var(--moon-border-strong);
+  }
+  .moon-years-plot > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .moon-years-plot path {
+    fill: none;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .moon-years-later {
+    stroke: var(--moon-border-strong);
+    stroke-width: 1.75;
+  }
+  .moon-years-plot .moon-years-under {
+    fill: color-mix(in oklab, var(--ink) 11%, transparent);
+  }
+  .moon-years-then {
+    stroke: var(--ink);
+    stroke-width: 2.25;
+  }
+  .moon-years-dot {
+    position: absolute;
+    z-index: 3;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+    border-radius: 99px;
+    background: var(--ink);
+    box-shadow: 0 0 0 2.5px var(--background);
+    pointer-events: none;
+  }
+  .moon-years-most {
+    position: absolute;
+    top: -8px;
+    font-size: 11.5px;
+    line-height: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--moon-subtle-foreground);
+    white-space: nowrap;
+    transition: opacity 200ms var(--moon-ease-quiet);
+  }
+  /* any of it can be taken hold of */
+  .moon-years-field {
+    position: absolute;
+    z-index: 2;
+    left: calc(var(--told) + 8px);
+    right: 8px;
+    top: 0;
+    bottom: 0;
+    direction: ltr;
+  }
+  .moon-years-hand {
+    width: 44px;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+  }
+  .moon-years-hand[data-dragging] {
+    cursor: grabbing;
+  }
+  .moon-years-hand::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 26px;
+    left: 50%;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--foreground);
+  }
+  @container (width < 680px) {
+    /* it begins under the first of the words, and passes behind the rest */
+    .moon-years-hand::before {
+      top: 58px;
+    }
+    .moon-years-most {
+      top: 1px;
+    }
+    .moon-years-told {
+      z-index: 3;
+      width: fit-content;
+      padding-inline-end: 8px;
+      background: var(--background);
+      /* half of the hand's line would show down the side of it on the first day */
+      box-shadow: -3px 0 0 var(--background);
+    }
+  }
+  .moon-years-hand > span {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: calc(-50% + var(--nudge, 0) * 50%) 0;
+    padding: 4px 11px 5px;
+    border-radius: 99px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .moon-years-hand:has(:focus-visible) > span {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-years-axis {
+    position: absolute;
+    left: calc(var(--told) + 8px);
+    right: 8px;
+    bottom: 0;
+    height: 46px;
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--moon-subtle-foreground);
+    pointer-events: none;
+  }
+  .moon-years-axis > span {
+    position: absolute;
+    bottom: 5px;
+    translate: -50% 0;
+  }
+  /* something happened that day */
+  .moon-years-axis > i {
+    position: absolute;
+    top: 7px;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 99px;
+    box-shadow: inset 0 0 0 1.75px var(--muted-foreground);
+    transition: box-shadow 200ms var(--moon-ease-quiet);
+  }
+  .moon-years-axis > i[data-past] {
+    box-shadow: inset 0 0 0 4px var(--foreground);
+  }
+}

@@ -215,7 +215,7 @@ export function Replies({ replies = SAMPLE_REPLIES, looks: chosen = [9, 13, 17],
               Another day
             </span>
             {say && near !== null && (
-              <span aria-hidden className="moon-say moon-replies-say" style={{ "--x": (x(ofDay(list[near].came)) + far[near]) / 2 } as React.CSSProperties}>
+              <span aria-hidden className="moon-say moon-replies-say" style={beside(x(ofDay(list[near].came)), far[near])}>
                 <span className="block font-[560] text-foreground">{say.title}</span>
                 <span className="block text-muted-foreground tabular-nums">{say.text}</span>
               </span>
@@ -269,6 +269,14 @@ export function Replies({ replies = SAMPLE_REPLIES, looks: chosen = [9, 13, 17],
   );
 }
 
+/** Off to whichever side of its line has the room, and never on it. */
+const beside = (a: number, b: number): React.CSSProperties => {
+  const [lo, hi] = [Math.min(a, b), Math.max(a, b)];
+  if (hi < 0.62) return { left: `min(calc(${hi * 100}% + 14px), calc(100% - 196px))` };
+  if (lo > 0.38) return { right: `min(calc(${(1 - lo) * 100}% + 14px), calc(100% - 196px))` };
+  // a long one goes from one side to the other, and leaves its corner free
+  return a < b ? { left: 0, top: "auto", bottom: 46 } : { right: 0, top: "auto", bottom: 46 };
+};
 /** Which line passes nearest to the pointer. */
 function closest(e: React.PointerEvent, list: Reply[], far: number[], x: (h: number) => number) {
   const r = e.currentTarget.getBoundingClientRect();

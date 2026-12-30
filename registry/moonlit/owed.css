@@ -1,0 +1,70 @@
+/* owed: each bill a slab, from the day it was sent to the day it was paid, one upon another */
+@layer components {
+  .moon-owed {
+    position: relative;
+    outline: none;
+    border-radius: 4px;
+    cursor: crosshair;
+    touch-action: pan-y;
+    overflow: clip;
+    overflow-clip-margin: 8px;
+  }
+  .moon-owed:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+  }
+  .moon-owed-slab {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(var(--y) * 100%);
+    height: calc(var(--h) * 100%);
+    pointer-events: none;
+    transition: opacity 200ms var(--moon-ease-quiet);
+  }
+  .moon-owed-slab > i {
+    position: absolute;
+    inset-block: 0.5px;
+    left: calc(var(--a) * 100%);
+    width: calc((var(--b) - var(--a)) * 100%);
+    transition:
+      left 900ms var(--moon-ease-quiet) var(--late, 0ms),
+      width 900ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  .moon-owed[data-held] .moon-owed-slab > i {
+    transition: none;
+  }
+  /* as long as you said they could have */
+  .moon-owed-slab > [data-kind="agreed"] {
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--moon-brand) 34%, var(--card));
+  }
+  /* and longer */
+  .moon-owed-slab > [data-kind="late"] {
+    border-radius: 0 2px 2px 0;
+    background: var(--moon-amber);
+  }
+  .moon-owed-slab[data-out] > [data-kind="agreed"] {
+    background: var(--moon-brand);
+  }
+  .moon-owed[data-looking] .moon-owed-slab:not([data-lit]) {
+    opacity: 0.28;
+  }
+  .moon-owed-today {
+    position: absolute;
+    inset-block: -8px -4px;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--foreground);
+    pointer-events: none;
+  }
+  .moon-owed-say {
+    position: absolute;
+    z-index: 4;
+    max-width: 206px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-owed-slab > i {
+      transition: none;
+    }
+  }
+}

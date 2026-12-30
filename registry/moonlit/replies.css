@@ -116,8 +116,7 @@
   .moon-replies-say {
     position: absolute;
     z-index: 4;
-    left: clamp(0px, calc(var(--x) * 100% - 90px), calc(100% - 190px));
     top: 74px;
-    max-width: 210px;
+    max-width: 196px;
   }
 }

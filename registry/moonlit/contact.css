@@ -1,0 +1,160 @@
+/* contact: who is at their desk, when you write, and when you'd hear */
+@layer components {
+  .moon-desks {
+    --told: 86px;
+    position: relative;
+    padding-block: 26px 30px;
+  }
+  .moon-desks-row {
+    position: relative;
+    height: 30px;
+  }
+  .moon-desks-line {
+    position: absolute;
+    inset-block: 0;
+    left: var(--told);
+    right: 0;
+  }
+  .moon-desks-here {
+    position: absolute;
+    top: 10px;
+    left: calc(var(--a) * 100%);
+    width: calc((var(--b) - var(--a)) * 100%);
+    height: 10px;
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--moon-brand) 30%, var(--card));
+    transition: background-color 300ms var(--moon-ease-quiet);
+  }
+  .moon-desks-here[data-on] {
+    background: var(--moon-brand);
+  }
+  .moon-desks-night {
+    position: absolute;
+    top: 26px;
+    bottom: 30px;
+    background: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+    pointer-events: none;
+  }
+  .moon-desks-plot {
+    position: absolute;
+    left: var(--told);
+    right: 0;
+    top: 0;
+    bottom: 0;
+    direction: ltr;
+  }
+  /* from your pressing to our answering */
+  .moon-desks-wait {
+    position: absolute;
+    top: 12px;
+    left: calc(var(--a) * 100%);
+    width: calc((var(--b) - var(--a)) * 100%);
+    height: 2px;
+    background: var(--foreground);
+    transition:
+      left 460ms var(--moon-ease-quiet),
+      width 460ms var(--moon-ease-quiet);
+  }
+  .moon-desks-wait::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -5px;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 99px;
+    background: var(--moon-success);
+    box-shadow: 0 0 0 2.5px var(--card);
+  }
+  .moon-desks-wait[data-beyond]::after {
+    right: -1px;
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-radius: 0;
+    background: none;
+    border: solid var(--foreground);
+    border-width: 2px 2px 0 0;
+    box-shadow: none;
+    rotate: 45deg;
+  }
+  .moon-desks[data-held] .moon-desks-wait {
+    transition-duration: 120ms;
+  }
+  .moon-desks-hear {
+    position: absolute;
+    top: 0;
+    bottom: 30px;
+    left: calc(var(--b) * 100%);
+    width: 0;
+    border-left: 1.5px dashed var(--moon-success);
+    transition: left 460ms var(--moon-ease-quiet);
+    pointer-events: none;
+  }
+  .moon-desks[data-held] .moon-desks-hear {
+    transition-duration: 120ms;
+  }
+  .moon-desks-hand {
+    width: 44px;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+  }
+  .moon-desks-hand[data-dragging] {
+    cursor: grabbing;
+  }
+  .moon-desks-hand::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 24px;
+    left: 50%;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--foreground);
+  }
+  .moon-desks-hand > span {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: calc(-50% + var(--nudge, 0px)) 0;
+    padding: 3px 10px 4px;
+    border-radius: 99px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12.5px;
+    line-height: 18px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .moon-desks-hand:has(:focus-visible) > span {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-desks-axis {
+    position: absolute;
+    left: var(--told);
+    right: 0;
+    bottom: 0;
+    height: 25px;
+    font-size: 11.5px;
+    line-height: 25px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--moon-subtle-foreground);
+    pointer-events: none;
+  }
+  .moon-desks-axis > span {
+    position: absolute;
+    translate: -50% 0;
+    transition: opacity 200ms var(--moon-ease-quiet);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-desks :is(.moon-desks-wait, .moon-desks-hear) {
+      transition: none;
+    }
+  }
+}

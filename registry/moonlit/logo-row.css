@@ -1,0 +1,124 @@
+/* logo-row: everybody who uses it, stood on a ruler by how many they are */
+@layer components {
+  .moon-logos {
+    position: relative;
+  }
+  .moon-logos-one {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding-inline: 5px;
+    border-radius: 8px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    outline: none;
+    transition: color 320ms var(--moon-ease-quiet);
+  }
+  .moon-logos-one > svg {
+    width: 21px;
+    height: 21px;
+    flex: none;
+  }
+  @media (pointer: coarse) {
+    .moon-logos-one::after {
+      content: "";
+      position: absolute;
+      inset: -5px 0;
+    }
+  }
+  /* about your size */
+  .moon-logos-one[data-near] {
+    color: var(--foreground);
+  }
+  .moon-logos-one[data-near] > svg {
+    color: var(--moon-brand);
+  }
+  .moon-logos-one[data-picked] {
+    background: var(--moon-well);
+  }
+  .moon-logos-one:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-logos-foot {
+    position: absolute;
+    bottom: -9px;
+    left: 0;
+    width: 1.5px;
+    background: var(--moon-border-strong);
+    transition: background-color 320ms var(--moon-ease-quiet);
+    pointer-events: none;
+  }
+  .moon-logos-foot[data-near] {
+    background: var(--moon-brand);
+  }
+  .moon-logos-ruler {
+    position: relative;
+    height: 60px;
+  }
+  .moon-logos-ruler::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 8px;
+    height: 1.5px;
+    background: var(--foreground);
+  }
+  .moon-logos-reach {
+    position: absolute;
+    top: 6px;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--moon-brand);
+    pointer-events: none;
+  }
+  .moon-logos-hand {
+    width: 44px;
+    height: 56px;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+  }
+  .moon-logos-hand[data-dragging] {
+    cursor: grabbing;
+  }
+  .moon-logos-hand > span {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    translate: calc(-50% + var(--nudge, 0px)) 0;
+    padding: 4px 12px 5px;
+    border-radius: 99px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 13.5px;
+    line-height: 19px;
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .moon-logos-hand::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    border-radius: 99px;
+    background: var(--foreground);
+    box-shadow: 0 0 0 3px var(--background);
+  }
+  .moon-logos-hand:has(:focus-visible) > span {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}

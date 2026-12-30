@@ -220,6 +220,22 @@ import { demo as d_undo_bar } from "./undo-bar";
 import { demo as d_side_form } from "./side-form";
 import { demo as d_overview } from "./overview";
 import { demo as d_side_by_side } from "./side-by-side";
+import { demo as d_article } from "./article";
+import { demo as d_newsletter } from "./newsletter";
+import { demo as d_numbers } from "./numbers";
+import { demo as d_logo_row } from "./logo-row";
+import { demo as d_photographs } from "./photographs";
+import { demo as d_owed } from "./owed";
+import { demo as d_shop_week } from "./shop-week";
+import { demo as d_time_off } from "./time-off";
+import { demo as d_comparison } from "./comparison";
+import { demo as d_roadmap } from "./roadmap";
+import { demo as d_status_page } from "./status-page";
+import { demo as d_contact } from "./contact";
+import { demo as d_product } from "./product";
+import { demo as d_api_keys } from "./api-keys";
+import { demo as d_trip } from "./trip";
+import { demo as d_availability } from "./availability";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -438,4 +454,20 @@ export const all: Record<string, Demo> = {
   "side-form": d_side_form,
   overview: d_overview,
   "side-by-side": d_side_by_side,
+  article: d_article,
+  newsletter: d_newsletter,
+  numbers: d_numbers,
+  "logo-row": d_logo_row,
+  photographs: d_photographs,
+  owed: d_owed,
+  "shop-week": d_shop_week,
+  "time-off": d_time_off,
+  comparison: d_comparison,
+  roadmap: d_roadmap,
+  "status-page": d_status_page,
+  contact: d_contact,
+  product: d_product,
+  "api-keys": d_api_keys,
+  trip: d_trip,
+  availability: d_availability,
 };

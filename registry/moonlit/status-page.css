@@ -1,0 +1,86 @@
+/* status-page: each time something was wrong, with what you were doing at the time */
+@layer components {
+  .moon-fault {
+    position: relative;
+    height: 54px;
+    border-bottom: 1px solid var(--moon-border-strong);
+  }
+  .moon-fault-band {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--a) * 100%);
+    width: calc((var(--b) - var(--a)) * 100%);
+    background: color-mix(in oklab, var(--moon-amber) 17%, var(--card));
+    box-shadow:
+      inset 1.5px 0 0 var(--moon-amber),
+      inset -1.5px 0 0 var(--moon-amber);
+  }
+  /* it isn't over */
+  .moon-fault-band[data-open] {
+    box-shadow: inset 1.5px 0 0 var(--moon-amber);
+    mask: linear-gradient(to right, #000 60%, transparent);
+  }
+  .moon-fault-mark {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--x) * 100%);
+    width: 2.5px;
+    height: 20px;
+    margin-left: -1.25px;
+    border-radius: 1.5px 1.5px 0 0;
+    background: color-mix(in oklab, var(--muted-foreground) 55%, var(--card));
+    transform-origin: 50% 100%;
+    transition:
+      opacity 420ms var(--moon-ease-quiet),
+      scale 520ms var(--moon-ease-quiet);
+  }
+  .moon-fault-mark[data-hit] {
+    width: 4px;
+    height: calc(25px + var(--k, 0) * 8px);
+    margin-left: -2px;
+    background: var(--moon-brand);
+  }
+  .moon-fault[data-all] .moon-fault-mark:not([data-hit]) {
+    opacity: 0.35;
+  }
+  /* everybody's, as a crowd: how many a minute, and how many of those went wrong */
+  .moon-fault-crowd {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+    scale: 1 0;
+    transition: scale 620ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  .moon-fault[data-all] .moon-fault-crowd {
+    scale: 1;
+  }
+  /* yours is late by so much: from when you pressed to when it went */
+  .moon-fault-wait {
+    position: absolute;
+    bottom: calc(24px + var(--k, 0) * 8px);
+    left: calc(var(--x) * 100%);
+    width: calc(var(--w) * 100%);
+    height: 6px;
+    border: 1.5px solid var(--moon-brand);
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+  }
+  .moon-status-dot {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    border-radius: 99px;
+    background: var(--moon-success);
+  }
+  .moon-status-dot[data-is="slow"] {
+    background: var(--moon-amber);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-fault-crowd,
+    .moon-fault-mark {
+      transition: none;
+    }
+  }
+}

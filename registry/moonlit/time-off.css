@@ -1,0 +1,72 @@
+/* time-off: a square for each day, on the week it is taken, or in a pile of those that aren't */
+@layer components {
+  .moon-off {
+    --pile: 68px;
+    --s: clamp(3.4px, (100cqw - var(--pile)) / var(--n) - 1.4px, 7.5px);
+    --g: calc(var(--s) + 1.25px);
+    position: relative;
+    container-type: inline-size;
+  }
+  .moon-off-row {
+    position: relative;
+    height: calc(var(--g) * 5);
+  }
+  .moon-off-row::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    right: var(--pile);
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--muted-foreground) 8%, var(--card));
+  }
+  .moon-off-day {
+    position: absolute;
+    left: calc((100cqw - var(--pile)) * var(--x));
+    top: calc(var(--g) * var(--y));
+    width: var(--s);
+    height: var(--s);
+    border-radius: 1.5px;
+    background: var(--moon-brand);
+    pointer-events: none;
+    transition:
+      left 900ms var(--moon-ease-turn) var(--late, 0ms),
+      top 900ms var(--moon-ease-turn) var(--late, 0ms),
+      background-color 500ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  .moon-off-day[data-past] {
+    background: color-mix(in oklab, var(--moon-brand) 42%, var(--card));
+  }
+  /* not booked: in the pile at the end, and lost when the year is */
+  .moon-off-day[data-loose] {
+    left: calc(100cqw - var(--pile) + 12px + var(--g) * var(--x));
+    background: var(--moon-amber);
+  }
+  .moon-off-day[data-idea] {
+    background: color-mix(in oklab, var(--moon-success) 78%, var(--card));
+  }
+  .moon-off-line {
+    position: absolute;
+    inset-block: -4px;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--foreground);
+    pointer-events: none;
+  }
+  .moon-off-week {
+    position: absolute;
+    inset-block: 0;
+    background: rgb(from var(--foreground) r g b / 0.08);
+    pointer-events: none;
+  }
+  .moon-off-say {
+    position: absolute;
+    z-index: 5;
+    max-width: 210px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-off-day {
+      transition: background-color 100ms;
+    }
+  }
+}

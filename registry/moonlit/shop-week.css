@@ -1,0 +1,107 @@
+/* shop-week: what each hour took, against what it cost to be open, and shutters to pull across */
+@layer components {
+  .moon-shop-day {
+    position: relative;
+    height: 46px;
+    border-bottom: 1px solid var(--moon-border-strong);
+  }
+  .moon-shop-hour {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--x) * 100%);
+    width: calc(var(--w) * 100%);
+    padding-inline: 1.5px;
+    pointer-events: none;
+  }
+  .moon-shop-hour > i {
+    position: absolute;
+    inset-inline: 1.5px;
+    bottom: calc(var(--a) * 100%);
+    height: calc((var(--b) - var(--a)) * 100%);
+  }
+  /* what went on being open */
+  .moon-shop-hour > [data-kind="cost"] {
+    background: color-mix(in oklab, var(--moon-brand) 32%, var(--card));
+  }
+  /* what was left after that */
+  .moon-shop-hour > [data-kind="made"] {
+    border-radius: 2px 2px 0 0;
+    background: var(--moon-brand);
+  }
+  /* what it fell short by */
+  .moon-shop-hour > [data-kind="short"] {
+    border-radius: 2px 2px 0 0;
+    background: repeating-linear-gradient(-52deg, var(--moon-amber) 0 2px, transparent 2px 5px), color-mix(in oklab, var(--moon-amber) 20%, var(--card));
+  }
+  .moon-shop-hour[data-lit] > i {
+    filter: brightness(0.82);
+  }
+  /* slats, as on a shop */
+  .moon-shop-shutter {
+    position: absolute;
+    inset-block: 0 0;
+    background:
+      repeating-linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 15%, var(--card)) 0 1px, color-mix(in oklab, var(--foreground) 5%, var(--card)) 1px 6.5px);
+    transition: width 620ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  .moon-shop-shutter[data-side="start"] {
+    left: 0;
+    width: calc(var(--to) * 100%);
+    border-inline-end: 1.5px solid var(--foreground);
+  }
+  .moon-shop-shutter[data-side="end"] {
+    right: 0;
+    width: calc(var(--to) * 100%);
+    border-inline-start: 1.5px solid var(--foreground);
+  }
+  .moon-shop-week[data-held] .moon-shop-shutter {
+    transition-duration: 160ms;
+    transition-delay: 0ms;
+  }
+  .moon-shop-pull {
+    width: 26px;
+    height: 100%;
+    outline: none;
+    cursor: ew-resize;
+    touch-action: none;
+  }
+  .moon-shop-pull::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 7px;
+    height: 20px;
+    translate: -50% -50%;
+    border-radius: 99px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1.5px var(--foreground),
+      0 1px 2px var(--moon-panel-shade);
+    transition: height 200ms var(--moon-ease-quiet);
+  }
+  .moon-shop-pull:is(:hover, [data-dragging])::before {
+    height: 28px;
+  }
+  .moon-shop-pull:has(:focus-visible)::before {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (pointer: coarse) {
+    .moon-shop-pull {
+      width: 40px;
+    }
+  }
+  .moon-shop-say {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 5px);
+    left: clamp(0px, calc(var(--x) * 100% - 70px), calc(100% - 180px));
+    max-width: 200px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-shop-shutter {
+      transition: none;
+    }
+  }
+}

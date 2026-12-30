@@ -34,7 +34,7 @@ function Tile({ run }: { run: number }) {
       <p className="flex items-baseline justify-between text-[13px] font-[560]">
         Marek <span className="text-[12px] font-[450] text-muted-foreground">usually 16 days</span>
       </p>
-      <div className="moon-thread mt-5">
+      <div className="moon-kept-line mt-5">
         <svg viewBox="0 0 100 50" preserveAspectRatio="none">
           {KNOTS.slice(1).map((k, i) => (
             <path key={k} d={`M${KNOTS[i]} 9Q${(KNOTS[i] + k) / 2} ${9 + (k - KNOTS[i]) * 1.5} ${k} 9`} />
@@ -42,9 +42,9 @@ function Tile({ run }: { run: number }) {
           <path ref={line} data-quiet="" />
         </svg>
         {KNOTS.map((k) => (
-          <i key={k} className="moon-thread-knot" style={{ "--x": k / 100 } as React.CSSProperties} />
+          <i key={k} className="moon-kept-line-knot" style={{ "--x": k / 100 } as React.CSSProperties} />
         ))}
-        <span ref={end} className="moon-thread-end" data-quiet="" />
+        <span ref={end} className="moon-kept-line-end" data-quiet="" />
       </div>
     </div>
   );

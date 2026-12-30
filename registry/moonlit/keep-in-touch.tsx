@@ -170,7 +170,7 @@ function Thread({ f, from, now, done, locale }: { f: Shown; from: number; now: n
   const i = near === null ? -1 : f.days.indexOf(near);
   return (
     <div
-      className="moon-thread order-last col-span-2 @[620px]:order-none @[620px]:col-span-1"
+      className="moon-kept-line order-last col-span-2 @[620px]:order-none @[620px]:col-span-1"
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         const px = ((e.clientX - r.left) / r.width) * 100;
@@ -188,16 +188,16 @@ function Thread({ f, from, now, done, locale }: { f: Shown; from: number; now: n
         <path ref={loose} data-loose={done ? undefined : ""} data-quiet={f.quiet && !done ? "" : undefined} />
       </svg>
       {seen.map((d) => (
-        <i key={d} aria-hidden className="moon-thread-knot" data-lit={near === d ? "" : undefined} style={{ "--x": x(d) / 100 } as React.CSSProperties} />
+        <i key={d} aria-hidden className="moon-kept-line-knot" data-lit={near === d ? "" : undefined} style={{ "--x": x(d) / 100 } as React.CSSProperties} />
       ))}
-      <span ref={end} aria-hidden className="moon-thread-end" data-quiet={f.quiet ? "" : undefined} style={{ opacity: done ? 0 : 1 }} />
-      {done && <i aria-hidden className="moon-thread-knot" data-new="" style={{ "--x": 1 } as React.CSSProperties} />}
+      <span ref={end} aria-hidden className="moon-kept-line-end" data-quiet={f.quiet ? "" : undefined} style={{ opacity: done ? 0 : 1 }} />
+      {done && <i aria-hidden className="moon-kept-line-knot" data-new="" style={{ "--x": 1 } as React.CSSProperties} />}
       <p className="sr-only">
         You last spoke {f.since < 1 || done ? "today" : `${lasting(f.since)} ago, on ${dated.format(last)}`}
         {f.p.about ? `, about ${f.p.about}` : ""}. Usually it is every {lasting(f.usual)}.
       </p>
       {near !== null && (
-        <span aria-hidden className="moon-say moon-thread-say" style={{ "--x": x(near) / 100 } as React.CSSProperties}>
+        <span aria-hidden className="moon-say moon-kept-line-say" style={{ "--x": x(near) / 100 } as React.CSSProperties}>
           <span className="block font-[560] text-foreground">{dated.format(near)}</span>
           <span className="block text-muted-foreground tabular-nums">{near === last && f.p.about ? `The last time, about ${f.p.about}` : i > 0 ? `${lasting((near - f.days[i - 1]) / DAY)} after the time before` : "The first time"}</span>
         </span>

@@ -1,0 +1,146 @@
+/* trip: each leg a bar on one length of time, with the room between them */
+@layer components {
+  .moon-trip {
+    --told: 0px;
+    position: relative;
+    padding-bottom: 26px;
+  }
+  /* on a narrow page the words may need three lines, and the bar keeps clear below them */
+  .moon-trip-leg {
+    position: relative;
+    min-height: 62px;
+    padding-bottom: 34px;
+  }
+  .moon-trip-line {
+    position: absolute;
+    left: var(--told);
+    right: 0;
+    bottom: 8px;
+    height: 20px;
+    pointer-events: none;
+  }
+  @container (width >= 680px) {
+    .moon-trip {
+      --told: 226px;
+    }
+    .moon-trip-leg {
+      height: 50px;
+      min-height: 0;
+      padding-bottom: 0;
+    }
+    .moon-trip-line {
+      bottom: 15px;
+    }
+  }
+  .moon-trip-line > * {
+    position: absolute;
+    left: calc(var(--a) * 100%);
+    width: calc((var(--b) - var(--a)) * 100%);
+    transition:
+      left 620ms var(--moon-ease-quiet) var(--late, 0ms),
+      width 620ms var(--moon-ease-quiet) var(--late, 0ms),
+      background-color 300ms var(--moon-ease-quiet),
+      opacity 300ms var(--moon-ease-quiet);
+  }
+  .moon-trip[data-held] .moon-trip-line > * {
+    transition-duration: 160ms, 160ms, 300ms, 300ms;
+    transition-delay: 0ms;
+  }
+  .moon-trip-ride {
+    inset-block: 0;
+    border-radius: 5px;
+    background: var(--moon-brand);
+  }
+  .moon-trip-ride[data-is="later"] {
+    background: var(--moon-amber);
+  }
+  /* how much longer it took than it should have */
+  .moon-trip-over {
+    inset-block: 0;
+    border-radius: 0 5px 5px 0;
+    background:
+      repeating-linear-gradient(-52deg, var(--moon-amber) 0 2px, transparent 2px 5px),
+      color-mix(in oklab, var(--moon-amber) 22%, var(--card));
+  }
+  /* the one that went without you */
+  .moon-trip-gone {
+    inset-block: 0;
+    border-radius: 5px;
+    border: 1.5px dashed color-mix(in oklab, var(--muted-foreground) 60%, var(--card));
+  }
+  /* the time there is to change in */
+  .moon-trip-room {
+    top: -31px;
+    height: 31px;
+    border-inline: 1px solid var(--moon-border-strong);
+    background: color-mix(in oklab, var(--moon-success) 15%, transparent);
+  }
+  .moon-trip-room[data-tight] {
+    background: color-mix(in oklab, var(--moon-amber) 28%, transparent);
+  }
+  @container (width < 680px) {
+    /* there is no room to stand it between the words, which say it instead */
+    .moon-trip-room {
+      top: 8px;
+      height: 4px;
+      border: 0;
+      background: color-mix(in oklab, var(--moon-success) 45%, var(--card));
+    }
+    .moon-trip-room[data-tight] {
+      background: var(--moon-amber);
+    }
+    .moon-trip-room > span {
+      display: none;
+    }
+  }
+  .moon-trip-room > span {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 6px);
+    translate: 0 -50%;
+    font-size: 12px;
+    line-height: 14px;
+    font-weight: 540;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+  }
+  .moon-trip-room[data-flip] > span {
+    left: auto;
+    right: calc(100% + 6px);
+  }
+  .moon-trip-pick {
+    position: relative;
+    z-index: 1;
+    display: block;
+    max-width: 100%;
+    border-radius: 8px;
+    text-align: start;
+    outline: none;
+  }
+  .moon-trip-pick:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .moon-trip-axis {
+    position: absolute;
+    left: var(--told);
+    right: 0;
+    bottom: 0;
+    height: 18px;
+    font-size: 11.5px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    color: var(--moon-subtle-foreground);
+  }
+  .moon-trip-axis > span {
+    position: absolute;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-trip-line > * {
+      transition: none;
+    }
+  }
+}

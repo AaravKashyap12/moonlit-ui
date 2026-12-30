@@ -1,0 +1,51 @@
+/* photographs: a year of them, a square each in its own colour, stood in the week it was taken */
+@layer components {
+  .moon-photos {
+    position: relative;
+    outline: none;
+    border-radius: 4px;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .moon-photos:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 6px;
+  }
+  .moon-photos > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .moon-photos::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--moon-border-strong);
+  }
+  .moon-photos-week {
+    position: absolute;
+    bottom: -6px;
+    height: 3px;
+    border-radius: 9px;
+    background: var(--foreground);
+    pointer-events: none;
+  }
+  .moon-photos-say {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    max-width: 258px;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px 7px 7px;
+  }
+  .moon-photos-print {
+    width: 58px;
+    height: 44px;
+    flex: none;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 0.75px rgb(12 13 16 / 0.2);
+  }
+}

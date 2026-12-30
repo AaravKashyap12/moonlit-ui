@@ -1,0 +1,180 @@
+/* roadmap: where each thing was promised, where it went, and a hand to go back with */
+@layer components {
+  .moon-road {
+    --told: 0px;
+    position: relative;
+    padding-bottom: 34px;
+  }
+  .moon-road-row {
+    position: relative;
+    height: 58px;
+  }
+  .moon-road-what {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    pointer-events: none;
+  }
+  .moon-road-line {
+    position: absolute;
+    left: var(--told);
+    right: 0;
+    bottom: 13px;
+    height: 0;
+  }
+  @container (width >= 720px) {
+    .moon-road {
+      --told: 236px;
+    }
+    .moon-road-row {
+      height: 46px;
+    }
+    .moon-road-what {
+      display: grid;
+      width: calc(var(--told) - 20px);
+      height: 100%;
+      align-content: center;
+    }
+    .moon-road-line {
+      bottom: 23px;
+    }
+  }
+  .moon-road-line::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -0.5px;
+    height: 1px;
+    background: var(--border);
+  }
+  /* from where it was first promised to where it is */
+  .moon-road-slip {
+    position: absolute;
+    top: -2.5px;
+    left: calc(var(--a) * 100%);
+    width: calc((var(--b) - var(--a)) * 100%);
+    height: 5px;
+    border-radius: 99px;
+    background: var(--moon-amber);
+    transition:
+      left 520ms var(--moon-ease-quiet),
+      width 520ms var(--moon-ease-quiet),
+      opacity 240ms var(--moon-ease-quiet);
+  }
+  /* each time it was put off */
+  .moon-road-said {
+    position: absolute;
+    top: 0;
+    left: calc(var(--x) * 100%);
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+    border-radius: 99px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 2px var(--moon-amber);
+    transition:
+      opacity 240ms var(--moon-ease-quiet),
+      left 520ms var(--moon-ease-quiet);
+  }
+  .moon-road-now {
+    position: absolute;
+    top: 0;
+    left: calc(var(--x) * 100%);
+    display: grid;
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+    place-items: center;
+    border-radius: 99px;
+    background: var(--card);
+    color: var(--moon-brand);
+    box-shadow:
+      inset 0 0 0 2px var(--moon-brand),
+      0 0 0 2.5px var(--card);
+    transition:
+      left 520ms var(--moon-ease-quiet),
+      background-color 300ms var(--moon-ease-quiet),
+      box-shadow 300ms var(--moon-ease-quiet),
+      opacity 240ms var(--moon-ease-quiet);
+  }
+  .moon-road-now[data-is="done"] {
+    background: var(--moon-success);
+    color: var(--moon-success-foreground);
+    box-shadow: 0 0 0 2.5px var(--card);
+  }
+  .moon-road-now[data-is="dropped"] {
+    color: var(--muted-foreground);
+    box-shadow:
+      inset 0 0 0 2px var(--muted-foreground),
+      0 0 0 2.5px var(--card);
+  }
+  .moon-road-field {
+    position: absolute;
+    z-index: 2;
+    left: var(--told);
+    right: 0;
+    top: -6px;
+    bottom: 0;
+    direction: ltr;
+  }
+  .moon-road-hand {
+    width: 44px;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+  }
+  .moon-road-hand[data-dragging] {
+    cursor: grabbing;
+  }
+  .moon-road-hand::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 24px;
+    left: 50%;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--foreground);
+  }
+  .moon-road-hand > span {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: calc(-50% + var(--nudge, 0px)) 0;
+    padding: 3px 10px 4px;
+    border-radius: 99px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12.5px;
+    line-height: 18px;
+    font-weight: 560;
+    white-space: nowrap;
+  }
+  .moon-road-hand:has(:focus-visible) > span {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-road-axis {
+    position: absolute;
+    left: var(--told);
+    right: 0;
+    bottom: 0;
+    height: 25px;
+    font-size: 11.5px;
+    line-height: 25px;
+    white-space: nowrap;
+    color: var(--moon-subtle-foreground);
+    pointer-events: none;
+  }
+  .moon-road-axis > span {
+    position: absolute;
+    translate: -50% 0;
+    transition: opacity 200ms var(--moon-ease-quiet);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-road :is(.moon-road-slip, .moon-road-said, .moon-road-now) {
+      transition: opacity 100ms;
+    }
+  }
+}

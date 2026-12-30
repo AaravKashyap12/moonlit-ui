@@ -1,0 +1,115 @@
+/* newsletter: last year's letters on their shelf, the ones you would have had standing up */
+@layer components {
+  .moon-post {
+    position: relative;
+    height: 104px;
+    border-bottom: 1px solid var(--moon-border-strong);
+  }
+  .moon-post-letter {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--x) * 100%);
+    width: 46px;
+    height: 34px;
+    margin-left: calc(var(--x) * -46px);
+    outline: none;
+    transform-origin: 50% 100%;
+    translate: 0 calc(var(--up) * -1px);
+    rotate: var(--lean);
+    transition:
+      translate 620ms var(--moon-ease-quiet) var(--late, 0ms),
+      rotate 620ms var(--moon-ease-quiet) var(--late, 0ms),
+      opacity 420ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  .moon-post-letter > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 1px 1px rgb(12 13 16 / 0.14));
+    transform-origin: 50% 100%;
+    transition:
+      translate 260ms var(--moon-ease-quiet),
+      scale 620ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  /* it wouldn't have come: it lies flat */
+  .moon-post-letter[data-out] {
+    opacity: 0.4;
+    rotate: 0deg;
+    translate: 0 0;
+  }
+  .moon-post-letter[data-out] > svg {
+    scale: 1 0.12;
+  }
+  @media (pointer: coarse) {
+    .moon-post-letter::after {
+      content: "";
+      position: absolute;
+      inset: -7px 0 -5px;
+    }
+  }
+  .moon-post-letter:is(:hover, [aria-expanded="true"]):not([data-out]) > svg {
+    translate: 0 -7px;
+  }
+  .moon-post-letter:focus-visible > svg {
+    translate: 0 -7px;
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-post-letter[data-lit] {
+    z-index: 3;
+  }
+  .moon-post-topic {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    gap: 7px;
+    border-radius: 9px;
+    padding: 5px 9px 5px 7px;
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 540;
+    text-align: start;
+    outline: none;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-post-topic[aria-pressed="false"] {
+    color: var(--muted-foreground);
+  }
+  .moon-post-topic:hover {
+    background: var(--moon-well);
+  }
+  .moon-post-topic:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* the page comes out of its envelope */
+  .moon-post-page {
+    border-radius: 3px;
+    background: #fdfdfb;
+    color: #17181c;
+    box-shadow:
+      0 0 0 0.75px rgb(12 13 16 / 0.2),
+      0 1px 3px rgb(12 13 16 / 0.12);
+    animation: moon-post-page 620ms var(--moon-ease-quiet);
+    transform-origin: 50% 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-post-letter,
+    .moon-post-letter > svg {
+      transition: opacity 100ms;
+    }
+    .moon-post-page {
+      animation: none;
+    }
+  }
+}
+@keyframes moon-post-page {
+  from {
+    clip-path: inset(0 0 100%);
+    translate: 0 -14px;
+  }
+  to {
+    clip-path: inset(0 0 -10%);
+  }
+}

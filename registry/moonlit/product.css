@@ -1,0 +1,102 @@
+/* product: the thing itself, as old as you like, and what it will have cost by then */
+@layer components {
+  .moon-wear-picture {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--moon-well);
+  }
+  .moon-wear-picture > svg {
+    width: min(100%, 520px);
+  }
+  .moon-wear-cost {
+    position: relative;
+    height: 96px;
+    margin-inline: 14px;
+  }
+  .moon-wear-cost > svg {
+    position: absolute;
+    inset: 6px 0 26px;
+    width: 100%;
+    height: calc(100% - 32px);
+    overflow: visible;
+  }
+  .moon-wear-cost path {
+    fill: none;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    transition: opacity 300ms var(--moon-ease-quiet);
+  }
+  .moon-wear-field {
+    position: absolute;
+    inset: 0;
+    direction: ltr;
+  }
+  .moon-wear-hand {
+    width: 44px;
+    height: 100%;
+    outline: none;
+    cursor: grab;
+    touch-action: none;
+  }
+  .moon-wear-hand[data-dragging] {
+    cursor: grabbing;
+  }
+  .moon-wear-hand::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 24px;
+    left: 50%;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: var(--foreground);
+  }
+  .moon-wear-hand > span {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: calc(-50% + var(--nudge, 0px)) 0;
+    padding: 3px 11px 4px;
+    border-radius: 99px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 12.5px;
+    line-height: 18px;
+    font-weight: 560;
+    white-space: nowrap;
+  }
+  .moon-wear-hand:has(:focus-visible) > span {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  .moon-wear-cloth {
+    position: relative;
+    display: block;
+    width: 30px;
+    height: 30px;
+    border-radius: 99px;
+    background: var(--cloth);
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1px rgb(12 13 16 / 0.18),
+      0 0 0 2.5px var(--card);
+    cursor: pointer;
+  }
+  .moon-wear-cloth::after {
+    content: "";
+    position: absolute;
+    inset: -4.5px;
+    border-radius: 99px;
+    box-shadow: 0 0 0 1.75px transparent;
+    transition: box-shadow 200ms var(--moon-ease-quiet);
+  }
+  .moon-wear-cloth[data-checked]::after {
+    box-shadow: 0 0 0 1.75px var(--foreground);
+  }
+  .moon-wear-cloth:focus-visible::after {
+    box-shadow: 0 0 0 2.5px var(--ring);
+  }
+}

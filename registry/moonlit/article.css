@@ -1,0 +1,101 @@
+/* article: the same piece at whatever length you have time for */
+@layer components {
+  .moon-article-bar {
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px var(--moon-panel-shade);
+  }
+  .moon-article-track {
+    position: relative;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--moon-well);
+  }
+  .moon-article-track > i {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-radius: 99px;
+    background: var(--moon-brand);
+  }
+  .moon-article-thumb {
+    width: 44px;
+    height: 44px;
+    outline: none;
+    cursor: grab;
+  }
+  .moon-article-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border-radius: 99px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--moon-border-strong),
+      0 1px 3px rgb(12 13 16 / 0.18);
+  }
+  .moon-article-thumb[data-dragging] {
+    cursor: grabbing;
+  }
+  .moon-article-thumb:has(:focus-visible)::after {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* what has just come back is marked, as with a pen, and the mark dries */
+  .moon-article-new {
+    animation: moon-article-new 1500ms var(--moon-ease-quiet);
+    border-radius: 2px;
+  }
+  .moon-article-cut {
+    position: relative;
+    display: inline-grid;
+    width: 22px;
+    height: 15px;
+    margin-inline: 1px 5px;
+    place-items: center;
+    vertical-align: -1px;
+    border-radius: 5px;
+    background: var(--moon-well);
+    outline: none;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-article-cut::before {
+    content: "";
+    width: 11px;
+    height: 2.5px;
+    background: radial-gradient(circle at 1.25px 50%, var(--muted-foreground) 1.25px, transparent 1.4px) 0 0 / 4.25px 2.5px;
+  }
+  .moon-article-cut:hover {
+    background: color-mix(in oklab, var(--moon-brand) 18%, var(--card));
+  }
+  .moon-article-cut:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-article-new {
+      animation-name: moon-article-new-still;
+    }
+  }
+}
+@keyframes moon-article-new {
+  from {
+    background: color-mix(in oklab, var(--moon-brand) 22%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--moon-brand) 22%, transparent);
+  }
+  35% {
+    background: color-mix(in oklab, var(--moon-brand) 16%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--moon-brand) 16%, transparent);
+  }
+}
+@keyframes moon-article-new-still {
+  0%,
+  60% {
+    background: color-mix(in oklab, var(--moon-brand) 14%, transparent);
+  }
+}
