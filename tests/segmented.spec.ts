@@ -45,3 +45,13 @@ test("arrow keys choose, Escape goes back, and the one that is off is passed ove
   await page.getByText("Map", { exact: true }).first().click({ force: true });
   await expect(page.getByRole("radio", { name: "List" })).toBeChecked();
 });
+
+test("it looks once by itself, and goes back", async ({ page }) => {
+  await page.clock.install();
+  await open(page, "/preview/segmented?state=views");
+  await page.clock.runFor(1200);
+  await expect(page.getByRole("img", { name: /^Visitors by week\./ })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Day", exact: true })).toBeChecked();
+  await page.clock.runFor(1700);
+  await expect(page.getByRole("img", { name: /^Visitors by day\./ })).toBeVisible();
+});

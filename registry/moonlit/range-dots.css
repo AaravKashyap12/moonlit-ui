@@ -7,6 +7,8 @@
     container-type: inline-size;
     width: 100%;
     max-width: 400px;
+    /* dots on their way to a narrower page don't hang off its side, which Safari would remember */
+    overflow-x: clip;
     padding: 5px;
     border-radius: 18px;
     background: var(--muted);

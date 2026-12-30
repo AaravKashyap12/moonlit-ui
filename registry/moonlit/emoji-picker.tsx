@@ -142,7 +142,7 @@ function Faces({ on, onLook, onPick }: PartProps) {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let was = performance.now();
     const step = (t: number) => {
-      const dt = Math.min(34, t - was);
+      const dt = Math.min(120, t - was);
       was = t;
       const goal = hand.current ? 1 : 0;
       near.current += (goal - near.current) * (still ? 1 : 1 - Math.exp(-dt / 70));

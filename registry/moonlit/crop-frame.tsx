@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, RotateCcw, Scissors } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./crop-frame.css";
@@ -108,6 +108,8 @@ export function CropFrame({ src, alt, shapes = SHAPES, keep: keepProp, defaultKe
   const [own, setOwn] = useState(defaultKeep);
   const keep = keepProp ?? own;
   const [loop, setLoop] = useState<Point[]>(() => oval(keep));
+  /** Two of these on a page each have their own choice. */
+  const rooms = useId();
   const [room, setRoom] = useState<Room>("Medium");
   const [nudges, setNudges] = useState<Record<string, Point>>({});
   const [drawing, setDrawing] = useState(false);
@@ -260,7 +262,7 @@ export function CropFrame({ src, alt, shapes = SHAPES, keep: keepProp, defaultKe
         <span role="radiogroup" aria-label="Room round it" className="moon-crop-room">
           {(Object.keys(ROOM) as Room[]).map((r) => (
             <label key={r}>
-              <input type="radio" name="moon-crop-room" className="sr-only" checked={room === r} onChange={() => (setRoom(r), give(keep, r))} />
+              <input type="radio" name={rooms} className="sr-only" checked={room === r} onChange={() => (setRoom(r), give(keep, r))} />
               {r}
             </label>
           ))}

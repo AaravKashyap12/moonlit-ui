@@ -76,13 +76,15 @@ export function SwipeConfirm({ children, facts, onConfirm, letGo = "Let go to do
     if (how !== "hand" && matchMedia("(prefers-reduced-motion: reduce)").matches) return put(want.current);
     let was = performance.now();
     const tick = (now: number) => {
-      const dt = Math.min(40, now - was);
+      // a hand can't rush it, even if frames were dropped; left to itself it keeps to the clock, however slow the machine
+      const dt = Math.min(how === "hand" ? 120 : 400, now - was);
       was = now;
       const gap = want.current - at.current;
       const ease = gap * (1 - Math.exp(-dt / (how === "hand" ? 38 : 120)));
       const cap = dt / (how === "close" ? 420 : LEAST);
       put(Math.abs(gap) < 0.0015 ? want.current : at.current + Math.max(-cap * 1.6, Math.min(cap, ease)));
-      if (hand.current || Math.abs(want.current - at.current) > 0.001) frame.current = requestAnimationFrame(tick);
+      // all the way: a hair short of shut is not shut
+      if (hand.current || want.current !== at.current) frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
   };

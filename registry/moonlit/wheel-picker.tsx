@@ -230,7 +230,7 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
     (at: number) => {
       const s = m.current;
       const L = live.current;
-      const dt = Math.min(40, at - (s.last || at - 16));
+      const dt = Math.min(120, at - (s.last || at - 16));
       s.last = at;
       const goal = L.flat ? 1 : 0;
       s.t += (goal - s.t) * (1 - Math.exp(-dt / 125));

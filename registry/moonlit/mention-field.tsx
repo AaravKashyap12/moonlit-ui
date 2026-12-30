@@ -39,6 +39,8 @@ export type MentionFieldProps = {
   onValueChange?: (text: string, mentioned: Mentionable[]) => void;
   /** Gives the message a Send button, and Enter sends it. */
   onSend?: (text: string, mentioned: Mentionable[]) => void;
+  /** Lets somebody in who was blocked. Give back a promise and it waits. Without this there is no button. */
+  onLetIn?: (who: Mentionable) => void | Promise<unknown>;
   label?: string;
   placeholder?: string;
   /** Holds the clock still, for pictures and tests. */
@@ -74,9 +76,22 @@ export function findMentions(text: string, people: Mentionable[]) {
   return out;
 }
 
-export function MentionField({ people, value: valueProp, defaultValue = "", onValueChange, onSend, label = "Message", placeholder = "Write a message. @ names someone", now: still, className }: MentionFieldProps) {
+export function MentionField({ people: given, value: valueProp, defaultValue = "", onValueChange, onSend, onLetIn, label = "Message", placeholder = "Write a message. @ names someone", now: still, className }: MentionFieldProps) {
   const [own, setOwn] = useState(defaultValue);
   const text = valueProp ?? own;
+  /** Those let in from here, and those still being asked for. */
+  const [inside, setInside] = useState<Record<string, "asking" | "in">>({});
+  const people = useMemo(() => given.map((p) => (inside[p.id] === "in" ? { ...p, blocked: undefined } : p)), [given, inside]);
+  const letIn = async (who: Mentionable) => {
+    setInside((s) => ({ ...s, [who.id]: "asking" }));
+    try {
+      await onLetIn?.(who);
+      setInside((s) => ({ ...s, [who.id]: "in" }));
+    } catch {
+      setInside((s) => Object.fromEntries(Object.entries(s).filter(([id]) => id !== who.id)));
+    }
+    area.current?.focus();
+  };
   const [now, setNow] = useState<Date | null>(still ?? null);
   const [caret, setCaret] = useState<number | null>(null);
   const [shut, setShut] = useState(-1);
@@ -192,7 +207,7 @@ export function MentionField({ people, value: valueProp, defaultValue = "", onVa
   const by = (k: When["kind"]) => told.filter((t) => t.kind === k);
   const later = by("later").sort((a, b) => a.wait - b.wait);
   const crowd = told.length > 4;
-  const lines: { kind: When["kind"]; icon: React.ReactNode; who: string; says: string }[] = [];
+  const lines: { kind: When["kind"]; icon: React.ReactNode; who: string; says: string; shut?: Mentionable }[] = [];
   const nowNames = by("now").map((t) => first(t.who.name));
   if (nowNames.length) lines.push({ kind: "now", icon: null, who: crowd ? `${nowNames.length} ${nowNames.length === 1 ? "person" : "people"}` : listed(nowNames), says: nowNames.length > 1 ? "see it now" : "sees it now" });
   // those who start at the same time are told together
@@ -200,7 +215,7 @@ export function MentionField({ people, value: valueProp, defaultValue = "", onVa
   for (const l of later) times.set(l.says, [...(times.get(l.says) ?? []), first(l.who.name)]);
   for (const [says, who] of times) lines.push({ kind: "later", icon: <Moon />, who: crowd && who.length > 2 ? `${who.length} people` : listed(who), says });
   for (const a of by("away")) lines.push({ kind: "away", icon: <BellOff />, who: first(a.who.name), says: a.says });
-  for (const a of by("never")) lines.push({ kind: "never", icon: <EyeOff />, who: first(a.who.name), says: a.says });
+  for (const a of by("never")) lines.push({ kind: "never", icon: <EyeOff />, who: first(a.who.name), says: a.says, shut: a.who });
 
   return (
     <div className={cn("moon-mention", className)} data-slot="moon-mention">
@@ -287,6 +302,11 @@ export function MentionField({ people, value: valueProp, defaultValue = "", onVa
               <span key={l.kind + l.who + l.says} data-kind={l.kind}>
                 {l.icon}
                 <b>{l.who}</b> {l.says}
+                {l.shut && onLetIn && (
+                  <button type="button" className="moon-target" aria-label={inside[l.shut.id] === "asking" ? `One moment: ${l.who}` : `Let them in: ${l.who}`} disabled={inside[l.shut.id] === "asking"} onClick={() => void letIn(l.shut!)}>
+                    {inside[l.shut.id] === "asking" ? "One moment" : "Let them in"}
+                  </button>
+                )}
               </span>
             ))
           ) : (

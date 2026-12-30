@@ -166,7 +166,7 @@ export function AddressField({ value: valueProp, defaultValue, onValueChange, ho
   );
 }
 
-/** A hare on a hill, by moonlight. */
+/** A pear, as it would be cut in wood: three inks and the paper. */
 function Stamp() {
   // two envelopes on a page each have their own
   const bites = useId();
@@ -190,20 +190,25 @@ function Stamp() {
       </mask>
       <g mask={`url(#${bites})`}>
         <rect width="56" height="66" fill="#fffdf6" />
-        <rect x="5" y="5" width="46" height="56" fill="#22366b" />
-        <rect x="5" y="34" width="46" height="27" fill="#2c4480" />
-        <circle cx="35" cy="22" r="9.5" fill="#f6ecc9" />
-        <path d="M31 19.5a2 2 0 1 0 .1 0M38.4 25a1.3 1.3 0 1 0 .1 0M36.6 16.4a1 1 0 1 0 .1 0" fill="#e6d8aa" />
-        <g fill="#f6ecc9">
-          <circle cx="12" cy="13" r=".7" />
-          <circle cx="19" cy="21" r=".55" />
-          <circle cx="15" cy="30" r=".6" />
-          <circle cx="46" cy="11" r=".6" />
+        <rect x="5" y="5" width="46" height="56" fill="#b9523d" />
+        {/* the ground it stands on, and its shadow */}
+        <path d="M5 51.500c14-1.200 31-1 46 .2V61H5Z" fill="#8f3a2b" />
+        <path d="M27 54.500c6-1.300 15-1 19.500.4-5 1.500-14 1.700-19.500-.4Z" fill="#6d2a1f" />
+        <path d="M28.200 18.600c4.300.2 6 3.600 6.200 7.600.3 5.200 3.400 7.300 6 11.200 4.500 6.900 1.400 16.700-7 18.100-2 .3-3.500-.3-5.300-.2-1.900.1-3.500.6-5.600.1-8.300-1.900-10.600-11.400-6-18 2.700-3.900 5.500-6.200 5.900-11.300.3-4 1.700-7.600 5.800-7.500Z" fill="#dcc75a" />
+        {/* its shaded side, cut in strokes that follow the round of it */}
+        <path d="M34.200 25c.5 5.800 3.700 8.200 6.200 12.400 4.400 7.200 1 16.800-7.200 18 4.500-4.200 6-10.800 3.200-16.700-2.200-4.500-3.800-8-2.200-13.700Z" fill="#a89537" />
+        <path d="M31.600 30.500c.5 3.600 2.600 6 3.700 9.200M30.600 36c.9 2.400 2 4.700 2.100 7.600M33 46.500c-.2 2.300-1 4.300-2.200 6" fill="none" stroke="#a89537" strokeWidth=".9" strokeLinecap="round" />
+        <path d="M22.800 35.200c-1.900 2.700-3.500 5.200-3.300 8.700" fill="none" stroke="#f3e79a" strokeWidth="1.500" strokeLinecap="round" />
+        <g fill="#8a7a2c">
+          <circle cx="24.500" cy="45" r=".5" />
+          <circle cx="28" cy="49.500" r=".5" />
+          <circle cx="22.500" cy="50" r=".45" />
+          <circle cx="27.500" cy="41" r=".45" />
+          <circle cx="29" cy="25" r=".4" />
         </g>
-        <path d="M5 47c9-6 19-7 28-4.500 7 2 12 2.300 18 .6V61H5Z" fill="#12204a" />
-        {/* the hare, sitting up */}
-        <path d="M20.300 44.500c-.9-3 .3-6.200 2.600-7.900.3-1.500.1-2.700-.9-3.600-1.300-2.600-2.400-6.800-1.500-7.200 1-.4 2.700 3 3.300 6.200.1-3.300 1-7.200 2.100-7 1.100.1.700 4.600-.3 7.800 1.700.7 2.900 2 3.100 3.500.1.900-.6 1.400-1.600 1.500-.5 1.700-.2 3 .6 4.800.5 1 .5 1.700.3 2.600Z" fill="#0a1230" />
-        <circle cx="26.700" cy="35" r=".55" fill="#f6ecc9" />
+        <path d="M27.600 19.200c.3-3.300-.4-5.800-2.200-8.200l1.900-.7c1.900 2.600 2.500 5.500 2.200 8.900Z" fill="#4b2a18" />
+        <path d="M28.500 14.800c2.700-5 7.800-6 13.200-4.300-2.700 4.700-7.700 6.600-13.200 4.300Z" fill="#3f6b4a" />
+        <path d="M29.200 14.600c3.700-.8 7.400-2 11-3.700" fill="none" stroke="#a7c08d" strokeWidth=".7" strokeLinecap="round" />
       </g>
     </svg>
   );

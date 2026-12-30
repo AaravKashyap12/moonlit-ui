@@ -23,6 +23,8 @@ export type SegmentedControlProps = {
   onValueChange?: (value: string) => void;
   /** What to show now: the one being looked at, or the one chosen. Draw your view from this and they can look before they choose. */
   onLook?: (value: string) => void;
+  /** Looks at one for them, to show how it is done. Null, and it goes back. */
+  look?: string | null;
   /** Whether resting a mouse on a segment is looking at it. If not, holding it down is. */
   hover?: boolean;
   /** Read out: "View". */
@@ -38,7 +40,7 @@ export type SegmentedControlProps = {
 const REST = 110;
 type Box = { l: number; r: number };
 
-export function SegmentedControl({ options, value: valueProp, defaultValue, onValueChange, onLook, hover = true, label, full, name, disabled, className }: SegmentedControlProps) {
+export function SegmentedControl({ options, value: valueProp, defaultValue, onValueChange, onLook, look: lookProp = null, hover = true, label, full, name, disabled, className }: SegmentedControlProps) {
   const list = useMemo(() => options.map((o) => (typeof o === "string" ? { value: o, label: o } : o)) as Exclude<Segment, string>[], [options]);
   const [own, setOwn] = useState(defaultValue ?? list.find((o) => !o.disabled)?.value ?? "");
   const value = valueProp ?? own;
@@ -54,6 +56,14 @@ export function SegmentedControl({ options, value: valueProp, defaultValue, onVa
   /** What it was when the keyboard came to it: Escape goes back there. */
   const home = useRef(value);
 
+  // shown from outside; a hand that has come in the meantime keeps what it is looking at
+  const lent = useRef<number | null>(null);
+  useEffect(() => {
+    const i = lookProp === null ? -1 : list.findIndex((o) => o.value === lookProp);
+    const mine = lent.current;
+    lent.current = i < 0 ? null : i;
+    if (held.current === null) setLook((was) => (i >= 0 ? i : was === mine ? null : was));
+  }, [lookProp, list]);
   const told = useRef(value);
   const shown = look === null ? value : list[look].value;
   useEffect(() => {
@@ -87,7 +97,7 @@ export function SegmentedControl({ options, value: valueProp, defaultValue, onVa
     cancelAnimationFrame(s.frame);
     s.last = 0;
     const step = (now: number) => {
-      const dt = Math.min(34, now - (s.last || now - 16));
+      const dt = Math.min(120, now - (s.last || now - 16));
       s.last = now;
       const right = to.l + to.r > s.block.l + s.block.r;
       const go = (from: number, end: number, tau: number) => (Math.abs(end - from) < 0.2 ? end : from + (end - from) * (1 - Math.exp(-dt / tau)));

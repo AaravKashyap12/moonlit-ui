@@ -191,7 +191,28 @@
   .moon-mention-told [data-kind="never"] b {
     color: var(--moon-destructive-text);
   }
-  .moon-mention-foot button {
+  .moon-mention-told button {
+    height: 22px;
+    margin-inline-start: 4px;
+    padding-inline: 8px;
+    border-radius: 7px;
+    font-weight: 540;
+    color: var(--foreground);
+    background: var(--card);
+    cursor: pointer;
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 1.5px rgb(0 0 0 / 0.05);
+  }
+  .moon-mention-told button:disabled {
+    color: var(--muted-foreground);
+    cursor: default;
+  }
+  .moon-mention-told button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  .moon-mention-foot > button {
     display: grid;
     place-items: center;
     flex: none;
@@ -204,7 +225,7 @@
       background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
       scale var(--moon-tempo-release) var(--moon-ease-quiet);
   }
-  .moon-mention-foot button svg {
+  .moon-mention-foot > button svg {
     width: 16px;
     height: 16px;
   }
@@ -220,16 +241,19 @@
     opacity: 0.35;
     cursor: default;
   }
-  .moon-mention-foot button:active:not(:disabled) {
+  .moon-mention-foot > button:active:not(:disabled) {
     scale: 0.94;
     transition-duration: 80ms;
   }
-  .moon-mention-foot button:focus-visible {
+  .moon-mention-foot > button:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 1px;
   }
   @media (pointer: coarse) {
-    .moon-mention-foot button {
+    .moon-mention-told button {
+      height: 32px;
+    }
+    .moon-mention-foot > button {
       width: 40px;
       height: 40px;
     }

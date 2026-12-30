@@ -23,6 +23,9 @@ test("one who can't see it is marked before it is sent", async ({ page }) => {
   await open(page, "/preview/mention?state=reach");
   await expect(page.getByRole("status")).toContainText("Wren can’t open this page");
   await expect(page.locator('.moon-mention mark[data-kind="never"]')).toHaveText("@Wren Achebe");
+  await page.getByRole("button", { name: "Let them in: Wren" }).click();
+  await expect(page.getByRole("status")).toContainText("Ines and Wren see it now");
+  await expect(page.locator('.moon-mention mark[data-kind="never"]')).toHaveCount(0);
 });
 
 test("a group is opened up, and each counted once", async ({ page }) => {

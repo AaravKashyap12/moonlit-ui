@@ -263,7 +263,7 @@ function Scene({ metres, label, unit, disabled, onPull, says }: { metres: number
     }
     let was = performance.now();
     const tick = (now: number) => {
-      const dt = Math.min(40, now - was);
+      const dt = Math.min(120, now - was);
       was = now;
       const near = (ms: number) => 1 - Math.exp(-dt / ms);
       // the thing answers first; the world follows
