@@ -154,7 +154,7 @@ const working: DataTableColumn<Invoice>[] = [
   { key: "client", header: "Client", cell: (r) => (
       <span className="block py-1.5 sm:py-0">
         <span className="block font-medium text-foreground max-sm:truncate">{r.client}</span>
-        <span className="block text-[12px]/[16px] text-muted-foreground tabular-nums sm:hidden">{r.id}</span>
+        <span className="block whitespace-nowrap text-[12px]/[16px] text-muted-foreground tabular-nums sm:hidden">{r.id}</span>
       </span>
     ), className: "max-sm:w-full max-sm:max-w-0 sm:w-[34%]" },
   { key: "id", header: "Invoice", cell: (r) => <span className="whitespace-nowrap text-muted-foreground tabular-nums">{r.id}</span>, className: "max-sm:hidden sm:w-[20%]" },
