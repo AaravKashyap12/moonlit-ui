@@ -18,7 +18,7 @@ export const test = base.extend({
 export async function open(page: Page, url: string) {
   await page.goto(url);
   await page.waitForFunction(() => {
-    const el = document.querySelector("main button, main input, main a");
+    const el = document.querySelector("main button, main input, main a, main [tabindex]");
     return !!el && Object.keys(el).some((k) => k.startsWith("__react"));
   });
 }
