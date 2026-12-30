@@ -1,0 +1,146 @@
+/* xy pad: the square is filled with what each place in it would give */
+
+@layer components {
+  .moon-pad {
+    --live: #2f5bff;
+    width: 100%;
+    max-width: 380px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .dark .moon-pad {
+    --live: #7f9bff;
+  }
+  .moon-pad[data-disabled] {
+    opacity: 0.55;
+  }
+  .moon-pad-field {
+    position: relative;
+    height: 262px;
+    overflow: clip;
+    border-radius: 13px;
+    background: var(--card);
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-pad[data-held] .moon-pad-field {
+    cursor: grabbing;
+  }
+  .moon-pad-sample {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    pointer-events: none;
+  }
+  .moon-pad-cross {
+    position: absolute;
+    background: rgb(from var(--live) r g b / 0.28);
+    pointer-events: none;
+    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-pad-cross[data-axis="y"] {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+  }
+  .moon-pad-cross[data-axis="x"] {
+    left: 0;
+    right: 0;
+    height: 1px;
+  }
+  .moon-pad:has(label[data-axis="x"] :focus-visible) .moon-pad-cross[data-axis="x"],
+  .moon-pad:has(label[data-axis="y"] :focus-visible) .moon-pad-cross[data-axis="y"] {
+    background: var(--live);
+  }
+  .moon-pad-puck {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: var(--card);
+    pointer-events: none;
+    box-shadow:
+      0 0 0 2.5px var(--live),
+      0 5px 16px -3px rgb(0 0 0 / 0.24);
+  }
+  /* a press sends it there; a hand has it at once */
+  .moon-pad:not([data-held]) :is(.moon-pad-puck, .moon-pad-sample, .moon-pad-cross) {
+    transition:
+      transform 340ms var(--moon-ease-quiet),
+      left 340ms var(--moon-ease-quiet),
+      top 340ms var(--moon-ease-quiet),
+      opacity 340ms var(--moon-ease-quiet),
+      scale 340ms var(--moon-ease-quiet);
+  }
+  .moon-pad-puck > span {
+    display: grid;
+    place-items: center;
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-pad[data-held] .moon-pad-puck > span {
+    scale: 1.1;
+  }
+
+  .moon-pad-foot {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    padding: 5px 0 0;
+  }
+  .moon-pad-foot label {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px 7px;
+    border-radius: 10px;
+  }
+  .moon-pad-foot span {
+    color: var(--muted-foreground);
+  }
+  .moon-pad-foot b {
+    font-weight: 560;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-pad-foot input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .moon-pad-foot label:has(:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--ring);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-pad:not([data-held]) :is(.moon-pad-puck, .moon-pad-sample, .moon-pad-cross),
+  .moon-pad-puck > span {
+    transition: none;
+  }
+}

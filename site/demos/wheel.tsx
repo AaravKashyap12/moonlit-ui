@@ -15,8 +15,14 @@ const months = ["January", "February", "March", "April", "May", "June", "July", 
 
 function Alarm() {
   const [v, setV] = useState<Record<string, string>>({ hour: "07", minute: "30" });
+  const [open, setOpen] = useState<string | null>(null);
+  // opens once by itself, so that what it does is seen before it is read about
+  useEffect(() => {
+    const t = window.setTimeout(() => setOpen("minute"), 900);
+    return () => clearTimeout(t);
+  }, []);
   const sleep = (Number(v.hour) * 60 + Number(v.minute) - 23 * 60 + 1440) % 1440;
-  return <WheelPicker label="Alarm" columns={clock} value={v} onValueChange={setV} note={`${Math.floor(sleep / 60)} h ${sleep % 60} min of sleep`} />;
+  return <WheelPicker label="Alarm" columns={clock} value={v} onValueChange={setV} open={open} onOpenChange={setOpen} note={`${Math.floor(sleep / 60)} h ${sleep % 60} min of sleep`} />;
 }
 
 function Birthday() {
@@ -45,20 +51,25 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-/** Tile: the minutes turn to where they are wanted. */
+/** Tile: every minute at once. It rolls up into a drum, turns, and opens again. */
 function Tile({ run }: { run: number }) {
   const [v, setV] = useState<Record<string, string>>({ hour: "07", minute: "30" });
+  const [open, setOpen] = useState<string | null>("minute");
   const last = useRef(0);
   useEffect(() => {
     if (run === last.current) return;
     last.current = run;
-    setV({ hour: "06", minute: "18" });
-    const t = window.setTimeout(() => setV({ hour: "07", minute: "30" }), 700);
-    return () => clearTimeout(t);
+    setOpen(null);
+    const later = [window.setTimeout(() => setV({ hour: "07", minute: "35" }), 620), window.setTimeout(() => setV({ hour: "07", minute: "30" }), 1250), window.setTimeout(() => setOpen("minute"), 2050)];
+    return () => {
+      later.forEach(clearTimeout);
+      setV({ hour: "07", minute: "30" });
+      setOpen("minute");
+    };
   }, [run]);
   return (
     <div className="w-[320px]" style={{ zoom: 0.76 }}>
-      <WheelPicker columns={clock} value={v} onValueChange={setV} note="8 h 30 min of sleep" />
+      <WheelPicker columns={clock} value={v} onValueChange={setV} open={open} onOpenChange={setOpen} note="8 h 30 min of sleep" />
     </div>
   );
 }

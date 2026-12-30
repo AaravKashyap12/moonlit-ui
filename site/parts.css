@@ -192,4 +192,12 @@
 @import "../registry/moonlit/rewind.css";
 @import "../registry/moonlit/steer.css";
 @import "../registry/moonlit/task-queue.css";
+@import "../registry/moonlit/address-field.css";
+@import "../registry/moonlit/emoji-picker.css";
+@import "../registry/moonlit/mention-field.css";
+@import "../registry/moonlit/quantity-field.css";
+@import "../registry/moonlit/search-field.css";
+@import "../registry/moonlit/segmented-control.css";
+@import "../registry/moonlit/swatch-picker.css";
+@import "../registry/moonlit/xy-pad.css";
 @import "./demos/demos.css";

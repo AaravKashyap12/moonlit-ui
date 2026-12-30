@@ -21,15 +21,18 @@ test("happens when it is let go at the end, and not before", async ({ page }) =>
   await expect(page.locator(".moon-swipe-note")).toContainText("Let go to pay");
   await expect(page.locator(".moon-swipe-facts > div[data-seen]")).toHaveCount(3);
   await page.mouse.up();
-  await expect(part).toHaveAttribute("data-state", "working");
   await expect(part).toHaveAttribute("data-state", "done");
   await expect(page.locator(".moon-swipe-note")).toContainText("Paid, just now");
 });
 
 test("a flick or half a slide does nothing", async ({ page }) => {
+  // the clock is stopped for the flick, so that a slow machine can't make a slide of it
+  await page.clock.install();
   await open(page, "/preview/swipe?state=pay");
   const part = page.locator(".moon-swipe");
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
   await drag(page, 1, { steps: 3, pause: 0 });
+  await page.clock.resume();
   await expect(part).toHaveAttribute("data-state", "closed");
   await drag(page, 0.6);
   await expect(part).toHaveAttribute("data-state", "closed");

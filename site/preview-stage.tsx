@@ -176,6 +176,14 @@ const FITS: Record<string, Fit> = {
   variations: "broad",
   "answer-compare": "broad",
   steer: "broad",
+  segmented: "sheet",
+  search: "sheet",
+  mention: "sheet",
+  emoji: "sheet",
+  pad: "sheet",
+  address: "sheet",
+  swatches: "sheet",
+  quantity: "sheet",
 };
 export const fitOf = (id: string): Fit => FITS[id] ?? "sheet";
 

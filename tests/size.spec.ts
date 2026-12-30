@@ -44,3 +44,20 @@ test("the top is pulled by hand and by keys", async ({ page }) => {
   await expect(field).toHaveValue("180 cm");
   await expect(top).toHaveAttribute("aria-valuetext", /^180 cm\. /);
 });
+
+test("a number is not judged until its unit is typed", async ({ page }) => {
+  // with the clock stopped, no pause can be long enough
+  await page.clock.install();
+  await open(page, "/preview/size?state=shelf");
+  const says = page.locator(".moon-size-foot p");
+  await expect(says).toHaveText("As tall as a chair");
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+  const field = page.getByLabel("Shelf, in any unit");
+  await field.fill("6");
+  await expect(says).toHaveText("As tall as a chair");
+  await page.clock.runFor(700);
+  await expect(says).not.toHaveText("As tall as a chair");
+  await field.fill("6 ft");
+  await page.clock.runFor(20);
+  await expect(says).toHaveText("A little taller than a person");
+});

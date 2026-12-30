@@ -1,5 +1,6 @@
 "use client";
 
+import { Grid3x3, Rows3 } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
@@ -38,6 +39,11 @@ export type WheelPickerProps = {
   onValueChange?: (value: Record<string, string>) => void;
   /** When it has come to rest. */
   onValueCommit?: (value: Record<string, string>) => void;
+  /** The column whose values are all in view, or null while they are rolled up. */
+  open?: string | null;
+  /** Begins with this column open flat. */
+  defaultOpen?: string;
+  onOpenChange?: (column: string | null) => void;
   /** On the tray: what the choice comes to. */
   note?: React.ReactNode;
   label?: string;
@@ -68,13 +74,21 @@ function ruled(options: Option[], across?: number) {
   return { cols, lead, rows, years, wide: years ? 0.7 : 0, height: Math.max(HEIGHT, rows * 28 + 10) };
 }
 
-export function WheelPicker({ columns, value: valueProp, defaultValue, onValueChange, onValueCommit, note, label = "Choose", className }: WheelPickerProps) {
+export function WheelPicker({ columns, value: valueProp, defaultValue, onValueChange, onValueCommit, open: openProp, defaultOpen, onOpenChange, note, label = "Choose", className }: WheelPickerProps) {
   const lists = useMemo(() => columns.map((c) => c.options.map(read)), [columns]);
   const [own, setOwn] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(columns.map((c, i) => [c.id, (lists[i].find((o) => !o.disabled) ?? lists[i][0]).value])), ...defaultValue }));
   const value = valueProp ?? own;
   const now = useRef(value);
   useLayoutEffect(() => void (now.current = value));
-  const [flat, setFlat] = useState<string | null>(null);
+  const [ownFlat, setOwnFlat] = useState<string | null>(defaultOpen ?? null);
+  const flat = openProp === undefined ? ownFlat : openProp;
+  /** The one last touched is the one the button opens. */
+  const [last, setLast] = useState(defaultOpen ?? columns.at(-1)?.id ?? "");
+  const setFlat = (id: string | null) => {
+    if (id) setLast(id);
+    if (openProp === undefined) setOwnFlat(id);
+    onOpenChange?.(id);
+  };
   const open = columns.findIndex((c) => c.id === flat);
   const [under, setUnder] = useState("");
   const height = open < 0 ? HEIGHT : ruled(lists[open], columns[open].across).height;
@@ -96,6 +110,7 @@ export function WheelPicker({ columns, value: valueProp, defaultValue, onValueCh
             onFlat={(on) => setFlat(on ? c.id : null)}
             onUnder={setUnder}
             onTurn={(v) => {
+              if (last !== c.id) setLast(c.id);
               const next = { ...now.current, [c.id]: v };
               now.current = next;
               if (valueProp === undefined) setOwn(next);
@@ -107,7 +122,17 @@ export function WheelPicker({ columns, value: valueProp, defaultValue, onValueCh
       </div>
       <div className="moon-wheel-foot">
         <span className="moon-wheel-note">{open < 0 ? note : columns[open].label}</span>
-        <span className="moon-wheel-hint">{open < 0 ? "Press the middle for all" : under || "Press one"}</span>
+        {under && <span className="moon-wheel-hint">{under}</span>}
+        <button
+          type="button"
+          className="moon-wheel-all moon-target"
+          // the drum would roll up as it lost the keyboard, and this would open it again
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => setFlat(open < 0 ? last : null)}
+        >
+          {open < 0 ? <Grid3x3 aria-hidden /> : <Rows3 aria-hidden />}
+          {open < 0 ? "Show all" : "Roll up"}
+        </button>
       </div>
     </div>
   );

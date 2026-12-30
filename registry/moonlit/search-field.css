@@ -1,0 +1,216 @@
+/* search field: an index that lights the letters which lead somewhere */
+
+@layer components {
+  .moon-search {
+    --live: #2f5bff;
+    container-type: inline-size;
+    width: 100%;
+    max-width: 420px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .dark .moon-search {
+    --live: #7f9bff;
+  }
+  .moon-search-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding-inline: 14px 10px;
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+    transition: box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-search-panel:has(input:focus) {
+    box-shadow:
+      0 0 0 1px var(--ring),
+      0 0 0 4px rgb(from var(--ring) r g b / 0.14);
+  }
+  .moon-search-panel > svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--muted-foreground);
+    stroke-width: 2.1;
+  }
+  .moon-search-line {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    font-size: 18px;
+    line-height: 50px;
+    letter-spacing: -0.016em;
+  }
+  .moon-search-line input {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .moon-search-line input::placeholder {
+    color: var(--muted-foreground);
+  }
+  .moon-search-line input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .moon-search-after {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    white-space: pre;
+    pointer-events: none;
+    color: transparent;
+  }
+  .moon-search-after i {
+    font-style: normal;
+    color: var(--live);
+  }
+  .moon-search s {
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--moon-destructive-text);
+  }
+  .moon-search-panel button,
+  .moon-search-panel kbd {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--muted-foreground);
+  }
+  .moon-search-panel button {
+    cursor: pointer;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-search-panel button:hover {
+    color: var(--foreground);
+    background: rgb(from var(--foreground) r g b / 0.06);
+  }
+  .moon-search-panel button svg {
+    width: 16px;
+    height: 16px;
+  }
+  .moon-search-panel kbd {
+    width: 23px;
+    height: 23px;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12.5px;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  .moon-search-index {
+    display: flex;
+    align-items: flex-end;
+    height: 56px;
+    padding: 0 9px;
+    margin-top: 2px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: clip;
+  }
+  .moon-search-index > span {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 0;
+    height: 100%;
+    font-size: min(12px, 3.35cqw);
+    line-height: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0;
+    color: rgb(from var(--muted-foreground) r g b / 0.42);
+    transition: color 240ms var(--moon-ease-quiet);
+  }
+  .moon-search-index > [data-on] {
+    font-weight: 620;
+    color: var(--foreground);
+  }
+  .moon-search-index i {
+    width: min(7px, 70%);
+    height: 32px;
+    border-radius: 2px;
+    transform-origin: bottom;
+    transform: scaleY(var(--h));
+    background: rgb(from var(--live) r g b / 0.42);
+    transition:
+      transform 420ms var(--moon-ease-quiet),
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-search-index > [data-over] {
+    color: var(--live);
+  }
+  .moon-search-index > [data-over] i {
+    background: var(--live);
+  }
+
+  .moon-search-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 34px;
+    padding: 2px 4px 2px 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+  .moon-search-foot b {
+    font-weight: 540;
+    color: var(--foreground);
+  }
+  .moon-search-foot button {
+    flex: none;
+    height: 28px;
+    padding-inline: 10px;
+    border-radius: 8px;
+    font-weight: 540;
+    color: var(--foreground);
+    cursor: pointer;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 1.5px rgb(0 0 0 / 0.05);
+  }
+  .moon-search button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .moon-search-index {
+      height: 64px;
+    }
+    .moon-search-foot button {
+      height: 36px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-search-index i,
+  .moon-search-index > span {
+    transition: none;
+  }
+}

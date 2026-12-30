@@ -62,7 +62,17 @@ export function SizeField({ value: valueProp, defaultValue = 84, onValueChange, 
   const [lost, setLost] = useState(false);
   /** What is being typed, or pulled, before it is kept. */
   const guess = text === null ? null : readSize(text, unit);
-  const shown = guess?.metres ?? metres;
+  // "6" on its way to "6 ft" is not six centimetres: judged once a unit is typed, or the hand has paused
+  const [judged, setJudged] = useState<number | null>(null);
+  const named = !!guess && /[a-z'"’′”″]\s*$/i.test(text ?? "");
+  useEffect(() => {
+    if (text === null) return setJudged(null);
+    if (!guess) return;
+    const t = setTimeout(() => setJudged(guess.metres), named ? 0 : 650);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text, named]);
+  const shown = (text !== null && judged) || metres;
   const input = useRef<HTMLInputElement>(null);
   const note = useId();
 

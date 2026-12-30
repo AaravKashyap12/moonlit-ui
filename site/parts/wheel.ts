@@ -6,9 +6,9 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Drums to flick, which open flat to show every value at once.",
   behaviour:
-    "Flick a drum and it coasts to a stop on a value. Press the middle and the drum unrolls: the same numbers slide off it into a page, each one press away. Then it rolls up with your choice in the middle.",
+    "Flick a drum and it coasts to a stop on a value. Press the middle, or Show all, and the drum unrolls: the same numbers slide off it into a page, each one press away. Then it rolls up with your choice in the middle.",
   file: "registry/moonlit/wheel-picker.tsx",
-  deps: [],
+  deps: ["lucide-react"],
   states: [
     { id: "alarm", label: "An alarm" },
     { id: "birthday", label: "A birthday" },
@@ -39,6 +39,7 @@ export const part: PartMeta = {
     ["value, defaultValue", "{ [id]: string }", "One value for each drum"],
     ["onValueChange", "(value) => void", "As it turns"],
     ["onValueCommit", "(value) => void", "When it has come to rest"],
+    ["open, defaultOpen, onOpenChange", "string | null", "The column that is open flat"],
     ["note", "ReactNode", "On the tray: what the choice comes to"],
     ["label", "string = “Choose”", "Read out for the whole"],
   ],

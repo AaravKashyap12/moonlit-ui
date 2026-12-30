@@ -193,6 +193,14 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   variations: () => import("./variations"),
   "answer-compare": () => import("./answer-compare"),
   steer: () => import("./steer"),
+  segmented: () => import("./segmented"),
+  search: () => import("./search"),
+  mention: () => import("./mention"),
+  emoji: () => import("./emoji"),
+  pad: () => import("./pad"),
+  address: () => import("./address"),
+  swatches: () => import("./swatches"),
+  quantity: () => import("./quantity"),
 };
 
 export const demos: Record<string, Demo> = Object.fromEntries(Object.entries(files).map(([id, load]) => [id, lazyDemo(partById[id], load)]));

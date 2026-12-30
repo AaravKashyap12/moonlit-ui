@@ -1,16 +1,31 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, open, test } from "./watch";
 
 const minute = "Minute";
+/** The first example opens by itself. The other two don't, and this one is rolled up to begin with. */
+const rolled = async (page: Page) => {
+  await open(page, "/preview/wheel?state=alarm");
+  await expect(page.getByRole("listbox", { name: minute })).toHaveAttribute("data-flat", "");
+  await page.getByRole("button", { name: "Roll up" }).click();
+  await still(page.getByRole("listbox", { name: minute }).locator('[aria-selected="true"]'));
+};
+/** Waits until a thing has stopped moving, however long that takes here. */
+const still = async (what: Locator) => {
+  let was = "";
+  await expect.poll(async () => was === (was = JSON.stringify(await what.boundingBox())), { intervals: [120] }).toBe(true);
+};
 
 test("any minute in two presses", async ({ page }) => {
-  await open(page, "/preview/wheel?state=alarm");
+  await rolled(page);
   const drum = page.getByRole("listbox", { name: minute });
   const panel = (await page.locator(".moon-wheel-panel").boundingBox())!;
   await page.mouse.click(panel.x + panel.width * 0.75, panel.y + 100);
   await expect(drum).toHaveAttribute("data-flat", "");
   const cell = drum.getByRole("option", { name: "47", exact: true });
-  // it has stopped moving when it is in the fifth row, eighth along
+  await still(cell);
+  // the fifth row, eighth along
   await expect.poll(async () => Math.round((await cell.boundingBox())!.x + (await cell.boundingBox())!.width / 2 - panel.x)).toBe(Math.round(5 + 7.5 * ((panel.width - 10) / 10)));
+  await still(cell);
   const at = (await cell.boundingBox())!;
   await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
   await expect(drum).not.toHaveAttribute("data-flat", "");
@@ -21,7 +36,7 @@ test("any minute in two presses", async ({ page }) => {
 });
 
 test("a flick coasts to a stop on a value, and goes round", async ({ page }) => {
-  await open(page, "/preview/wheel?state=alarm");
+  await rolled(page);
   const drum = page.getByRole("listbox", { name: "Hour" });
   const panel = (await page.locator(".moon-wheel-panel").boundingBox())!;
   const x = panel.x + panel.width * 0.25;
@@ -38,7 +53,7 @@ test("a flick coasts to a stop on a value, and goes round", async ({ page }) => 
 });
 
 test("by keyboard: typed, opened, and put back", async ({ page }) => {
-  await open(page, "/preview/wheel?state=alarm");
+  await rolled(page);
   const drum = page.getByRole("listbox", { name: minute });
   const is = (v: string) => expect(drum.getByRole("option", { name: v, exact: true })).toHaveAttribute("aria-selected", "true");
   await drum.focus();
@@ -64,4 +79,14 @@ test("31 turns back to 30 when the month is June", async ({ page }) => {
   await page.getByRole("listbox", { name: "Year" }).focus();
   await page.keyboard.press("Enter");
   await expect.poll(async () => (await page.locator(".moon-wheel-panel").boundingBox())!.height).toBeGreaterThan(300);
+});
+
+test("it opens by itself once, and Show all does the same", async ({ page }) => {
+  await open(page, "/preview/wheel?state=alarm");
+  const drum = page.getByRole("listbox", { name: minute });
+  await expect(drum).toHaveAttribute("data-flat", "");
+  await page.getByRole("button", { name: "Roll up" }).click();
+  await expect(drum).not.toHaveAttribute("data-flat", "");
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(drum).toHaveAttribute("data-flat", "");
 });

@@ -184,4 +184,12 @@ export const SEARCH_WORDS: Record<string, string> = {
   variations: "image generation text to image variations remix grid of four blend upscale",
   "answer-compare": "model comparison side by side arena a/b blind test two answers evaluate models",
   steer: "interrupt redirect stop queue message feedback human in the loop correct plan",
+  segmented: "segmented control toggle group tabs switch view button group radio monthly yearly",
+  search: "search box search input filter find autocomplete typeahead index a to z",
+  mention: "at mention tag people comment box message reply chat input notify",
+  emoji: "emoji picker smileys faces emoticon feelings mood skin tone chat",
+  pad: "xy pad two axis slider joystick kaoss pad 2d slider shadow tuning playground",
+  address: "postal address shipping form delivery checkout envelope zip code postcode autocomplete",
+  swatches: "colour swatches paint finish fabric product options variant room lighting day and night",
+  quantity: "quantity selector stepper number input cart basket bulk price volume discount price break",
 };

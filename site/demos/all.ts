@@ -188,6 +188,14 @@ import { demo as d_memory } from "./memory";
 import { demo as d_variations } from "./variations";
 import { demo as d_answer_compare } from "./answer-compare";
 import { demo as d_steer } from "./steer";
+import { demo as d_segmented } from "./segmented";
+import { demo as d_search } from "./search";
+import { demo as d_mention } from "./mention";
+import { demo as d_emoji } from "./emoji";
+import { demo as d_pad } from "./pad";
+import { demo as d_address } from "./address";
+import { demo as d_swatches } from "./swatches";
+import { demo as d_quantity } from "./quantity";
 
 export const all: Record<string, Demo> = {
   folio: d_folio,
@@ -374,4 +382,12 @@ export const all: Record<string, Demo> = {
   variations: d_variations,
   "answer-compare": d_answer_compare,
   steer: d_steer,
+  segmented: d_segmented,
+  search: d_search,
+  mention: d_mention,
+  emoji: d_emoji,
+  pad: d_pad,
+  address: d_address,
+  swatches: d_swatches,
+  quantity: d_quantity,
 };

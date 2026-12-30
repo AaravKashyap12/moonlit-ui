@@ -1,0 +1,135 @@
+/* segmented control: white is what you have, pale is what you are looking at */
+
+@layer components {
+  .moon-segmented {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0 2px;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--muted), var(--foreground) 3.5%);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13.5px;
+    line-height: 18px;
+    font-weight: 520;
+    letter-spacing: -0.008em;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .moon-segmented[data-full] {
+    width: 100%;
+  }
+  .moon-segmented[aria-disabled] {
+    opacity: 0.5;
+  }
+  .moon-segmented-row {
+    position: relative;
+    display: flex;
+  }
+  .moon-segmented-row > * {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 34px;
+    padding-inline: 13px;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-segmented[data-full] .moon-segmented-row > * {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+  .moon-segmented-row > * > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .moon-segmented-row [data-look] {
+    color: var(--foreground);
+  }
+  .moon-segmented-row [data-off] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .moon-segmented input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .moon-segmented svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+  }
+  /* lies on the row, to the pixel */
+  .moon-segmented-lit {
+    position: absolute;
+    inset: 0 2px;
+    pointer-events: none;
+  }
+  .moon-segmented-lit > * {
+    color: var(--foreground);
+  }
+
+  .moon-segmented-thumb,
+  .moon-segmented-pale {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    margin-inline-start: 0;
+    border-radius: 8px;
+  }
+  .moon-segmented-thumb {
+    margin-left: 2px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 0.5px rgb(0 0 0 / 0.08),
+      0 1px 2px rgb(0 0 0 / 0.09),
+      0 2px 5px -1px rgb(0 0 0 / 0.07);
+  }
+  .dark .moon-segmented-thumb {
+    background: color-mix(in oklab, var(--card), var(--foreground) 13%);
+  }
+  .moon-segmented-pale {
+    left: 2px;
+    opacity: 0;
+    background: rgb(from var(--foreground) r g b / 0.07);
+    transition-property: transform, opacity, width;
+    transition-duration: 220ms, 160ms, 220ms;
+    transition-timing-function: var(--moon-ease-quiet);
+  }
+  .moon-segmented:has(input:focus-visible) .moon-segmented-thumb {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  @media (pointer: coarse) {
+    .moon-segmented {
+      font-size: 15px;
+    }
+    .moon-segmented-row > * {
+      height: 42px;
+      padding-inline: 16px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-segmented-pale,
+  .moon-segmented-row > * {
+    transition: none;
+  }
+}

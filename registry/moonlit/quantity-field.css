@@ -1,0 +1,215 @@
+/* quantity field: what each number of them comes to, and the hollow ones are not worth buying */
+
+@layer components {
+  .moon-quantity {
+    --live: #2f5bff;
+    width: 100%;
+    max-width: 380px;
+    padding: 5px;
+    border-radius: 18px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--moon-font-sans);
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.006em;
+    text-align: start;
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .dark .moon-quantity {
+    --live: #7f9bff;
+  }
+  .moon-quantity[data-disabled] {
+    opacity: 0.55;
+  }
+  .moon-quantity-panel {
+    border-radius: 13px;
+    background: var(--card);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .moon-quantity-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px 4px 12px;
+  }
+  .moon-quantity-step {
+    display: flex;
+    align-items: center;
+  }
+  .moon-quantity-step button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    cursor: pointer;
+    background: rgb(from var(--foreground) r g b / 0.055);
+    transition:
+      background-color var(--moon-tempo-leave) var(--moon-ease-quiet),
+      scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-quantity-step button:hover:not(:disabled) {
+    background: rgb(from var(--foreground) r g b / 0.1);
+  }
+  .moon-quantity-step button:active:not(:disabled) {
+    scale: 0.92;
+    transition-duration: 80ms;
+  }
+  .moon-quantity-step button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .moon-quantity-step svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2.3;
+  }
+  .moon-quantity-step input {
+    width: 66px;
+    height: 44px;
+    border-radius: 9px;
+    outline: none;
+    background: none;
+    text-align: center;
+    font-size: 34px;
+    font-weight: 540;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-quantity-step input[data-look] {
+    color: var(--muted-foreground);
+  }
+  .moon-quantity :is(button, input):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -1px;
+  }
+  .moon-quantity-total {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .moon-quantity-total b {
+    display: block;
+    font-size: 19px;
+    line-height: 24px;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+  }
+  .moon-quantity-total span {
+    color: var(--muted-foreground);
+  }
+
+  .moon-quantity-bars {
+    display: flex;
+    height: 132px;
+    padding: 12px 12px 0;
+    cursor: pointer;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .moon-quantity-bars > span {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+  }
+  .moon-quantity-bars i {
+    box-sizing: border-box;
+    flex: none;
+    width: calc(100% - 5px);
+    max-width: 24px;
+    min-height: 4px;
+    border-radius: 4px 4px 2px 2px;
+    background: rgb(from var(--live) r g b / 0.26);
+    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-quantity-bars [data-hollow] i {
+    background: none;
+    border: 1.5px dashed rgb(from var(--foreground) r g b / 0.27);
+    border-bottom-style: solid;
+  }
+  .moon-quantity-bars [data-look] i {
+    background: rgb(from var(--live) r g b / 0.5);
+  }
+  .moon-quantity-bars [data-on] i {
+    background: var(--live);
+  }
+  .moon-quantity-bars [data-hollow][data-look] i,
+  .moon-quantity-bars [data-hollow][data-on] i {
+    background: rgb(from var(--live) r g b / 0.1);
+    border-color: var(--live);
+  }
+  .moon-quantity-bars em {
+    flex: none;
+    font-style: normal;
+    font-size: 12px;
+    line-height: 26px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+  .moon-quantity-bars :is([data-on], [data-look]) em {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .moon-quantity-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+    padding: 5px 3px 1px 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+  .moon-quantity-foot b {
+    font-weight: 560;
+    color: var(--foreground);
+  }
+  .moon-quantity-foot button {
+    flex: none;
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: 9px;
+    font-weight: 540;
+    color: #fff;
+    background: #2f5bff;
+    cursor: pointer;
+    animation: moon-quantity-offer 260ms var(--moon-ease-quiet);
+    transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
+  }
+  .moon-quantity-foot button:active {
+    scale: 0.97;
+    transition-duration: 80ms;
+  }
+  @keyframes moon-quantity-offer {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+  @media (pointer: coarse) {
+    .moon-quantity-step button {
+      width: 44px;
+      height: 44px;
+    }
+    .moon-quantity-foot button {
+      height: 38px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-quantity-bars i {
+    transition: none;
+  }
+  .moon-quantity-foot button {
+    animation: none;
+  }
+}

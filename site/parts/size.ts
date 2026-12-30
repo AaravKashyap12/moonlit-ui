@@ -15,6 +15,7 @@ export const part: PartMeta = {
     { id: "feet", label: "Feet and inches" },
   ],
   checklist: [
+    "It waits for the unit, or for a pause, before it judges: 6 on its way to 6 ft is not six centimetres",
     "Reads 84, 84cm, 1,8 m, 1m 80, 5ft 11, 5'11\", 1 1/2 in and 12 metres",
     "Everything in the picture is at one true scale, from a sesame seed to a mountain",
     "Says it in words as well: “As tall as a chair”, “Two people, one on another”",
