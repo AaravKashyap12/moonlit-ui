@@ -284,6 +284,12 @@ export function CurveEditor({ value, defaultValue = [0.2, 0.8, 0.12, 1], onValue
               key={i}
               name={i ? "Second handle, the arrival" : "First handle, the start"}
               at={[shown[i * 2], shown[i * 2 + 1]]}
+              onKey={() => {
+                // a key counts from where the curve is going, not from where it has got to
+                drawn.current = sent.current;
+                setShown(sent.current);
+                return [sent.current[i * 2], sent.current[i * 2 + 1]];
+              }}
               board={box}
               onGrab={() => (stop(), cancelAnimationFrame(bend.current), setState("handle"), setHand(null), setShort(false), setDot(null), setPuck(0))}
               onMove={(px, py) => {
@@ -370,7 +376,7 @@ export function CurveEditor({ value, defaultValue = [0.2, 0.8, 0.12, 1], onValue
 
 /* ---- a handle */
 
-function Knob({ name, at, board, onGrab, onMove, onDrop }: { name: string; at: [number, number]; board: React.RefObject<HTMLDivElement | null>; onGrab: () => void; onMove: (x: number, y: number) => void; onDrop: (byHand: boolean) => void }) {
+function Knob({ name, at, board, onKey, onGrab, onMove, onDrop }: { name: string; at: [number, number]; board: React.RefObject<HTMLDivElement | null>; onKey: () => [number, number]; onGrab: () => void; onMove: (x: number, y: number) => void; onDrop: (byHand: boolean) => void }) {
   const held = useRef<{ dx: number; dy: number } | null>(null);
   const [px, py] = at;
   const spot = (e: React.PointerEvent) => {
@@ -415,7 +421,8 @@ function Knob({ name, at, board, onGrab, onMove, onDrop }: { name: string; at: [
           if (!step) return;
           e.preventDefault();
           onGrab();
-          onMove(px + step[0], py + step[1]);
+          const [a, b] = onKey();
+          onMove(a + step[0], b + step[1]);
           onDrop(false);
         }}
       />
