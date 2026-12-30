@@ -28,6 +28,7 @@ const give = () => {
 
 export const Quiet = createContext(false);
 
+
 /** `w`, `h`: how much of the sheet it takes when the sheet is narrower and everything flows. */
 export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, bare, className, children }: {
   id: string;

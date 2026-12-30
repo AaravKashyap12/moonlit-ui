@@ -13,7 +13,7 @@ import { useEffect, useRef } from "react";
  */
 
 /** The night's ink, and what it turns to as it thins. */
-const INKS: [number, number, number][] = [[9, 14, 28], [20, 42, 104], [47, 91, 255], [128, 154, 255], [226, 227, 231]];
+const INKS: [number, number, number][] = [[9, 14, 28], [17, 26, 52], [48, 60, 94], [138, 146, 168], [226, 227, 231]];
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => ((t = clamp(t)), t * t * (3 - 2 * t));
 const ink = (t: number) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { partById } from "@/site/catalogue";
 import { demos } from "@/site/demos";
@@ -117,12 +117,14 @@ const LARGE: { id: string; state?: string; w: number; h: number; bare?: boolean;
 export function Sheet({ front = false }: { front?: boolean }) {
   const Paper = front ? "section" : "main";
   const [still, setStill] = useState(false);
+  const [v, setV] = useState(1);
+  useEffect(() => setV(Number(new URLSearchParams(location.search).get("v")) || 1), []);
   return (
     <Quiet value={still}>
-      <Paper id={front ? "sheet" : "main"} data-still={still || undefined} className={styles.sheet}>
+      <Paper id={front ? "sheet" : "main"} data-v={v} data-still={still || undefined} className={styles.sheet}>
         <div className={styles.grid}>
           <Controls />
-          <Words still={still} onStill={setStill} />
+          <Words v={v} still={still} onStill={setStill} />
         </div>
         <div className={cn(styles.grid, styles.large)}>
           {LARGE.map(({ id, state, w, h, bare, act }) => {

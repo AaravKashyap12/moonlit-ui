@@ -83,13 +83,33 @@
   display: grid;
   min-width: 0;
   place-items: center;
-  /* each rule is drawn once: on the right and at the foot */
-  box-shadow: 1px 0 0 var(--rule), 0 1px 0 var(--rule);
   transition: background-color 320ms var(--moon-ease-quiet);
 }
-.cell[data-theirs] {
-  background: var(--card);
+/* each rule is drawn once, on the right and at the foot */
+.cell::before,
+.cell::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
 }
+.cell::before { inset: 0 -1px 0 auto; width: 1px; }
+.cell::after { inset: auto 0 -1px; height: 1px; }
+/* 1, shades: one hairline for the whole sheet, lightest at the window's edges, darkest by the words */
+.sheet[data-v="1"] .cell::before,
+.sheet[data-v="1"] .cell::after { background: rgb(from var(--foreground) r g b / 0.15); }
+.sheet[data-v="1"] .grid:first-child > .cell::before,
+.sheet[data-v="1"] .grid:first-child > .cell::after {
+  background: radial-gradient(62vw 62svh at center, rgb(from var(--foreground) r g b / 0.24), rgb(from var(--foreground) r g b / 0.02)) fixed;
+}
+/* 2, shadow: no line at all, a crease. The paper falls away on one side of it and catches the light on the other */
+.sheet[data-v="2"] .cell::before { width: 26px; right: 0; background: linear-gradient(to right, transparent, rgb(from var(--shade) r g b / 0.055)); }
+.sheet[data-v="2"] .cell::after { height: 26px; bottom: 0; background: linear-gradient(transparent, rgb(from var(--shade) r g b / 0.055)); }
+.sheet[data-v="2"] { --shade: #0c0d10; }
+:global(.dark) .sheet[data-v="2"] { --shade: #c8d2f0; }
+/* 3, texture: a row of fine dots, like the holes a stamp is torn along */
+.sheet[data-v="3"] .cell::before { width: 2px; background: radial-gradient(circle, rgb(from var(--foreground) r g b / 0.36) 0.8px, transparent 1.15px) center / 2px 6px repeat-y; }
+.sheet[data-v="3"] .cell::after { height: 2px; background: radial-gradient(circle, rgb(from var(--foreground) r g b / 0.36) 0.8px, transparent 1.15px) center / 6px 2px repeat-x; }
 /* on a wide window the small ones go round the words */
 @media (min-width: 1101px) {
   .cell[data-placed] {

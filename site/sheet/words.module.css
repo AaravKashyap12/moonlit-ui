@@ -4,14 +4,13 @@
   display: grid;
   min-width: 0;
   place-items: center;
-  align-content: start;
+  align-content: center;
   isolation: isolate;
   overflow: clip;
-  container-type: size;
-  padding: max(70px, 10.5svh) 24px 24px;
+  container-type: inline-size;
+  padding: 56px 24px 40px;
   color: var(--foreground);
   text-align: center;
-  box-shadow: 1px 0 0 var(--rule), 0 1px 0 var(--rule);
 }
 .brand {
   position: absolute;
@@ -26,14 +25,18 @@
   translate: -50% 0;
 }
 .head {
-  font-size: clamp(44px, 4.95vw, 92px);
-  font-weight: 560;
-  line-height: 1;
-  letter-spacing: -0.055em;
+  max-width: 13em;
+  font-weight: 600;
+  line-height: 0.98;
   text-wrap: balance;
 }
+.words[data-v="1"] .head { font-family: var(--font-line-a); font-size: clamp(46px, 9.2cqw, 124px); font-weight: 680; font-stretch: 88%; letter-spacing: -0.05em; }
+.words[data-v="2"] .head { font-family: var(--font-line-b); font-size: clamp(38px, 7.3cqw, 100px); font-weight: 620; font-stretch: 116%; letter-spacing: -0.052em; }
+.words[data-v="3"] .head { font-family: var(--font-line-c); font-size: clamp(44px, 8.8cqw, 118px); font-weight: 500; letter-spacing: -0.045em; }
 .sub {
-  margin-top: 16px;
+  max-width: 47ch;
+  margin-top: 20px;
+  text-wrap: balance;
   color: var(--muted-foreground);
   font-size: 17.5px;
   line-height: 26px;
@@ -47,26 +50,20 @@
   gap: 8px 24px;
   margin-top: 24px;
 }
-/* ---- the button is printed in the picture's ink; pointed at, the paper shows between its rules */
 .browse {
-  position: relative;
   display: inline-flex;
   height: 54px;
   align-items: center;
   gap: 11px;
-  overflow: clip;
-  border-radius: 27px;
-  padding: 0 24px 0 27px;
-  background: var(--hot);
-  color: #fff;
+  border-radius: 15px;
+  padding: 0 21px 0 24px;
+  background: var(--foreground);
+  color: var(--background);
   font-size: 16px;
-  font-weight: 550;
+  font-weight: 540;
   letter-spacing: -0.016em;
   outline-offset: 3px;
   transition: scale 300ms var(--moon-ease-quiet);
-}
-:global(.dark) .browse {
-  color: #0a0b0e;
 }
 .browse svg {
   width: 17px;
@@ -99,8 +96,8 @@
 }
 .part {
   display: inline-block;
-  color: var(--hot);
-  font-weight: 500;
+  color: var(--foreground);
+  font-weight: 600;
   animation: part 420ms var(--moon-ease-quiet);
 }
 @keyframes part { from { opacity: 0; translate: 0 6px; } }
@@ -121,47 +118,10 @@
 .still svg { width: 11px; height: 11px; fill: currentColor; stroke-width: 0; }
 .still:hover { background: var(--muted); color: var(--foreground); }
 
-/* ---- our night, printed in one blue ink along the foot of the page. It is hung by the moon: her middle is a
-   seventh of the way in from the right, and the hill lies a little above the lower edge */
-.print {
-  --w: min(114cqw, 236cqh);
-  position: absolute;
-  z-index: -1;
-  right: calc(14cqw - 0.2847 * var(--w));
-  bottom: calc(var(--w) * -0.108);
-  width: var(--w);
-  aspect-ratio: 2560 / 1312;
-  /* the sky is let go above the trees, but never the moon */
-  mask-image: radial-gradient(circle at 71.53% 43.95%, #000 calc(var(--w) * 0.107), rgb(0 0 0 / 0.5) calc(var(--w) * 0.112), transparent calc(var(--w) * 0.2)), linear-gradient(transparent 50%, #000 66%);
-  mask-composite: add;
-  mask-size: 100% 100%;
-}
-.print::before {
-  content: "";
-  animation: ink 1.5s var(--moon-ease-quiet) backwards;
-  position: absolute;
-  inset: 0;
-  background: var(--hot);
-  /* and it is let go at the left, where the picture ends */
-  mask: url(/art/night.avif) center / 100% 100% no-repeat, linear-gradient(to right, transparent, #000 26%);
-  mask-composite: intersect;
-}
-.words::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  /* clear of the rules above and to the left, which its neighbours draw */
-  inset: 1px 0 0 1px;
-  background: linear-gradient(to right, var(--background), transparent 22% 96%, var(--background)), linear-gradient(transparent 86%, var(--background));
-}
-
-@keyframes ink { from { opacity: 0; translate: 0 18px; } }
-
-@media (prefers-reduced-motion: reduce) { .part, .print::before { animation: none; }  }
+@media (prefers-reduced-motion: reduce) { .part { animation: none; }  }
 @media (max-width: 1100px) { .words { order: -1; grid-area: auto; grid-column: 1 / -1; grid-row: span 3; } }
 @media (max-width: 640px) {
-  .words { grid-column: 1 / -1; grid-row: span 4; padding: 84px 18px 24px; }
-  .print { --w: 196cqw; right: calc(24cqw - 0.2847 * var(--w)); }
+  .words { grid-column: 1 / -1; grid-row: span 4; padding: 72px 18px 32px; }
   .brand { left: 20px; translate: none; }
   .sub { max-width: 31ch; }
 }
