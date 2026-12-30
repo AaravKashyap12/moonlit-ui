@@ -43,14 +43,14 @@ test("one scroll carries the sheet up and then its contents", async ({ page, isM
   const half = await top(page);
   const box = (await page.locator("[data-slot=moon-sheet-body]").boundingBox())!;
   await page.mouse.move(box.x + 100, box.y + 60);
-  // as many turns of the wheel as it takes, with a rest between, as a hand has
-  await expect(async () => {
-    for (let i = 0; i < 4; i++) {
-      await page.mouse.wheel(0, 160);
-      await page.waitForTimeout(40);
-    }
-    await expect(page.getByText("Free, no need to book")).toBeInViewport({ timeout: 700 });
-  }).toPass();
+  // one long turn of the wheel, for as long as it takes: at a rest the sheet goes to its nearest stop
+  const last = page.getByText("Free, no need to book");
+  const seen = async () => ((await last.boundingBox())?.y ?? 1e4) < page.viewportSize()!.height - 20;
+  for (let i = 0; i < 60 && !(await seen()); i++) {
+    await page.mouse.wheel(0, 160);
+    await page.waitForTimeout(40);
+  }
+  await expect(last).toBeInViewport();
   await expect(grip(page)).toHaveAttribute("aria-valuetext", "Everything");
   expect((await page.locator(".moon-sheet-head").boundingBox())!.y).toBeLessThan(half);
 });

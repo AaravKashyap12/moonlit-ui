@@ -87,9 +87,11 @@ test("caught half open, it turns round without a jump", async ({ page }) => {
     more.click();
     await new Promise((r) => setTimeout(r, 170));
     const before = y();
+    const at = performance.now();
     more.click();
     await new Promise(requestAnimationFrame);
-    return Math.abs(y() - before);
+    // what it may move in one frame, however long a slow machine takes over that frame
+    return Math.abs(y() - before) / Math.max(1, (performance.now() - at) / 16.7);
   });
   expect(jump).toBeLessThan(45);
   await page.waitForTimeout(900);

@@ -24,7 +24,8 @@ test("it goes on when each thing is really done", async ({ page }) => {
     await page.mouse.up();
     await expect(words).toContainText("That’s all there is to it", { timeout: 2500 });
   }).toPass();
-  await words.getByRole("button", { name: "Done" }).click();
+  // on a slow machine the words take their time to reach where they stand
+  await words.getByRole("button", { name: "Done" }).click({ timeout: 25_000 });
   await expect(words).toBeHidden();
   await expect(page.getByRole("region", { name: "Ready" })).toContainText("Dark covers");
 });

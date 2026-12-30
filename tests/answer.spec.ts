@@ -105,7 +105,8 @@ test("by keyboard, a claim opens in the text itself", async ({ page }) => {
 test("stopped, it keeps what it had and carries on from there; so does one that broke off", async ({ page }) => {
   await at(page, "failed");
   await page.waitForTimeout(2000);
-  await page.getByRole("button", { name: "Stop" }).click();
+  // by keyboard, because the button moves down the page as the words come
+  await page.getByRole("button", { name: "Stop" }).press("Enter");
   await expect(page.locator(".moon-answer-said")).toHaveText(/Stopped/);
   const kept = (await page.locator(".moon-witness-prose p").first().textContent())!;
   expect(kept.length).toBeGreaterThan(10);
