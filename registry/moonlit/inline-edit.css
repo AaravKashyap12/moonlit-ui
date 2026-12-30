@@ -193,7 +193,7 @@
     animation: moon-ie-note-dry var(--moon-tempo-leave) var(--moon-ease-quiet) 1800ms forwards;
   }
   .moon-ie-error {
-    color: var(--destructive);
+    color: var(--moon-destructive-text);
   }
   .moon-ie-retry {
     margin-inline-start: 2px;

@@ -222,7 +222,7 @@ export function CopyButton({
             : "gap-1.5 bg-card pl-2.5 text-foreground shadow-[inset_0_0_0_1px_var(--moon-border-strong)] hover:bg-accent",
           // a label shorter than “Copied” already has air on its right, held for the word that replaces it
           !iconOnly && (typeof children === "string" && children.length < words.copied.length ? "pr-1.5" : "pr-2.5"),
-          "data-[state=failed]:text-destructive",
+          "data-[state=failed]:text-(--moon-destructive-text)",
           className,
         )}
         {...props}

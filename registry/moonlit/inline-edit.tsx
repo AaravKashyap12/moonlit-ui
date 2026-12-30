@@ -256,7 +256,7 @@ export function InlineEdit({
         Saved
       </span>
     ) : phase === "failed" ? (
-      <span key="failed" className="moon-ie-note text-destructive">
+      <span key="failed" className="moon-ie-note text-(--moon-destructive-text)">
         Not saved.
         <button type="button" className="moon-ie-retry moon-target" onClick={() => failed !== null && start(failed.length, failed)}>
           Try again

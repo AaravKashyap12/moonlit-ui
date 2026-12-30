@@ -104,7 +104,7 @@
   transition-delay: 0ms;
 }
 [data-state="failed"] > .moon-copy-tag {
-  color: var(--destructive);
+  color: var(--moon-destructive-text);
 }
 
 /* ---- The mark: two sheets ---- */

@@ -408,7 +408,7 @@ export function TagInput({
         )}
       </AnimatePresence>
 
-      <p id={errId} aria-live="off" className={cn("moon-proof-note mt-1.5 text-[13px]/[18px] font-medium text-destructive", !error && "hidden")}>
+      <p id={errId} aria-live="off" className={cn("moon-proof-note mt-1.5 text-[13px]/[18px] font-medium text-(--moon-destructive-text)", !error && "hidden")}>
         {error}
       </p>
       <span id={hintId} className="sr-only">

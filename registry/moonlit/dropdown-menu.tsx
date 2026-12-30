@@ -228,7 +228,7 @@ export function DropdownMenuItem({ className, destructive, closeOnClick, onClick
       }}
       className={cn(
         itemClass,
-        destructive && "text-destructive data-highlighted:bg-(--moon-destructive-soft) [&_svg]:text-destructive!",
+        destructive && "text-(--moon-destructive-text) data-highlighted:bg-(--moon-destructive-soft) [&_svg]:text-(--moon-destructive-text)!",
         className,
       )}
       {...props}

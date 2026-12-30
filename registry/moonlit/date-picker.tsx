@@ -722,7 +722,7 @@ function Note({ id, problem, pencil, open, locale, example, hint }: { id: string
   if (!problem && !hint && !pencil) return null;
   const day = problem && example();
   return (
-    <p id={id} data-slot="moon-date-picker-note" aria-live="polite" className={cn("min-h-[18px] text-[13px]/[18px]", problem ? "font-medium text-destructive" : "text-muted-foreground")}>
+    <p id={id} data-slot="moon-date-picker-note" aria-live="polite" className={cn("min-h-[18px] text-[13px]/[18px]", problem ? "font-medium text-(--moon-destructive-text)" : "text-muted-foreground")}>
       {problem ? (
         <span className="moon-proof-note block">
           {problem.why === "closed" ? <>{problem.text} isn&rsquo;t available.</> : <>Can&rsquo;t read &ldquo;{problem.text}&rdquo;.</>}

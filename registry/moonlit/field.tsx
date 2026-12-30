@@ -58,5 +58,5 @@ export function FieldDescription({ className, ...props }: Omit<React.ComponentPr
  * to do: “Add the domain, like studio.com.”
  */
 export function FieldError({ className, ...props }: Omit<React.ComponentProps<typeof BaseField.Error>, "className"> & { className?: string }) {
-  return <BaseField.Error data-slot="moon-field-error" className={cn("moon-proof-note text-[13px]/[18px] font-medium text-destructive", className)} {...props} />;
+  return <BaseField.Error data-slot="moon-field-error" className={cn("moon-proof-note text-[13px]/[18px] font-medium text-(--moon-destructive-text)", className)} {...props} />;
 }

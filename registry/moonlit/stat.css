@@ -44,7 +44,7 @@
   }
   [data-tone="negative"] .moon-stat-delta,
   [data-tone="negative"] .moon-stat-arrow {
-    color: var(--destructive);
+    color: var(--moon-destructive-text);
   }
   [data-tone="neutral"] .moon-stat-delta,
   [data-tone="neutral"] .moon-stat-arrow {

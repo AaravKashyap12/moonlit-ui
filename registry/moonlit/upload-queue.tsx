@@ -304,7 +304,7 @@ function Status({ item }: { item: UploadItem }) {
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           key={item.status}
-          className={cn("block truncate text-[13px]/[18px] tabular-nums", item.status === "error" ? "text-destructive" : "text-muted-foreground")}
+          className={cn("block truncate text-[13px]/[18px] tabular-nums", item.status === "error" ? "text-(--moon-destructive-text)" : "text-muted-foreground")}
           initial={reduce ? { opacity: 0 } : { opacity: 0, filter: "blur(2px)" }}
           animate={{ opacity: 1, filter: "blur(0px)", scale: 1, transition: { duration: reduce ? 0.12 : 0.4, ease: easeQuiet } }}
           exit={reduce ? { opacity: 0, transition: { duration: 0.1 } } : { opacity: 0, scale: 0.985, filter: "blur(2px)", transition: { duration: 0.22, ease: easeQuiet } }}

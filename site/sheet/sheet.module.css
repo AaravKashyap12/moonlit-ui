@@ -33,6 +33,8 @@
   --good: #12925a;
   --gold: #f2a100;
   --moon-brand: var(--hot);
+  --moon-brand-text: color-mix(in oklab, var(--hot) 90%, var(--foreground));
+  --moon-destructive-text: color-mix(in oklab, var(--destructive) 90%, var(--foreground));
   --moon-success: #12925a;
   --moon-border-strong: rgb(12 13 16 / 0.15);
   --moon-plate-c: rgb(12 13 16 / 0.42);

@@ -382,7 +382,7 @@ export function ContextMenuItem({ className, destructive, closeOnClick, onClick,
         // stays down through the close; released once the menu has gone, in case it is kept mounted
         timers.current.push(window.setTimeout(() => setChosen(false), HOLD_MS + 400));
       }}
-      className={cn(itemClass, destructive && "text-destructive data-highlighted:bg-(--moon-destructive-soft) [&_svg]:text-destructive!", className)}
+      className={cn(itemClass, destructive && "text-(--moon-destructive-text) data-highlighted:bg-(--moon-destructive-soft) [&_svg]:text-(--moon-destructive-text)!", className)}
       {...props}
     >
       <ItemContext.Provider value={pressing || chosen}>{answer.answers ? <MenuFaces answer={answer}>{children as React.ReactNode}</MenuFaces> : children}</ItemContext.Provider>

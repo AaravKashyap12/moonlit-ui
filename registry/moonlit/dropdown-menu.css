@@ -57,7 +57,7 @@
 /* the item's keycaps go down as it is chosen; a destructive item prints its own in the same ink */
 [data-variant="destructive"] > .moon-kbd-shortcut .moon-kbd,
 [data-variant="destructive"] > .moon-kbd-shortcut .moon-kbd-face {
-  color: var(--destructive);
+  color: var(--moon-destructive-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

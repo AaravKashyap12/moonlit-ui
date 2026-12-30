@@ -140,7 +140,7 @@ export function MenuFaces({ answer, children }: { answer: ReturnType<typeof useM
         ) : undefined,
         "done",
       )}
-      {face(3, faces.failed !== undefined ? <span className="min-w-0 flex-1 truncate font-medium text-destructive">{faces.failed}</span> : undefined)}
+      {face(3, faces.failed !== undefined ? <span className="min-w-0 flex-1 truncate font-medium text-(--moon-destructive-text)">{faces.failed}</span> : undefined)}
     </span>
   );
 }

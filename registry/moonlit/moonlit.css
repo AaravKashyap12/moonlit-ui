@@ -78,18 +78,21 @@
     --moon-brand-soft: rgb(from var(--primary) r g b / 0.06);
     --moon-destructive-foreground: var(--background);
     --moon-destructive-soft: rgb(from var(--destructive) r g b / 0.08);
+    /* the same two colours as small words: a shade nearer the ink, so they can be read on their own pale ground */
+    --moon-brand-text: color-mix(in oklab, var(--moon-brand) 90%, var(--foreground));
+    --moon-destructive-text: color-mix(in oklab, var(--destructive) 90%, var(--foreground));
     --moon-plate-c: rgb(from var(--foreground) r g b / 0.42);
     --moon-plate-m: rgb(from var(--foreground) r g b / 0.24);
   }
 
   :root,
   .light {
-    --moon-success: #2f6a4c;
+    --moon-success: #11733f;
     --moon-success-foreground: #fdfcfa;
-    --moon-success-soft: rgb(47 106 76 / 0.08);
-    --moon-warning: #85601a;
+    --moon-success-soft: rgb(17 115 63 / 0.09);
+    --moon-warning: #8f5600;
     --moon-warning-foreground: #fdfcfa;
-    --moon-warning-soft: rgb(133 96 26 / 0.09);
+    --moon-warning-soft: rgb(143 86 0 / 0.1);
 
     --moon-scrim: rgb(28 25 23 / 0.22);
     --moon-halftone: rgb(28 25 23 / 0.16);
@@ -113,12 +116,12 @@
   }
 
   .dark {
-    --moon-success: #86bb9c;
+    --moon-success: #62cf93;
     --moon-success-foreground: #100f0e;
-    --moon-success-soft: rgb(134 187 156 / 0.1);
-    --moon-warning: #d8b16c;
+    --moon-success-soft: rgb(98 207 147 / 0.12);
+    --moon-warning: #eeb250;
     --moon-warning-foreground: #100f0e;
-    --moon-warning-soft: rgb(216 177 108 / 0.1);
+    --moon-warning-soft: rgb(238 178 80 / 0.12);
 
     --moon-scrim: rgb(0 0 0 / 0.55);
     --moon-halftone: rgb(255 255 255 / 0.08);

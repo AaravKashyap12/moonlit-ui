@@ -580,7 +580,7 @@
     translate: 0 0;
   }
   .moon-folder-line[data-refused] .moon-folder-line-text {
-    color: var(--destructive);
+    color: var(--moon-destructive-text);
   }
   .moon-folder[data-size="sm"] .moon-folder-line {
     margin-top: 12px;

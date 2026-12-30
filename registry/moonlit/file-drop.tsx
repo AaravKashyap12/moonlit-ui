@@ -305,7 +305,7 @@ export function FileDrop({
                 initial={reduced ? { opacity: 0 } : { opacity: 0, y: 3, filter: "blur(2px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)", transitionEnd: { filter: "none" }, transition: reduced ? { duration: 0.12 } : { type: "spring", bounce: 0, visualDuration: 0.4 } }}
                 exit={{ opacity: 0, scale: reduced ? 1 : 0.985, filter: reduced ? "none" : "blur(2px)", transition: { duration: 0.22, ease: easeQuiet } }}
-                className={cn("text-[13px]/[18px] text-pretty", reason ? "font-medium text-destructive" : "text-muted-foreground")}
+                className={cn("text-[13px]/[18px] text-pretty", reason ? "font-medium text-(--moon-destructive-text)" : "text-muted-foreground")}
               >
                 {reason ?? `${hint ? `${hint[0].toUpperCase()}${hint.slice(1)}. ` : ""}Or paste.`}
               </motion.p>
