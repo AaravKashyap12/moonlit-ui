@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Archive, ArrowLeft, ChevronDown, Clock, CornerUpLeft, FileText, Inbox as InboxIcon, MailOpen, MoreHorizontal, PenLine, Search, Send, Undo2 } from "lucide-react";
+import { Archive, ArrowLeft, ChevronDown, Clock, FileText, Inbox as InboxIcon, MailOpen, MoreHorizontal, PenLine, Search, Send, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "./avatar";

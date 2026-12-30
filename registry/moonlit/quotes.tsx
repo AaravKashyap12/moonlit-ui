@@ -55,7 +55,6 @@ export function Quotes({ quotes = SAMPLE, title = "The worst first", total, all,
   const [at, setAt] = useState(0);
   const [turned, setTurned] = useState(false);
   const list = [...quotes].sort((a, b) => a.score - b.score);
-  const now = list[Math.min(at, list.length - 1)];
   const every = total === undefined || total <= list.length;
   const few = list.length < 4;
 

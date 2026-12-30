@@ -176,7 +176,9 @@ function world() {
 class Sphere {
   private gl: WebGLRenderingContext;
   private u: Record<string, WebGLUniformLocation | null> = {};
-  constructor(readonly canvas: HTMLCanvasElement) {
+  readonly canvas: HTMLCanvasElement;
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
     const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true });
     if (!gl || !gl.getExtension("OES_standard_derivatives")) throw new Error("no WebGL");
     this.gl = gl;

@@ -325,7 +325,7 @@ export function Kanban<T extends KanbanCard>({
   /** A full column sends it back: it meets the edge, and comes home. */
   const nudge = useMotionValue(0);
   const [nudged, setNudged] = useState<string | null>(null);
-  const refuse = (id: string, from: Place, column: string, speed: { x: number; y: number }) => {
+  const refuse = (id: string, column: string, speed: { x: number; y: number }) => {
     const h = heldRef.current!;
     const limit = columns.find((c) => c.id === column)?.limit;
     const text = `${titleOf(column)} is full. Finish one of its ${limit} first.`;
@@ -472,9 +472,9 @@ export function Kanban<T extends KanbanCard>({
       const one = lists.current.get(order[0]!)!.offsetWidth > scroller.current!.clientWidth / 2;
       const next = clamp(one ? from + dir : dir > 0 ? Math.max(aimed, from + 1) : Math.min(aimed, from - 1), 0, order.length - 1);
       const column = order[next]!;
-      if (column !== h.from.column && isFull(column, h.id)) return refuse(h.id, h.from, column, speed);
+      if (column !== h.from.column && isFull(column, h.id)) return refuse(h.id, column, speed);
       to = { column, index: indexAt(column, cy.get() + h.h / 2 + clamp(speed.y * 0.1, -120, 120), h.id) };
-    } else if (here !== h.from.column && isFull(here, h.id)) return refuse(h.id, h.from, here, speed);
+    } else if (here !== h.from.column && isFull(here, h.id)) return refuse(h.id, here, speed);
     letGo(h.id, h.from, to, thrown ? THROW : DROP, speed);
   };
   const dropRef = useRef(drop);

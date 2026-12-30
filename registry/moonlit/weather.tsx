@@ -270,7 +270,9 @@ type Scene = { sun: [number, number, number]; moon: [number, number, number]; cl
 class Painter {
   private gl: WebGLRenderingContext;
   private at = {} as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
-  constructor(readonly canvas: HTMLCanvasElement) {
+  readonly canvas: HTMLCanvasElement;
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
     if (!gl) throw new Error("no WebGL");
     this.gl = gl;

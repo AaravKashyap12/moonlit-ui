@@ -80,7 +80,9 @@ class Glass {
   private gl: WebGLRenderingContext;
   private u: Record<string, WebGLUniformLocation | null> = {};
   private photo: WebGLTexture | null = null;
-  constructor(readonly canvas: HTMLCanvasElement) {
+  readonly canvas: HTMLCanvasElement;
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
     const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
     if (!gl) throw new Error("no WebGL");
     this.gl = gl;

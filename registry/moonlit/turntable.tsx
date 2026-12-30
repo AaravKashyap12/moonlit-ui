@@ -98,7 +98,11 @@ class Cut {
   /** Seconds from the first groove to the last. */
   end = 0;
   private radii: number[] = [];
-  constructor(readonly tracks: readonly TurntableTrack[], readonly peaks: (readonly number[] | undefined)[]) {
+  readonly tracks: readonly TurntableTrack[];
+  readonly peaks: (readonly number[] | undefined)[];
+  constructor(tracks: readonly TurntableTrack[], peaks: (readonly number[] | undefined)[]) {
+    this.tracks = tracks;
+    this.peaks = peaks;
     let t = TURN;
     for (const k of tracks) {
       this.starts.push(t);
