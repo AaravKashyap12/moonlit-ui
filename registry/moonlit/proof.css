@@ -4,8 +4,11 @@
     /* a red pencil is red on white paper and on black */
     --moon-proof-red: #d0261f;
     width: 100%;
-    max-width: 640px;
+    max-width: 656px;
     margin-inline: auto;
+    /* Safari's engine goes on counting where the pencil was before the lines were broken. What hangs over is cut, with room left for its loops */
+    padding-inline: 8px;
+    overflow-x: clip;
     font-family: var(--moon-font-sans);
   }
   .dark .moon-proof { --moon-proof-red: #ff7f73; }
