@@ -8,7 +8,8 @@ test("the doors follow a person, a role being looked at, and a room", async ({ p
   await expect(said).toHaveText("Theo Lark can open 1 of 6 rooms");
   await expect(page.getByRole("button", { name: /^Stock/ })).toContainText("Can look in");
   await page.getByRole("combobox", { name: "Role of Theo Lark" }).click();
-  await page.waitForTimeout(300);
+  // the list takes the keyboard a moment after it opens
+  await expect(page.getByRole("option", { name: /^Packer/ })).toBeFocused();
   // from Packer, up to Manager: looked at, not chosen
   await page.keyboard.press("ArrowUp");
   await expect(said).toHaveText("Theo Lark would open 4 of 6 rooms");

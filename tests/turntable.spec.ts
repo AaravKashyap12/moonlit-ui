@@ -2,10 +2,23 @@ import { expect, open, test } from "./watch";
 
 const heard = (page: import("@playwright/test").Page) => page.getByRole("slider", { name: "Needle" });
 
+/** A machine with no sound card has a clock for sound that stands still, in Safari's engine: the record turns, and nothing can be heard to pass. */
+const silent = (page: import("@playwright/test").Page) =>
+  page.evaluate(async () => {
+    const c = new AudioContext();
+    await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 1500))]);
+    const from = c.currentTime;
+    await new Promise((r) => setTimeout(r, 800));
+    const still = c.currentTime - from < 0.05;
+    void c.close();
+    return still;
+  });
+
 test("Start puts the needle on the first song, and Stop keeps its place", async ({ page }) => {
   await open(page, "/preview/turntable");
   await expect(heard(page)).toHaveAttribute("aria-valuetext", "On its rest");
   await page.getByRole("button", { name: "Start" }).click();
+  test.skip(await silent(page), "no sound card");
   await expect(heard(page)).toHaveAttribute("aria-valuetext", /^Low water, 0:0[1-9]/, { timeout: 15000 });
   await page.getByRole("button", { name: "Stop" }).click();
   await page.waitForTimeout(1300);
@@ -17,6 +30,7 @@ test("Start puts the needle on the first song, and Stop keeps its place", async 
 test("a song in the list, then the keys, then back on the rest", async ({ page }) => {
   await open(page, "/preview/turntable");
   await page.getByRole("button", { name: /Lanterns/ }).click();
+  test.skip(await silent(page), "no sound card");
   await expect(page.getByRole("status").filter({ hasText: "Playing Lanterns" })).toBeAttached({ timeout: 15000 });
   await heard(page).focus();
   await page.keyboard.press("ArrowRight");

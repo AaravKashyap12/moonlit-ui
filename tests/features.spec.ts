@@ -19,8 +19,10 @@ test("it plays once, and stops for a hand", async ({ page }) => {
   const first = page.getByRole("switch", { name: /Writes it properly/ });
   await expect(first).toBeChecked({ timeout: 5000 });
   await page.getByRole("switch", { name: /Adds it up/ }).click();
-  await page.waitForTimeout(1300);
-  const draws = page.getByRole("switch", { name: /Draws it/ });
-  await expect(draws).not.toBeChecked();
+  // from the press on nothing moves by itself, however far it had got
+  const all = () => page.getByRole("switch").evaluateAll((l) => l.map((s) => s.getAttribute("aria-checked")).join());
+  const left = await all();
+  await page.waitForTimeout(2600);
+  expect(await all()).toBe(left);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

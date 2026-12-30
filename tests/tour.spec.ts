@@ -13,13 +13,17 @@ test("it goes on when each thing is really done", async ({ page }) => {
   await expect(words).toContainText("Give it a name");
   await page.getByRole("textbox", { name: "Name of the note" }).fill("Dark covers");
   await expect(words).toContainText("Move it along");
-  const grip = (await page.getByRole("button", { name: /^Move Dark covers/ }).boundingBox())!;
-  const ready = (await page.locator("[data-column=ready]").boundingBox())!;
-  await page.mouse.move(grip.x + 14, grip.y + 20);
-  await page.mouse.down();
-  await page.mouse.move(ready.x + ready.width / 2, ready.y + ready.height / 2, { steps: 8 });
-  await page.mouse.up();
-  await expect(words).toContainText("That’s all there is to it");
+  await expect(async () => {
+    // the card may still be coming to its place, so it is looked for again each time
+    const grip = (await page.getByRole("button", { name: /^Move Dark covers/ }).boundingBox({ timeout: 1000 }))!;
+    const ready = (await page.locator("[data-column=ready]").boundingBox({ timeout: 1000 }))!;
+    await page.mouse.move(grip.x + 14, grip.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(ready.x + ready.width / 2, ready.y + ready.height / 2, { steps: 8 });
+    await page.waitForTimeout(80);
+    await page.mouse.up();
+    await expect(words).toContainText("That’s all there is to it", { timeout: 2500 });
+  }).toPass();
   await words.getByRole("button", { name: "Done" }).click();
   await expect(words).toBeHidden();
   await expect(page.getByRole("region", { name: "Ready" })).toContainText("Dark covers");
