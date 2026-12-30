@@ -112,6 +112,16 @@ function typeOver(input: HTMLInputElement, text: string) {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
+/** The real field. Base UI writes to it a moment after the value changes, so it says when it has. */
+function Entry({ onWritten, ...props }: React.ComponentProps<"input"> & { onWritten: () => void }) {
+  const written = useRef(onWritten);
+  useLayoutEffect(() => {
+    written.current = onWritten;
+  });
+  useLayoutEffect(() => written.current(), [props.value]);
+  return <input {...props} />;
+}
+
 /**
  * A number field with − and + keycaps and a rolling counter. Arrow keys,
  * Page Up/Down, Home/End and direct typing all work; Shift steps by largeStep.
@@ -148,6 +158,13 @@ export function NumberStepper({
   const roll = useRef<Roll>({ dir: 1, animate: false });
   const pending = useRef<Roll | null>(null);
   const last = useRef({ at: 0, value: (props.value ?? props.defaultValue ?? null) as number | null });
+  const held = () => (props.value !== undefined ? props.value : last.current.value);
+  /** The value was changed from outside after the last key: what was typed is out of date. */
+  const overtaken = useRef(false);
+  useLayoutEffect(() => {
+    // a parent that rounds or limits what was typed answers at once, and that is not a change from outside
+    if (props.value !== undefined && props.value !== last.current.value && performance.now() - last.current.at > 100) overtaken.current = true;
+  }, [props.value]);
 
   // Show whatever Base UI formatted into the input, so the counter and the
   // input always agree, whatever the locale or format.
@@ -187,7 +204,7 @@ export function NumberStepper({
   const begin = (input: HTMLInputElement, key: string) => {
     const all = !input.value || (input.selectionStart === 0 && input.selectionEnd === input.value.length);
     const plain = input.value.replace(/[^\d.,-]/g, "");
-    const now = last.current.value ?? props.value ?? null;
+    const now = (typing ? last.current.value : held()) ?? null;
     const from = all && now != null ? digitsOnly(now, "en-US") : (workOut(plain) ?? now ?? "").toString();
     theirs.current = document.activeElement === input;
     over.current = false;
@@ -237,8 +254,15 @@ export function NumberStepper({
       data-slot="moon-number-stepper"
       className={cn("flex flex-col items-start gap-2", className)}
       onValueChange={(value, details) => {
-        onValueChange?.(value, details);
         const reason = details.reason;
+        // leaving the field must not put an old number back over a newer one
+        if (overtaken.current && (details.event.type === "focusout" || details.event.type === "blur")) {
+          overtaken.current = false;
+          return details.cancel();
+        }
+        overtaken.current = false;
+        const prev = held();
+        onValueChange?.(value, details);
         const now = performance.now();
         const typed = reason === "input-change" || reason === "input-clear" || reason === "input-paste";
         setTyping(typed);
@@ -247,7 +271,6 @@ export function NumberStepper({
           const pressed = reason === "increment-press" || reason === "decrement-press";
           const repeat = !pressed || now - last.current.at < REPEAT_MS;
           const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          const prev = last.current.value;
           pending.current = { dir: prev != null && value != null && value < prev ? -1 : 1, animate: !repeat && !reduced };
         }
         last.current = { at: now, value };
@@ -273,6 +296,7 @@ export function NumberStepper({
         <span className="relative">
           <NumberField.Input
             ref={inputRef}
+            render={<Entry onWritten={() => changed((n) => n + 1)} />}
             aria-label={label ? undefined : ariaLabel}
             data-slot="moon-number-stepper-input"
             data-typing={typing ? "" : undefined}
@@ -298,7 +322,7 @@ export function NumberStepper({
               const down = e.key === "ArrowDown" || e.key === "PageDown";
               if (up) press("increment", true);
               if (down) press("decrement", true);
-              const v = props.value !== undefined ? props.value : last.current.value;
+              const v = held();
               if (!e.repeat && v != null && ((up && props.max != null && v >= props.max) || (down && props.min != null && v <= props.min))) knock(up ? 1 : -1);
             }}
             onKeyUp={() => {
