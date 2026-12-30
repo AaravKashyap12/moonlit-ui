@@ -78,11 +78,11 @@
     height: 100%;
     overflow: hidden;
     border-radius: 7px;
-    background: color-mix(in oklab, var(--moon-brand) 20%, var(--card));
+    background: color-mix(in oklab, var(--moon-brand) var(--research-depth, 20%), var(--card));
     transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
   .moon-research-piece[data-near] > span {
-    background: color-mix(in oklab, var(--moon-brand) 32%, var(--card));
+    background: color-mix(in oklab, var(--moon-brand) calc(var(--research-depth, 20%) + 9%), var(--card));
     transition-duration: 80ms;
   }
   .moon-research-piece i {
@@ -102,7 +102,7 @@
     inset-inline-start: 10px;
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--moon-brand-text);
+    color: color-mix(in oklab, var(--moon-brand) 55%, var(--foreground));
     font-variant-numeric: tabular-nums;
   }
   .moon-research-piece[data-none] b {

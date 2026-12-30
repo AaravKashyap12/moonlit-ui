@@ -24,7 +24,7 @@ test("take from either side; the names are told at the end", async ({ page }) =>
   await open(page, "/preview/answer-compare");
   const main = page.locator("main");
   await expect(main.getByText("Careful", { exact: true })).toHaveCount(0);
-  await expect(main.getByRole("radio", { name: /^Other:/ }).first()).toBeVisible();
+  await expect(main.getByRole("radio", { name: /^Second:/ }).first()).toBeVisible();
   await expect(main.getByText("The rate is 8% a year above the Bank of England base rate.")).toHaveCount(1);
   const groups = main.getByRole("radiogroup");
   const n = await groups.count();

@@ -117,6 +117,11 @@ export function ResearchPlan({ questions, onChange, onStart, state = "plan", per
     requestAnimationFrame(() => requestAnimationFrame(() => [...(root.current?.querySelectorAll<HTMLElement>("textarea") ?? [])].at(-1)?.focus()));
   };
 
+  // the more minutes, the deeper the blue
+  const least = Math.min(...questions.map((q) => q.minutes));
+  const most = Math.max(...questions.map((q) => q.minutes));
+  const depth = (q: ResearchQuestion) => (most === least ? 20 : Math.round(12 + (24 * (q.minutes - least)) / (most - least)));
+
   let before = 0;
   return (
     <section ref={root} aria-labelledby={`${uid}-title`} data-slot="moon-research" data-state={state} data-pulling={pulling ? "" : undefined} className={cn("moon-research", className)} {...props}>
@@ -140,7 +145,7 @@ export function ResearchPlan({ questions, onChange, onStart, state = "plan", per
           const from = before;
           before += q.minutes;
           return (
-            <div key={q.id} className="moon-research-piece" data-near={near === q.id || undefined} data-none={q.agree === 0 || undefined} style={{ insetInlineStart: `${(from / total) * 100}%`, width: `${(q.minutes / total) * 100}%` }} onPointerEnter={() => setNear(q.id)} onPointerLeave={() => setNear(null)}>
+            <div key={q.id} className="moon-research-piece" data-near={near === q.id || undefined} data-none={q.agree === 0 || undefined} style={{ insetInlineStart: `${(from / total) * 100}%`, width: `${(q.minutes / total) * 100}%`, "--research-depth": `${depth(q)}%` } as React.CSSProperties} onPointerEnter={() => setNear(q.id)} onPointerLeave={() => setNear(null)}>
               <span aria-hidden>
                 <i style={{ width: `${state === "done" ? 100 : (q.progress ?? 0) * 100}%` }} />
                 <b data-over={(state === "done" || (q.progress ?? 0) * q.minutes > 0.6) || undefined}>{i + 1}</b>

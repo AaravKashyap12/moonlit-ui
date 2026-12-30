@@ -25,6 +25,8 @@ type Words = {
   /** Read out for the line: "14:06. Puts back 3, 1 can't be undone". */
   value: (time: string, undone: number, stays: number) => string;
   rest: string;
+  /** Said before the line is touched, over the list of them. */
+  out: (n: number) => string;
   undone: (n: number) => string;
   stays: (n: number) => string;
   nothing: string;
@@ -33,11 +35,13 @@ type Words = {
   done: (time: string) => string;
   cancel: string;
 };
+const NUMBERS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 const WORDS: Words = {
   line: "Go back to",
   now: "Now",
   value: (time, undone, stays) => `${time}. Puts back ${undone}${stays ? `, and ${stays} can’t be undone` : ""}`,
   rest: "Pull the line back to see what would be undone.",
+  out: (n) => `${NUMBERS[n - 1] ?? n} ${n === 1 ? "thing" : "things"} went out and can’t be called back`,
   undone: (n) => `Put back, ${n}`,
   stays: (n) => `Can’t be undone, ${n}`,
   nothing: "Nothing to put back.",
@@ -75,6 +79,8 @@ export function Rewind({ agents, events, end: endProp, onRewind, defaultAt, time
   const field = useRef<HTMLDivElement>(null);
   const line = at ?? end;
   const share = (t: number) => ((t - from) / (end - from)) * 100;
+  // the red ones, before anything is asked of them
+  const out = useMemo(() => events.filter((e) => e.can === "never" || e.can === "mark").sort((a, b) => b.at - a.at), [events]);
   const { undone, stays } = useMemo(() => rewindTo(events, line), [events, line]);
   // the places worth stopping at: just before each thing that was done
   const stops = useMemo(() => [...new Set(events.map((e) => e.at))].sort((a, b) => a - b), [events]);
@@ -183,7 +189,15 @@ export function Rewind({ agents, events, end: endProp, onRewind, defaultAt, time
       </div>
       <div className="moon-rewind-what" aria-live="polite" aria-busy={dragging || undefined}>
         {at === null ? (
-          <p className="moon-rewind-rest">{words.rest}</p>
+          <div className="moon-rewind-lists">
+            {out.length > 0 && (
+              <div>
+                <h4 data-kind="stays">{words.out(out.length)}</h4>
+                {list(out, "stays")}
+              </div>
+            )}
+            <p className="moon-rewind-rest">{words.rest}</p>
+          </div>
         ) : (
           <div className="moon-rewind-lists" {...(undone.length + stays.length > 8 ? { tabIndex: 0, role: "group", "aria-label": words.line } : {})}>
             <div>

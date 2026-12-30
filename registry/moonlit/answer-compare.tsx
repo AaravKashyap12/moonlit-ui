@@ -40,7 +40,7 @@ type Words = {
 };
 const WORDS: Words = {
   title: "Where they differ",
-  hidden: ["One", "Other"],
+  hidden: ["First", "Second"],
   left: (n) => (n === 1 ? "One left to choose" : `${n} left to choose`),
   none: "They say the same",
   take: (name, text) => `${name}: ${text}`,

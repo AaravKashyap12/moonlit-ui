@@ -102,7 +102,7 @@ function Tile({ run }: { run: number }) {
           const at = from;
           from += m;
           return (
-            <div key={i} className="moon-research-piece" style={{ insetInlineStart: `${(at / total) * 100}%`, width: `${(m / total) * 100}%` }}>
+            <div key={i} className="moon-research-piece" style={{ insetInlineStart: `${(at / total) * 100}%`, width: `${(m / total) * 100}%`, "--research-depth": `${8 + m * 4}%` } as React.CSSProperties}>
               <span>
                 <b>{m}</b>
               </span>
