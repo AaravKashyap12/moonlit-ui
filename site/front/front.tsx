@@ -3,11 +3,15 @@
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { Ask } from "@/site/home/ask";
+import { HomeFooter } from "@/site/home/footer";
+import { Questions } from "@/site/home/questions";
 import { Nav } from "@/site/nav";
 import { SOURCE_URL } from "@/site/config";
 import { Sheet } from "@/site/sheet/sheet";
 import { App } from "./app";
 import { Dawn } from "./dawn";
+import { Screens } from "./screens";
 import s from "./front.module.css";
 
 /*
@@ -63,8 +67,17 @@ export function Front() {
             <div aria-hidden className="h-[430px]" />
           </div>
         </section>
-        <Sheet />
+        <Sheet part />
+        <Screens />
+        <div className={s.rest}>
+          <div className="pt-36 sm:pt-52"><Ask /></div>
+          <div className="pt-20 sm:pt-28"><Questions /></div>
+        </div>
       </main>
+      <div className={cn(s.rest, s.end)}>
+        <div data-night-edge className={s.dusk}><Dawn dusk className="size-full" /></div>
+        <HomeFooter dusk={false} />
+      </div>
     </>
   );
 }

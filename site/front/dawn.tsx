@@ -31,7 +31,8 @@ const cloud = (x: number, y: number) => {
   return top + (foot - top) * v;
 };
 
-export function Dawn({ className, last = 96 }: { className?: string; /** the gap before the last rule, in px: the sheet's own */ last?: number }) {
+/** `dusk`: the same the other way up, for where the page gets dark again. */
+export function Dawn({ className, last = 96, dusk = false }: { className?: string; dusk?: boolean; /** the gap before the last rule, in px: the sheet's own */ last?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current!, pen = el.getContext("2d")!, root = document.documentElement;
@@ -64,8 +65,10 @@ export function Dawn({ className, last = 96 }: { className?: string; /** the gap
       if (!W) return;
       const top = el.getBoundingClientRect().top, view = innerHeight;
       // 0 when the strip is about to come into the window, 1 when its foot is a third of the way up
-      const p = calm.matches ? 0.7 : clamp((view - top) / (H + view * 0.4));
+      const come = calm.matches ? 0.7 : clamp((view - top) / (H + view * 0.4));
       pen.clearRect(0, 0, W, H);
+      pen.save();
+      if (dusk) { pen.translate(0, H); pen.scale(1, -1); }
       if (dark) {
         // the night's own blue goes down into the ink of the page
         const down = pen.createLinearGradient(0, 0, 0, H);
@@ -74,10 +77,11 @@ export function Dawn({ className, last = 96 }: { className?: string; /** the gap
         pen.fillStyle = down;
         pen.fillRect(0, 0, W, H);
       }
-      const edge = H * (0.86 - 0.42 * p), soft = H * 0.34;
+      const edge = H * (dusk ? 0.3 + 0.24 * come : 0.86 - 0.42 * come), soft = H * 0.34;
       for (const { y, gap, cloud: lies } of rules) {
         // only what is in the window, or about to be
-        if (y + gap < -top - 260 || y > view - top + 260) continue;
+        const at = top + (dusk ? H - y - gap : y);
+        if (at + gap < -260 || at > view + 260) continue;
         const night = 1 - smooth((y - (edge - soft)) / (2 * soft));
         const mid = y + gap / 2;
         if (dark) {
@@ -102,6 +106,7 @@ export function Dawn({ className, last = 96 }: { className?: string; /** the gap
         for (let i = lies.length - 1; i >= 0; i--) pen.lineTo(i * step, mid + half(i));
         pen.fill();
       }
+      pen.restore();
     };
     const ask = () => { if (near && !frame) frame = requestAnimationFrame(draw); };
     const ro = new ResizeObserver(size), io = new IntersectionObserver(([e]) => { near = e.isIntersecting; ask(); }, { rootMargin: "200px" });
@@ -109,6 +114,6 @@ export function Dawn({ className, last = 96 }: { className?: string; /** the gap
     ro.observe(el); io.observe(el); mo.observe(root, { attributes: true, attributeFilter: ["class"] });
     addEventListener("scroll", ask, { passive: true });
     return () => { ro.disconnect(); io.disconnect(); mo.disconnect(); removeEventListener("scroll", ask); cancelAnimationFrame(frame); };
-  }, [last]);
+  }, [last, dusk]);
   return <canvas ref={ref} aria-hidden className={className} />;
 }
