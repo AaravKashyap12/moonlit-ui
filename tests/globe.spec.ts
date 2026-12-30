@@ -2,10 +2,17 @@ import { expect, open, test } from "./watch";
 
 /** Waits until the globe has stopped turning, however slow the machine. */
 const still = (page: import("@playwright/test").Page) =>
-  page.waitForFunction(() => new Promise<boolean>((done) => {
+  page.evaluate(() => new Promise<void>((done) => {
     const at = () => document.querySelector<HTMLElement>(".moon-globe-place")!.style.transform;
-    const was = at();
-    setTimeout(() => done(at() === was), 350);
+    let was = "";
+    let same = 0;
+    const look = () => {
+      same = at() === was ? same + 1 : 0;
+      was = at();
+      if (same > 20) done();
+      else requestAnimationFrame(look);
+    };
+    look();
   }));
 
 test("places have their own clocks, and the time can be moved", async ({ page }) => {
@@ -30,6 +37,10 @@ test("a place comes round when it is reached, and the globe turns by hand", asyn
   const osaka = page.locator(".moon-globe-place", { hasText: "Osaka" });
   const nairobi = page.locator(".moon-globe-place", { hasText: "Nairobi" });
   await expect(osaka).toHaveAttribute("data-away", ""); // on the far side, so out of sight
+  // facing what it was asked to face: 22 degrees east, so Nairobi is a little right of the middle
+  const middle = view.x + view.width / 2;
+  expect((await nairobi.boundingBox())!.x - middle).toBeGreaterThan(20);
+  expect((await nairobi.boundingBox())!.x - middle).toBeLessThan(90);
   const from = (await nairobi.boundingBox())!;
   await page.mouse.move(view.x + view.width * 0.5, view.y + view.height * 0.8);
   await page.mouse.down();

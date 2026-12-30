@@ -273,6 +273,72 @@ async function renderLanterns() {
   return ctx.startRendering();
 }
 
+/* ---------------------------------------------------------------- Window seat: three in a bar, a train under it */
+
+export const WINDOW_SEAT_SECONDS = 27;
+export const WINDOW_SEAT_PEAKS = read(
+  "9gijjjiihiihgfec539b9766543lomllkjjijjiggfd639ca876643rurppnmlkoonkjig98kmigfecbarwtsrrppooonmlkiedefedccbaasvtrqponmqqomlkhb9ggdbaa888swutrrppoonnlkkhb9jkigfeda9uwuutssrqrrppnmkfeijhfeedcbrtsrqponnqpomlkh98klihffdb9uywvutsrqrqonmlicbjkigfedb9wzxvuutsrssqpnnkfehjgfedcbbuwvtsqponqrqonljb9ijhfedba9txuutsrqqqqpommjedhhfedcbaatvusrqponqqomllibakmigfedbatwutsrqpoponllkhb9kmigfecbasusrqonmlpqmmlkib9jlifedb98sutsrrqpppqonmljfeiifeddcbbqsrrqpponnnllkjhdcffecbbaa9psrqpponnonmlkjhddeedcbbaa9svvvvutssrqqppoonnmmlkkkjijhihhddccdcbbaabaaa997543221",
+);
+/** And of Score's hummed note, which is on the other side as well. */
+export const HUM_PEAKS = read(
+  "000000000cmsvvtsqponmlkkjiiilsvwvspmklprrqnljhhklmmkihgfeddjorrqomkihhntwxwusqpomlkje96422111000000blqttrqponmlkkjiiihhggovyzxurpnmlrwxywsommpqrqomljihgc853211000000000",
+);
+const THREE = 0.45; // a beat; four bars go by in three turns
+const SEATS: { root: number; notes: number[] }[] = [
+  { root: 43, notes: [59, 62, 66] }, { root: 43, notes: [59, 62, 67] }, { root: 36, notes: [60, 64, 67] }, { root: 36, notes: [59, 64, 67] },
+  { root: 40, notes: [59, 62, 67] }, { root: 45, notes: [60, 64, 67] }, { root: 38, notes: [60, 62, 66] }, { root: 38, notes: [60, 62, 66] },
+];
+/** [bar, beat, midi, beats long, how hard] */
+const VIEW: [number, number, number, number, number][] = [
+  [2, 0, 79, 1, 0.24], [2, 1, 76, 1, 0.18], [2, 2, 74, 1, 0.18], [3, 0, 76, 3, 0.24], [4, 0, 74, 1, 0.22], [4, 1, 71, 1, 0.17], [4, 2, 67, 1, 0.17], [5, 0, 69, 2, 0.22], [5, 2, 71, 1, 0.18], [6, 0, 74, 3, 0.24], [7, 1, 69, 1, 0.16], [7, 2, 71, 1, 0.18],
+  [8, 0, 74, 2, 0.24], [8, 2, 71, 1, 0.18], [9, 0, 79, 3, 0.27], [10, 0, 83, 1, 0.24], [10, 1, 81, 1, 0.2], [10, 2, 79, 1, 0.2], [11, 0, 76, 3, 0.24], [12, 0, 79, 1, 0.23], [12, 1, 78, 1, 0.19], [12, 2, 74, 1, 0.19], [13, 0, 76, 2, 0.23], [13, 2, 74, 1, 0.18], [14, 0, 72, 1, 0.22], [14, 1, 71, 1, 0.18], [14, 2, 69, 1, 0.18], [15, 0, 67, 3, 0.24], [16, 0, 71, 3, 0.2], [17, 0, 74, 3, 0.2], [18, 0, 79, 4, 0.22],
+];
+
+async function renderWindowSeat() {
+  const ctx = new OfflineAudioContext(1, Math.ceil(WINDOW_SEAT_SECONDS * RATE), RATE);
+  const rand = seeded(31);
+  const air = room(ctx, 1.1, 0.34, rand);
+  const out = ctx.createDynamicsCompressor();
+  out.threshold.value = -18;
+  out.ratio.value = 2.6;
+  out.connect(ctx.destination);
+  const keys = ctx.createBiquadFilter();
+  keys.type = "lowpass";
+  keys.frequency.value = 3000;
+  keys.connect(out);
+  keys.connect(air);
+  const noise = hiss(ctx, 0.4, rand);
+  /** Two wheels over a joint in the rail. */
+  const joint = (at: number, loud: number) => {
+    for (const [late, k] of [[0, 1], [0.105, 0.7]]) {
+      const s = ctx.createBufferSource();
+      const f = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      s.buffer = noise;
+      f.type = "bandpass";
+      f.frequency.value = 240;
+      f.Q.value = 1.6;
+      g.gain.setValueAtTime(loud * k, at + late);
+      g.gain.exponentialRampToValueAtTime(0.0006, at + late + 0.11);
+      s.connect(f).connect(g).connect(out);
+      s.start(at + late, rand() * 0.1);
+      s.stop(at + late + 0.13);
+    }
+  };
+  for (let bar = 0; bar < 19; bar++) {
+    const t = bar * 3 * THREE;
+    const { root, notes } = SEATS[bar % 8];
+    const last = bar >= 18;
+    const swell = 0.75 + 0.35 * Math.sin((bar / 18) * Math.PI);
+    bass(ctx, out, t, last ? 43 : root, THREE * (last ? 3.4 : 1.7), 0.34 * swell);
+    if (last) [59, 62, 67, 71].forEach((n, i) => rhodes(ctx, keys, t + i * 0.06, n, 2.2, 0.13));
+    else for (const beat of [1, 2]) notes.forEach((n, i) => rhodes(ctx, keys, t + beat * THREE + i * 0.008 + rand() * 0.008, n, THREE * 0.7, 0.085 * swell));
+    if (bar > 0 && !last) joint(t, 0.5 * swell);
+  }
+  for (const [bar, beat, midi, long, loud] of VIEW) rhodes(ctx, keys, (bar * 3 + beat) * THREE + rand() * 0.012, midi, long * THREE, loud);
+  return ctx.startRendering();
+}
+
 /* ---------------------------------------------------------------- to a file */
 
 function wav(buffer: AudioBuffer, top: number) {
@@ -301,4 +367,5 @@ function wav(buffer: AudioBuffer, top: number) {
 const made = new Map<string, Promise<string>>();
 const once = (key: string, make: () => Promise<string>) => made.get(key) ?? made.set(key, make()).get(key)!;
 export const lowWater = () => once("low", async () => wav(await renderLowWater(), 0.62));
+export const windowSeat = () => once("window", async () => wav(await renderWindowSeat(), 0.58));
 export const lanterns = () => once("lanterns", async () => wav(await renderLanterns(), 0.55));

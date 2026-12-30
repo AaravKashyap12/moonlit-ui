@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./turntable.css";
@@ -17,6 +18,9 @@ import "./turntable.css";
  * anywhere and it plays from that groove; put it back and it stops. A hand on the record holds it, and
  * turns it, and the sound goes with it, forwards or backwards. Start and Stop run the platter up and
  * down, and the pitch with it, because the needle is still in the groove.
+ *
+ * With a second side, the record can be turned over: the arm goes home, the record comes up off the
+ * platter, turns, and goes down again with other grooves on it. If it was playing, it plays on.
  *
  * Measures are a real deck's, in millimetres, so the arm meets the record where an arm would. One loop
  * moves the lot and stops when the platter does. Sound is one AudioContext, made at the first press.
@@ -38,7 +42,9 @@ export type TurntableHandle = {
   /** Start the platter, and put the needle on if it is at rest. */
   play: () => void;
   stop: () => void;
-  /** Put the needle down at the start of a track, or some seconds into it. */
+  /** Turn the record over. */
+  flip: () => void;
+  /** Put the needle down at the start of a track on the side that is up, or some seconds into it. */
   cue: (track: number, seconds?: number) => void;
 };
 
@@ -49,6 +55,10 @@ export type TurntableProps = Omit<React.ComponentProps<"section">, "title" | "re
   artist?: string;
   /** The songs on this side, in order. */
   tracks: readonly TurntableTrack[];
+  /** The songs on the other side. Puts in a button that turns the record over. */
+  flip?: readonly TurntableTrack[];
+  /** The label on the other side. The same one when left out. */
+  flipLabel?: React.ReactNode;
   /** "A" or "B": printed on the label and in front of each number. */
   side?: string;
   /** What is printed on the label, drawn to fill a circle. Leave it out for a plain one with the names on it. */
@@ -62,6 +72,8 @@ export type TurntableProps = Omit<React.ComponentProps<"section">, "title" | "re
   /** Show the list of songs under the deck. */
   list?: boolean;
   onPlayingChange?: (playing: boolean) => void;
+  /** The record has been turned over: true for the other side. */
+  onFlip?: (over: boolean) => void;
   /** The needle has come to another song, or to none. */
   onTrackChange?: (index: number | null) => void;
 };
@@ -266,6 +278,13 @@ class Sound {
     this.buffers.delete(i);
     this.loading.delete(i);
   }
+  /** The other side is up: nothing held is any use. */
+  forget() {
+    this.lift();
+    this.buffers.clear();
+    this.loading.clear();
+    this.behind = null;
+  }
   hush() {
     const v = this.voice;
     this.voice = null;
@@ -401,20 +420,29 @@ export function Turntable({
   ref,
   title,
   artist,
-  tracks,
-  side = "A",
-  label,
+  tracks: first,
+  side: firstSide = "A",
+  label: firstLabel,
+  flip: second,
+  flipLabel,
   labelColor = "#2446d6",
   volume = 0.8,
   crackle = true,
   list = true,
   onPlayingChange,
   onTrackChange,
+  onFlip,
   className,
   ...props
 }: TurntableProps) {
   const uid = useId();
+  const [over, setOver] = useState(false);
+  const tracks = over && second ? second : first;
+  const other = firstSide === "A" ? "B" : firstSide === "B" ? "A" : `${firstSide}'`;
+  const side = over && second ? other : firstSide;
+  const label = over && second ? (flipLabel ?? firstLabel) : firstLabel;
   const deck = useRef<HTMLDivElement>(null);
+  const record = useRef<HTMLDivElement>(null);
   const rotor = useRef<HTMLDivElement>(null);
   const rim = useRef<SVGGElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -423,10 +451,10 @@ export function Turntable({
   const grip = useRef<SVGGElement>(null);
   const ring = useRef<SVGCircleElement>(null);
   const tag = useRef<HTMLSpanElement>(null);
-  const [found, setFound] = useState<Record<number, readonly number[]>>({});
+  const [found, setFound] = useState<Record<string, readonly number[]>>({});
   const [shown, setShown] = useState<Shown>({ running: false, mode: "rest", track: null, time: 0, waiting: false, failed: null, fast: false, grip: false });
 
-  const cut = useMemo(() => new Cut(tracks, tracks.map((t, i) => t.peaks ?? found[i])), [tracks, found]);
+  const cut = useMemo(() => new Cut(tracks, tracks.map((t, i) => t.peaks ?? found[`${side}${i}`])), [tracks, side, found]);
 
   // everything that moves, outside React
   const m = useRef({
@@ -463,8 +491,8 @@ export function Turntable({
   });
   m.current.cut = cut;
   m.current.tracks = tracks;
-  const calls = useRef({ onPlayingChange, onTrackChange });
-  calls.current = { onPlayingChange, onTrackChange };
+  const calls = useRef({ onPlayingChange, onTrackChange, onFlip });
+  calls.current = { onPlayingChange, onTrackChange, onFlip };
 
   const place = useCallback(() => {
     const s = m.current;
@@ -683,7 +711,51 @@ export function Turntable({
     run();
     tell(true);
   }, [run, tell]);
-  useImperativeHandle(ref, () => ({ play, stop, cue }), [play, stop, cue]);
+  /** Off the platter, over, and down again. The grooves change while it is edge on. */
+  const turning = useRef(false);
+  const turnOver = useCallback(() => {
+    if (!second || turning.current) return;
+    turning.current = true;
+    const s = m.current;
+    const on = s.on && (s.mode === "down" || !!s.aim);
+    const speed = s.on;
+    if (s.mode === "down" || s.aim) {
+      park(s);
+      s.on = speed; // the platter need not stop for it
+    }
+    run();
+    const change = () => {
+      s.sound?.forget();
+      s.failed = null;
+      flushSync(() => setOver((o) => !o));
+      s.pos = 0;
+    };
+    const done = () => {
+      turning.current = false;
+      calls.current.onFlip?.(!over);
+      if (on) cue(0);
+      else tell(true);
+    };
+    const el = record.current;
+    if (!el || s.still) {
+      change();
+      return done();
+    }
+    const up = "perspective(1100px) translateY(-3%) scale(1.07)";
+    const clear = () => {
+      // not until the arm is out of the way
+      if (s.mode === "away" && s.swing < swingAt(DISC + 4)) return void requestAnimationFrame(clear);
+      const one = el.animate([{ transform: "perspective(1100px) rotateY(0deg)" }, { transform: `${up} rotateY(90deg)` }], { duration: 430, easing: "cubic-bezier(0.5, 0, 0.75, 0.6)", fill: "forwards" });
+      one.onfinish = () => {
+        change();
+        const two = el.animate([{ transform: `${up} rotateY(-90deg)` }, { transform: "perspective(1100px) rotateY(0deg)" }], { duration: 620, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" });
+        one.cancel();
+        two.onfinish = done;
+      };
+    };
+    clear();
+  }, [second, over, cue, run, tell]);
+  useImperativeHandle(ref, () => ({ play, stop, cue, flip: turnOver }), [play, stop, cue, turnOver]);
 
   /* a new set of peaks, once a sound is in */
   useEffect(() => {
@@ -691,9 +763,9 @@ export function Turntable({
     const s = m.current;
     tracks.forEach((t, i) => {
       const b = s.sound?.buffers.get(i);
-      if (!t.peaks && b && !found[i]) setFound((f) => ({ ...f, [i]: heard(b) }));
+      if (!t.peaks && b && !found[`${side}${i}`]) setFound((f) => ({ ...f, [`${side}${i}`]: heard(b) }));
     });
-  }, [shown, tracks, found]);
+  }, [shown, tracks, side, found]);
 
   useEffect(() => m.current.sound?.setVolume(volume), [volume]);
 
@@ -878,6 +950,7 @@ export function Turntable({
 
         {/* the record */}
         <div
+          ref={record}
           className="moon-turntable-record"
           style={{ left: `${((S.x - DISC) / DECK.w) * 100}%`, top: `${((S.y - DISC) / DECK.h) * 100}%`, width: `${((DISC * 2) / DECK.w) * 100}%` }}
           onPointerDown={takeDisc}
@@ -989,12 +1062,21 @@ export function Turntable({
           <p className="moon-turntable-title">{now ? now.title : title}</p>
           <p className="moon-turntable-by">{now ? title : artist}</p>
         </div>
-        <p className="moon-turntable-time" aria-hidden>
+        <p className="moon-turntable-time" dir="ltr" aria-hidden data-pushed={second ? "" : undefined}>
           {shown.failed !== null && shown.failed === shown.track ? "Couldn't load" : shown.waiting ? "Loading" : now ? <><b>{clock(shown.time)}</b> / {clock(now.seconds)}</> : clock(total)}
         </p>
+        {second && (
+          <button type="button" className="moon-turntable-flip" onClick={turnOver}>
+            <svg viewBox="0 0 16 16" aria-hidden>
+              <ellipse cx="8" cy="8" rx="2.4" ry="6" />
+              <path d="M1.6 6.2 C2.4 3.2 13.6 3.2 14.4 6.2 M14.6 3.4 L14.4 6.3 L11.6 5.9" />
+            </svg>
+            Side {over ? firstSide : other}
+          </button>
+        )}
       </div>
-      {list && tracks.length > 1 && (
-        <ol className="moon-turntable-list">
+      {list && tracks.length > 0 && (tracks.length > 1 || second) && (
+        <ol className="moon-turntable-list" style={second ? ({ "--moon-turntable-rows": Math.max(first.length, second.length) } as React.CSSProperties) : undefined}>
           {tracks.map((t, i) => (
             <li key={t.id ?? i}>
               <button type="button" onClick={() => cue(i)} aria-current={shown.track === i || undefined}>

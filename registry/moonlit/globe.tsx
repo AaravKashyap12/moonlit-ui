@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { keepGl, type KeptGl } from "./kept-gl";
 import "./moonlit.css";
 import "./globe.css";
 
@@ -174,14 +175,11 @@ function world() {
 }
 
 class Sphere {
-  private gl: WebGLRenderingContext;
   private u: Record<string, WebGLUniformLocation | null> = {};
-  readonly canvas: HTMLCanvasElement;
-  constructor(canvas: HTMLCanvasElement) {
-    this.canvas = canvas;
-    const gl = canvas.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true });
-    if (!gl || !gl.getExtension("OES_standard_derivatives")) throw new Error("no WebGL");
+  private gl: WebGLRenderingContext;
+  constructor(gl: WebGLRenderingContext) {
     this.gl = gl;
+    if (!gl.getExtension("OES_standard_derivatives")) throw new Error("no WebGL");
     const program = gl.createProgram()!;
     for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
       const s = gl.createShader(kind)!;
@@ -205,7 +203,8 @@ class Sphere {
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   }
   draw(lat: number, lon: number, sun: [number, number, number], reach: number, page: number) {
-    const { gl, u, canvas } = this;
+    const { gl, u } = this;
+    const { canvas } = gl;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform1f(u.reach, reach);
     gl.uniform1f(u.px, (2 * reach) / canvas.width);
@@ -214,11 +213,6 @@ class Sphere {
     // a ring to about every five pixels of the page
     gl.uniform1f(u.rings, clamp(Math.round(page / reach / 2 / 3.3), 34, 92));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-  close() {
-    const { gl } = this;
-    // while a page is being made, React takes a part away and puts it straight back, on the same canvas: its context has to be there still
-    setTimeout(() => !(gl.canvas as HTMLCanvasElement).isConnected && gl.getExtension("WEBGL_lose_context")?.loseContext());
   }
 }
 /** Half the canvas, in globes: a little room for the sky, and for lines that rise off it. */
@@ -234,7 +228,7 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
   const lines = useRef<HTMLCanvasElement>(null);
   const tags = useRef<(HTMLButtonElement | null)[]>([]);
   const start = defaultView ?? (places.length ? { lat: places.reduce((s, p) => s + p.lat, 0) / places.length * 0.7, lon: places[0].lon } : { lat: 24, lon: 10 });
-  const m = useRef({ lat: clamp(start.lat, -TILT, TILT), lon: start.lon, vLat: 0, vLon: 0, to: null as { lat: number; lon: number } | null, sun: [0, 0, 1] as [number, number, number], raf: 0, last: 0, sphere: null as Sphere | null, size: 0, calm: false, places, links, chosen });
+  const m = useRef({ lat: clamp(start.lat, -TILT, TILT), lon: start.lon, vLat: 0, vLon: 0, to: null as { lat: number; lon: number } | null, sun: [0, 0, 1] as [number, number, number], raf: 0, last: 0, sphere: null as KeptGl<Sphere> | null, size: 0, calm: false, met: false, places, links, chosen });
   Object.assign(m.current, { places, links, chosen });
   const hold = useRef<{ id: number; x: number; y: number; t: number; moved: number } | null>(null);
 
@@ -251,7 +245,7 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
   const place = useCallback(() => {
     const s = m.current;
     if (!s.size) return;
-    s.sphere?.draw(s.lat, s.lon, s.sun, REACH, s.size);
+    s.sphere?.made?.draw(s.lat, s.lon, s.sun, REACH, s.size);
     const R = s.size / 2 / REACH;
     const [cv, sv] = [Math.cos(s.lat * RAD), Math.sin(s.lat * RAD)];
     /** A point on the ground, `up` globes above it: right, up and towards us. */
@@ -380,7 +374,7 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
     const v = view.current!;
     s.calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     try {
-      s.sphere = new Sphere(c);
+      s.sphere = keepGl(c, { antialias: false, alpha: true, premultipliedAlpha: true }, (gl) => new Sphere(gl), place);
     } catch (e) {
       if (!/no WebGL/.test(String(e))) console.warn(e);
       setPlain(true);
@@ -397,13 +391,15 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
     void document.fonts?.ready.then(place);
     // the first time it is seen it comes round to you, and stops
     let eye: IntersectionObserver | undefined;
-    if (!s.calm) {
-      const home = { lat: s.lat, lon: s.lon };
-      s.lon -= 74;
+    const home = { lat: clamp(start.lat, -TILT, TILT), lon: start.lon };
+    if (!s.calm && !s.met) {
+      // set, not moved: in development this is run twice
+      s.lon = home.lon - 74;
       place();
       eye = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting) return;
         eye!.disconnect();
+        s.met = true;
         if (!hold.current && !s.to) {
           s.to = home;
           run();
@@ -419,7 +415,7 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
       s.sphere?.close();
       s.sphere = null;
     };
-  }, [place, run]);
+  }, [place, run]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useIsoLayout(() => {
     if (shown === null) return;

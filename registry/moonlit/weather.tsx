@@ -3,6 +3,7 @@
 import { Cloud, CloudFog, CloudMoon, CloudRain, CloudSnow, CloudSun, Droplets, Moon, Sun, Wind } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { keepGl, type KeptGl } from "./kept-gl";
 import "./moonlit.css";
 import "./weather.css";
 
@@ -187,7 +188,7 @@ void main() {
     float body = max(abs(o.x) - w, max(o.y, -o.y - t)); float roof = max(-o.y - t - .036 + abs(o.x) * .72, o.y + t); float chim = max(abs(o.x - .020) - .006, abs(o.y + .064) - .016);
     float inside = min(body, min(roof, chim)); vec3 wall = mix(deep * .55, mix(deep, chalk, .82), max(lying, .0) * step(roof, body)); c = mix(c, wall, smoothstep(px, -px, inside));
     float win = max(abs(abs(o.x) - .017) - .0062, abs(o.y + .017) - .0072); float on = smoothstep(.10, -.04, up);
-    c = mix(c, mix(sky * .8 + .1 * day, vec3(1., .80, .36), on), smoothstep(px, -px, win)); c += vec3(1., .62, .22) * on * exp(-length(o + vec2(0., .015)) * 26.) * .34;
+    c = mix(c, mix(sky * .8 + .1 * day, vec3(1., .80, .36), on), smoothstep(px, -px, win));
   }
 
   // the near hill: its lines follow its back
@@ -268,13 +269,9 @@ const UNIFORMS = ["R", "T", "px", "side", "sun", "moon", "cloud", "rain", "snow"
 type Scene = { sun: [number, number, number]; moon: [number, number, number]; cloud: number; rain: number; snow: number; wind: number; fog: number; lying: number };
 
 class Painter {
-  private gl: WebGLRenderingContext;
   private at = {} as Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>;
-  readonly canvas: HTMLCanvasElement;
-  constructor(canvas: HTMLCanvasElement) {
-    this.canvas = canvas;
-    const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
-    if (!gl) throw new Error("no WebGL");
+  private gl: WebGLRenderingContext;
+  constructor(gl: WebGLRenderingContext) {
     this.gl = gl;
     const program = gl.createProgram()!;
     for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
@@ -301,7 +298,8 @@ class Painter {
     gl.uniform1i(this.at.tree, 0);
   }
   paint(s: Scene, life: { t: number; shelter: number; ear: number; blow: number; side: number }, pixel: number) {
-    const { gl, at, canvas } = this;
+    const { gl, at } = this;
+    const { canvas } = gl;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(at.R, canvas.width, canvas.height);
     gl.uniform1f(at.px, pixel / canvas.height);
@@ -314,11 +312,6 @@ class Painter {
     gl.uniform1f(at.ear, life.ear);
     gl.uniform1f(at.blow, life.blow);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-  close() {
-    const { gl } = this;
-    // while a page is being made, React takes a part away and puts it straight back, on the same canvas: its context has to be there still
-    setTimeout(() => !(gl.canvas as HTMLCanvasElement).isConnected && gl.getExtension("WEBGL_lose_context")?.loseContext());
   }
 }
 
@@ -371,7 +364,7 @@ export function Weather({ place, hours, sunrise, sunset, unit = "C", locale, tim
   }, [locale, timeZone]);
   const clock = useCallback((h: WeatherHour) => say.format(new Date(h.at)).replace(/\s/g, " "), [say]);
 
-  const m = useRef({ i: 0, to: 0, v: 0, t: 0, blow: 0, shelter: 0, ear: 0, side: 1, flick: 3, last: 0, raf: 0, rest: undefined as ReturnType<typeof setTimeout> | undefined, drawn: 0, seen: true, calm: false, painter: null as Painter | null, hours, rise, set, lying });
+  const m = useRef({ i: 0, to: 0, v: 0, t: 0, blow: 0, shelter: 0, ear: 0, side: 1, flick: 3, last: 0, raf: 0, rest: undefined as ReturnType<typeof setTimeout> | undefined, next: undefined as ReturnType<typeof setTimeout> | undefined, drawn: 0, seen: true, calm: false, painter: null as KeptGl<Painter> | null, hours, rise, set, lying });
   Object.assign(m.current, { hours, rise, set, lying });
   const wake = useRef(() => {});
 
@@ -395,7 +388,7 @@ export function Weather({ place, hours, sunrise, sunset, unit = "C", locale, tim
     const box = view.current!;
     if (!c) return; // no hours, so no picture
     try {
-      s.painter = new Painter(c);
+      s.painter = keepGl(c, { antialias: false, alpha: false }, (gl) => new Painter(gl), () => paint());
     } catch (e) {
       if (process.env.NODE_ENV !== "production" && !/no WebGL/.test(String(e))) console.warn(e);
       setPlain(true);
@@ -406,26 +399,23 @@ export function Weather({ place, hours, sunrise, sunset, unit = "C", locale, tim
     let pixel = 1;
     const paint = () => {
       const scene = sceneAt(s.hours, s.i, s.rise, s.set, s.lying, c.width / c.height);
-      s.painter!.paint(scene, s, pixel);
+      s.painter?.made?.paint(scene, s, pixel);
       return scene;
     };
     const frame = (now: number) => {
       s.raf = 0;
-      const dt = Math.min(0.06, (now - s.last) / 1000 || 0.016);
+      const dt = Math.min(0.7, (now - s.last) / 1000 || 0.016);
       const moving = Math.abs(s.to - s.i) > 0.0008 || Math.abs(s.v) > 0.002;
-      // thirty a second is plenty for rain; a hand on the day gets every frame there is
-      if (!moving && now - s.drawn < 30) {
-        s.raf = requestAnimationFrame(frame);
-        return;
-      }
       s.last = now;
       s.drawn = now;
       if (s.calm) {
         s.i = s.to;
         s.v = 0;
       } else {
-        s.v += ((s.to - s.i) * 120 - s.v * 21) * dt;
-        s.i += s.v * dt;
+        // in short steps, however long it has been since the last
+        const step = Math.min(dt, 0.06);
+        s.v += ((s.to - s.i) * 120 - s.v * 21) * step;
+        s.i += s.v * step;
       }
       const scene = sceneAt(s.hours, s.i, s.rise, s.set, s.lying, c.width / c.height);
       const hide = scene.rain > 0.12 ? 1 : 0;
@@ -438,15 +428,22 @@ export function Weather({ place, hours, sunrise, sunset, unit = "C", locale, tim
         const f = clamp((0.62 - s.flick) / 0.62, 0, 1);
         s.ear = s.flick < 0.62 ? Math.sin(f * Math.PI * 3) * (1 - f) * 0.42 : 0;
       } else s.shelter = hide;
-      s.painter!.paint(scene, s, pixel);
-      const lively = !s.calm && (scene.rain > 0 || scene.wind > 0.1 || scene.fog > 0 || s.flick < 0.62);
-      const busy = moving || Math.abs(hide - s.shelter) > 0.001;
+      s.painter?.made?.paint(scene, s, pixel);
       if (!s.seen || document.hidden) return;
-      if (busy || lively) s.raf = requestAnimationFrame(frame);
-      else if (!s.calm) s.rest = setTimeout(run, (s.flick - 0.6) * 1000); // still, but for an ear
+      // a hand on the day, or a hare on its way, gets every frame there is
+      if (moving || Math.abs(hide - s.shelter) > 0.001) return void (s.raf = requestAnimationFrame(frame));
+      if (s.calm) return;
+      // otherwise as often as something has gone a pixel: thirty a second for rain, a few for a slow cloud, none for a still sky
+      const tall = box.clientHeight;
+      const cloud = scene.cloud > 0.08 || scene.fog > 0 ? scene.wind * 0.22 * tall : 0;
+      const tree = scene.wind * 0.08 * tall;
+      const often = scene.rain > 0 || s.flick < 0.62 ? 30 : Math.min(30, Math.max(cloud, tree));
+      if (often < 1.5) s.rest = setTimeout(run, (s.flick - 0.6) * 1000); // still, but for an ear
+      else s.next = setTimeout(() => (s.raf = requestAnimationFrame(frame)), Math.min(1000 / often, Math.max(0, s.flick - 0.6) * 1000 || 33) - 8);
     };
     const run = () => {
       if (s.raf || !s.seen || document.hidden) return;
+      clearTimeout(s.next);
       if (s.rest) {
         // the time it sat still counts
         clearTimeout(s.rest);
@@ -485,6 +482,7 @@ export function Weather({ place, hours, sunrise, sunset, unit = "C", locale, tim
     return () => {
       cancelAnimationFrame(s.raf);
       clearTimeout(s.rest);
+      clearTimeout(s.next);
       s.raf = 0;
       s.rest = undefined;
       size.disconnect();

@@ -58,3 +58,13 @@ test("the arm goes where it is put down", async ({ page }) => {
   await page.mouse.up();
   await expect(heard(page)).toHaveAttribute("aria-valuetext", /^The long table, 0:/, { timeout: 15000 });
 });
+
+test("turned over while it plays, it plays the other side", async ({ page }) => {
+  await open(page, "/preview/turntable");
+  await page.getByRole("button", { name: /Lanterns/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Playing Lanterns" })).toBeAttached({ timeout: 15000 });
+  await page.getByRole("button", { name: "Side B", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Playing Window seat" })).toBeAttached({ timeout: 15000 });
+  await expect(page.getByRole("button", { name: /^B2/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Side A", exact: true })).toBeVisible();
+});

@@ -3,6 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { keepGl, type KeptGl } from "./kept-gl";
 import "./moonlit.css";
 import "./loupe.css";
 
@@ -77,14 +78,10 @@ void main() {
 }`;
 
 class Glass {
-  private gl: WebGLRenderingContext;
   private u: Record<string, WebGLUniformLocation | null> = {};
   private photo: WebGLTexture | null = null;
-  readonly canvas: HTMLCanvasElement;
-  constructor(canvas: HTMLCanvasElement) {
-    this.canvas = canvas;
-    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
-    if (!gl) throw new Error("no WebGL");
+  private gl: WebGLRenderingContext;
+  constructor(gl: WebGLRenderingContext) {
     this.gl = gl;
     const program = gl.createProgram()!;
     for (const [kind, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
@@ -124,7 +121,8 @@ class Glass {
     this.photo = t;
   }
   draw(at: [number, number], span: [number, number], paper: number[]) {
-    const { gl, u, canvas } = this;
+    const { gl, u } = this;
+    const { canvas } = gl;
     if (!this.photo) return;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(u.at, ...at);
@@ -132,11 +130,6 @@ class Glass {
     gl.uniform3f(u.paper, paper[0], paper[1], paper[2]);
     gl.uniform1f(u.px, 2 / canvas.width);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-  close() {
-    const { gl } = this;
-    // while a page is being made, React takes a part away and puts it straight back, on the same canvas: its context has to be there still
-    setTimeout(() => !(gl.canvas as HTMLCanvasElement).isConnected && gl.getExtension("WEBGL_lose_context")?.loseContext());
   }
 }
 
@@ -168,7 +161,7 @@ export function Loupe({
   const uid = useId();
   const wide = Math.round(Math.min(size, Math.max(120, box * 0.44)) || size);
 
-  const m = useRef({ x: defaultAt.x, y: defaultAt.y, vx: 0, vy: 0, to: null as { x: number; y: number } | null, zoom: defaultZoom, zoomTo: defaultZoom, raf: 0, last: 0, lens: null as Glass | null, best: src, paper: [1, 1, 1], calm: false });
+  const m = useRef({ x: defaultAt.x, y: defaultAt.y, vx: 0, vy: 0, to: null as { x: number; y: number } | null, zoom: defaultZoom, zoomTo: defaultZoom, raf: 0, last: 0, lens: null as KeptGl<Glass> | null, best: null as HTMLImageElement | null, paper: [1, 1, 1], calm: false });
   const drag = useRef<{ id: number; dx: number; dy: number; px: number; py: number; t: number; touch: boolean } | null>(null);
   const pinch = useRef(new Map<number, { x: number; y: number }>());
 
@@ -183,7 +176,7 @@ export function Loupe({
     g.style.transform = `translate(${s.x * w - d / 2}px, ${s.y * h - d / 2}px)`;
     const inner = d - RIM * 2;
     const k = 1 / s.zoom;
-    if (s.lens) s.lens.draw([s.x, s.y], [(inner / 2 / w) * k, (inner / 2 / h) * k], s.paper);
+    if (s.lens) s.lens.made?.draw([s.x, s.y], [(inner / 2 / w) * k, (inner / 2 / h) * k], s.paper);
     else {
       const flatGlass = g.querySelector<HTMLElement>(".moon-loupe-flat");
       if (flatGlass) {
@@ -274,7 +267,10 @@ export function Loupe({
     s.calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let live = true;
     try {
-      s.lens = new Glass(canvas.current!);
+      s.lens = keepGl(canvas.current!, { alpha: true, premultipliedAlpha: true, antialias: false }, (gl) => new Glass(gl), () => {
+        if (s.best) s.lens?.made?.load(s.best);
+        place();
+      });
     } catch {
       setFlat(true);
       return;
@@ -288,8 +284,8 @@ export function Loupe({
     const put = (i: HTMLImageElement) => {
       if (!live || !s.lens) return;
       try {
-        s.lens.load(i);
-        s.best = i.currentSrc || i.src;
+        s.best = i;
+        s.lens.made?.load(i);
         place();
       } catch {
         s.lens.close();

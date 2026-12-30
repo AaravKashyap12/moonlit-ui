@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Plays a few songs from a record you can read: put the needle where it looks loud.",
   behaviour:
-    "The grooves are cut from the sound itself, so loud parts are wide and bright, quiet parts are dark, and songs have a smooth band between them. Lift the arm and put it down anywhere, hold the record and turn it by hand, or press Stop and hear it slow down.",
+    "The grooves are cut from the sound itself, so loud parts are wide and bright, quiet parts are dark, and songs have a smooth band between them. Lift the arm and put it down anywhere, hold the record and turn it by hand, or press Stop and hear it slow down. A second side can be turned over to.",
   file: "registry/moonlit/turntable.tsx",
   deps: [],
   states: [
@@ -35,15 +35,18 @@ export const part: PartMeta = {
     ["tracks[].peaks", "number[]", "Loudness from 0 to 1, about twenty a second. Without it the grooves are even until the song has loaded"],
     ["label", "ReactNode", "Your own label, drawn to fill a circle: an <img> or an SVG"],
     ["labelColor", "string", "Colour of the plain label"],
+    ["flip, flipLabel", "tracks, ReactNode", "The songs on the other side, and its label. Puts in a button that turns the record over"],
     ["side", "string = \"A\"", "Goes in front of each number"],
     ["volume, crackle", "0 to 1 = 0.8, boolean = true", "Loudness, and the small noise between songs"],
     ["list", "boolean = true", "The songs, listed under the deck"],
     ["onPlayingChange, onTrackChange", "(playing) => void, (index | null) => void", "Follow it from outside"],
-    ["ref", "{ play, stop, cue(track, seconds?) }", "Work it from outside"],
+    ["onFlip", "(over) => void", "The record has been turned over"],
+    ["ref", "{ play, stop, flip, cue(track, seconds?) }", "Work it from outside"],
   ],
   motion: [
     ["Platter", "0 to 33⅓ in 550 ms, and down in 950 ms; the pitch goes with it"],
     ["Arm", "lifts in 130 ms, crosses on a critically damped spring of about 600 ms, comes down in 220 ms"],
+    ["Turned over", "comes up off the platter, over, and down · 1050 ms, once the arm is clear"],
     ["A hand on the record", "one to one, forwards and backwards; let go and the motor takes it again"],
     ["Dots on the platter's edge", "spaced so that at 33⅓ they stand still on a 60 Hz screen, as they do under a strobe lamp"],
     ["Reduced motion", "nothing turns or swings"],
