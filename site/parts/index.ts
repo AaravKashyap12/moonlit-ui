@@ -274,5 +274,5 @@ export const groupOf: Record<string, string> = Object.fromEntries(
   partGroups.flatMap((g) => g.parts.map((p) => [p.id, g.title])),
 );
 
-/** Recently added parts, tagged "New" in the catalogue. */
-export const newParts = new Set<string>([p_folio.id, p_score.id, p_peel.id, p_folder.id, p_witness.id, p_hours.id, p_measure.id, p_prints.id, p_dialog.id, p_badge.id, p_dial.id]);
+/** Recently added parts, tagged "New" in the catalogue. For when a handful arrive: on a hundred at once it says nothing. */
+export const newParts = new Set<string>([]);
