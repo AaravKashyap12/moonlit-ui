@@ -10,6 +10,8 @@
   position: relative;
   user-select: none;
   -webkit-user-select: none;
+  /* the floor drops out of the way faster than anything can fall to it, and comes back up at leisure */
+  transition: height 520ms var(--moon-ease-quiet);
 }
 .moon-network-thread {
   fill: none;
@@ -26,7 +28,7 @@
 }
 .moon-network-floor {
   stroke: var(--moon-border-strong);
-  opacity: 0.5;
+  opacity: 0;
   transition: opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
 }
 .moon-network-floor[data-shown] {
