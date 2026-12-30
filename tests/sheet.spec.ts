@@ -1,0 +1,61 @@
+import { expect, open, test } from "./watch";
+
+/*
+ * The page where hands use the parts. They are the page's, not the reader's: they may never take the
+ * keyboard, write to the clipboard, move the page, or get between the reader and what they are dragging.
+ */
+test("the hands use the parts, and keep off what is the reader's", async ({ page }) => {
+  await page.setViewportSize({ width: 1470, height: 804 });
+  await page.addInitScript(() => {
+    const seen = { clipboard: 0, keyboard: 0, most: 0 };
+    Object.assign(window, { seen });
+    if (navigator.clipboard) navigator.clipboard.writeText = async () => void seen.clipboard++;
+    setInterval(() => {
+      if (document.activeElement?.closest("[data-cell]")) seen.keyboard++;
+      seen.most = Math.max(seen.most, document.querySelectorAll("[data-by-hand]").length);
+    }, 40);
+  });
+  await open(page, "/sheet");
+  const state = () => page.locator("[data-cell]").evaluateAll((all) => all.map((c) => [...c.querySelectorAll("[aria-checked],[aria-pressed],[aria-selected],[aria-valuenow],input")].map((x) => [x.getAttribute("aria-checked"), x.getAttribute("aria-pressed"), x.getAttribute("aria-selected"), x.getAttribute("aria-valuenow"), (x as HTMLInputElement).value].join()).join("|")));
+  const first = await state();
+  const changed = new Set<number>();
+  await expect(async () => {
+    (await state()).forEach((s, i) => s !== first[i] && changed.add(i));
+    expect(changed.size, "parts a hand has changed").toBeGreaterThan(7);
+  }).toPass({ timeout: 50_000, intervals: [150] });
+  const seen = await page.evaluate(() => (window as unknown as { seen: { clipboard: number; keyboard: number; most: number } }).seen);
+  expect(seen.clipboard).toBe(0);
+  expect(seen.keyboard).toBe(0);
+  expect(seen.most).toBeLessThanOrEqual(4);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("a hand never pulls at what the reader is dragging", async ({ page }) => {
+  await page.setViewportSize({ width: 1470, height: 804 });
+  await open(page, "/sheet");
+  await page.waitForTimeout(3500);
+  const track = (await page.locator("[data-cell=slider] [data-slot=moon-slider-track]").boundingBox())!;
+  const input = page.locator("[data-cell=slider] input");
+  // away from where a hand may have left the thumb: taken hold of off its middle, it would rightly stay off
+  await page.mouse.move(track.x + track.width * 0.06, track.y + 14);
+  await page.waitForTimeout(150);
+  await page.mouse.down();
+  for (let i = 0; i <= 30; i++) {
+    const k = 0.06 + (0.6 * i) / 30;
+    await page.mouse.move(track.x + track.width * k, track.y + 14);
+    await page.waitForTimeout(50);
+    // pulled away, it would stay away until the next move
+    await expect.poll(async () => Math.abs(Number(await input.inputValue()) - k * 100), { timeout: 1000 }).toBeLessThan(6);
+  }
+  await page.mouse.up();
+  await expect(input).toHaveValue("66");
+});
+
+test("the hands can be stopped", async ({ page }) => {
+  await open(page, "/sheet");
+  await page.getByRole("button", { name: "Stop the hands" }).click();
+  await page.waitForTimeout(400);
+  await expect(page.locator("[data-by-hand]")).toHaveCount(0);
+  await page.waitForTimeout(2500);
+  await expect(page.locator("[data-by-hand]")).toHaveCount(0);
+});

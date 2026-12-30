@@ -149,8 +149,9 @@
   text-underline-offset: 3px;
 }
 @media (hover: none) {
-  .name {
-    opacity: 0.72;
+  .cell .name {
+    color: var(--muted-foreground);
+    opacity: 1;
     translate: none;
   }
 }

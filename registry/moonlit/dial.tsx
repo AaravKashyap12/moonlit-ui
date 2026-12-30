@@ -219,9 +219,10 @@ export function Dial({
           }[e.key];
           if (to === undefined) return;
           e.preventDefault();
-          cancelAnimationFrame(frame.current);
           held.current = false;
           set(to);
+          // also when nothing changed: a key at either end must not leave the mark halfway there
+          settle(snap(to));
           onValueCommit?.(snap(to));
         }}
       >

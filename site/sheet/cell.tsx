@@ -73,6 +73,8 @@ export function Cell({ id, at, w = 1, h = 1, act, rest = 2600, name, className, 
           hand = new Hand(el, inside.current!, pointer.current);
           try {
             await run.current!(hand);
+            // a part may still be about to ask for the keyboard, a frame or two after it was pressed
+            await hand.wait(300);
             hand.stop();
           } catch (e) {
             if (!(e instanceof Stopped)) throw e;
