@@ -94,7 +94,7 @@ export function Nav({ current }: { current?: Current }) {
     <header ref={root} data-away={waits || undefined} className="site-nav text-foreground">
       <div className="nav-bar">
         <a href="/" aria-label={`${LIBRARY_NAME}, home`} className="nav-home mark-host">
-          <Mark small className="size-[25px]" />
+          <Mark />
           <span className="max-sm:hidden">{LIBRARY_NAME}</span>
         </a>
         <nav aria-label="Main" className="nav-links" onPointerLeave={() => plate.current?.removeAttribute("data-on")}>
@@ -120,7 +120,7 @@ export function Nav({ current }: { current?: Current }) {
             <Heart aria-hidden />
           </a>
         )}
-        <ThemeToggle />
+        <ThemeToggle className="text-inherit hover:bg-(--lit)" />
       </div>
     </header>
   );
