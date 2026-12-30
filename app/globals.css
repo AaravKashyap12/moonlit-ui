@@ -11,6 +11,23 @@
  * can carry its own theme.
  */
 
+/* said to be colours, so that a theme can go over to another by degrees where something asks for it (site/front) */
+@property --background { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --foreground { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --card { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --popover { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --primary { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --primary-foreground { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --secondary { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --muted-foreground { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --subtle-foreground { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --border { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --input { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --brand { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --brand-soft { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
 /* dark applies inside .dark, except inside a .light island within it (a preview on paper in an ink page) */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.dark .light, .dark .light *)));
 

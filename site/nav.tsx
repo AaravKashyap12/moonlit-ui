@@ -53,7 +53,7 @@ const JUMP = 96;
  * hit boxes stay at y=16 throughout. A faint veil just above the capsule
  * catches text sliding under it. Once settled, scrolling writes no styles.
  */
-export function Nav({ current }: { current?: Current }) {
+export function Nav({ current, night = false, wide = false }: { current?: Current; /** The page opens at night: dark until `data-morning` has gone by. */ night?: boolean; /** As wide as the page under it, for one that starts at the left. */ wide?: boolean }) {
   const root = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const mod = useModKey();
@@ -108,12 +108,12 @@ export function Nav({ current }: { current?: Current }) {
 
     // where the home page has gone dark under it (data-night-edge, home/nightfall.tsx), the nav goes dark too.
     // The edge is moved in the frame after a scroll, so it is read again once it has been
-    const night = document.querySelector<HTMLElement>("[data-night-edge]");
-    let isNight = false;
+    const edge = document.querySelector<HTMLElement>("[data-night-edge]");
+    const morning = document.querySelector<HTMLElement>("[data-morning]");
+    let isNight = night;
     let again = 0;
     const turn = () => {
-      if (!night) return;
-      const now = night.getBoundingClientRect().bottom < 118;
+      const now = (!!morning && morning.getBoundingClientRect().top > 40) || (!!edge && edge.getBoundingClientRect().bottom < 118);
       if (now !== isNight) el.classList.toggle("dark", (isNight = now));
     };
     turn();
@@ -152,7 +152,7 @@ export function Nav({ current }: { current?: Current }) {
       cancelAnimationFrame(frame);
       cancelAnimationFrame(again);
     };
-  }, [current]);
+  }, [current, night]);
 
   // the exact route is the page; a part under /components is in that section
   const where = (l: (typeof links)[number]) =>
@@ -164,10 +164,10 @@ export function Nav({ current }: { current?: Current }) {
   );
 
   return (
-    <header ref={root} className="site-nav text-foreground pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-center px-2 pt-4 [--d:0] [--o:0] min-[360px]:px-3">
+    <header ref={root} className={cn("site-nav text-foreground pointer-events-none fixed inset-x-0 top-0 z-[100] flex justify-center px-2 pt-4 [--d:0] [--o:0] min-[360px]:px-3", night && "dark")}>
       {/* the veil: paper just above the capsule, so a line sliding under it fades once instead of showing a second sliver */}
       <div aria-hidden className="nav-veil" />
-      <div className="pointer-events-auto relative flex h-12 w-full max-w-[760px] items-center pr-1 pl-1 sm:pl-2">
+      <div className={cn("pointer-events-auto relative flex h-12 w-full max-w-[760px] items-center pr-1 pl-1 sm:pl-2", wide && "max-w-[1208px]")}>
         {/* the capsule: only a surface, so the content never re-lays out */}
         <div aria-hidden className="nav-capsule" />
         <a

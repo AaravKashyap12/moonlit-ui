@@ -1,0 +1,158 @@
+/* the night: our own engraving, and the sky it was cut from */
+.night {
+  --sill: 384px;
+  position: relative;
+  isolation: isolate;
+  background: var(--background);
+}
+.scene {
+  position: absolute;
+  z-index: -2;
+  inset: 0 0 auto;
+  height: 700px;
+  overflow: clip;
+  background: linear-gradient(#0a1122, #101d3a 46%, #0a1020 84%, rgb(9 14 28));
+}
+/* quiet sky behind the header */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 96px;
+  background: linear-gradient(rgb(10 17 34 / 0.92) 40%, transparent);
+}
+/* hung so that the crest of the hill lies along the top of the window: the hare sits on the app */
+.scene img {
+  position: absolute;
+  top: calc(var(--sill) - 467px);
+  left: calc(50% - 741px);
+  width: 1500px;
+  max-width: none;
+  opacity: 0.94;
+  mask-image: linear-gradient(to right, transparent 700px, #000 900px calc(100% - 60px), transparent), linear-gradient(#000 560px, transparent 700px);
+  mask-composite: intersect;
+}
+/* over the words, only the stars */
+.scene img.stars {
+  opacity: 0.7;
+  mask-image: linear-gradient(to right, #000 700px, transparent 900px), linear-gradient(#000 268px, transparent 300px);
+  mask-composite: intersect;
+}
+.dawn {
+  position: absolute;
+  z-index: -1;
+  inset: 640px 0 0;
+  width: 100%;
+  height: calc(100% - 640px);
+}
+
+/* where the top of the page has got light, for the header */
+.morning {
+  position: absolute;
+  top: 1000px;
+}
+
+/* ---- the window: as morning reaches it, its colours go over from night to day together. In sixteen steps, not on
+   every frame: each step sets the colours of everything inside, and no eye can tell */
+.hour {
+  transition: --background 900ms steps(16), --foreground 900ms steps(16), --card 900ms steps(16), --popover 900ms steps(16), --primary 900ms steps(16), --primary-foreground 900ms steps(16), --secondary 900ms steps(16), --muted 900ms steps(16), --muted-foreground 900ms steps(16), --subtle-foreground 900ms steps(16), --accent 900ms steps(16), --border 900ms steps(16), --input 900ms steps(16), --brand 900ms steps(16), --brand-soft 900ms steps(16);
+}
+.window {
+  --window: var(--muted);
+  position: relative;
+  border-radius: 20px;
+  color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--border), 0 40px 90px -30px rgb(2 6 20 / 0.55);
+}
+.hour:global(.dark) > .window {
+  --window: #0f1117;
+}
+/* an answer lies on the panel here, not on the page */
+.talk {
+  --background: var(--card);
+  scrollbar-width: none;
+  mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
+}
+.in {
+  animation: in 460ms var(--moon-ease-quiet) backwards;
+}
+@keyframes in {
+  from { opacity: 0; translate: 0 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hour { transition: none; }
+  .in { animation: none; }
+}
+
+.head {
+  font-size: clamp(38px, 4.1vw, 62px);
+  font-weight: 560;
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+}
+.go {
+  display: inline-flex;
+  height: 44px;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  border-radius: 13px;
+  padding: 0 19px;
+  background: linear-gradient(#ffffff, #dfe4ef);
+  color: #0c0d10;
+  font-size: 15px;
+  font-weight: 560;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.5), 0 8px 22px -8px rgb(160 185 255 / 0.5);
+  outline-offset: 3px;
+  transition: scale 260ms var(--moon-ease-quiet);
+}
+.plain {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  border-radius: 13px;
+  padding: 0 17px;
+  color: #dfe6f6;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgb(214 226 255 / 0.16);
+  outline-offset: 3px;
+  transition: background-color 260ms, scale 260ms var(--moon-ease-quiet);
+}
+.plain:hover {
+  background: rgb(214 226 255 / 0.07);
+}
+.plain:active,
+.go:active {
+  scale: 0.97;
+  transition-duration: 90ms;
+}
+
+/* a smaller window: the moon keeps clear of the words, beside them or under them, and the hare stays on the app */
+@media (max-width: 1100px) {
+  .scene img {
+    right: -287px;
+    left: auto;
+    mask-image: linear-gradient(to right, transparent 850px, #000 950px calc(100% - 60px), transparent), linear-gradient(#000 560px, transparent 700px);
+  }
+  .words { max-width: 440px; }
+}
+@media (max-width: 760px) {
+  .night { --sill: 566px; }
+  .scene { height: 900px; }
+  .dawn { inset: 840px 0 0; height: calc(100% - 840px); }
+  .morning { top: 1190px; }
+  .scene img {
+    top: calc(var(--sill) - 280px);
+    right: auto;
+    left: calc(50% - 594px);
+    width: 900px;
+    mask-image: linear-gradient(transparent 44px, #000 130px 340px, transparent 420px);
+  }
+  .scene img.stars { display: none; }
+}
+@media (max-width: 420px) {
+  .go, .plain { padding-inline: 14px; font-size: 14.5px; }
+}
