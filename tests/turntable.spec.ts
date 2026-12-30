@@ -2,17 +2,34 @@ import { expect, open, test } from "./watch";
 
 const heard = (page: import("@playwright/test").Page) => page.getByRole("slider", { name: "Needle" });
 
-/** A machine with no sound card has a clock for sound that stands still, in Safari's engine: the record turns, and nothing can be heard to pass. */
-const silent = (page: import("@playwright/test").Page) =>
-  page.evaluate(async () => {
-    const c = new AudioContext();
-    await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 1500))]);
-    const from = c.currentTime;
-    await new Promise((r) => setTimeout(r, 800));
-    const still = c.currentTime - from < 0.05;
-    void c.close();
-    return still;
+/**
+ * GitHub's Linux machines have no sound device, and in some browsers there the clock a sound goes by stands still or
+ * limps: the record turns, and nothing can be heard to pass. The turntable's own clock is asked, and only there, so that
+ * anywhere else a turntable that doesn't play is a fault.
+ */
+const silent = async (page: import("@playwright/test").Page) => {
+  if (process.platform !== "linux") return false;
+  return page.evaluate(async () => {
+    const own = (window as unknown as { sounds: AudioContext[] }).sounds.at(-1);
+    if (!own) return true;
+    const from = own.currentTime;
+    await new Promise((r) => setTimeout(r, 1500));
+    return own.currentTime - from < 1.2;
   });
+};
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => {
+    const sounds: AudioContext[] = [];
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        sounds.push(this);
+      }
+    };
+    Object.assign(window, { sounds });
+  }),
+);
 
 test("Start puts the needle on the first song, and Stop keeps its place", async ({ page }) => {
   await open(page, "/preview/turntable");
