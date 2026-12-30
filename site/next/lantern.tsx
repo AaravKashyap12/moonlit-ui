@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import styles from "./next.module.css";
 
 /*
  * A voice you can see. A moon ruled in fine lines, each of them a piece of the sound: while it listens they
@@ -39,16 +40,22 @@ export function Lantern({ voice, size = 148 }: { voice: Voice; size?: number }) 
       g.translate(size / 2, size / 2);
       if (warm > 0.01) {
         const glow = g.createRadialGradient(0, 0, 0, 0, 0, R);
-        glow.addColorStop(0, `rgba(255,206,140,${warm})`);
-        glow.addColorStop(0.62, `rgba(255,166,82,${warm})`);
-        glow.addColorStop(1, `rgba(255,132,40,${warm})`);
+        // a flame behind paper: white where it is, and no more than honey at the rim
+        glow.addColorStop(0, "#fffdf4");
+        glow.addColorStop(0.45, "#fff0c8");
+        glow.addColorStop(0.8, "#fbdb9c");
+        glow.addColorStop(1, "#eebf74");
+        g.globalAlpha = warm;
         g.fillStyle = glow;
         g.beginPath();
         g.arc(0, 0, R, 0, 7);
         g.fill();
+        g.globalAlpha = 1;
       }
-      g.strokeStyle = ink;
-      g.fillStyle = ink;
+      // lit from behind, the lines are dark whatever the page is
+      const line = warm > 0.5 ? "#2b2010" : ink;
+      g.strokeStyle = line;
+      g.fillStyle = line;
       g.globalAlpha = 0.9 - warm * 0.12;
       g.lineWidth = 1;
       g.beginPath();
@@ -94,5 +101,5 @@ export function Lantern({ voice, size = 148 }: { voice: Voice; size?: number }) 
       io.disconnect();
     };
   }, [size]);
-  return <canvas ref={ref} aria-hidden style={{ width: size, height: size }} />;
+  return <canvas ref={ref} aria-hidden data-voice={voice} className={styles.lantern} style={{ width: size, height: size }} />;
 }

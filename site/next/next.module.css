@@ -6,8 +6,10 @@
 @property --shade { syntax: "<color>"; inherits: true; initial-value: #23263a; }
 
 .day {
-  --lamp: #ff8a2a;
-  --lamp-ink: #241203;
+  /* the light: white at its heart, and only a little warm at its edge */
+  --light-0: #fffdf6;
+  --light-1: #ffeec9;
+  --light-2: #f3cf8e;
   --lx: 0;
   --ly: 1;
   --low: 0;
@@ -51,6 +53,29 @@
   --accent: #212837;
   --border: rgb(200 215 255 / 0.1);
   --shade: #000308;
+}
+
+/* ---- what is pressed, ticked or running. Four to choose between: ?c=ink, night, seal, moon */
+.day,
+.day[data-c="ink"] {
+  --lamp: var(--foreground);
+  --lamp-ink: var(--background);
+}
+.day[data-c="night"]:global(.light) {
+  --lamp: #22305f;
+  --lamp-ink: #ffffff;
+}
+.day[data-c="night"]:global(.dark) {
+  --lamp: #c9d6ff;
+  --lamp-ink: #101a3a;
+}
+.day[data-c="seal"] {
+  --lamp: #c8321f;
+  --lamp-ink: #ffffff;
+}
+.day[data-c="moon"] {
+  --lamp: #ffdf6b;
+  --lamp-ink: #221b04;
 }
 
 /* ---- the sky */
@@ -115,8 +140,12 @@
   outline-offset: 4px;
 }
 .sun > span {
-  background: var(--lamp);
-  box-shadow: 0 0 0 7px rgb(255 138 42 / 0.14), 0 0 44px 10px rgb(255 160 80 / 0.35);
+  background: radial-gradient(circle at 50% 46%, #fff 0 34%, var(--light-0) 52%, var(--light-1) 82%, var(--light-2));
+  box-shadow:
+    0 0 0 0.5px rgb(190 140 60 / 0.35),
+    0 0 14px 3px rgb(255 226 160 / 0.9),
+    0 0 48px 16px rgb(255 224 160 / 0.55),
+    0 0 110px 40px rgb(255 226 176 / 0.35);
 }
 .moon > span {
   background: #eef0f4 url("/art/moon-disc.avif") center / cover;
@@ -165,7 +194,7 @@
   width: 1800px;
   height: 1800px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 178 104 / 0.42), rgb(255 200 150 / 0.16) 38%, transparent 72%);
+  background: radial-gradient(closest-side, rgb(255 236 196 / 0.95), rgb(255 240 212 / 0.42) 36%, transparent 72%);
   opacity: calc(0.25 + 0.75 * var(--low));
   transition: opacity 500ms;
 }
@@ -316,6 +345,14 @@
 }
 .hand[data-down] svg {
   scale: 0.84;
+}
+
+.lantern {
+  border-radius: 50%;
+  transition: filter 900ms;
+}
+.lantern[data-voice="speaking"] {
+  filter: drop-shadow(0 0 22px rgb(255 214 140 / 0.55));
 }
 
 .word {

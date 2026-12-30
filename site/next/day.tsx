@@ -31,6 +31,9 @@ export function Day({ children, className }: { children: React.ReactNode; classN
   const frame = useRef(0);
   const [night, setNight] = useState(false);
   const [touched, setTouched] = useState(false);
+  // the colours being chosen between: /next?c=ink, night, seal or moon
+  const [c, setC] = useState("ink");
+  useEffect(() => setC(new URLSearchParams(location.search).get("c") ?? "ink"), []);
 
   const paint = useCallback((h: number) => {
     const el = root.current;
@@ -152,7 +155,7 @@ export function Day({ children, className }: { children: React.ReactNode; classN
   );
 
   return (
-    <div ref={root} data-night={night || undefined} className={cn(styles.day, night ? "dark" : "light", className)}>
+    <div ref={root} data-c={c} data-night={night || undefined} className={cn(styles.day, night ? "dark" : "light", className)}>
       <div ref={sky} className={styles.sky}>
         <div ref={glow} className={styles.glow} aria-hidden>
           <span />
