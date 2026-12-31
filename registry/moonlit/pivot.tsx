@@ -181,11 +181,14 @@ export function Pivot({
   /* ---- in words ---- */
   const words = (() => {
     if (!records.length || p.rows.length < 2) return null;
-    const by = (row: string, value: (row: string) => number, other?: string) => (
-      <>
-        <b>{row}</b> {other ? `is ahead, ${written.format(value(row))} to ${written.format(value(other))}` : "is ahead"}
-      </>
-    );
+    const by = (row: string, value: (row: string) => number, other?: string) => {
+      const [mine, theirs] = [written.format(value(row)), other && written.format(value(other))];
+      return (
+        <>
+          <b>{row}</b> {!other ? "is ahead" : mine !== theirs ? `is ahead, ${mine} to ${theirs}` : value(row) === value(other) ? `is level with ${other}, both at ${mine}` : `is only just ahead of ${other}, both at ${mine}`}
+        </>
+      );
+    };
     if (!rated) return <><b>{top}</b> has the most, {written.format(p.row.get(top!)!.of)} of {written.format([...p.row.values()].reduce((s, r) => s + r.of, 0))}.</>;
     const [a, b] = [judged.plain[0]!, judged.level[0]!];
     const own = (r: string) => rate(p.row.get(r)) ?? 0;
@@ -193,8 +196,11 @@ export function Pivot({
     const share = (r: string, c: string) => (p.cell(r, c)?.per ?? 0) / (p.row.get(r)?.per || 1);
     if (p.columns.length && judged.turns) {
       const mean = all ? [...p.column.values()].reduce((s, c) => s + c.of, 0) / all : 0;
-      const easy = p.columns.reduce((x, y) => ((share(a, y) - share(b, y)) * ((rate(p.column.get(y)) ?? 0) - mean) > (share(a, x) - share(b, x)) * ((rate(p.column.get(x)) ?? 0) - mean) ? y : x));
-      const why = <> {a} just has more “{easy}” {noun}, and those go better for everybody.</>;
+      /** What the leader has more of, and how much better than most it goes: the kind that lifts it furthest. */
+      const lift = (c: string) => (share(a, c) - share(b, c)) * ((rate(p.column.get(c)) ?? 0) - mean) * better;
+      const [easy] = p.columns.filter((c) => share(a, c) > share(b, c) && lift(c) > 0).sort((x, y) => lift(y) - lift(x));
+      const everybody = !!easy && p.rows.every((r) => ((rate(p.cell(r, easy)) ?? own(r)) - own(r)) * better >= 0);
+      const why = easy && <> {a} just has more “{easy}” {noun}, and those go better{everybody && " for everybody"}.</>;
       return even ? (
         <>
           With the same mix, {by(b, evenly, a)}.{why}
