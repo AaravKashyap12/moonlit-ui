@@ -59,6 +59,12 @@ const ROW = 42;
 /** The worst there is stands a little out from the middle, so no shape falls in on itself. */
 const CORE = 0.16;
 
+/** As much of what it lacks as its line has room for, whole, and how much more there is. */
+function inShort(all: string[], room: number) {
+  const say = (n: number) => all.slice(0, n).join(", ") + (all.length > n ? `, +${all.length - n}` : "");
+  return all.length > 1 && say(2).length <= room ? say(2) : say(1);
+}
+
 /** Draw what you want by pulling the corners, and see what comes closest to it. */
 export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishChange, defaultIgnored, locale = "en-GB", show = 5, hideList, className, ...props }: RadarProps) {
   const still = useStill();
@@ -156,7 +162,7 @@ export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishC
 
   /* ---- drawing ---- */
   const tight = w < 520;
-  const plot = tight || hideList ? w : Math.min(w - 210, 380);
+  const plot = tight || hideList || !items.length ? w : Math.min(w - 210, 380);
   const labelRoom = tight ? 58 : 78;
   const R = clamp(plot / 2 - labelRoom, 46, 124);
   const [cx, cy] = [plot / 2, R + 40];
@@ -286,7 +292,7 @@ export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishC
                   <button type="button" aria-pressed={best === o} onClick={() => setPicked(o.item.id === picked ? null : o.item.id)} tabIndex={i < show ? 0 : -1}>
                     <b>{o.item.label}</b>
                     {m.length ? (
-                      <span>{m.length > 2 ? `${m.slice(0, 2).join(", ")}, +${m.length - 2}` : m.join(", ")}</span>
+                      <span>{inShort(m, tight ? 38 : 30)}</span>
                     ) : (
                       <span data-all="">
                         <Check aria-hidden /> Has it all

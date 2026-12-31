@@ -279,7 +279,7 @@ export function Surface({
     const box = bar.current!.getBoundingClientRect();
     return clamp(((clientX - box.left) / box.width) * many - 0.5, 0, last);
   };
-  const labels = thin(columns.map((_, c) => c).filter((c) => c % Math.max(1, Math.round(n / 6)) === 0), plot, 46);
+  const labels = thin(columns.map((_, c) => c).filter((c) => c % Math.max(1, Math.round(n / 6)) === 0), plot, 56);
   const table = useMemo(() => values.map((r, i) => [rows[i] ?? "", ...r.map((v) => written.format(v))]), [values, rows, written]);
   const facingNow = clamp(f, 0, 1);
 

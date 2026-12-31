@@ -153,12 +153,12 @@ export function PlotTicks({ ticks, y, format = compact, faint }: { ticks: number
   ));
 }
 
-/** The labels under a plot. Those at the ends lean in, so none is cut off. */
+/** The labels under a plot. Those at the ends lean in by what it takes and no more, so none is cut off and none meets its neighbour. */
 export function PlotAxis({ labels, width }: { labels: { key: string; x: number; text: React.ReactNode }[]; width: number }) {
   return (
     <div aria-hidden className="relative h-6 min-w-0">
       {labels.map(({ key, x, text }) => (
-        <span key={key} className="moon-plot-axis" style={{ transform: `translateX(${Math.round(x)}px) translateX(${x < 22 ? "0%" : x > width - 22 ? "-100%" : "-50%"})` }}>
+        <span key={key} className="moon-plot-axis" style={{ transform: `translateX(clamp(0px, ${Math.round(x)}px - 50%, ${Math.round(width)}px - 100%))` }}>
           {text}
         </span>
       ))}

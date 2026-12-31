@@ -267,7 +267,7 @@ export function Waterfall({
               return (
                 <span key={s.key} aria-hidden className="moon-waterfall-value" data-cannot={(wanting && !need.can) || undefined} style={{ top: FLAG + (i + first) * ROW, height: ROW }}>
                   <span data-tried={tried[s.key] !== undefined || undefined}>{signed(values[i]!)}</span>
-                  {wanting && <b>{need.can ? signed(round(need.need)) : "not alone"}</b>}
+                  {wanting && <b>{need.can ? signed(round(need.need)) : "not enough"}</b>}
                 </span>
               );
             })}

@@ -17,7 +17,7 @@ const spend: DonutDatum[] = [
 ];
 const seconds: DonutDatum[] = [
   { key: "pictures", label: "Pictures", value: 1.24 },
-  { key: "scripts", label: "Scripts, ours and other people's", value: 1.18 },
+  { key: "scripts", label: "Scripts", value: 1.18 },
   { key: "fonts", label: "Fonts", value: 0.31 },
 ];
 

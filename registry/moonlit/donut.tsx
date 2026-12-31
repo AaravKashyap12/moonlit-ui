@@ -210,6 +210,8 @@ export function Donut({
   const thick = Math.min(thickness, size * 0.17);
   const radius = Math.max(1, size / 2 - thick / 2 - 3);
   const hole = Math.max(0, (radius - thick / 2) * 2 - 12);
+  // the figure is as large as its own length lets it be: it never runs into the ring
+  const long = written.format(total).length;
   const uncurl = roll(clamp(t / 0.62, 0, 1));
   // it shortens sooner than it straightens, and never hangs lower than the rows, so it opens inside its own space
   const sooner = 1 - (1 - uncurl) ** 2;
@@ -328,7 +330,7 @@ export function Donut({
                 );
               })}
           </svg>
-          <div aria-hidden className="moon-donut-middle" style={{ opacity: clamp(1 - t / 0.22, 0, 1), maxWidth: hole, fontSize: clamp(hole / 5.2, 12, 20) }}>
+          <div aria-hidden className="moon-donut-middle" style={{ opacity: clamp(1 - t / 0.22, 0, 1), maxWidth: hole, fontSize: clamp(Math.min(hole / 5.2, (hole - 4) / (long * 0.6)), 11.5, 20) }}>
             {hole > 96 && <span>{shown ? shown.label : totalLabel}</span>}
             <strong>{written.format(shown ? shown.value : total)}</strong>
             {shown && hole > 60 && <span>{percent.format(shown.value / total)}</span>}

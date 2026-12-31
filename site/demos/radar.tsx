@@ -8,7 +8,7 @@ import type { Demo } from "./types";
 
 const bagAxes: RadarAxis[] = [
   { key: "price", label: "Price", want: "at most", format: { style: "currency", currency: "GBP", maximumFractionDigits: 0 }, miss: "dearer" },
-  { key: "room", label: "Room", want: "at least", format: { style: "unit", unit: "liter", maximumFractionDigits: 0 }, miss: "smaller" },
+  { key: "room", label: "Room", want: "at least", format: { style: "unit", unit: "liter", unitDisplay: "long", maximumFractionDigits: 0 }, miss: "smaller" },
   { key: "weight", label: "Weight", want: "at most", format: { style: "unit", unit: "gram", maximumFractionDigits: 0 }, miss: "heavier" },
   { key: "rain", label: "In the rain", want: "at least", format: { style: "unit", unit: "hour", maximumFractionDigits: 1 }, miss: "less dry" },
   { key: "pockets", label: "Pockets", want: "at least", format: { maximumFractionDigits: 0 }, miss: "fewer pockets" },
