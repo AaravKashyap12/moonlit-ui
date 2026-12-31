@@ -4,6 +4,7 @@
     position: relative;
     height: 46px;
     border-bottom: 1px solid var(--moon-border-strong);
+    touch-action: pan-y;
   }
   .moon-shop-hour {
     position: absolute;
@@ -96,7 +97,7 @@
     position: absolute;
     z-index: 5;
     top: calc(100% + 5px);
-    left: clamp(0px, calc(var(--x) * 100% - 70px), calc(100% - 180px));
+    left: clamp(0px, calc(var(--x) * 100% - 70px), calc(100% - 200px));
     max-width: 200px;
   }
   @media (prefers-reduced-motion: reduce) {

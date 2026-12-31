@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "motion/react";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./block.css";
@@ -66,6 +66,25 @@ export function Told({ said, children, action, className, ...count }: ToldProps)
       {action}
     </div>
   );
+}
+
+/**
+ * A finger can’t hover. What it touched stays said when it is lifted, to be read, and goes at the next press
+ * anywhere, or when the finger was only on its way down the page.
+ */
+export function useUntilPressed(said: boolean, gone: () => void) {
+  const then = useRef(gone);
+  then.current = gone;
+  useEffect(() => {
+    if (!said) return;
+    const go = (e: PointerEvent) => e.pointerType !== "mouse" && then.current();
+    document.addEventListener("pointerdown", go, true);
+    document.addEventListener("pointercancel", go, true);
+    return () => {
+      document.removeEventListener("pointerdown", go, true);
+      document.removeEventListener("pointercancel", go, true);
+    };
+  }, [said]);
 }
 
 /** Numbers that go from where they are to where they are wanted, and tell you each time they have moved. */

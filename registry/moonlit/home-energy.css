@@ -68,7 +68,6 @@
   .moon-power-say {
     position: absolute;
     z-index: 4;
-    left: clamp(0px, calc(var(--x) * 100% + 10px), calc(100% - 180px));
     top: 4px;
     max-width: 200px;
   }

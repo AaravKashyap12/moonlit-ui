@@ -4,7 +4,7 @@ import { Check, Send } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { Told } from "./count";
+import { Told, useUntilPressed } from "./count";
 import "./moonlit.css";
 import "./block.css";
 import "./time-off.css";
@@ -48,6 +48,7 @@ export function TimeOff({ people = SAMPLE_TEAM, from = new Date(2026, 3, 1), unt
   const [spread, setSpread] = useState(false);
   const [sent, setSent] = useState(false);
   const [near, setNear] = useState<number | null>(null);
+  useUntilPressed(near !== null, () => setNear(null));
 
   const start = utc(from) - ((new Date(utc(from)).getUTCDay() + 6) % 7) * DAY;
   const last = utc(until);
@@ -116,6 +117,11 @@ export function TimeOff({ people = SAMPLE_TEAM, from = new Date(2026, 3, 1), unt
   const names = new Intl.ListFormat(locale, { type: "conjunction" });
   const who = near === null ? [] : rows.filter((r) => [...r.off, ...(spread ? ideas[r.p.id] : [])].some((t) => spot(t).w === near)).map((r) => r.p.name);
   const months = Array.from({ length: 12 }, (_, i) => Date.UTC(from.getFullYear(), from.getMonth() + i, 1)).filter((t) => t < last);
+  const point = (e: React.PointerEvent) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    const w = Math.floor(((e.clientX - b.left) / (b.width - 68)) * weeks);
+    setNear(w >= 0 && w < weeks ? w : null);
+  };
 
   return (
     <section data-slot="moon-time-off" aria-label="Days off" className={cn("moon-tray @container min-w-0 [overflow-wrap:anywhere] text-[13px]/[19px] tracking-[-0.006em] text-foreground", className)} {...props}>
@@ -156,12 +162,9 @@ export function TimeOff({ people = SAMPLE_TEAM, from = new Date(2026, 3, 1), unt
                   aria-hidden
                   className="moon-off"
                   style={{ "--n": weeks } as React.CSSProperties}
-                  onPointerMove={(e) => {
-                    const b = e.currentTarget.getBoundingClientRect();
-                    const w = Math.floor(((e.clientX - b.left) / (b.width - 68)) * weeks);
-                    setNear(w >= 0 && w < weeks ? w : null);
-                  }}
-                  onPointerLeave={() => setNear(null)}
+                  onPointerDown={point}
+                  onPointerMove={point}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setNear(null)}
                 >
                   <div className="moon-off-row">
                     {near !== null && <span className="moon-off-week" style={{ left: `calc((100% - 68px) * ${x(near)})`, width: `calc((100% - 68px) / ${weeks})` }} />}
@@ -176,7 +179,7 @@ export function TimeOff({ people = SAMPLE_TEAM, from = new Date(2026, 3, 1), unt
                     })}
                     <span className="moon-off-line" style={{ left: `calc((100% - 68px) * ${((today - start) / DAY / 7 / weeks).toFixed(5)})` }} />
                     {near !== null && k === 0 && (
-                      <span className="moon-say moon-off-say" style={{ left: `clamp(0px, calc((100% - 68px) * ${x(near)} - 90px), calc(100% - 200px))`, top: "calc(100% + 8px)" }}>
+                      <span className="moon-say moon-off-say" style={{ left: `clamp(0px, calc((100% - 68px) * ${x(near)} - 90px), calc(100% - 210px))`, top: "calc(100% + 8px)" }}>
                         <span className="block font-[560] text-foreground">The week of {day.format(start + near * 7 * DAY)}</span>
                         <span className="block text-muted-foreground">{who.length ? `${names.format(who)} ${who.length === 1 ? "is" : "are"} away` : "Everybody is here"}</span>
                       </span>

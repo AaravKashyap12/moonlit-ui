@@ -6,7 +6,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "./avatar";
 import { Button } from "./button";
-import { Told, useGlide } from "./count";
+import { Told, useGlide, useUntilPressed } from "./count";
 import "./moonlit.css";
 import "./block.css";
 import "./replies.css";
@@ -58,6 +58,7 @@ export function Replies({ replies = SAMPLE_REPLIES, looks: chosen = [9, 13, 17],
   const [kept, setKept] = useState(chosen);
   const [held, setHeld] = useState(false);
   const [near, setNear] = useState<number | null>(null);
+  useUntilPressed(near !== null, () => setNear(null));
   const [done, setDone] = useState<string[]>([]);
   const lines = useRef<(SVGPathElement | null)[]>([]);
   const ends = useRef<(HTMLElement | null)[]>([]);
@@ -171,7 +172,7 @@ export function Replies({ replies = SAMPLE_REPLIES, looks: chosen = [9, 13, 17],
               setNear(order[Math.min(order.length - 1, Math.max(0, k + by))][1]);
             }}
             onBlur={() => setNear(null)}
-            onPointerLeave={() => setNear(null)}
+            onPointerLeave={(e) => e.pointerType === "mouse" && setNear(null)}
             onPointerDown={(e) => e.pointerType !== "mouse" && setNear(closest(e, list, far, x))}
             onPointerMove={(e) => !held && setNear((e.target as Element).closest(".moon-replies-look") ? null : closest(e, list, far, x))}
           >
