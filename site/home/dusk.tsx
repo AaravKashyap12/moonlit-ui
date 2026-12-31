@@ -2,7 +2,7 @@
 export function Dusk() {
   const n = 19;
   return (
-    <svg aria-hidden viewBox="0 0 100 190" preserveAspectRatio="none" className="block h-[190px] w-full text-[#0a0b0e]">
+    <svg aria-hidden viewBox="0 0 100 190" preserveAspectRatio="none" className="block h-[190px] w-full text-[#0f1a38]">
       {Array.from({ length: n }, (_, i) => {
         const t = (i + 1) / n;
         // rounded, so the server and the browser agree to the last digit
