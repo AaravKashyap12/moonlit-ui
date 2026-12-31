@@ -454,7 +454,8 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
                             {e.fixed && <Lock className="ms-auto size-2.5 shrink-0 text-(--moon-subtle-foreground)" aria-hidden />}
                           </span>
                           {" "}
-                          {long >= 30 && (
+                          {/* with seven days there is no room for both: the words stay, and the hour is at the side */}
+                          {long >= 30 && !(long < 45 && shown.length > 5 && (!old || old.start === e.start)) && (
                             <span className={cn("truncate text-[11px]/[15px] text-muted-foreground tabular-nums", long < 45 && "shrink-0")}>
                               {old && old.start !== e.start ? <span className="text-(--moon-brand-text)">{long < 45 ? `was ${old.start}` : `${e.start}, was ${old.start}`}</span> : e.start}
                             </span>

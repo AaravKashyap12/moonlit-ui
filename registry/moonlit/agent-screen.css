@@ -35,7 +35,10 @@
   .moon-screen-head > h3 {
     font-weight: 540;
   }
+  /* where it is matters more than what it's called: the name gives way first */
   .moon-screen-head > span {
+    flex-shrink: 0;
+    max-width: 70%;
     color: var(--muted-foreground);
   }
   .moon-screen-glass {
