@@ -48,6 +48,10 @@ const LINE = 58;
 const FLOOR = 76;
 const FOOT = 10;
 const GAP = 12;
+/** Half a chip, in lines. */
+const HALF = CHIP / 2 / LINE;
+/** How long the search for a clear way to hang them goes on: a few milliseconds. */
+const ROUNDS = 4000;
 /** A thread with a little give: it sways once and is still. */
 const HOLD = { pull: 92, drag: 13.5 };
 const WEIGHT = 1900;
@@ -74,7 +78,7 @@ const list = (names: string[]) => {
 /**
  * In a narrow box one row hangs in two or three lines, and a thread can then run behind somebody it has nothing to do
  * with, which reads as being joined to them. So they are moved about until none does: at random, but always the same
- * random, so the same data still gives the same picture. The first line stays where it is.
+ * random, so the same data still gives the same picture. The first line stays where it is. Infinity if it can't be done.
  */
 function untangle(lines: number[][], row: number[], at: number[], widths: number[], threads: (readonly [number, number])[], width: number) {
   const line: number[] = [];
@@ -116,11 +120,17 @@ function untangle(lines: number[][], row: number[], at: number[], widths: number
       if (l === t) {
         for (const c of lines[t]!) if ((at[c]! - at[a]!) * (at[c]! - at[b]!) < 0) behind++;
       } else
-        for (let m = t + 1; m < l; m++)
+        // over the whole height of a chip, not only at its middle: a slanted thread can still clip a corner
+        for (let m = t; m <= l; m++) {
+          const [y0, y1] = [m === t ? 0 : m - t - HALF, m === l ? l - t : m - t + HALF];
+          const mid = at[a]! + (by * (y0 + y1)) / 2;
+          const reach = (Math.abs(by) * (y1 - y0)) / 2 + 4;
           for (const c of lines[m]!) {
-            const under = widths[c]! / 2 + 6 - Math.abs(at[a]! + by * (m - t) - at[c]!);
+            if (c === a || c === b) continue;
+            const under = widths[c]! / 2 + reach - Math.abs(mid - at[c]!);
             if (under > 0) behind += 0.5 + under / 60;
           }
+        }
       for (let o = 0; o < k; o++) {
         const high = Math.max(t, top[o]!);
         const deep = Math.min(l, low[o]!);
@@ -132,10 +142,10 @@ function untangle(lines: number[][], row: number[], at: number[], widths: number
     return sum + behind * 3;
   };
   const start = cost();
-  if (!behind || lines.length < 3) return;
+  if (!behind || lines.length < 3) return start;
   const [lines0, at0] = [lines.map((l) => [...l]), [...at]];
   let best = { cost: start, lines: lines0, at: at0, clear: false };
-  for (const seed of [7, 21, 88]) {
+  for (const seed of [7, 21]) {
     lines0.forEach((l, m) => ((lines[m] = [...l]), mark(m)));
     at0.forEach((x, i) => (at[i] = x));
     let dice = seed;
@@ -143,8 +153,8 @@ function untangle(lines: number[][], row: number[], at: number[], widths: number
     const pick = (list: number[]) => Math.floor(luck() * list.length);
     let now = start;
     let still = 0;
-    for (let n = 0; n < 9000 && !(best.clear && still > 1800); n++) {
-      const warm = (1 - n / 9000) ** 2;
+    for (let n = 0; n < ROUNDS && !(best.clear && still > 800); n++) {
+      const warm = (1 - n / ROUNDS) ** 2;
       const m = 1 + Math.floor(luck() * (lines.length - 1));
       const list = lines[m]!;
       const kin = lines.flatMap((l, o) => (o && o !== m && row[l[0]!] === row[list[0]!] ? [o] : []));
@@ -192,6 +202,7 @@ function untangle(lines: number[][], row: number[], at: number[], widths: number
   }
   best.lines.forEach((l, m) => (lines[m] = l));
   best.at.forEach((x, i) => (at[i] = x));
+  return best.clear ? best.cost : Infinity;
 }
 
 /** Rows by distance from the anchors, in an order that crosses few threads, each near what it hangs from. */
@@ -266,15 +277,19 @@ function hang(count: number, anchors: number[], next: number[][], widths: number
     }
   }
   // a row too wide for the box is hung in two or three lines, every other one lower
-  const lines: number[][] = [];
-  for (const list of rows) {
-    const total = list.reduce((s, i) => s + widths[i]! + GAP, -GAP);
-    const parts = Math.max(1, Math.ceil(total / Math.max(1, width - 8)));
-    const cut = Array.from({ length: parts }, () => [] as number[]);
-    list.forEach((i, k) => cut[k % parts]!.push(i));
-    lines.push(...cut);
-  }
-  lines.forEach((list) => {
+  const wide = (list: number[]) => list.reduce((s, i) => s + widths[i]! + GAP, -GAP);
+  const cutUp = (list: number[], parts: number) => {
+    const cut = Array.from({ length: Math.min(parts, list.length) }, () => [] as number[]);
+    list.forEach((i, k) => cut[k % cut.length]!.push(i));
+    return cut;
+  };
+  const parts = rows.map((list) => {
+    let k = Math.max(1, Math.ceil(wide(list) / Math.max(1, width - 8)));
+    // one line can be full; two that are would leave the threads no way through
+    while (k > 1 && k < list.length && (wide(list) / k > (width - 4) * 0.8 || cutUp(list, k).some((l) => wide(l) > width - 4))) k++;
+    return k;
+  });
+  const settle = (list: number[]) => {
     // each as near to what it is joined to as its neighbours allow
     for (let pass = 0; pass < 6; pass++) {
       for (const i of list) at[i] = at[i]! + (middle(i) - at[i]!) * 0.5;
@@ -299,8 +314,19 @@ function hang(count: number, anchors: number[], next: number[][], widths: number
       at[i] = Math.max(at[i]!, edge + widths[i]! / 2);
       edge = at[i]! + widths[i]! / 2 + GAP;
     }
-  });
-  if (lines.length > rows.length && count <= 40) untangle(lines, far, at, widths, threads, width);
+  };
+  const start = [...at];
+  let lines: number[][] = [];
+  for (let more = 0; ; more++) {
+    start.forEach((x, i) => (at[i] = x));
+    lines = rows.flatMap((list, r) => cutUp(list, parts[r]!));
+    lines.forEach(settle);
+    if (lines.length === rows.length || count > 40 || untangle(lines, far, at, widths, threads, width) < Infinity || more > 1) break;
+    // no way to hang them clear of one another: the fullest row gets a line more
+    const fullest = rows.reduce((f, list, r) => (parts[r]! < list.length && (f < 0 || wide(list) / parts[r]! > wide(rows[f]!) / parts[f]!) ? r : f), -1);
+    if (fullest < 0) break;
+    parts[fullest]!++;
+  }
   const homes: Home[] = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
   lines.forEach((list, l) => list.forEach((i) => (homes[i] = { x: at[i]!, y: 18 + l * LINE })));
   return { homes, height: 18 + (lines.length - 1) * LINE + CHIP / 2 + FLOOR };
