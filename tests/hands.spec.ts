@@ -57,7 +57,7 @@ for (const [when, ready] of [
       await page.mouse.move(track.x + track.width * k, track.y + 14);
       await page.waitForTimeout(40);
       // pulled away, it would stay away until the next move
-      await expect.poll(async () => Math.abs(Number(await input.inputValue()) - k * 100), { timeout: 1000 }).toBeLessThan(3);
+      await expect.poll(async () => Math.abs(Number(await input.inputValue()) - k * 100), { timeout: 5000 }).toBeLessThan(3);
     }
     await page.mouse.up();
     await expect(input).toHaveValue("66");

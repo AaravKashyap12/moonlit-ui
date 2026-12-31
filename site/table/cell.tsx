@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { CopyButton } from "@/registry/moonlit/copy-button";
+import { CopyButton, Turn } from "@/registry/moonlit/copy-button";
 import { lightById as partById } from "@/site/light";
 import { installCommand } from "@/site/prompt";
 import { Hand, Stopped } from "./hand";
@@ -109,6 +109,10 @@ export function Cell({ id, act, rest = 2600, name, className, children }: {
   };
   useEffect(() => () => clearTimeout(back.current), []);
   const label = name ?? partById[id].name;
+  // the name itself says that its command was copied, for as long as the mark beside it does
+  const [copied, setCopied] = useState(false);
+  const dry = useRef(0);
+  useEffect(() => () => clearTimeout(dry.current), []);
 
   return (
     <div
@@ -124,8 +128,18 @@ export function Cell({ id, act, rest = 2600, name, className, children }: {
     >
       <div ref={inside} className={styles.inside}>{children}</div>
       <div className={styles.name}>
-        <a href={`/components/${id}`}>{label}</a>
-        <CopyButton value={installCommand(id)} label={`Copy the command that adds ${label}`} />
+        <a href={`/components/${id}`}>
+          <Turn to="Copied" turned={copied}>{label}</Turn>
+        </a>
+        <CopyButton
+          value={installCommand(id)}
+          label={`Copy the command that adds ${label}`}
+          onCopied={() => {
+            clearTimeout(dry.current);
+            setCopied(true);
+            dry.current = window.setTimeout(() => setCopied(false), 2200);
+          }}
+        />
       </div>
       {act && (
         <svg ref={pointer} aria-hidden viewBox="0 0 20 20" className={styles.hand}>

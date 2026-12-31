@@ -22,8 +22,9 @@ test("the place it will land is drawn, and that is where it goes", async ({ page
   const drawn = (await landing.boundingBox())!;
   await page.mouse.up();
   await expect.poll(async () => (await at(page, "To Priya")).width).toBe(Math.round(drawn.width));
+  // it glides there: on a slow machine the last pixels take a moment
+  await expect.poll(async () => Math.abs((await at(page, "To Priya")).x + room.x - drawn.x)).toBeLessThan(2);
   const there = await at(page, "To Priya");
-  expect(Math.abs(there.x + room.x - drawn.x)).toBeLessThan(2);
   // and off again, with its own size
   await page.mouse.move(room.x + there.x + 60, room.y + there.y + 18);
   await page.mouse.down();

@@ -30,13 +30,12 @@ export const part: PartMeta = {
   ],
   props: [
     ["value", "string · () => string | Promise<string>", "A function that throws or rejects shows the failed state"],
-    ["variant", "icon · label", "icon is 32 px, with “Copied” turning in beside it; label shows words that turn into “Copied”"],
+    ["variant", "icon · label", "icon is 32 px and answers with its tick; label shows words that turn into “Copied”"],
     ["children", "string = “Copy”", "The label variant’s resting words"],
     ["label", "string = “Copy”", "Accessible name; start it with the visible word"],
     ["duration", "number = 2200", "ms before it returns to rest"],
     ["onCopied, onError", "(text) => void · (error) => void", ""],
     ["data-copy-surface", "attribute on an ancestor", "That bar or block’s edge inks once on success"],
-    ["--copy-tag-surface", "colour = var(--card)", "What the icon’s “Copied” sits on; match the surface behind the button"],
   ],
   motion: [
     ["Words turn over", "each letter rolls up one line and the next takes its place · 760 ms · cubic-bezier(.42,0,.1,1) · 24 ms apart, at most 240 ms across the word"],

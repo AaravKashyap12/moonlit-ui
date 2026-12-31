@@ -47,6 +47,7 @@
   top: 100%;
   left: 50%;
   display: flex;
+  width: max-content;
   height: 40px;
   align-items: center;
   gap: 4px;
@@ -71,8 +72,11 @@
   outline-offset: 3px;
 }
 .name a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+}
+/* either word stands against the mark beside it */
+.name :global(.moon-turn-face) {
+  justify-self: end;
 }
 
 /* ---- the words: quiet, and out of the way of the things */

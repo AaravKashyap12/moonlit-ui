@@ -52,7 +52,7 @@ export function Heading({ id, children, level = 2 }: { id: string; children: Rea
  */
 export function CodeBlock({ code, label = "Copy code", short }: { code: string; label?: string; /** Scrolls inside a window a dozen lines tall. */ short?: boolean }) {
   return (
-    <div data-copy-surface className={cn("flex min-w-0 overflow-clip rounded-[14px] bg-muted/60 [--copy-surface-border:0px] [--copy-tag-surface:color-mix(in_oklab,var(--muted)_60%,var(--background))]", hair)}>
+    <div data-copy-surface className={cn("flex min-w-0 overflow-clip rounded-[14px] bg-muted/60 [--copy-surface-border:0px]", hair)}>
       <div role="region" aria-label={label.replace(/^Copy /, "")} tabIndex={0} className={cn("min-w-0 flex-1 overflow-x-auto rounded-l-[14px] focus-visible:-outline-offset-2", short && "max-h-[284px] overflow-y-auto", focus)}>
         <Code source={code} className="w-max min-w-full py-4 pr-4" />
       </div>
@@ -88,7 +88,7 @@ function PmSwitch({ pm, setPm }: { pm: PM; setPm: (p: PM) => void }) {
 
 export function Command({ cmd, pm, setPm }: { cmd: string; pm: PM; setPm: (p: PM) => void }) {
   return (
-    <div data-copy-surface className={cn("overflow-clip rounded-[14px] bg-muted/60 [--copy-surface-border:0px] [--copy-tag-surface:color-mix(in_oklab,var(--muted)_60%,var(--background))]", hair)}>
+    <div data-copy-surface className={cn("overflow-clip rounded-[14px] bg-muted/60 [--copy-surface-border:0px]", hair)}>
       <div className="flex items-center justify-between gap-3 border-b-[0.5px] border-foreground/10 py-1.5 pr-2 pl-2.5">
         <PmSwitch pm={pm} setPm={setPm} />
         <CopyButton value={cmd} label="Copy command" />
@@ -391,7 +391,7 @@ function Files({ files }: { files: PartFile[] }) {
   const file = files[at];
   const long = file.code.split("\n").length > 14;
   return (
-    <div data-copy-surface className={cn("overflow-clip rounded-[14px] bg-muted/60 [--copy-surface-border:0px] [--copy-tag-surface:color-mix(in_oklab,var(--muted)_60%,var(--background))]", hair)}>
+    <div data-copy-surface className={cn("overflow-clip rounded-[14px] bg-muted/60 [--copy-surface-border:0px]", hair)}>
       <div className="flex items-center justify-between gap-3 border-b-[0.5px] border-foreground/10 py-1.5 pr-2 pl-2.5">
         <div role="radiogroup" aria-label="File" className="flex min-w-0 flex-wrap items-center gap-0.5">
           {files.map((f, i) => (
