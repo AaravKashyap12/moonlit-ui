@@ -38,7 +38,7 @@ export const part: PartMeta = {
     ["lang · name", "string", "What it's written in, and what it's called"],
     ["around", "number = 2", "Lines kept in sight either side of a change"],
     ["maxHeight", "number = 380", "Before it scrolls"],
-    ["onStop", "() => void", ""],
+    ["onStop, onCarryOn", "() => void", "Stop while it is writing, and write the rest once it has been stopped"],
     ["compareLines", "(before, after, over) => lines", "The same comparison, from code-lines"],
     ["words", "Partial<Words>", "Every word in it"],
   ],

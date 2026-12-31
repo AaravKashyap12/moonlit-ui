@@ -83,32 +83,33 @@ test("a day late costs a day's interest", () => {
 const WIDE = 'export const statement = "Interest at eight per cent a year above the base rate is charged from the day after the invoice was due until the day it is paid in full, together with a fixed sum for the cost of recovering it.";\n';
 
 /** Hands the file over the way a model does: in pieces, faster than anyone reads. */
-function useWriting(file: string, run = 1) {
-  const [n, setN] = useState(0);
-  useEffect(() => setN(0), [run]);
+function useWriting(file: string, run = 1, { from = 0, stopped = false } = {}) {
+  const [n, setN] = useState(from);
+  useEffect(() => setN(from), [run, from]);
   useEffect(() => {
-    if (n >= file.length) return;
+    if (stopped || n >= file.length) return;
     const t = window.setTimeout(() => setN((v) => Math.min(file.length, v + 60)), n ? 30 : 500);
     return () => clearTimeout(t);
-  }, [n, file]);
-  return { code: file.slice(0, n), state: n >= file.length ? ("done" as const) : ("writing" as const) };
+  }, [n, file, stopped]);
+  return { code: file.slice(0, n), state: n >= file.length ? ("done" as const) : stopped ? ("stopped" as const) : ("writing" as const) };
 }
-function Rewriting(props: Partial<CodeStreamProps>) {
-  const stream = useWriting(AFTER);
-  const [stopped, setStopped] = useState<string | null>(null);
-  return <CodeStream name="late-fees.ts" lang="ts" before={BEFORE} {...stream} {...(stopped === null ? {} : { code: stopped, state: "stopped" as const })} onStop={() => setStopped(stream.code)} {...props} />;
+/** `from`: this much of it is written, and it was stopped there. */
+function Rewriting({ from = 0, ...props }: { from?: number } & Partial<CodeStreamProps>) {
+  const [stopped, setStopped] = useState(from > 0);
+  const stream = useWriting(AFTER, 1, { from, stopped });
+  return <CodeStream name="late-fees.ts" lang="ts" before={BEFORE} {...stream} onStop={() => setStopped(true)} onCarryOn={() => setStopped(false)} {...props} />;
 }
+const HALF = AFTER.indexOf("const amount") - 2;
 const Writing = () => <CodeStream name="late-fees.test.ts" lang="ts" {...useWriting(NEW)} />;
 
 function State({ state }: { state: string }) {
-  const half = useMemo(() => AFTER.slice(0, AFTER.indexOf("const amount") - 2), []);
   switch (state) {
     case "done":
       return <CodeStream name="late-fees.ts" lang="ts" before={BEFORE} code={AFTER} />;
     case "new":
       return <Writing />;
     case "stopped":
-      return <CodeStream name="late-fees.ts" lang="ts" before={BEFORE} code={half} state="stopped" />;
+      return <Rewriting from={HALF} />;
     case "same":
       return <CodeStream name="late-fees.ts" lang="ts" before={BEFORE} code={BEFORE} />;
     case "long":
