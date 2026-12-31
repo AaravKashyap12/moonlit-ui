@@ -67,7 +67,7 @@ export function readRule(text: string, start: Day): Reading | null {
 
   if (!t.trim().split(" ").every((w) => KNOWN.test(w))) return null;
   // "the 2nd and 4th Tuesday" is two rules
-  if (/ (?:first|second|third|fourth|\d(?:st|nd|rd|th)) (?:and|&) (?:the )?(?:first|second|third|fourth|fifth|last|\d(?:st|nd|rd|th)) /.test(t)) return null;
+  if (/ (?:first|second|third|fourth|\d{1,2}(?:st|nd|rd|th)) (?:and|&) (?:the )?(?:first|second|third|fourth|fifth|last|\d{1,2}(?:st|nd|rd|th)) /.test(t)) return null;
   // days of the week that are named
   let on = [...t.matchAll(DAYS)].map((m) => SHORT.indexOf(m[1]));
   if (/ (?:week ?days?|working days?|work ?days?) /.test(t)) on = [0, 1, 2, 3, 4];
@@ -84,9 +84,9 @@ export function readRule(text: string, start: Day): Reading | null {
   })();
 
   // "the last Friday of the month"
-  const nth = / (first|second|third|fourth|fifth|last|\d(?:st|nd|rd|th)) (mon|tue|wed|thu|fri|sat|sun)[a-z]* /.exec(t);
+  const nth = / (first|second|third|fourth|fifth|last|\d(?:st|nd|rd|th)) (mon|tue|wed|thu|fri|sat|sun)(?:s|nes|rs|ur|r)?(?:day)?s? /.exec(t); // whole names of days: "month" begins with "mon"
   if (nth && monthly) return give({ every: / quarter /.test(t) ? 3 : every, unit: "month", nth: { week: orderOf(nth[1]), day: SHORT.indexOf(nth[2]) } });
-  if (/ last day (?:of|in) /.test(t) || / month ?end /.test(t)) return give({ every, unit: "month", date: -1 });
+  if (/ (?:last (?:day )?|end )(?:of|in) (?:the |every |each )?(?:\w+ )?months? | last day (?:of|in) | month ?end /.test(t)) return give({ every, unit: "month", date: -1 });
   // "every second Thursday": every two weeks, or the second one of the month
   const gap = / (?:every|each) (other|alternate|second|third|fourth|\d(?:nd|rd|th)) (?:mon|tue|wed|thu|fri|sat|sun)/.exec(t);
   if (gap && on.length) {
@@ -99,9 +99,14 @@ export function readRule(text: string, start: Day): Reading | null {
   if (m && day) return give({ every, unit: "year", month: MONTHS.indexOf(m[1]), date: Number(day[1]) });
   const dated = / (?:the )?(\d{1,2})(?:st|nd|rd|th) /.exec(t);
   if (dated && Number(dated[1]) > 0 && Number(dated[1]) < 32) return give({ every: / quarter/.test(t) ? 3 : every, unit: "month", date: Number(dated[1]) });
-  const named = / on (?:the )?(first|second|third|fourth|fifth) $/.exec(t);
-  if (named && monthly && !on.length) return give({ every, unit: "month", date: orderOf(named[1]) });
+  // "the first of every month", "the third day of the month", "every month on the first"
+  const named = / (first|second|third|fourth|fifth) (?:day )?(?:of|in) | on (?:the )?(first|second|third|fourth|fifth) $/.exec(t);
+  const order = named && orderOf(named[1] ?? named[2]);
+  if (order && m) return give({ every, unit: "year", month: MONTHS.indexOf(m[1]), date: order });
+  if (order && monthly && !on.length) return give({ every: / quarter/.test(t) ? 3 : every, unit: "month", date: order });
   if (on.length) return give({ every: / (?:fortnight|fortnightly|biweekly) /.test(t) ? 2 : every, unit: "week", on });
+  // something was said that none of these heard: better to say so than to leave it out
+  if (/ (?:first|second|third|fourth|fifth|last|end) /.test(t.replace(/ (?:every|each) (?:second|third|fourth|fifth) (?:day|week|month|quarter|year)s? /g, " "))) return null;
   const p = partsOf(start);
   if (/ (?:fortnight|fortnightly|biweekly) /.test(t)) return give({ every: 2, unit: "week", on: [weekdayOf(start)] });
   if (/ (?:daily|(?:every|each) (?:\w+ )?days?) /.test(t)) return give({ every, unit: "day" });
