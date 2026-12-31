@@ -69,6 +69,9 @@ const REST = 230;
 const list = (all: string[]) => (all.length < 2 ? (all[0] ?? "") : `${all.slice(0, -1).join(", ")} and ${all[all.length - 1]}`);
 const firstName = (name: string) => name.trim().split(/\s+/)[0]!;
 
+/** A date without the comma some browsers put after the day of the week. */
+const plain = (f: Intl.DateTimeFormat) => ({ format: (d: Date | number) => f.format(d).replace(",", "") });
+
 /**
  * A month of events. Pick one up, by hand, by touch or by keyboard, and each day says whether it would do.
  */
@@ -114,8 +117,9 @@ export function EventCalendar({
   const words = useMemo(
     () => ({
       month: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }),
-      day: new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }),
-      whole: new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }),
+      // the same English is "Tue 12 Jan" in one browser and "Tue, 12 Jan" in another; a server may write one and the page the other
+      day: plain(new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })),
+      whole: plain(new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })),
       week: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }),
     }),
     [locale],
