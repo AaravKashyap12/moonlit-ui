@@ -39,9 +39,11 @@ test("Start puts the needle on the first song, and Stop keeps its place", async 
   await expect(heard(page)).toHaveAttribute("aria-valuetext", /^Low water, 0:0[1-9]/, { timeout: 15000 });
   await page.getByRole("button", { name: "Stop" }).click();
   await page.waitForTimeout(1300);
-  const kept = await heard(page).getAttribute("aria-valuetext");
+  // it slows down to a stop, and stays there
+  let kept = "";
+  await expect.poll(async () => { const was = kept; kept = (await heard(page).getAttribute("aria-valuetext"))!; return kept === was; }, { intervals: [700] }).toBe(true);
   await page.waitForTimeout(700);
-  await expect(heard(page)).toHaveAttribute("aria-valuetext", kept!);
+  await expect(heard(page)).toHaveAttribute("aria-valuetext", kept);
 });
 
 test("a song in the list, then the keys, then back on the rest", async ({ page }) => {

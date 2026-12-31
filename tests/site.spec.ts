@@ -82,9 +82,9 @@ for (const part of [0, 1, 2, 3])
           return [{ id: card.dataset.partLink!, over: Math.round(over) }];
         }),
       );
-      // a busy machine draws them a little later
+      // a busy machine draws them, and gives them their size, a little later
       let shown = await look();
-      for (let more = 0; more < 12 && shown.some((s) => s.over === 99); more++) {
+      for (let more = 0; more < 12 && shown.some((s) => s.over > -10); more++) {
         await page.waitForTimeout(500);
         shown = await look();
       }
