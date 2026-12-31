@@ -122,7 +122,7 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const SMALL = [past("a", "Read 12 invoices", books, 0, 2100), past("b", "Checked payments", payments, 2100, 9400), past("c", "Wrote reminders", mail, 9400, 13800)];
+const SMALL = [past("a", "Read 12 bills", books, 0, 2100), past("b", "Checked them", payments, 2100, 9400), past("c", "Wrote to 3", mail, 9400, 13800)];
 /** Tile: it folds up into one line, and then each piece drops back into its row. */
 function Tile({ run }: { run: number }) {
   const [open, setOpen] = useState(true);
@@ -133,10 +133,9 @@ function Tile({ run }: { run: number }) {
     return () => clearTimeout(t);
   }, [run]);
   return (
-    <div className="h-[142px] w-[262px]">
-      <div className="w-[328px] origin-top-left scale-[0.8] [&_.moon-run]:[container-type:normal] [&_.moon-run]:[--run-strip:104px]">
-        <Run steps={SMALL} state="done" summary="3 are late" open={open} />
-      </div>
+    // as tall as it is open, so that it folds from the foot
+    <div className="h-[153px] w-[340px] [&_.moon-run]:[container-type:normal] [&_.moon-run]:[--run-strip:88px]" style={{ zoom: 0.77 }}>
+      <Run steps={SMALL} state="done" summary="3 are late" open={open} />
     </div>
   );
 }

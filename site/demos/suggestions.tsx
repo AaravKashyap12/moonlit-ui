@@ -127,30 +127,36 @@ function Proof({ state }: { state: string }) {
 }
 
 const PULLS = ["Shorter", "A little shorter", "Half as long", "One sentence"];
-/** Tile: one is pulled out a notch at a time, and springs back. */
+const SHORTER = ["Invoice 2039 for £4,800 was due on 9 December and hasn’t reached us. When might we expect it?", "Invoice 2039 was due on 9 December. When might we expect it?", "2039 was due on 9 December. When will you pay?", "When will you pay 2039?"];
+/** Tile: one is pulled out a notch at a time, and the reply it is about grows shorter with it. */
 function Tile({ run }: { run: number }) {
   const [at, setAt] = useState(0);
   const timers = useRef<number[]>([]);
   useEffect(() => {
     if (!run) return;
-    timers.current = [120, 560, 1000, 1900].map((ms, i) => window.setTimeout(() => setAt(i === 3 ? 0 : i + 1), ms));
+    timers.current = [120, 620, 1120, 2500].map((ms, i) => window.setTimeout(() => setAt([1, 2, 3, 0][i]!), ms));
     return () => timers.current.forEach(clearTimeout);
   }, [run]);
   return (
-    <div className="grid w-[230px] gap-2">
-      <span className="moon-suggest-place">
-        <span className="moon-suggest-chip" data-pulled={at > 0 || undefined} style={{ minWidth: 96 + at * 34 }}>
-          <span key={at} className="moon-suggest-text">
-            {PULLS[at]}
-          </span>
-          <span className="moon-suggest-notches">
-            {[5, 8.5, 12].map((h, i) => (
-              <i key={h} data-on={i < at || undefined} style={{ height: h }} />
-            ))}
+    <div className="grid h-[158px] w-[256px] content-center gap-3 text-[13px]/[19px]">
+      <p className="flex h-[76px] items-end">
+        <span key={at} className="moon-suggest-text rounded-[12px] bg-muted px-3 py-2 text-pretty">{SHORTER[at]}</span>
+      </p>
+      <span className="flex items-start gap-2">
+        <span className="moon-suggest-place">
+          <span className="moon-suggest-chip" data-pulled={at > 0 || undefined} style={{ minWidth: 96 + at * 22 }}>
+            <span key={at} className="moon-suggest-text">
+              {PULLS[at]}
+            </span>
+            <span className="moon-suggest-notches">
+              {[5, 8.5, 12].map((h, i) => (
+                <i key={h} data-on={i < at || undefined} style={{ height: h }} />
+              ))}
+            </span>
           </span>
         </span>
+        <Suggestions items={[ITEMS[1]!]} onPick={() => {}} />
       </span>
-      <Suggestions items={[ITEMS[1]!, { id: "x", label: "Translate it" }]} onPick={() => {}} />
     </div>
   );
 }

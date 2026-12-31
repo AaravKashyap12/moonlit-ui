@@ -31,19 +31,19 @@ function Tile({ run }: { run: number }) {
     return () => clearTimeout(t);
   }, [run]);
   return (
-    <div className="relative h-[132px] w-[262px]">
+    <div className="relative h-[164px] w-[262px]">
       {NAMES.map((n, i) => {
         const top = NAMES.length - 1 - i;
         return (
-          <span key={n} className="absolute top-0 left-0 w-[46px] text-center" style={{ transform: piled ? `translate(${108 + [0, 5, -6, 8, -8][top]}px, 14px) rotate(${[0, 4, -4, 6, -6][top]}deg)` : `translate(${i * 54}px, 14px)`, transition: `transform 680ms cubic-bezier(.2,.8,.12,1) ${i * 24}ms`, zIndex: i }}>
-            <span className="block h-[61px] overflow-hidden rounded-[2.5px] shadow-[0_0_0_.75px_rgb(12_13_16/.24),0_1px_2px_rgb(12_13_16/.14)] [&>svg]:block [&>svg]:size-full">{PAPERS[i].picture}</span>
+          <span key={n} className="absolute top-0 left-0 w-[46px] text-center" style={{ transform: piled ? `translate(${108 + [0, 8, -9, 13, -13][top]}px, 27px) rotate(${[0, 4, -4, 7, -7][top]}deg) scale(1.55)` : `translate(${i * 54}px, 40px)`, transition: `transform 680ms cubic-bezier(.2,.8,.12,1) ${i * 24}ms`, transformOrigin: "50% 30px", zIndex: i }}>
+            <span className="relative block h-[61px] overflow-hidden rounded-[2.5px] shadow-[0_0_0_.75px_rgb(12_13_16/.24),0_1px_2px_rgb(12_13_16/.14)] [&>svg]:block [&>svg]:size-full">{PAPERS[i].picture}</span>
             <span className="mt-1.5 block text-[10.5px]/[13px] font-[500] text-muted-foreground" style={{ opacity: piled ? 0 : 1, transition: "opacity 260ms" }}>
               {n}
             </span>
           </span>
         );
       })}
-      <span className="absolute inset-x-0 top-[88px] text-center text-[13.5px]/[18px] font-[560]" style={{ opacity: piled ? 1 : 0, transition: `opacity 300ms ${piled ? 260 : 0}ms` }}>
+      <span className="absolute inset-x-0 top-[122px] text-center text-[14px]/[19px] font-[560]" style={{ opacity: piled ? 1 : 0, transition: `opacity 300ms ${piled ? 260 : 0}ms` }}>
         Harbour poster
         <span className="block text-[12px]/[17px] font-[520] text-(--moon-warning)">“Final” isn’t the last</span>
       </span>
