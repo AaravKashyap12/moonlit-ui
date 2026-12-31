@@ -170,7 +170,9 @@
   }
   .moon-note-time {
     display: inline-flex;
-    min-width: 0;
+    /* never narrower than the clock that takes its place */
+    min-width: 25px;
+    justify-content: flex-end;
     height: 19px;
     align-self: start;
     overflow: hidden;
@@ -192,13 +194,13 @@
   /* the clock comes where the time was, under a pointer or the focus */
   .moon-note-tools {
     position: absolute;
-    inset-inline-end: 7px;
-    top: 6px;
+    inset-inline-end: 8px;
+    top: 7px;
   }
   .moon-note-tool {
     display: grid;
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 26px;
     place-items: center;
     padding: 0;
     border: 0;
