@@ -252,6 +252,12 @@ export function Beeswarm({
         {w > 0 && n > 0 && (
           <svg aria-hidden className="absolute block overflow-visible" style={{ top: FLAG }} width={w} height={height} focusable="false">
             {them.length > 0 && <line className="moon-swarm-middle" x1={px(midAt)} x2={px(midAt)} y1={0} y2={height - 1} />}
+            {/* named on the side you aren't on, unless that is where the box ends */}
+            {them.length > 0 && Math.abs(yx - px(midAt)) > 3 && (
+              <text className="moon-swarm-mid" x={px(midAt)} dx={(yx < px(midAt) ? px(midAt) < w - 48 : px(midAt) < 48) ? 6 : -6} y={9} textAnchor={(yx < px(midAt) ? px(midAt) < w - 48 : px(midAt) < 48) ? "start" : "end"}>
+                Middle
+              </text>
+            )}
             <line className="moon-plot-base" x1={0} x2={w} y1={height - 0.5} y2={height - 0.5} />
             <line className="moon-swarm-stem" x1={yx} x2={yx} y1={-9} y2={half + 4} />
             {points.map((p, k) => {

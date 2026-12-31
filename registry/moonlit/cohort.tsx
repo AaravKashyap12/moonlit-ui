@@ -124,7 +124,7 @@ export function Cohort({ rows, periods, label, unit = "month", ageLabel = `${uni
 
   /* ---- places ---- */
   const side = w < 460 ? 62 : 104;
-  const end = w < 460 ? 30 : 46;
+  const end = w < 460 ? 36 : 76;
   const cell = Math.max(8, (w - side - end) / across);
   const roomy = cell >= 25;
   const drag = useRef<{ x: number; t: number; reach: number; moved: boolean } | null>(null);
@@ -230,6 +230,9 @@ export function Cohort({ rows, periods, label, unit = "month", ageLabel = `${uni
                 ))}
               </div>
             ))}
+            <span aria-hidden className="moon-cohort-usual">
+              {side > 80 ? "Against usual" : "Usual"}
+            </span>
             <table role="grid" aria-label={label} className="moon-cohort-table" style={{ top: HEAD }} onKeyDown={onKey}>
               <thead className="sr-only">
                 <tr>

@@ -353,7 +353,8 @@ export function Surface({
                 </g>
                 <polyline className="moon-surface-edge" points={edge.map(pt).join(" ")} />
                 <line className="moon-surface-rule" data-shown={at !== null || undefined} x1={spot[0]} x2={spot[0]} y1={-6} y2={place(view, xOf(shown), 0, zCut)[1]} />
-                <circle className="moon-surface-dot" data-shown={at !== null || undefined} cx={spot[0]} cy={spot[1]} r={3.5} />
+                {/* at rest it marks the highest, which is what the words over it tell */}
+                <circle className="moon-surface-dot" data-shown={at !== null || up > 0.98 || undefined} cx={spot[0]} cy={spot[1]} r={3.5} />
               </svg>
               {scale.ticks.map((v) => (
                 <span key={v} aria-hidden className="moon-plot-tick" style={{ left: plot + 10, opacity: facingNow, transform: `translateY(${Math.round(place(view, 0, v / scale.max, zCut)[1])}px)` }}>
