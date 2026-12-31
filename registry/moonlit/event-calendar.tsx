@@ -66,7 +66,7 @@ const BAR = 22;
 const THIN = 7;
 const MOVE = { type: "spring", stiffness: 200, damping: 27 } as const;
 const REST = 230;
-/** Where the one in the hand lies, from the tip of the pointer. */
+/** Where the one in the hand lies, from the tip of the pointer. It stays inside the month, so that its name is never cut. */
 const LABEL = [8, 10] as const;
 const list = (all: string[]) => (all.length < 2 ? (all[0] ?? "") : `${all.slice(0, -1).join(", ")} and ${all[all.length - 1]}`);
 const firstName = (name: string) => name.trim().split(/\s+/)[0]!;
@@ -250,7 +250,7 @@ export function EventCalendar({
     const el = carried.current;
     if (still || !picked || !el) return;
     // a whole pixel over: the width it is given back is rounded down, and its name would be cut for a moment
-    const at = [picked.x + LABEL[0], picked.y + LABEL[1], el.offsetWidth + 1, el.offsetHeight];
+    const at = [Math.min(picked.x + LABEL[0], w - el.offsetWidth - 4), Math.min(picked.y + LABEL[1], top(weeks) - el.offsetHeight - 4), el.offsetWidth + 1, el.offsetHeight];
     setLanding(e.id);
     setThrown(() => (to: number[], key: string) => (key.slice(0, key.lastIndexOf(".")) !== e.id ? undefined : key.endsWith(".0") ? at : [to[0]!, to[1]!, 0, to[3]!]));
   };
@@ -496,7 +496,7 @@ export function EventCalendar({
             );
           })}
         {picked?.via === "hand" && held && (
-          <span ref={carried} aria-hidden className="moon-events-carried" style={{ transform: `translate(${picked.x + LABEL[0]}px, ${picked.y + LABEL[1]}px)` }}>
+          <span ref={carried} aria-hidden className="moon-events-carried" style={{ transform: `translate(min(${picked.x + LABEL[0]}px, ${w - 4}px - 100%), min(${picked.y + LABEL[1]}px, ${top(weeks) - 4}px - 100%))` }}>
             {held.title}
           </span>
         )}

@@ -94,6 +94,7 @@ test("let go, it settles from the hand and never from the day it came from", asy
 
   // on a Sunday, which is shut, it goes back, and that from the hand as well
   const back = await drop(2, 6);
+  expect(back.hand.x + back.hand.width, "in the hand its name is whole, at the edge as well").toBeLessThanOrEqual(grid.x + grid.width);
   expect(near(back.way[0]!, back.hand, 3), `first seen at ${back.way[0]}, let go at ${Object.values(back.hand)}`).toBe(true);
   expect(Math.abs(back.to.x - back.from.x)).toBeLessThan(2);
   await expect(page.locator(".moon-events-event[data-landing]")).toHaveCount(0);
