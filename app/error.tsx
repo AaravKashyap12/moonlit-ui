@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import { Button, buttonVariants } from "@/registry/moonlit/button";
 import { SiteHeader } from "@/site/shell";
-import { ISSUES_URL } from "@/site/config";
+import { ISSUES_URL, tellUs } from "@/site/config";
 
 /** A page that broke while it was open: what happened, one thing to try, and somewhere to say so. */
 export default function Broken({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => console.error(error), [error]);
-  const report = `${ISSUES_URL}/new?title=${encodeURIComponent("A page broke")}&body=${encodeURIComponent(`What I was doing:\n\n\nWhat it said: ${error.message}${error.digest ? ` (${error.digest})` : ""}`)}`;
+  const report = tellUs("A page broke", `What I was doing:\n\n\nWhat it said: ${error.message}${error.digest ? ` (${error.digest})` : ""}`);
   return (
     <>
       <SiteHeader />

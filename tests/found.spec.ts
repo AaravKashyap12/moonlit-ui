@@ -1,3 +1,6 @@
+import { CALLED } from "@/site/called";
+import { lightParts } from "@/site/light";
+import { finds, wordsOf } from "@/site/search";
 import { expect, open, test } from "./watch";
 
 /* What a search engine is given, without JavaScript, on every page in the site map. */
@@ -54,4 +57,14 @@ test("an address that leads nowhere says so, and knows what was meant", async ({
     await open(page, asked);
     await expect(page.locator("[data-slot=moon-not-found] li a").filter({ hasText: "Perhaps this one" }), asked).toContainText(meant);
   }
+});
+
+test("a part is found by its everyday name, in the catalogue and in the menu", async ({ page }) => {
+  expect(lightParts.filter((p) => !finds(wordsOf(p), CALLED[p.id].called)).map((p) => p.id)).toEqual([]);
+  await open(page, "/components");
+  await page.getByRole("searchbox", { name: "Search components" }).fill("bar progress");
+  await expect(page.locator("[data-part-link=progress]")).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("login page");
+  await expect(page.getByRole("option", { name: /^Sign in/ })).toBeVisible();
 });

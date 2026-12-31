@@ -7,7 +7,7 @@ import { SEARCH_WORDS } from "@/site/search-words";
 /** Every page there is, for the pier to look through. */
 const pages = [
   { href: "/components", title: "Components", note: "All of them, live" },
-  ...lightGroups.flatMap((g) => [{ href: `/components/${g.id}`, title: g.title, note: "A group of components" }, ...g.parts.map((p) => ({ href: `/components/${p.id}`, title: p.name, note: p.purpose, also: SEARCH_WORDS[p.id] }))]),
+  ...lightGroups.flatMap((g) => [{ href: `/components/${g.id}`, title: g.title, note: "A group of components" }, ...g.parts.map((p) => ({ href: `/components/${p.id}`, title: p.name, note: p.purpose, also: `${p.called} ${SEARCH_WORDS[p.id] ?? ""}` }))]),
   { href: "/installation", title: "Installation", note: "The command, fonts and updating" },
   { href: "/theming", title: "Theming", note: "Colours, dark mode and motion" },
   { href: "/agents", title: "For agents", note: "Prompts for a coding agent" },

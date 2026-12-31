@@ -31,7 +31,7 @@ for (const [f, t] of code) {
     if (!classes.has(m[1]) && !new RegExp(`data-slot[^\\n]*${m[1]}\\b|slot = "${m[1]}|group/${m[1]}`).test(t) && !/^moon-reink|^moon-theme/.test(m[1])) problems.push(`${f}: class "${m[1]}" is not in any stylesheet`);
 }
 const loaded = fs.readFileSync("site/parts.css", "utf8");
-for (const [f] of css) if (!loaded.includes(`/${f}"`)) problems.push(`${f}: not loaded in site/parts.css, so the site would show it bare for a moment`);
+for (const [f] of css) if (!loaded.includes(`/${f}"`)) problems.push(`${f}: not in site/parts.css, so the site would show it bare`);
 // tokens: defined here, given by every shadcn theme, or set by the part itself or by Base UI
 const THEME = new Set("background foreground card card-foreground popover popover-foreground primary primary-foreground secondary secondary-foreground muted muted-foreground accent accent-foreground destructive border input ring".split(" ").map((n) => `--${n}`));
 const BASE = /^--(accordion-panel-height|active-tab-\w+|anchor-(width|height)|available-(width|height)|positioner-\w+|popup-\w+|transform-origin|toast-[\w-]+|drawer-[\w-]+|tw-[\w-]+)$/;
@@ -55,6 +55,22 @@ const index = fs.readFileSync("site/parts/index.ts", "utf8"), seo = fs.readFileS
 for (const [, g] of index.matchAll(/\{ id: "([\w-]+)", title: "/g)) {
   if (fs.existsSync(`site/parts/${g}.ts`)) problems.push(`"${g}" is a group and a part: one of them needs another name`);
   if (!new RegExp(`^  "?${g}"?: \\{ title: "`, "m").test(seo)) problems.push(`site/seo.tsx: the group "${g}" has no title and sentence`);
+}
+const called = fs.readFileSync("site/called.ts", "utf8");
+for (const [, f] of index.matchAll(/^import \{ part as p_\w+ \} from "\.\/([\w-]+)";/gm)) if (!new RegExp(`^  "?${f}"?: \\{ called: `, "m").test(called)) problems.push(`site/called.ts: what do people call "${f}"?`);
+// two parts may not call two things the same: whoever installs both would get the one that comes last
+const brings = (tsx, seen = new Set()) => {
+  if (!files[tsx] || seen.has(tsx)) return seen;
+  seen.add(tsx);
+  for (const m of files[tsx].matchAll(/(?:from|import)\s*["']\.\/([\w-]+(?:\.css)?)["']/g)) for (const f of m[1].endsWith(".css") ? [m[1]] : [`${m[1]}.tsx`, `${m[1]}.ts`]) if (files[f]) f.endsWith(".css") ? seen.add(f) : brings(f, seen);
+  return seen;
+};
+const together = Object.keys(files).filter((f) => f.endsWith(".tsx")).map((f) => brings(f));
+const where = new Map();
+for (const [f, t] of css) for (const m of t.matchAll(/(?:^|[{};,\n])\s*\.(moon-[\w-]+)(?=\s*(?:[,{:[]|$))/gm)) where.set(m[1], (where.get(m[1]) ?? new Set()).add(f));
+for (const [name, at] of where) {
+  const [a, ...rest] = at;
+  for (const b of rest) if (!together.some((t) => t.has(a) && t.has(b))) problems.push(`"${name}" is defined in ${a} and in ${b}, which have nothing to do with each other`);
 }
 const list = [...new Set(problems)].sort();
 console.log(list.length ? list.join("\n") : `${Object.keys(files).length} files stand on their own`);

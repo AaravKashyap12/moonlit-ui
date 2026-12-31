@@ -12,7 +12,7 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : u
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }): Promise<Metadata> {
   const group = one((await searchParams).group);
   return pageMeta({
-    title: "React components for shadcn and Tailwind",
+    title: "Free React components for shadcn",
     description: "Every part is live: try it on the page, then copy it into your project. Inputs, charts, tables, menus, AI chat and whole screens, free and open source.",
     path: group && GROUPS[group] ? `/components/${group}` : "/components",
   });

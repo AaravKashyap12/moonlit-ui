@@ -10,7 +10,9 @@ const links = (
     ["agents.md", "/agents.md"],
     ["GitHub", SOURCE_URL],
     ["Sponsor", SPONSOR_URL],
+    ["Help make it", SOURCE_URL && `${SOURCE_URL}/blob/main/CONTRIBUTING.md`],
     ["Report an issue", ISSUES_URL],
+    ["MIT licence", SOURCE_URL && `${SOURCE_URL}/blob/main/LICENSE`],
   ] as [string, string][]
 ).filter(([, href]) => href);
 
@@ -52,7 +54,7 @@ export function HomeFooter({ dusk = true, picture = true }: { dusk?: boolean; /*
         <div className={`relative z-2 mx-auto ${picture ? "-mt-[clamp(0px,2.2vw,44px)]" : "mt-0"} flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-x-10 gap-y-7 px-6 ${picture ? "pt-6" : "pt-24 sm:pt-32"} pb-9 sm:px-10 sm:pb-11`}>
           <div>
             <p className="font-(family-name:--font-host) text-[28px] leading-8 font-semibold tracking-[-0.04em]">{LIBRARY_NAME}</p>
-            <p className="mt-1.5 text-[14px] leading-6 text-muted-foreground">Made slowly by{" "}
+            <p className="mt-1.5 text-[14px] leading-6 text-muted-foreground">Made by{" "}
               <a href={AUTHOR.href} className="link-ink">
                 {AUTHOR.name}
               </a>

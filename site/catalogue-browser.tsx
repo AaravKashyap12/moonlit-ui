@@ -1,11 +1,15 @@
 "use client";
 
-import { SEARCH_WORDS } from "@/site/search-words";
+import { lightById } from "@/site/light";
+import { finds, wordsOf } from "@/site/search";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, LayoutGrid, List, Search, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { demoList, groups, newParts } from "@/site/demos";
+import { Catalogue, dressAll, Dressed } from "@/site/demos/lazy-demo";
+import { ISSUES_URL, tellUs } from "@/site/config";
+import { sheet } from "@/site/moon";
 import type { Demo } from "@/site/demos/types";
 import { tileFit } from "@/site/tile-fit";
 
@@ -164,8 +168,7 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
   const needle = q.trim().toLowerCase();
   const matching = useMemo(() => {
     const match = (d: Demo) =>
-      !needle ||
-      [d.part.name, d.part.id, d.part.purpose, SEARCH_WORDS[d.part.id] ?? ""].some((s) => s.toLowerCase().includes(needle));
+      !needle || finds(wordsOf(lightById[d.part.id]), needle);
     return groups.map((g) => ({ ...g, demos: g.demos.filter(match) }));
   }, [needle]);
   const sections = matching.filter((g) => (group === "all" || g.id === group) && g.demos.length > 0);
@@ -200,6 +203,21 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
     return () => window.clearTimeout(t);
   }, [count]);
 
+  // the first group comes with its styles; the rest of them follow once the page is there, and their previews with them
+  const start = groups.find((g) => g.id === initial.group) ?? groups[0];
+  const [early] = useState(() => new Set(start.demos.map((d) => d.part.id)));
+  const [dressed, setDressed] = useState(false);
+  useEffect(() => {
+    let here = true;
+    const go = () => void dressAll().then(() => here && setDressed(true));
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      here = false;
+      window.removeEventListener("load", go);
+    };
+  }, []);
+
   const showing = count === demoList.length ? `${count} components` : `${count} of ${demoList.length}`;
   const chips = (where: string) => (
     <>
@@ -211,6 +229,13 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
   );
 
   return (
+    <Catalogue value>
+    <Dressed value={early}>
+    <link rel="stylesheet" href={sheet(`group-${start.id}`)} precedence="moon" />
+    <noscript>
+      <link rel="stylesheet" href={sheet("all")} />
+      <style>{"[data-tile]{opacity:1!important}"}</style>
+    </noscript>
     <section ref={section} aria-labelledby="catalogue-title" className="mx-auto w-full max-w-[1320px] px-6 pt-16 pb-32 sm:px-10 sm:pt-20">
       <header className="flex flex-col gap-3">
         <h1 id="catalogue-title" className="text-[40px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[48px]">
@@ -311,7 +336,18 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
             {needle ? <>Nothing matches “{q.trim()}”</> : "Nothing here"}
             {groupTitle && <> in {groupTitle}</>}.
           </p>
-          <p className="text-[14px] text-muted-foreground">Try what the part does, like “date”, “upload” or “menu”.</p>
+          <p className="text-[14px] text-muted-foreground">
+            Try what the part does, like “date”, “upload” or “menu”.
+            {needle && ISSUES_URL && (
+              <>
+                {" "}Or{" "}
+                <a href={tellUs(`Missing: ${q.trim()}`, `I looked for “${q.trim()}” and found nothing. I wanted to:\n\n`)} className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
+                  tell us what you were looking for
+                </a>
+                .
+              </>
+            )}
+          </p>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
             {groupTitle && needle && (
               <button type="button" onClick={() => (ask(() => setGroup("all")), input.current?.focus())} className={"text-[14px] font-medium underline decoration-foreground/30 underline-offset-4 outline-none hover:decoration-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"}>
@@ -338,7 +374,7 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
                   {s.demos.map((d) => (
                     // what is far off the screen is neither styled nor laid out until it is near
                     <li key={d.part.id} className="[contain-intrinsic-size:auto_332px] [content-visibility:auto]">
-                      <TileCard demo={d} onOpen={(el) => remember(d.part.id, el)} />
+                      <TileCard demo={d} seen={dressed || early.has(d.part.id)} onOpen={(el) => remember(d.part.id, el)} />
                     </li>
                   ))}
                 </ul>
@@ -370,11 +406,13 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
         </div>
       )}
     </section>
+    </Dressed>
+    </Catalogue>
   );
 }
 
 /** One live tile. Pointing at it plays the part's moment once; the whole card opens the part. */
-function TileCard({ demo, onOpen }: { demo: Demo; onOpen: (el: HTMLElement) => void }) {
+function TileCard({ demo, seen, onOpen }: { demo: Demo; /** It has its styles. */ seen: boolean; onOpen: (el: HTMLElement) => void }) {
   const [run, setRun] = useState(0);
   const { Tile, part } = demo;
   return (
@@ -390,7 +428,7 @@ function TileCard({ demo, onOpen }: { demo: Demo; onOpen: (el: HTMLElement) => v
       {/* one frame for all of them: 20 px of air above and below, 18 at the sides, and nothing larger than what is left */}
       <div aria-hidden inert className="pointer-events-none relative h-[240px] overflow-hidden">
         <div className="dot-ground absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-        <div data-tile className="absolute inset-x-[18px] inset-y-5 grid grid-cols-[100%] grid-rows-[100%] place-items-center" style={tileFit[part.id] ? { scale: tileFit[part.id] } : undefined}>
+        <div data-tile className={cn("absolute inset-x-[18px] inset-y-5 grid grid-cols-[100%] grid-rows-[100%] place-items-center transition-opacity duration-(--tempo-swap)", !seen && "opacity-0")} style={tileFit[part.id] ? { scale: tileFit[part.id] } : undefined}>
           <Tile run={run} />
         </div>
       </div>

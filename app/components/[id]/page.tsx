@@ -1,11 +1,11 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { CatalogueBrowser } from "@/site/catalogue-browser";
 import { partById, parts } from "@/site/catalogue";
 import { lightGroupOf, lightGroups } from "@/site/light";
 import { PartPage } from "@/site/part-page";
 import { filesOf } from "@/site/registry";
-import { Facts, GROUPS, pageMeta, partMeta, wayFacts } from "@/site/seo";
+import { alsoCalled, Facts, GROUPS, pageMeta, partMeta, wayFacts } from "@/site/seo";
 import { SiteHeader } from "@/site/shell";
 import { HomeFooter } from "@/site/home/footer";
 
@@ -26,7 +26,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const part = partById[id];
   const group = groupById[id];
-  if (!part && !group) notFound();
+  if (!part && !group) {
+    // the same address, typed with capitals
+    const small = id.toLowerCase();
+    if (small !== id && (partById[small] || groupById[small])) permanentRedirect(`/components/${small}`);
+    notFound();
+  }
   const home: [string, string] = ["Components", "/components"];
   if (group)
     return (
@@ -46,7 +51,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <Facts of={wayFacts([home, [of.title, `/components/${of.id}`], [part.name, `/components/${id}`]])} />
       <SiteHeader current="components" />
       <main>
-        <PartPage part={part} files={files} />
+        <PartPage part={part} files={files} called={alsoCalled(part)} />
       </main>
       <HomeFooter />
     </>
