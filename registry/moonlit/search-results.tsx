@@ -155,7 +155,7 @@ export function SearchResults({ items = LAMPS, defaultQuery = "brass reading lam
                   onBlur={() => setLook(null)}
                   onClick={() => press(w)}
                 >
-                  <span className={cn("text-[14.5px]/[20px] font-[560] tracking-[-0.012em]", gone && "text-(--moon-subtle-foreground)")}>{w.text}</span>
+                  <span className={cn("text-[15px]/[20px] font-[560] tracking-[-0.012em]", gone && "text-(--moon-subtle-foreground)")}>{w.text}</span>
                   <span className={cn("text-[12px]/[16px] tabular-nums", worst.includes(w) ? "text-(--moon-brand-text)" : "text-muted-foreground")}>{gone ? "Put it back" : more === found.length ? (found.length ? "Changes nothing" : worst.includes(w) ? `${bring} without ${worst.length === 2 ? "both" : "these"}` : "None without it") : `${more} without it`}</span>
                 </button>
               );
@@ -198,19 +198,19 @@ export function SearchResults({ items = LAMPS, defaultQuery = "brass reading lam
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: { duration: 0.14 } }}
                 transition={{ duration: 0.46, ease: [0.2, 0.8, 0.12, 1] }}
-                className="moon-search-item moon-panel relative flex gap-3.5 p-2.5"
+                className="moon-search-item moon-panel relative flex gap-3.5 p-[5px] pe-2.5"
                 data-ghost={ghost ? "" : undefined}
               >
                 {i.picture && (
-                  <span aria-hidden className="grid size-[76px] shrink-0 place-items-center overflow-hidden rounded-[9px] bg-(--moon-well)">
+                  <span aria-hidden className="grid min-h-[86px] w-[86px] shrink-0 place-items-center self-stretch overflow-hidden rounded-[8px] bg-(--moon-well)">
                     {i.picture}
                   </span>
                 )}
-                <span className="min-w-0 flex-1 py-0.5">
+                <span className="min-w-0 flex-1 py-[7px]">
                   <a href={i.href ?? "#"} className="block text-[14px]/[19px] font-[560] tracking-[-0.012em] outline-none after:absolute after:inset-0 after:rounded-[13px] hover:underline hover:underline-offset-4 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring">
                     {marked(i.title)}
                   </a>
-                  {i.text && <span className="mt-0.5 line-clamp-2 text-[12.5px]/[17px] text-muted-foreground">{marked(i.text)}</span>}
+                  {i.text && <span className="mt-0.5 line-clamp-2 text-[13px]/[18px] text-muted-foreground">{marked(i.text)}</span>}
                   <span className="mt-1 flex items-center gap-2">
                     {i.price !== undefined && <span className="shrink-0 font-[540] whitespace-nowrap tabular-nums">{money.format(i.price)}</span>}
                     {ghost && <span className="truncate text-[12px] text-(--moon-brand-text)">if not {named(looking)}</span>}
