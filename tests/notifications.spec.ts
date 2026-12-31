@@ -61,3 +61,19 @@ test("by keyboard: put one off, take it back, clear another and it goes for good
   await expect(row(page, "ready")).toHaveCount(0, { timeout: 8000 });
   await expect(page.getByText("Cleared.")).toBeVisible();
 });
+
+test("from Undo the arrows go on to the next, and on a small phone the time stands clear of it", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await open(page, "/preview/notifications");
+  await page.getByRole("button", { name: /Priya asked you/ }).focus();
+  await page.keyboard.press("l");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  const undo = row(page, "priya").getByRole("button", { name: "Undo" });
+  await expect(undo).toBeFocused();
+  const says = row(page, "priya").locator(".moon-note-says:not(.moon-note-far)");
+  await expect(says).toHaveText("Back this evening, at 18:00");
+  expect((await says.boundingBox())!.x + (await says.boundingBox())!.width).toBeLessThan((await undo.boundingBox())!.x);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("button", { name: /Release 4\.2 is ready/ })).toBeFocused();
+});

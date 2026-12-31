@@ -126,6 +126,14 @@
     overflow-wrap: anywhere;
     text-wrap: pretty;
   }
+  /* with nothing under it, the title stands level with the picture, and makes room when there is something to say */
+  .moon-note-title,
+  .moon-note-time {
+    transition: translate var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-note-words:has(.moon-note-more:empty):not(:has(.moon-note-will[data-on])) > :is(.moon-note-title, .moon-note-time) {
+    translate: 0 9px;
+  }
   .moon-note-title b,
   .moon-note-title strong,
   .moon-note-face[data-unread] .moon-note-title {
@@ -386,20 +394,23 @@
   }
   .moon-note-says {
     position: absolute;
-    top: calc(50% - 10px);
-    inset-inline-start: 13px;
+    /* as far as Undo and no further: on a small phone it takes a second line */
+    inset: 0 92px 0 13px;
     display: flex;
+    height: fit-content;
     align-items: center;
     gap: 7px;
-    margin: 0;
+    margin: auto 0;
     font-weight: 560;
-    line-height: 20px;
-    white-space: nowrap;
+    line-height: 19px;
+    text-wrap: balance;
     animation: moon-note-in var(--moon-tempo-swap) var(--moon-ease-quiet);
   }
   .moon-note-far {
-    top: 10px;
+    inset: 10px 13px auto;
+    margin: 0;
     font-size: 13px;
+    white-space: nowrap;
     opacity: 0;
     animation: none;
     transition: opacity 160ms var(--moon-ease-quiet);
@@ -410,6 +421,7 @@
   .moon-note-says svg {
     width: 16px;
     height: 16px;
+    flex: none;
     stroke-width: 2.2;
   }
   .moon-note-clear {

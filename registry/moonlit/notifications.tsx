@@ -133,9 +133,11 @@ export function Notifications({ title = "Notifications", action, later, onLater,
           className="moon-notes-list"
           onKeyDown={(e) => {
             if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-            if (!(e.target as HTMLElement).matches(ROW)) return;
-            const rows = [...e.currentTarget.querySelectorAll<HTMLElement>(ROW)].filter((r) => !r.closest("[inert]"));
-            const next = rows[rows.indexOf(e.target as HTMLElement) + (e.key === "ArrowDown" ? 1 : -1)];
+            const here = e.target as HTMLElement;
+            // from Undo too: with one put away, the next is still an arrow further
+            if (!here.matches(`${ROW}, .moon-note-undo`)) return;
+            const rows = [...e.currentTarget.querySelectorAll<HTMLElement>(ROW)].filter((r) => r !== here && !r.closest("[inert]"));
+            const next = e.key === "ArrowDown" ? rows.find((r) => here.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING) : rows.findLast((r) => here.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_PRECEDING);
             if (!next) return;
             e.preventDefault();
             next.focus();
