@@ -165,11 +165,27 @@ export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishC
   const plot = tight || hideList || !items.length ? w : Math.min(w - 210, 380);
   const labelRoom = tight ? 58 : 78;
   const R = clamp(plot / 2 - labelRoom, 46, 124);
-  const [cx, cy] = [plot / 2, R + 40];
+  const angle = (k: number) => -Math.PI / 2 + (k / Math.max(1, n)) * Math.PI * 2;
+  const put = (k: number, v: number, brief: boolean) => {
+    const text = says[k]!.format(v);
+    if (brief && axes[k]!.want === "at least") return `≥ ${text}`;
+    if (brief && axes[k]!.want === "at most") return `≤ ${text}`;
+    return axes[k]!.want === "at least" ? `${text} or more` : axes[k]!.want === "at most" ? `${text} or less` : `about ${text}`;
+  };
+  // it stands where its words leave as much room on one side as on the other; by the longest they can be, so it never moves under the hand
+  const reach = (way: 1 | -1) =>
+    Math.max(
+      0,
+      ...axes.map((a, k) => {
+        const out = Math.cos(angle(k)) * way;
+        return out < 0.2 ? 0 : out * (R + 12) + Math.max(a.label.length * 7, put(k, ends[k]!.min, tight).length * 6, put(k, ends[k]!.max, tight).length * 6);
+      }),
+    );
+  const cx = plot / 2 + Math.max(Math.min((reach(-1) - reach(1)) / 2, plot / 2 - reach(1)), reach(-1) - plot / 2);
+  const cy = R + 40;
   // it stands on its lowest corner, which with an odd number is not as low as the highest is high
   const lowest = Math.max(0, ...axes.map((_, k) => Math.sin(-Math.PI / 2 + (k / Math.max(1, n)) * Math.PI * 2)));
   const high = Math.ceil(cy + R * lowest + (n % 2 ? 34 : 50));
-  const angle = (k: number) => -Math.PI / 2 + (k / Math.max(1, n)) * Math.PI * 2;
   const spot = (k: number, t: number) => [cx + Math.cos(angle(k)) * R * (CORE + (1 - CORE) * t), cy + Math.sin(angle(k)) * R * (CORE + (1 - CORE) * t)] as const;
   const shape = (ts: number[]) => {
     const p = ts.flatMap((t, k) => (counts[k] ? [spot(k, t)] : []));
@@ -184,12 +200,7 @@ export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishC
     const t = ((e.clientX - box.left - cx) * Math.cos(angle(k)) + (e.clientY - box.top - cy) * Math.sin(angle(k))) / R - grab.current;
     change(k, back(k, (t - CORE) / (1 - CORE)));
   };
-  const said = (k: number, brief = false) => {
-    const v = says[k]!.format(asked[k]!);
-    if (brief && axes[k]!.want === "at least") return `≥ ${v}`;
-    if (brief && axes[k]!.want === "at most") return `≤ ${v}`;
-    return axes[k]!.want === "at least" ? `${v} or more` : axes[k]!.want === "at most" ? `${v} or less` : `about ${v}`;
-  };
+  const said = (k: number, brief = false) => put(k, asked[k]!, brief);
   const table = useMemo(() => items.map((i) => [i.label, ...axes.map((a, k) => (typeof i.values[a.key] === "number" ? says[k]!.format(i.values[a.key]!) : ""))]), [items, axes, says]);
 
   return (
