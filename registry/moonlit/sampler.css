@@ -66,9 +66,9 @@
     border-radius: 8px;
     background: var(--foreground);
     color: var(--background);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 540;
-    line-height: 17px;
+    line-height: 18px;
   }
   .moon-sampler-mark[data-low] > span { bottom: auto; top: calc(100% + 9px); }
   .moon-sampler-mark[data-side="start"] > span { left: -6px; translate: none; }

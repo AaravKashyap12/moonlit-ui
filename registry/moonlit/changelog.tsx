@@ -141,7 +141,7 @@ export function Changelog({
             <div className="px-4 pt-3.5 pb-1.5">
               <p className="flex items-center gap-2 font-[560]">
                 Change these by hand first
-                <span className={cn("ms-auto flex items-center gap-1.5 text-[12.5px] font-[480] tabular-nums", kept === hand.length ? "text-(--moon-success)" : "text-muted-foreground")}>
+                <span className={cn("ms-auto flex items-center gap-1.5 text-[13px] font-[480] tabular-nums", kept === hand.length ? "text-(--moon-success)" : "text-muted-foreground")}>
                   <Moon phase={hand.length ? kept / hand.length : 0} className="size-[11px]" />
                   {kept === hand.length ? "All done" : `${kept} of ${hand.length}`}
                 </span>
@@ -161,7 +161,7 @@ export function Changelog({
         </div>
 
         <div data-copy-surface className="relative flex h-11 items-center gap-2 ps-4 pe-2">
-          <code className="min-w-0 flex-1 truncate font-mono text-[12.5px]" aria-label="The command">
+          <code className="min-w-0 flex-1 truncate font-mono text-[13px]" aria-label="The command">
             {say}
           </code>
           <CopyButton value={say} variant="label" label="Copy the command" />
@@ -177,13 +177,13 @@ export function Changelog({
               {/* where you are */}
               <div className="moon-fold" data-shut={i === mine ? undefined : ""} aria-hidden={i !== mine}>
                 <div>
-                  <p className="flex items-center gap-3 pb-7 text-[12.5px]/[18px] font-[560] text-(--moon-brand-text) after:h-px after:flex-1 after:bg-(--moon-brand) after:opacity-40">You are here. You have what’s below.</p>
+                  <p className="flex items-center gap-3 pb-7 text-[13px]/[18px] font-[560] text-(--moon-brand-text) after:h-px after:flex-1 after:bg-(--moon-brand) after:opacity-40">You are here. You have what’s below.</p>
                 </div>
               </div>
               <article className="group/release grid @[720px]:grid-cols-[148px_minmax(0,1fr)]">
                 <div className="flex items-baseline gap-2.5 pb-1.5 @[720px]:block @[720px]:pb-0">
                   <h3 className={cn("text-[14px]/[22px] font-[580] tabular-nums transition-colors duration-(--moon-tempo-swap)", old && "text-muted-foreground")}>{r.version}</h3>
-                  <time dateTime={r.date} className="text-[12.5px]/[20px] text-(--moon-subtle-foreground)">
+                  <time dateTime={r.date} className="text-[13px]/[20px] text-(--moon-subtle-foreground)">
                     {day.format(new Date(`${r.date}T00:00:00Z`))}
                   </time>
                 </div>
@@ -198,7 +198,7 @@ export function Changelog({
                       <h4 className="text-[19px]/[25px] font-[580] tracking-[-0.022em] text-balance">{r.title}</h4>
                     )}
                     {!old && (
-                      <Button variant="ghost" size="sm" onClick={() => set(r.version)} className="ms-auto -mt-0.5 h-7 shrink-0 transition-opacity duration-(--moon-tempo-hover) group-hover/release:opacity-100 focus-visible:opacity-100 pointer-fine:opacity-0 [&>span]:px-2.5 [&>span]:text-[12.5px] text-muted-foreground">
+                      <Button variant="ghost" size="sm" onClick={() => set(r.version)} className="ms-auto -mt-0.5 h-7 shrink-0 transition-opacity duration-(--moon-tempo-hover) group-hover/release:opacity-100 focus-visible:opacity-100 pointer-fine:opacity-0 [&>span]:px-2.5 [&>span]:text-[13px] text-muted-foreground">
                         I have this
                       </Button>
                     )}

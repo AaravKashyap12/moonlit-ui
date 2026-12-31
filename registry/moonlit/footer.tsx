@@ -168,7 +168,7 @@ export function Footer({
         </p>
         {columns.map((c) => (
           <div key={c.title}>
-            <h2 className="text-[13.5px]/[24px] font-[570]">{c.title}</h2>
+            <h2 className="text-[14px]/[24px] font-[570]">{c.title}</h2>
             <ul className="mt-1.5">
               {c.links.map((l) => (
                 <li key={l.label}>
@@ -200,7 +200,7 @@ export function Footer({
             </Slider.Root>
           )}
         </div>
-        <div className="flex min-h-11 flex-wrap items-center gap-x-5 gap-y-1 px-3 pt-1.5 pb-1 text-[12.5px] text-muted-foreground">
+        <div className="flex min-h-11 flex-wrap items-center gap-x-5 gap-y-1 px-3 pt-1.5 pb-1 text-[13px] text-muted-foreground">
           <span>
             © {now?.getFullYear() ?? ""} {name}
           </span>

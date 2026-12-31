@@ -247,7 +247,7 @@ export function Spending({ purchases = MONTH, start = 2640, from = new Date(2026
             const off = out.includes(b.k);
             return (
               <button key={b.k} type="button" aria-pressed={!off} className="moon-take" onPointerEnter={(e) => e.pointerType === "mouse" && setKind(b.k)} onPointerLeave={() => setKind(null)} onClick={() => (setKind(null), change(off ? out.filter((k) => k !== b.k) : [...out, b.k]))}>
-                <span className={cn("text-[13.5px]/[19px] font-[560] tracking-[-0.01em]", off && "text-(--moon-subtle-foreground)")}>{b.label}</span>
+                <span className={cn("text-[14px]/[19px] font-[560] tracking-[-0.01em]", off && "text-(--moon-subtle-foreground)")}>{b.label}</span>
                 <span className="text-[12px]/[16px] text-muted-foreground tabular-nums">
                   {b.n === 1 ? "Once" : `${b.n} times`}, {whole.format(b.sum)}
                 </span>

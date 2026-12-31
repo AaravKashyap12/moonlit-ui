@@ -257,7 +257,7 @@ export function Bookshelf({ books = SAMPLE_BOOKS, defaultPace = 18, buys = 2, ye
           <div className="moon-arrive flex flex-wrap content-center items-center gap-x-4 gap-y-2.5">
             <p className="min-w-0 flex-1 basis-[200px]">
               <span className="text-[14px]/[20px] font-[570]">{chosen.title}</span>
-              <span className="block text-[12.5px]/[17px] text-muted-foreground tabular-nums">{chosen.pages} pages, or {Math.max(1, Math.round(chosen.pages / pace))} nights</span>
+              <span className="block text-[13px]/[18px] text-muted-foreground tabular-nums">{chosen.pages} pages, or {Math.max(1, Math.round(chosen.pages / pace))} nights</span>
             </p>
             <span className="flex flex-wrap gap-2">
               <Button

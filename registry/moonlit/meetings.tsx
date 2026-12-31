@@ -103,7 +103,7 @@ export function Meetings({ meetings = YEAR, from = new Date(2026, 0, 5), onChang
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <p className="min-w-0 flex-1 basis-[170px]">
                     <span className={cn("font-[560] transition-colors duration-300", c === "none" && "text-(--moon-subtle-foreground) line-through")}>{m.name}</span>
-                    <span className="block text-[12.5px]/[17px] text-muted-foreground tabular-nums">
+                    <span className="block text-[13px]/[18px] text-muted-foreground tabular-nums">
                       <span className={cn(m.empty && "text-(--moon-warning)")}>
                         {m.come} of {m.asked} still come
                       </span>
@@ -163,7 +163,7 @@ export function Meetings({ meetings = YEAR, from = new Date(2026, 0, 5), onChang
             );
           })}
         </ul>
-        <div aria-hidden className="relative mb-2 h-4 text-[11.5px]/[16px] text-(--moon-subtle-foreground)">
+        <div aria-hidden className="relative mb-2 h-4 text-[12px]/[16px] text-(--moon-subtle-foreground)">
           {[0, 3, 6, 9].map((k) => (
             <span key={k} className="absolute" style={{ left: `${(((new Date(from.getFullYear(), k, 1).getTime() - from.getTime()) / 6048e5 / weeks) * 100).toFixed(2).replace(/^-.*/, "0")}%` }}>
               {new Date(from.getFullYear(), k, 1).toLocaleDateString(locale, { month: "long" })}

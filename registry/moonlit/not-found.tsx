@@ -132,7 +132,7 @@ export function NotFound({ path: given, pages = SAMPLE, title = "This is as far 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-7 px-4 pt-7 pb-6 @[640px]:px-6 @[860px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] @[860px]:pt-9 @[860px]:pb-8">
         <div>
           <Heading className="text-[clamp(28px,4.6cqw,42px)] leading-[1.08] font-[580] tracking-[-0.04em] text-balance">{title}</Heading>
-          <p className="mt-3 max-w-[38em] text-[15.5px]/[24px] tracking-[-0.01em] text-pretty text-muted-foreground">
+          <p className="mt-3 max-w-[38em] text-[15px]/[24px] tracking-[-0.01em] text-pretty text-muted-foreground">
             {!steps.length ? (
               "There is no page at this address."
             ) : reach ? (
@@ -182,9 +182,9 @@ export function NotFound({ path: given, pages = SAMPLE, title = "This is as far 
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-x-2 text-[14px]/[20px] font-[550] tracking-[-0.01em]">
                         {p.title}
-                        {likely && <span className="text-[12.5px]/[18px] font-[540] text-(--moon-brand-text)">Perhaps this one</span>}
+                        {likely && <span className="text-[13px]/[18px] font-[540] text-(--moon-brand-text)">Perhaps this one</span>}
                       </span>
-                      <span className="block truncate text-[12.5px]/[18px] text-muted-foreground">{p.note ?? p.href}</span>
+                      <span className="block truncate text-[13px]/[18px] text-muted-foreground">{p.note ?? p.href}</span>
                     </span>
                     <ArrowRight aria-hidden className="size-4 shrink-0 text-(--moon-subtle-foreground) transition-[translate,color] duration-(--moon-tempo-hover) ease-(--moon-ease-quiet) group-hover/page:translate-x-0.5 group-hover/page:text-foreground rtl:-scale-x-100" />
                   </a>

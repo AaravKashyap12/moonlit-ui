@@ -153,7 +153,7 @@ export function Owed({ bills = SAMPLE_BILLS, days: given = 30, sooner = 14, now 
             </span>
           )}
         </div>
-        <div aria-hidden className="relative mt-2 h-4 text-[11.5px]/[16px] whitespace-nowrap text-(--moon-subtle-foreground)">
+        <div aria-hidden className="relative mt-2 h-4 text-[12px]/[16px] whitespace-nowrap text-(--moon-subtle-foreground)">
           {months.map((m, i) => i % 3 === 0 && (
             <span key={i} className={cn("absolute", x(m.getTime()) > 0.8 && "@max-[480px]:hidden")} style={{ left: `${x(m.getTime()) * 100}%` }}>
               {m.toLocaleDateString(locale, { month: "short" })}
@@ -193,7 +193,7 @@ export function Owed({ bills = SAMPLE_BILLS, days: given = 30, sooner = 14, now 
                   <span className="min-w-0 flex-1 basis-[190px]">
                     <span className="font-[540]">{b.who}</span>
                     {b.what && <span className="text-muted-foreground">, {b.what.toLowerCase()}</span>}
-                    <span className={cn("block text-[12.5px]/[17px]", over > 0 ? "text-(--moon-warning)" : "text-muted-foreground")}>
+                    <span className={cn("block text-[13px]/[18px]", over > 0 ? "text-(--moon-warning)" : "text-muted-foreground")}>
                       {over > 0 ? `${Math.round(over)} ${Math.round(over) === 1 ? "day" : "days"} late. ` : ""}
                       {usually === undefined ? "Their first bill" : usually > 0 ? `They are usually ${usually} days late${when.getTime() > today ? `, so expect it on ${day.format(when)}` : ""}` : "They usually pay on time"}
                     </span>

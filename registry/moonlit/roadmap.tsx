@@ -109,7 +109,7 @@ export function Roadmap({ items = SAMPLE_PLAN, now = new Date(2026, 11, 31), gra
             {rows.map((r) => (
               <li key={r.i.id} className="moon-road-row">
                 <p className={cn("moon-road-what transition-opacity duration-300", r.first === undefined && "opacity-0")}>
-                  <span className={cn("block text-[13.5px]/[19px] font-[550]", r.is === "dropped" && "text-muted-foreground line-through")}>{r.i.what}</span>
+                  <span className={cn("block text-[14px]/[19px] font-[550]", r.is === "dropped" && "text-muted-foreground line-through")}>{r.i.what}</span>
                   <span className={cn("hidden truncate text-[12px]/[16px] @[720px]:block", r.late > grace && r.is !== "dropped" ? "text-(--moon-warning)" : "text-muted-foreground")}>{told(r, grace, day)}</span>
                   <span className="sr-only @[720px]:hidden">. {told(r, grace, day)}</span>
                 </p>

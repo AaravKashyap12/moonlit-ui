@@ -202,7 +202,7 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
                     <span className={cn("text-[14px]/[20px] font-[560] transition-colors duration-300", is !== undefined && "text-muted-foreground")}>{k.name}</span>
                     <span className="font-mono text-[12px] text-muted-foreground">…{k.ends}</span>
                   </p>
-                  <p className="text-[12.5px]/[18px] text-pretty text-muted-foreground tabular-nums">
+                  <p className="text-[13px]/[18px] text-pretty text-muted-foreground tabular-nums">
                     {is === "off"
                       ? `Off. Gone for good on ${day.format(now.getTime() + keep * 864e5)}`
                       : typeof is === "number"

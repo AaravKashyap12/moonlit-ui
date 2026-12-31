@@ -105,7 +105,7 @@ export function Numbers({ title = "In numbers, including the bad one", figures =
                 <p className="shrink-0 whitespace-nowrap text-[40px]/[42px] font-[590] tracking-[-0.05em] tabular-nums @[680px]:text-[46px]/[48px]">{told(f)}</p>
                 <p className="min-w-0 text-[14px]/[19px] font-[550] tracking-[-0.01em]">
                   {f.label}
-                  {f.counted && <span className="block text-[12.5px]/[17px] font-[450] text-pretty text-muted-foreground">{f.counted}</span>}
+                  {f.counted && <span className="block text-[13px]/[18px] font-[450] text-pretty text-muted-foreground">{f.counted}</span>}
                 </p>
               </div>
               <div aria-hidden className="moon-years-plot" style={{ "--ink": f.bad ? "var(--moon-amber)" : "var(--moon-brand)" } as React.CSSProperties}>
@@ -161,7 +161,7 @@ export function Numbers({ title = "In numbers, including the bad one", figures =
           ))}
         </div>
       </div>
-      <p role="status" className="mt-4 min-h-[44px] text-[14.5px]/[22px] text-pretty @[560px]:min-h-[22px]">
+      <p role="status" className="mt-4 min-h-[44px] text-[15px]/[22px] text-pretty @[560px]:min-h-[22px]">
         {last && (
           <span key={last.at.getTime()} className="moon-arrive block">
             <span className="font-[560]">{day.format(last.at)}.</span> <span className="text-muted-foreground">{last.text}</span>

@@ -164,7 +164,7 @@ const PLACES: { kind: SortedKind; label: string; icon: typeof Users }[] = [
   { kind: "job", label: "To do", icon: ListChecks },
   { kind: "note", label: "Notes", icon: StickyNote },
 ];
-const TINTS = ["#0f8a8a", "#12925a", "#7a5af5", "#c02c68", "#a86400", "#2f5bff"];
+const TINTS = ["#0f8a8a", "#12925a", "#b4472e", "#c02c68", "#a86400", "#2f5bff"];
 const BEAT = 130;
 const SAMPLE_DAY = new Date(2026, 11, 17);
 
@@ -288,7 +288,7 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
           {/* the mess */}
           <div className="flex min-h-[300px] flex-col rounded-[13px] @[820px]:min-h-[560px]">
             {sorted ? (
-              <div className="flex-1 px-4 pt-3.5 pb-2 font-mono text-[12.5px]/[23px]" aria-label="What you pasted">
+              <div className="flex-1 px-4 pt-3.5 pb-2 font-mono text-[13px]/[23px]" aria-label="What you pasted">
                 {lines.map((l, i) => (
                   <p key={i} className="min-h-[23px] whitespace-pre-wrap">
                     {queue.includes(i) && !gone.has(i) ? (
@@ -310,7 +310,7 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && void sort()}
-                className="min-h-[300px] w-full flex-1 resize-none rounded-[13px] bg-transparent px-4 pt-3.5 pb-2 font-mono text-[12.5px]/[23px] outline-none placeholder:text-(--moon-subtle-foreground) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:text-[16px]"
+                className="min-h-[300px] w-full flex-1 resize-none rounded-[13px] bg-transparent px-4 pt-3.5 pb-2 font-mono text-[13px]/[23px] outline-none placeholder:text-(--moon-subtle-foreground) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:text-[16px]"
               />
             )}
             <div className="flex min-h-[52px] items-center gap-2 px-2.5">
@@ -359,7 +359,7 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
                 const all = sorted ? inPlace(kind) : shownBeside.items.filter((i) => i.kind === kind).slice(0, 3);
                 return (
                   <section key={kind} aria-label={label} className={cn("min-w-0", kind === "note" && !all.length && settled && "hidden")}>
-                    <h4 className="flex items-center gap-2 border-b pb-1.5 text-[12.5px]/[18px] font-[560]">
+                    <h4 className="flex items-center gap-2 border-b pb-1.5 text-[13px]/[18px] font-[560]">
                       <Icon className="size-3.5 text-muted-foreground" aria-hidden />
                       {label}
                       <span className="ms-auto font-[480] text-(--moon-subtle-foreground) tabular-nums">{all.length || ""}</span>

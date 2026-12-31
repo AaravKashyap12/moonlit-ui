@@ -188,7 +188,7 @@ export function TimeOff({ people = SAMPLE_TEAM, from = new Date(2026, 3, 1), unt
           })}
         </ul>
         <div aria-hidden className="grid grid-cols-[minmax(0,1fr)] gap-x-3 @[620px]:grid-cols-[134px_minmax(0,1fr)]">
-          <div className="relative mt-2 h-4 text-[11.5px]/[16px] whitespace-nowrap text-(--moon-subtle-foreground) @[620px]:col-start-2">
+          <div className="relative mt-2 h-4 text-[12px]/[16px] whitespace-nowrap text-(--moon-subtle-foreground) @[620px]:col-start-2">
             {months.map((t, i) => {
               const at = (t - start) / DAY / 7 / weeks;
               return (

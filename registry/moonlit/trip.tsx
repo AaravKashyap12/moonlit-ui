@@ -135,8 +135,8 @@ export function Trip({ legs = SAMPLE_LEGS, earlier = EARLIER, defaultLate = 0, m
                       <Icon className="size-4" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[13.5px]/[18px] font-[550]">{l.from}</span>
-                      <span className={cn("block text-[12.5px]/[16px] tabular-nums", r.missed ? "font-[540] text-(--moon-warning)" : "text-muted-foreground")}>
+                      <span className="block text-[14px]/[19px] font-[550]">{l.from}</span>
+                      <span className={cn("block text-[13px]/[18px] tabular-nums", r.missed ? "font-[540] text-(--moon-warning)" : "text-muted-foreground")}>
                         {time.format(r.leaves)} to {time.format(r.arrives)}
                         {r.stuck ? ", tomorrow" : r.missed ? ", the next one" : ""}
                         {i > 0 && !r.stuck && <span className="font-[450] text-muted-foreground @[680px]:sr-only">, with {lasting(r.room)} to change</span>}
@@ -168,7 +168,7 @@ export function Trip({ legs = SAMPLE_LEGS, earlier = EARLIER, defaultLate = 0, m
       </div>
       <div className="moon-panel mt-[5px] px-4 pt-3.5 pb-4 @[560px]:px-5">
         <Slider className="[overflow-wrap:break-word]" label={`${the} is late by, in minutes`} min={0} max={most} value={late} ticks={{ minor: 5, major: 15 }} onValueChange={(v) => (setHeld(true), setLate(v))} onValueCommitted={() => setHeld(false)} />
-        <p className="mt-2 text-[12.5px]/[18px] text-muted-foreground">
+        <p className="mt-2 text-[13px]/[18px] text-muted-foreground">
           {NUMBERS[legs.length - 1] ?? legs.length - 1} {legs.length === 2 ? "change" : "changes"}. Press any part of it to make that one late instead.
         </p>
       </div>

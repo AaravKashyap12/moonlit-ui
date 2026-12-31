@@ -123,7 +123,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
             <span className={cn("max-w-full truncate rounded-[4px] text-[12px]/[17px]", way === "open" ? "text-(--moon-brand-text)" : "text-muted-foreground", way === "shut" && "bg-card px-1 -mx-1")}>
               {theRoom ? `${keys.length} ${keys.length === 1 ? "key" : "keys"}` : SAYS[way]}
             </span>
-            <span className={cn("hidden max-w-[calc(100%-40px)] text-[11.5px]/[15px] text-pretty text-muted-foreground @[560px]:block", which === "top" ? "mt-1" : "order-first mb-1", way === "shut" && "invisible")}>{r.note}</span>
+            <span className={cn("hidden max-w-[calc(100%-40px)] text-[12px]/[16px] text-pretty text-muted-foreground @[560px]:block", which === "top" ? "mt-1" : "order-first mb-1", way === "shut" && "invisible")}>{r.note}</span>
             <svg viewBox="0 0 34 34" className="moon-plan-door" aria-hidden>
               <path className="moon-plan-gap" d="M0 35.5H34" stroke="var(--card)" strokeWidth="3.4" />
               <path className="moon-plan-sweep" pathLength={100} d="M34 35.5A34 34 0 0 0 1 1.5" />
@@ -319,6 +319,6 @@ const PEOPLE: TeamMember[] = [
   { id: "mei", name: "Mei Tanaka", email: "mei@smallhours.example", role: "manager", tint: "#0f8a8a" },
   { id: "theo", name: "Theo Lark", email: "theo@smallhours.example", role: "packer", tint: "#12925a" },
   { id: "hana", name: "Hana Ito", email: "hana@smallhours.example", role: "packer", tint: "#a86400" },
-  { id: "priya", name: "Priya Nair", email: "priya@smallhours.example", role: "books", tint: "#7a5af5" },
+  { id: "priya", name: "Priya Nair", email: "priya@smallhours.example", role: "books", tint: "#b4472e" },
   { id: "sol", name: "Sol Reyes", email: "sol@smallhours.example", role: "packer", tint: "#c2410c", asked: true },
 ];

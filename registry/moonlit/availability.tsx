@@ -145,7 +145,7 @@ export function Availability({ people = SAMPLE_PEOPLE, past = SAMPLE_PAST, day =
                   <div className="flex max-w-full items-baseline justify-between gap-3 @[640px]:grid @[640px]:h-full @[640px]:w-[196px] @[640px]:grid-cols-[minmax(0,1fr)_auto] @[640px]:content-center @[640px]:items-center">
                     <p className="min-w-0">
                       <span className="font-[550]">{r === rows[0] ? `${r.p.name}, you` : r.p.name}</span>
-                      <span className="ms-1.5 text-[12.5px] text-muted-foreground @[640px]:ms-0 @[640px]:block @[640px]:text-[12px]/[16px]">{r.p.place}</span>
+                      <span className="ms-1.5 text-[13px] text-muted-foreground @[640px]:ms-0 @[640px]:block @[640px]:text-[12px]/[16px]">{r.p.place}</span>
                     </p>
                     <p className={cn("text-end text-[15px]/[20px] font-[570] tracking-[-0.014em] tabular-nums transition-colors duration-200", is ? "text-(--moon-warning)" : "")}>
                       {clock(l)}

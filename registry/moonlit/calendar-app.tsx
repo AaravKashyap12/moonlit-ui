@@ -288,7 +288,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
               className="[--cal-cell-h:29px] [--cal-cell-w:30px]"
             />
           </div>
-          <dl className="mt-4 space-y-2.5 px-3 text-[12.5px]/[18px]">
+          <dl className="mt-4 space-y-2.5 px-3 text-[12px]/[18px]">
             {(
               [
                 ["Your longest clear stretch", <span key="a" className="mt-[3px] block size-3 rounded-[4px] bg-[color-mix(in_oklab,var(--moon-brand)_24%,transparent)]" />],
@@ -317,10 +317,10 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
               const change = lifted && (lifted.was.date === d || events.find((e) => e.id === lifted.id)?.date === d) ? s - stretch(d, events.map((e) => (e.id === lifted.id ? lifted.was : e))) : 0;
               const inside = (
                 <>
-                  <span className={cn("block text-[12.5px]/[18px] font-[560] tabular-nums", now?.date === d && "text-destructive")}>
+                  <span className={cn("block text-[12px]/[18px] font-[560] tabular-nums", now?.date === d && "text-destructive")}>
                     <span className="whitespace-nowrap">{say.short(d)}</span> <span className={cn("whitespace-nowrap", narrow && dates.length > 5 && "block")}>{say.num(d)}</span>
                   </span>
-                  <span className={cn("block truncate text-[12px]/[17px] tabular-nums", narrow && dates.length > 5 && "text-[10.5px] tracking-[-0.03em]", change > 0 ? "text-(--moon-success)" : change < 0 ? "text-(--moon-destructive-text)" : "text-muted-foreground")}>
+                  <span className={cn("block truncate text-[12px]/[17px] tabular-nums", narrow && dates.length > 5 && "text-[11px] tracking-[-0.03em]", change > 0 ? "text-(--moon-success)" : change < 0 ? "text-(--moon-destructive-text)" : "text-muted-foreground")}>
                     {off(d) ? "Off" : s ? lasting(s) : "None"}
                     {off(d) ? null : narrow ? <span className="sr-only"> clear</span> : (change ? `, ${change > 0 ? "+" : "−"}${lasting(Math.abs(change))}` : " clear")}
                   </span>
@@ -449,13 +449,13 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
                             carry(e, date, want);
                           }}
                         >
-                          <span className={cn("flex min-w-0 items-center gap-1 font-[560]", long < 30 ? "flex-1 text-[11px]/[13px]" : "text-[12.5px]/[16px]")}>
+                          <span className={cn("flex min-w-0 items-center gap-1 font-[560]", long < 30 ? "flex-1 text-[11px]/[13px]" : "text-[12px]/[16px]")}>
                             <span className="truncate">{e.title || "New"}</span>
                             {e.fixed && <Lock className="ms-auto size-2.5 shrink-0 text-(--moon-subtle-foreground)" aria-hidden />}
                           </span>
                           {" "}
                           {long >= 30 && (
-                            <span className={cn("truncate text-[11.5px]/[15px] text-muted-foreground tabular-nums", long < 45 && "shrink-0")}>
+                            <span className={cn("truncate text-[11px]/[15px] text-muted-foreground tabular-nums", long < 45 && "shrink-0")}>
                               {old && old.start !== e.start ? <span className="text-(--moon-brand-text)">{long < 45 ? `was ${old.start}` : `${e.start}, was ${old.start}`}</span> : e.start}
                             </span>
                           )}
@@ -523,7 +523,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
   );
 }
 
-const P = { mei: { name: "Mei Tanaka", tint: "#0f8a8a" }, theo: { name: "Theo Lark", tint: "#12925a" }, priya: { name: "Priya Nair", tint: "#7a5af5" }, ines: { name: "Ines Moreau", tint: "#e0407b" }, hana: { name: "Hana Ito", tint: "#a86400" } };
+const P = { mei: { name: "Mei Tanaka", tint: "#0f8a8a" }, theo: { name: "Theo Lark", tint: "#12925a" }, priya: { name: "Priya Nair", tint: "#b4472e" }, ines: { name: "Ines Moreau", tint: "#c02c68" }, hana: { name: "Hana Ito", tint: "#a86400" } };
 const SAMPLE: CalendarEvent[] = [
   { id: "m1", title: "Morning catch-up", date: "2026-12-14", start: "10:00", end: "10:15", fixed: true, who: [P.mei, P.theo, P.priya] },
   { id: "m2", title: "Mei, one to one", date: "2026-12-14", start: "11:30", end: "12:00", who: [P.mei] },

@@ -230,7 +230,7 @@ function Step({ step, time, animated, last }: { step: CallToActionStep; time: Da
         )}
       </p>
       <h3 className="mt-0.5 text-[16px]/[22px] font-[570] tracking-[-0.016em]">{step.label}</h3>
-      {step.text && <p className="mt-0.5 text-[13.5px]/[19px] text-pretty text-muted-foreground">{step.text}</p>}
+      {step.text && <p className="mt-0.5 text-[14px]/[19px] text-pretty text-muted-foreground">{step.text}</p>}
       {step.picture && (
         <div aria-hidden inert className="mt-3.5 max-w-[260px]">
           {step.picture}
@@ -300,7 +300,7 @@ const STEPS: CallToActionStep[] = [
     picture: (
       <div className={cn(slip, "flex items-center gap-2.5")}>
         <Mail className="size-3.5 text-muted-foreground" />
-        <AvatarGroup size="xs" max={3} people={[{ name: "Mei Tanaka", tint: "#0f8a8a" }, { name: "Theo Lark", tint: "#12925a" }, { name: "Priya Nair", tint: "#7a5af5" }]} />
+        <AvatarGroup size="xs" max={3} people={[{ name: "Mei Tanaka", tint: "#0f8a8a" }, { name: "Theo Lark", tint: "#12925a" }, { name: "Priya Nair", tint: "#b4472e" }]} />
         <span className="min-w-0 truncate text-muted-foreground tabular-nums">2,310 people</span>
       </div>
     ),

@@ -163,11 +163,6 @@ export function HomeEnergy({ week = WEEK, always = SAMPLE_FLOOR, price = 0.26, f
             <span key={a.id} ref={(el) => void (layers.current[i] = el)} aria-hidden className="moon-power-layer" data-must={a.must ? "" : undefined} data-lit={lit === a.id ? "" : undefined} />
           ))}
           <span aria-hidden className="moon-power-was" style={{ "--low": all / ceiling, opacity: some ? 1 : 0 } as React.CSSProperties} />
-          {tallest > ceiling * 1.05 && (
-            <span aria-hidden className="moon-power-top">
-              The tallest go on, to {watts.format(tallest)} watts
-            </span>
-          )}
           {near !== null && <span aria-hidden className="moon-power-at" style={{ "--x": (near + 0.5) / week.length } as React.CSSProperties} />}
           {say && near !== null && (
             <span aria-hidden className="moon-say moon-power-say" style={{ "--x": near / week.length } as React.CSSProperties}>
@@ -176,7 +171,7 @@ export function HomeEnergy({ week = WEEK, always = SAMPLE_FLOOR, price = 0.26, f
             </span>
           )}
         </div>
-        <div aria-hidden className="mt-2 grid grid-cols-7 text-[11.5px]/[16px] text-(--moon-subtle-foreground)">
+        <div aria-hidden className="mt-2 grid grid-cols-7 text-[12px]/[16px] text-(--moon-subtle-foreground)">
           {Array.from({ length: 7 }, (_, i) => (
             <span key={i}>{new Date(from.getFullYear(), from.getMonth(), from.getDate() + i).toLocaleDateString(locale, { weekday: "short" })}</span>
           ))}
@@ -194,6 +189,8 @@ export function HomeEnergy({ week = WEEK, always = SAMPLE_FLOOR, price = 0.26, f
               <span aria-hidden className={cn("size-2.5 rounded-[3px]", c)} /> {t}
             </span>
           ))}
+          {/* some of it is taller than the picture, and that is said */}
+          {tallest > ceiling * 1.05 && <span className="tabular-nums @[560px]:ms-auto">The tallest go on, to {watts.format(tallest)} watts</span>}
         </div>
       </div>
 
@@ -205,11 +202,11 @@ export function HomeEnergy({ week = WEEK, always = SAMPLE_FLOOR, price = 0.26, f
               {a.must ? <span aria-hidden className="grid w-8 shrink-0 place-items-center"><span className="size-2.5 rounded-[3px] bg-[color-mix(in_oklab,var(--moon-brand)_45%,var(--card))]" /></span> : <Switch size="sm" checked={!gone} aria-label={`${a.name} on`} onCheckedChange={(on) => toggle(on ? off.filter((i) => i !== a.id) : [...off, a.id])} />}
               <span className={cn("min-w-0 flex-1 transition-colors duration-300", gone && "text-muted-foreground")}>
                 <span className="font-[540]">{a.name}</span>
-                {a.note && <span className="block text-[12.5px]/[17px] text-muted-foreground">{a.note}</span>}
+                {a.note && <span className="block text-[13px]/[18px] text-muted-foreground">{a.note}</span>}
               </span>
               <span className="text-end tabular-nums">
                 <span className={cn("block font-[540]", gone && "text-muted-foreground line-through")}>{whole.format(a.watts * year)} a year</span>
-                <span className="block text-[12.5px]/[17px] text-muted-foreground">{watts.format(a.watts)} watts</span>
+                <span className="block text-[13px]/[18px] text-muted-foreground">{watts.format(a.watts)} watts</span>
               </span>
             </li>
           );

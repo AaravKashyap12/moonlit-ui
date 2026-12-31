@@ -81,7 +81,7 @@ export function Features({ title = "Take one away", sub = "The same six lines, t
                   <Switch id={`${uid}-${f.id}`} size="sm" checked={yes} onCheckedChange={(v) => set(f.id, v)} aria-describedby={`${uid}-${f.id}-text`} className="mt-[3px]" />
                   <span className="min-w-0">
                     <span className={cn("block text-[15px]/[22px] font-[560] tracking-[-0.013em] transition-colors duration-(--moon-tempo-swap)", !yes && "text-muted-foreground")}>{f.name}</span>
-                    <span id={`${uid}-${f.id}-text`} className="block text-[13.5px]/[19px] text-pretty text-muted-foreground">
+                    <span id={`${uid}-${f.id}-text`} className="block text-[14px]/[19px] text-pretty text-muted-foreground">
                       {f.text}
                     </span>
                   </span>

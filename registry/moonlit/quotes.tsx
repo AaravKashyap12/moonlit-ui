@@ -153,7 +153,7 @@ export function Quotes({ quotes = SAMPLE, title = "The worst first", total, all,
           </Slider.Track>
           {/* how each one begins, while there is room for it */}
           {list.length < 9 && (
-            <div aria-hidden className="relative hidden h-[38px] text-[12.5px]/[17px] @[760px]:block">
+            <div aria-hidden className="relative hidden h-[38px] text-[13px]/[18px] @[760px]:block">
               {list.map((q, i) => (
                 <span
                   key={q.id ?? q.text}

@@ -89,7 +89,7 @@
     letter-spacing: -0.04em;
     font-variant-numeric: lining-nums;
   }
-  .moon-album-day[data-small] { padding-bottom: 0; font-size: 10.5px; line-height: 12px; }
+  .moon-album-day[data-small] { padding-bottom: 0; font-size: 11px; line-height: 15px; }
   .moon-album-day[data-small] b { font-size: 18px; line-height: 19px; }
   .moon-album-day[data-small] > span:first-child { display: none; }
   @media (pointer: coarse) {
