@@ -54,12 +54,12 @@ const WEIGHT = 1900;
 type Body = { x: number; y: number; vx: number; vy: number; turn: number; spin: number };
 type Home = { x: number; y: number };
 
-/** Everything that can still be reached from what holds it all up, going round whatever has been taken. */
-function heldBy(anchors: number[], next: number[][], gone: Set<number>) {
+/** Everything that can still be reached from what holds it all up, going round whatever has been taken, and round one thread. */
+function heldBy(anchors: number[], next: number[][], gone: Set<number>, cut?: readonly [number, number]) {
   const held = new Set(anchors.filter((a) => !gone.has(a)));
   const queue = [...held];
   for (let i = queue.shift(); i !== undefined; i = queue.shift())
-    for (const j of next[i]!) if (!gone.has(j) && !held.has(j)) {
+    for (const j of next[i]!) if (!gone.has(j) && !held.has(j) && !(cut?.includes(i) && cut.includes(j))) {
       held.add(j);
       queue.push(j);
     }
@@ -69,6 +69,129 @@ const list = (names: string[]) => {
   const few = names.length > 5 ? [...names.slice(0, 4), `${names.length - 4} more`] : names;
   return few.length < 2 ? (few[0] ?? "") : `${few.slice(0, -1).join(", ")} and ${few[few.length - 1]}`;
 };
+
+/**
+ * In a narrow box one row hangs in two or three lines, and a thread can then run behind somebody it has nothing to do
+ * with, which reads as being joined to them. So they are moved about until none does: at random, but always the same
+ * random, so the same data still gives the same picture. The first line stays where it is.
+ */
+function untangle(lines: number[][], row: number[], at: number[], widths: number[], threads: (readonly [number, number])[], width: number) {
+  const line: number[] = [];
+  const mark = (m: number) => lines[m]!.forEach((i) => (line[i] = m));
+  lines.forEach((_, m) => mark(m));
+  /** Side by side in the order they stand, none over the next and none outside. */
+  const fit = (m: number) => {
+    const list = lines[m]!.sort((a, b) => at[a]! - at[b]!);
+    let edge = width - 2;
+    for (let k = list.length - 1; k >= 0; k--) {
+      const i = list[k]!;
+      at[i] = Math.min(at[i]!, edge - widths[i]! / 2);
+      edge = at[i]! - widths[i]! / 2 - GAP;
+    }
+    edge = 2;
+    for (const i of list) {
+      at[i] = Math.max(at[i]!, edge + widths[i]! / 2);
+      edge = at[i]! + widths[i]! / 2 + GAP;
+    }
+  };
+  const holds = (m: number) => lines[m]!.reduce((s, i) => s + widths[i]! + GAP, -GAP) <= width - 4;
+  const top: number[] = [];
+  const low: number[] = [];
+  const from: number[] = [];
+  const lean: number[] = [];
+  let behind = 0;
+  const cost = () => {
+    behind = 0;
+    let sum = 0;
+    for (let k = 0; k < threads.length; k++) {
+      const [p, q] = threads[k]!;
+      const [a, b] = line[p]! > line[q]! ? [q, p] : [p, q];
+      const t = (top[k] = line[a]!);
+      const l = (low[k] = line[b]!);
+      const over = at[b]! - at[a]!;
+      from[k] = at[a]!;
+      const by = (lean[k] = l > t ? over / (l - t) : 0);
+      sum += (Math.abs(over) / width) * 0.3 + (l - t) * 0.05;
+      if (l === t) {
+        for (const c of lines[t]!) if ((at[c]! - at[a]!) * (at[c]! - at[b]!) < 0) behind++;
+      } else
+        for (let m = t + 1; m < l; m++)
+          for (const c of lines[m]!) {
+            const under = widths[c]! / 2 + 6 - Math.abs(at[a]! + by * (m - t) - at[c]!);
+            if (under > 0) behind += 0.5 + under / 60;
+          }
+      for (let o = 0; o < k; o++) {
+        const high = Math.max(t, top[o]!);
+        const deep = Math.min(l, low[o]!);
+        if (high >= deep) continue;
+        const apart = (m: number) => at[a]! + by * (m - t) - from[o]! - lean[o]! * (m - top[o]!);
+        if (apart(high) * apart(deep) < -1) sum += 0.4;
+      }
+    }
+    return sum + behind * 3;
+  };
+  const start = cost();
+  if (!behind || lines.length < 3) return;
+  const [lines0, at0] = [lines.map((l) => [...l]), [...at]];
+  let best = { cost: start, lines: lines0, at: at0, clear: false };
+  for (const seed of [7, 21, 88]) {
+    lines0.forEach((l, m) => ((lines[m] = [...l]), mark(m)));
+    at0.forEach((x, i) => (at[i] = x));
+    let dice = seed;
+    const luck = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
+    const pick = (list: number[]) => Math.floor(luck() * list.length);
+    let now = start;
+    let still = 0;
+    for (let n = 0; n < 9000 && !(best.clear && still > 1800); n++) {
+      const warm = (1 - n / 9000) ** 2;
+      const m = 1 + Math.floor(luck() * (lines.length - 1));
+      const list = lines[m]!;
+      const kin = lines.flatMap((l, o) => (o && o !== m && row[l[0]!] === row[list[0]!] ? [o] : []));
+      const kind = luck();
+      const o = kind > 0.7 && kin.length ? kin[pick(kin)]! : m;
+      const was = [m, o].map((k) => ({ k, list: [...lines[k]!], at: lines[k]!.map((i) => at[i]!) }));
+      if (o !== m) {
+        // to the other line of the same row, or in exchange for one there
+        const i = pick(list);
+        const other = lines[o]!;
+        if (luck() < 0.6) {
+          const j = pick(other);
+          [list[i], other[j]] = [other[j]!, list[i]!];
+        } else if (list.length > 1) other.push(...list.splice(i, 1));
+      } else if (kind > 0.5 && list.length > 1) {
+        const [i, j] = [list[pick(list)]!, list[pick(list)]!];
+        [at[i], at[j]] = [at[j]!, at[i]!];
+      } else {
+        const i = list[pick(list)]!;
+        at[i] = at[i]! + (luck() - 0.5) * width * (0.12 + 0.7 * warm);
+      }
+      let next = Infinity;
+      if (o === m || (holds(m) && holds(o))) {
+        for (const k of new Set([m, o])) {
+          fit(k);
+          mark(k);
+        }
+        next = cost();
+      }
+      still++;
+      if (next < now || luck() < Math.exp((now - next) / (0.7 * warm + 1e-4))) {
+        now = next;
+        if (now < best.cost - 1e-6) {
+          best = { cost: now, lines: lines.map((l) => [...l]), at: [...at], clear: !behind };
+          still = 0;
+        }
+      } else
+        for (const w of was) {
+          lines[w.k] = w.list;
+          w.list.forEach((i, k) => (at[i] = w.at[k]!));
+          mark(w.k);
+        }
+    }
+    if (best.clear) break;
+  }
+  best.lines.forEach((l, m) => (lines[m] = l));
+  best.at.forEach((x, i) => (at[i] = x));
+}
 
 /** Rows by distance from the anchors, in an order that crosses few threads, each near what it hangs from. */
 function hang(count: number, anchors: number[], next: number[][], widths: number[], width: number) {
@@ -150,8 +273,7 @@ function hang(count: number, anchors: number[], next: number[][], widths: number
     list.forEach((i, k) => cut[k % parts]!.push(i));
     lines.push(...cut);
   }
-  const homes: Home[] = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
-  lines.forEach((list, l) => {
+  lines.forEach((list) => {
     // each as near to what it is joined to as its neighbours allow
     for (let pass = 0; pass < 6; pass++) {
       for (const i of list) at[i] = at[i]! + (middle(i) - at[i]!) * 0.5;
@@ -176,8 +298,10 @@ function hang(count: number, anchors: number[], next: number[][], widths: number
       at[i] = Math.max(at[i]!, edge + widths[i]! / 2);
       edge = at[i]! + widths[i]! / 2 + GAP;
     }
-    for (const i of list) homes[i] = { x: at[i]!, y: 18 + l * LINE };
   });
+  if (lines.length > rows.length && count <= 40) untangle(lines, far, at, widths, threads, width);
+  const homes: Home[] = Array.from({ length: count }, () => ({ x: 0, y: 0 }));
+  lines.forEach((list, l) => list.forEach((i) => (homes[i] = { x: at[i]!, y: 18 + l * LINE })));
   return { homes, height: 18 + (lines.length - 1) * LINE + CHIP / 2 + FLOOR };
 }
 
@@ -221,6 +345,8 @@ export function Network({ nodes, links, label, taken: takenProp, defaultTaken, o
       }),
     [nodes, anchors, next, gone, held],
   );
+  /** For each thread: how many it holds up all by itself. Where there is another way round, none. */
+  const load = useMemo(() => joined.map((pair) => held.size - heldBy(anchors, next, gone, pair).size), [joined, anchors, next, gone, held]);
   const change = (list: string[]) => {
     if (takenProp === undefined) setOwn(list);
     onTakenChange?.(list);
@@ -440,7 +566,7 @@ export function Network({ nodes, links, label, taken: takenProp, defaultTaken, o
               const slack = !held.has(a) || !held.has(b);
               const loose = slack ? 16 : 0;
               const lit = look !== null && (a === look || b === look || would.has(a) || would.has(b)) && (a === look || would.has(a)) && (b === look || would.has(b));
-              return <path key={k} className="moon-network-thread" data-slack={slack || undefined} data-lit={lit || undefined} d={`M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${((p.x + q.x) / 2).toFixed(1)} ${((p.y + q.y) / 2 + loose).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`} />;
+              return <path key={k} className="moon-network-thread" data-slack={slack || undefined} data-lit={lit || undefined} style={{ strokeWidth: slack || !load[k] ? undefined : 1.5 + 0.5 * Math.min(load[k]!, 4) }} d={`M${p.x.toFixed(1)} ${p.y.toFixed(1)}Q${((p.x + q.x) / 2).toFixed(1)} ${((p.y + q.y) / 2 + loose).toFixed(1)} ${q.x.toFixed(1)} ${q.y.toFixed(1)}`} />;
             })}
           </svg>
         )}
