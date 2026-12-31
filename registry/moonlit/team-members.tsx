@@ -184,7 +184,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
         <div className="moon-panel flex flex-col px-3.5 pt-3 pb-1.5 @[900px]:px-4 @[900px]:pt-4">
           <div className="flex items-center gap-3">
             <h2 className="min-w-0 truncate text-[14px]/[20px] font-[580]">
-              {name} <span className="font-[450] text-muted-foreground tabular-nums">{members.length} people</span>
+              {name} <span className="font-[450] text-muted-foreground tabular-nums">{members.length} {members.length === 1 ? "person" : "people"}</span>
             </h2>
             <InputGroup className="ms-auto h-8 w-[168px]! shrink-0 text-[13px] @max-[420px]:w-[132px]!">
               <InputAddon className="ps-2.5">

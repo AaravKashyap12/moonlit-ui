@@ -34,3 +34,12 @@ test("agreeing offers to settle, and a message is sent, on a phone", async ({ pa
   await expect(page.getByRole("button", { name: /Everyone/ })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+test("a room where nothing has been said says so", async ({ page }) => {
+  await open(page, "/preview/chat-app?state=new");
+  await expect(page.getByRole("log")).toContainText("Nothing has been said in Garden");
+  await expect(page.getByRole("button", { name: /Garden/ })).toContainText("Nothing said yet");
+  await page.getByRole("textbox", { name: "Write in Garden" }).fill("Who has the keys?");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("log")).toContainText("Who has the keys?");
+  await expect(page.getByRole("log")).not.toContainText("Nothing has been said");
+});

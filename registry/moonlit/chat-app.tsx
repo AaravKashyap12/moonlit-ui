@@ -272,7 +272,7 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
                     <span className={cn("block truncate", fresh ? "font-[620]" : "font-[540]")}>{r.name}</span>
                     <span className="flex items-center gap-1.5 text-[12px]/[17px] text-muted-foreground">
                       {last && <Check aria-label="Decided:" className="size-3 shrink-0 text-(--moon-success)" strokeWidth={2.6} />}
-                      <span className="truncate">{last ? last.text : `${first(who(r.messages.at(-1)?.from ?? "").name)}: ${r.messages.at(-1)?.text ?? ""}`}</span>
+                      <span className="truncate">{last ? last.text : r.messages.length ? `${first(who(r.messages.at(-1)!.from).name)}: ${r.messages.at(-1)!.text}` : "Nothing said yet"}</span>
                     </span>
                   </span>
                   {!!fresh && (
@@ -311,6 +311,12 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
           </Popover>
         </header>
         <div ref={talk} role="log" aria-label={`The talk in ${room.name}`} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto pt-3 pb-3 outline-none [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+          {!all.length && (
+            <div className="grid h-full min-h-[180px] place-content-center px-6 pb-6 text-center">
+              <p className="text-[15px]/[22px] font-[570] tracking-[-0.013em]">Nothing has been said in {room.name}</p>
+              <p className="mt-1 max-w-[34ch] text-pretty text-muted-foreground">Ask something. When it’s settled, press the answer, and the talk folds away behind it.</p>
+            </div>
+          )}
           {laid.map((l) => {
             if (l.kind === "said") return said(l.at);
             const { d, from, to } = l;
