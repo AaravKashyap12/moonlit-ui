@@ -19,7 +19,7 @@ const plan: GanttTask[] = [
 const late = plan.map((t) => (t.id === "build" ? { ...t, days: 13 } : ["test", "fix", "launch"].includes(t.id) ? { ...t, start: { test: "2027-01-12", fix: "2027-01-16", launch: "2027-01-20" }[t.id as "test"] } : t));
 const move: GanttTask[] = [
   { id: "box", label: "Pack the boxes", start: "2027-02-01", days: 3 },
-  { id: "van", label: "Fetch the van, which has to be back by six", start: "2027-02-04", days: 1, after: ["box"] },
+  { id: "van", label: "Fetch the van, back by six", start: "2027-02-04", days: 1, after: ["box"] },
   { id: "keys", label: "Collect the keys", start: "2027-02-03", days: 0 },
   { id: "drive", label: "Drive and unload", start: "2027-02-05", days: 1, after: ["van", "keys"] },
   { id: "clean", label: "Clean the old place", start: "2027-02-05", days: 2, after: ["box"] },

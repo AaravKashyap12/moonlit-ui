@@ -19,7 +19,7 @@
   align-items: center;
   color: var(--foreground);
   font-size: 13px;
-  line-height: 18px;
+  line-height: 16px;
   pointer-events: none;
 }
 .moon-gantt-name[data-tight] {
@@ -252,6 +252,7 @@
 }
 .moon-gantt-foot p {
   flex: 1 1 200px;
+  text-wrap: pretty;
 }
 .moon-gantt-back {
   border-radius: 4px;

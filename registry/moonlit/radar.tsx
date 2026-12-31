@@ -57,6 +57,8 @@ const DEFAULT_FORMAT: Format = { maximumFractionDigits: 1 };
 const TURN = { type: "spring", stiffness: 160, damping: 23 } as const;
 const ROW = 42;
 /** The worst there is stands a little out from the middle, so no shape falls in on itself. */
+/** About how wide some small words are: near enough to find them room, without asking the page. */
+const longOf = (text: string, size = 12) => [...text].reduce((s, c) => s + (/[ijltfr.,' ]/.test(c) ? 0.31 : /[mwMW%]/.test(c) ? 0.88 : 0.6), 0) * size;
 const CORE = 0.16;
 
 /** As much of what it lacks as its line has room for, whole, and how much more there is. */
@@ -164,7 +166,6 @@ export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishC
   const tight = w < 520;
   const plot = tight || hideList || !items.length ? w : Math.min(w - 210, 380);
   const labelRoom = tight ? 58 : 78;
-  const R = clamp(plot / 2 - labelRoom, 46, 124);
   const angle = (k: number) => -Math.PI / 2 + (k / Math.max(1, n)) * Math.PI * 2;
   const put = (k: number, v: number, brief: boolean) => {
     const text = says[k]!.format(v);
@@ -172,16 +173,12 @@ export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishC
     if (brief && axes[k]!.want === "at most") return `≤ ${text}`;
     return axes[k]!.want === "at least" ? `${text} or more` : axes[k]!.want === "at most" ? `${text} or less` : `about ${text}`;
   };
-  // it stands where its words leave as much room on one side as on the other; by the longest they can be, so it never moves under the hand
-  const reach = (way: 1 | -1) =>
-    Math.max(
-      0,
-      ...axes.map((a, k) => {
-        const out = Math.cos(angle(k)) * way;
-        return out < 0.2 ? 0 : out * (R + 12) + Math.max(a.label.length * 7, put(k, ends[k]!.min, tight).length * 6, put(k, ends[k]!.max, tight).length * 6);
-      }),
-    );
-  const cx = plot / 2 + Math.max(Math.min((reach(-1) - reach(1)) / 2, plot / 2 - reach(1)), reach(-1) - plot / 2);
+  // it is as large, and stands where, its words leave it room on both sides; by the longest they can be, so it never moves under the hand
+  const wide = axes.map((a, k) => Math.max(longOf(a.label, 12.7), longOf(put(k, ends[k]!.min, tight)), longOf(put(k, ends[k]!.max, tight))));
+  const reach = (way: 1 | -1, r: number) => Math.max(0, ...wide.map((words, k) => (Math.cos(angle(k)) * way < 0.2 ? 0 : Math.cos(angle(k)) * way * (r + 12) + words)));
+  let R = clamp(plot / 2 - labelRoom, 46, 124);
+  while (R > 46 && reach(-1, R) + reach(1, R) > plot) R--;
+  const cx = plot / 2 + (reach(-1, R) - reach(1, R)) / 2;
   const cy = R + 40;
   // it stands on its lowest corner, which with an odd number is not as low as the highest is high
   const lowest = Math.max(0, ...axes.map((_, k) => Math.sin(-Math.PI / 2 + (k / Math.max(1, n)) * Math.PI * 2)));

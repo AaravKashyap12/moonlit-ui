@@ -87,7 +87,7 @@ export function Gantt({
   label,
   today,
   locale = "en-GB",
-  hint = "Strong bars can't slip without moving the end. Push one and see.",
+  hint = "Strong bars can’t slip without moving the end. Push one and see.",
   className,
   ...props
 }: GanttProps) {
@@ -184,7 +184,7 @@ export function Gantt({
       ? `${lastTask} moves ${plural(late, "day")}, to ${say(Math.round(finish) - 1)}.${pushed > 1 ? ` ${plural(pushed, "task")} have moved.` : ""}`
       : late < 0
         ? `${lastTask} comes ${plural(-late, "day")} sooner, on ${say(Math.round(finish) - 1)}.`
-        : `The end doesn't move${pushed ? `, though ${plural(pushed, "task")} ${pushed === 1 ? "has" : "have"}` : ""}.`;
+        : `The end doesn’t move${pushed ? `, though ${plural(pushed, "task")} ${pushed === 1 ? "has" : "have"}` : ""}.`;
   const describe = (i: number) => {
     const s = live[i]!;
     const start = Math.round(s.start);
@@ -307,7 +307,7 @@ export function Gantt({
               return (
                 <div key={t.id} className="contents">
                   <span className="moon-gantt-name" data-tight={tight || undefined} data-done={done || undefined} style={{ top: HEAD + i * row, left: 0, width: tight ? undefined : side - 12, height: tight ? 21 : row }}>
-                    <span className="truncate">{t.label}</span>
+                    <span className={tight ? "truncate" : "line-clamp-2"}>{t.label}</span>
                   </span>
                   {moved && t.days > 0 && <i aria-hidden className="moon-gantt-was" style={{ transform: `translate(${x(was.start)}px, ${top(i)}px)`, width: was.days * unit - 1 }} />}
                   {gap > 2 && !done && <i aria-hidden className="moon-gantt-spare" style={{ transform: `translate(${left + wide + 1}px, ${top(i)}px)`, width: Math.max(0, gap - 2) }} />}

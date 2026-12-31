@@ -233,6 +233,24 @@ export function Flow({
 
   /* ---- in words ---- */
   const isEnd = (i: number) => !links.some((l) => ids.get(l.from) === i);
+  /** How wide a name may be in a column. */
+  const most = (column: number) => Math.max(tight ? 84 : 60, (w / Math.max(1, columns - 1)) * (column === 0 || column === columns - 1 ? 0.52 : 0.6));
+  /** Narrow, a name in the middle can meet one at the end: it goes up or down along its own place until it doesn't. */
+  const aside = (i: number) => {
+    const p = places[i]!;
+    if (!tight || p.column === 0 || p.column === columns - 1) return 0;
+    const box = (k: number, own: number) => {
+      const lines = Math.max(1, Math.ceil((nodes[k]!.label.length * 7 + 12) / most(places[k]!.column)));
+      const wide = lines > 1 ? most(places[k]!.column) : nodes[k]!.label.length * 7 + 12;
+      return { wide, half: (lines * 15 + own) / 2, y: places[k]!.y + places[k]!.h / 2 };
+    };
+    const mine = box(i, 4);
+    const others = places.flatMap((q, k) => (q.base && q.column === columns - 1 ? [box(k, 19)] : [])).filter((o) => xOf(p.column) + BAR + 3 + mine.wide > w - BAR - 3 - o.wide);
+    const free = (by: number) => others.every((o) => Math.abs(o.y - mine.y - by) >= o.half + mine.half + 1);
+    const far = Math.max(0, p.h / 2 - mine.half);
+    for (let by = 0; by <= far; by += 4) for (const way of [1, -1]) if (free(by * way)) return by * way;
+    return 0;
+  };
   const made = (i: number) =>
     sources
       .map((s, k) => ({ name: nodes[s]!.label, share: amount(i) ? settled.inside[i]![k]! / amount(i) : 0 }))
@@ -304,7 +322,7 @@ export function Flow({
                 )}
               </>
             );
-            const place = { top: p.y + p.h / 2, [end ? "right" : "left"]: end ? w - x + 3 : x + BAR + 3, maxWidth: Math.max(60, (w / Math.max(1, columns - 1)) * (end || p.column === 0 ? 0.52 : 0.6)) };
+            const place = { top: p.y + p.h / 2 + aside(i), [end ? "right" : "left"]: end ? w - x + 3 : x + BAR + 3, maxWidth: most(p.column) };
             const seenBy = { onPointerEnter: (e: React.PointerEvent) => e.pointerType === "mouse" && setOver(i), onFocus: () => setOver(i), onBlur: () => setOver(null) };
             return (
               <div key={p.node.id} className="contents">

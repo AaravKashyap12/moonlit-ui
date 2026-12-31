@@ -160,8 +160,10 @@
   border-top: 4px solid color-mix(in oklab, var(--foreground) 66%, transparent);
   border-bottom: 0;
 }
-.moon-cohort-table td.moon-cohort-end,
 .dark .moon-cohort-table td.moon-cohort-end:not(.light *) {
+  background: none;
+}
+.moon-cohort-table td.moon-cohort-end {
   top: 0;
   background: none;
   color: var(--moon-subtle-foreground);
