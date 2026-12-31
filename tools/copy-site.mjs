@@ -36,7 +36,7 @@ put("/_headers", `/_next/static/*
   X-Robots-Tag: noindex
 /components/*.md
   Content-Type: text/markdown; charset=utf-8
-https://:name.workers.dev/*
+https://:name.:account.workers.dev/*
   X-Robots-Tag: noindex
 `);
 console.log(all, "pages and texts,", fs.readdirSync(OUT, { recursive: true }).length, "files in", OUT);
