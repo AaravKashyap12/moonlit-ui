@@ -336,7 +336,8 @@ export function EventCalendar({
         if (open(day)) put(h.e, day);
         else letGo();
       }
-      window.setTimeout(() => (hand.current = null), 0);
+      // its own and no other: on a busy machine the next press can come first
+      window.setTimeout(() => hand.current === h && (hand.current = null), 0);
     },
     onPointerCancel: () => {
       window.clearTimeout(hand.current?.timer);

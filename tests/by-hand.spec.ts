@@ -118,3 +118,37 @@ test("a board with more to one side fades there, and a date is never broken", as
   const day = page.locator(".moon-json-text", { hasText: /^2026-12-28T/ }).first();
   expect(await day.evaluate((e) => e.getClientRects().length)).toBe(1);
 });
+
+test("a second drag begun before the first is quite over is not lost", async ({ page }) => {
+  // as on a busy machine, where what was put off until straight afterwards comes late
+  await page.addInitScript(() => {
+    const real = window.setTimeout.bind(window);
+    window.setTimeout = ((what: TimerHandler, ms?: number, ...rest: unknown[]) => real(what, ms === 0 ? 260 : ms, ...rest)) as typeof window.setTimeout;
+  });
+  const drag = async (from: { x: number; y: number }, to: { x: number; y: number }, slow = 0) => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) {
+      await page.mouse.move(from.x + ((to.x - from.x) * i) / 8, from.y + ((to.y - from.y) * i) / 8);
+      if (slow) await page.waitForTimeout(slow);
+    }
+    await page.mouse.up();
+  };
+  await open(page, "/preview/workflow?state=order");
+  await page.waitForTimeout(700);
+  const at = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+  const [post, port, air] = [await at("[data-step=post]"), await at("[data-step=gift] [data-port=yes]"), await at("[data-step=air]")];
+  await drag({ x: post.x + 60, y: post.y + 20 }, { x: post.x + 70, y: post.y + 40 });
+  await drag({ x: port.x + 5, y: port.y + 5 }, { x: air.x + 60, y: air.y + 20 }, 50);
+  await expect(page.locator(".moon-workflow-words")).toHaveText(/^This order ends at “By air”/);
+
+  await page.setViewportSize({ width: 808, height: 760 });
+  await open(page, "/preview/event-calendar?state=month");
+  await page.waitForTimeout(400);
+  const col = (await at(".moon-events-grid")).width / 7;
+  const bar = async (name: RegExp) => (await page.getByRole("button", { name }).boundingBox())!;
+  const [review, stock] = [await bar(/^Print review/), await bar(/^Stock count/)];
+  await drag({ x: review.x + 30, y: review.y + 8 }, { x: review.x + 30 + col * 3, y: review.y + 8 });
+  await drag({ x: stock.x + 30, y: stock.y + 8 }, { x: stock.x + 30 + col * 2, y: stock.y + 8 }, 50);
+  await expect(page.locator(".moon-events-foot p")).toHaveText("Stock count is now Fri 8 Jan.");
+});
