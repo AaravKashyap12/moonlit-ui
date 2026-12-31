@@ -20,6 +20,8 @@
   .moon-wall-hang > li {
     position: absolute;
     container-type: inline-size;
+  }
+  .moon-wall-hang[data-hung] > li {
     transition: left var(--moon-tempo-drift) var(--moon-ease-turn), top var(--moon-tempo-drift) var(--moon-ease-turn), width var(--moon-tempo-drift) var(--moon-ease-turn), height var(--moon-tempo-drift) var(--moon-ease-turn);
   }
   .moon-wall-frame {

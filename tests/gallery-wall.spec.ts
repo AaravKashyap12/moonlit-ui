@@ -5,6 +5,7 @@ test("nothing is cropped and nothing overlaps", async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/preview/gallery-wall");
     await expect(page.getByRole("listitem")).toHaveCount(8);
+    await expect(page.locator(".moon-wall-hang")).toHaveAttribute("data-hung", "");
     await page.waitForTimeout(900);
     const all = await page.locator(".moon-wall-hang > li").evaluateAll((els) => els.map((el) => {
       const r = el.getBoundingClientRect();

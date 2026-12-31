@@ -184,6 +184,8 @@ export function GalleryWall({ pictures, label, gap = 18, frames = ["black", "whi
     const el = view.current!;
     const fit = () => setWide(el.clientWidth);
     fit();
+    // the first time the pictures are simply there; after that they glide when the wall is hung again
+    requestAnimationFrame(() => requestAnimationFrame(() => el.setAttribute("data-hung", "")));
     const size = new ResizeObserver(fit);
     size.observe(el);
     return () => {
