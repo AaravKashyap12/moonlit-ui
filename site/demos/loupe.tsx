@@ -29,7 +29,7 @@ function Proof({ state }: { state: string }) {
       realWidth={600}
       unit={state === "inches" ? "in" : "mm"}
       defaultAt={{ x: 0.452, y: 0.508 }}
-      caption={<><b className="font-[540] text-foreground">Quay, evening.</b> 600 × 400 mm. Find the hare.</>}
+      caption={<><b className="font-[540] text-foreground">Quay, evening.</b> {state === "inches" ? "23.6 × 15.7 in" : "600 × 400 mm"}. Find the hare.</>}
       className="max-w-[640px]"
     />
   );
