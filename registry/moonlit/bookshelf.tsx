@@ -251,8 +251,10 @@ export function Bookshelf({ books = SAMPLE_BOOKS, defaultPace = 18, buys = 2, ye
       </div>
 
       <div className="moon-panel mt-[5px] px-4 pt-3.5 pb-4 @[560px]:px-5">
-        {chosen ? (
-          <div className="moon-arrive flex min-h-[62px] flex-wrap items-center gap-x-4 gap-y-2.5">
+        {/* both are always here, one over the other, so that nothing under it moves when a book is taken down */}
+        <div className="grid [&>*]:[grid-area:1/1]">
+        {chosen && (
+          <div className="moon-arrive flex flex-wrap content-center items-center gap-x-4 gap-y-2.5">
             <p className="min-w-0 flex-1 basis-[200px]">
               <span className="text-[14px]/[20px] font-[570]">{chosen.title}</span>
               <span className="block text-[12.5px]/[17px] text-muted-foreground tabular-nums">{chosen.pages} pages, or {Math.max(1, Math.round(chosen.pages / pace))} nights</span>
@@ -278,9 +280,11 @@ export function Bookshelf({ books = SAMPLE_BOOKS, defaultPace = 18, buys = 2, ye
               </Button>
             </span>
           </div>
-        ) : (
-          <Slider label="Pages a night" min={5} max={60} value={pace} ticks={{ minor: 1, major: 5 }} onValueChange={(v) => (setHeld(true), setPace(v), tell({ pace: v }))} onValueCommitted={() => setHeld(false)} />
         )}
+          <div inert={!!chosen} className={cn(chosen && "invisible")}>
+            <Slider label="Pages a night" min={5} max={60} value={pace} ticks={{ minor: 1, major: 5 }} onValueChange={(v) => (setHeld(true), setPace(v), tell({ pace: v }))} onValueCommitted={() => setHeld(false)} />
+          </div>
+        </div>
       </div>
     </section>
   );

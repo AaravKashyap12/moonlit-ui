@@ -232,7 +232,8 @@ function Lamp({ kind, shade, stem = "black" }: { kind: Kind; shade: keyof typeof
   const [a, b] = [INK[shade], INK[stem]];
   const line = { stroke: "rgb(12 13 16 / 0.28)", strokeWidth: 0.7 };
   return (
-    <svg viewBox="0 0 64 64" className="size-full">
+    // a black lamp needs something pale behind it, in the dark as well
+    <svg viewBox="0 0 64 64" className="size-full dark:bg-[#d3d7df]">
       {kind !== "candle" && <ellipse cx={kind === "desk" ? 44 : kind === "clip" ? 40 : 32} cy={kind === "hanging" ? 60 : 57} rx="19" ry="3" fill="rgb(12 13 16 / 0.09)" />}
       {kind === "desk" && (<><path d="M22 56V46L15 30L34 16" fill="none" stroke={b} strokeWidth="2.6" strokeLinejoin="round" /><rect x="13" y="54" width="18" height="3.4" rx="1.7" fill={b} /><path d="M32.3 34L49.7 24L61 57H31Z" fill="#ffd75e" opacity=".28" /><path d="M36.5 12L28.5 16.6L32.3 34L49.7 24Z" fill={a} {...line} strokeLinejoin="round" /></>)}
       {kind === "clip" && (<><path d="M14 40H28M14 45H28" stroke={b} strokeWidth="3" strokeLinecap="round" /><path d="M24 40C22 26 28 20 36 20" fill="none" stroke={b} strokeWidth="2.4" /><path d="M34 12C44 12 50 19 50 29H33Z" fill={a} {...line} /><path d="M33 29H50L58 57H28Z" fill="#ffd75e" opacity=".28" /></>)}

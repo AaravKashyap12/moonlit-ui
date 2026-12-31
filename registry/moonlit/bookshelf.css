@@ -44,6 +44,13 @@
       translate 340ms var(--moon-ease-quiet),
       opacity 280ms var(--moon-ease-quiet);
   }
+  /* a dark cloth still has an edge on a dark wall */
+  .dark .moon-shelf-spine {
+    box-shadow:
+      inset 1px 0 0 rgb(255 255 255 / 0.3),
+      inset -1px 0 0 rgb(0 0 0 / 0.4),
+      inset 0 0 0 0.75px rgb(255 255 255 / 0.2);
+  }
   /* two bands, as the binder left them */
   .moon-shelf-spine::before {
     content: "";

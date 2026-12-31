@@ -230,7 +230,7 @@ export function Spending({ purchases = MONTH, start = 2640, from = new Date(2026
           {[
             ["bg-[color-mix(in_oklab,var(--foreground)_80%,var(--card))]", "Spoken for"],
             ["bg-(--moon-brand)", "Chosen"],
-            ["bg-[color-mix(in_oklab,var(--moon-success)_34%,var(--card))]", "Left"],
+            ["bg-(--moon-spending-left)", "Left"],
           ].map(([c, t]) => (
             <span key={t} className="flex items-center gap-1.5">
               <span aria-hidden className={cn("size-2", c)} /> {t}
