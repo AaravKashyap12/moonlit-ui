@@ -9,10 +9,10 @@ import type { Demo } from "./types";
 import { part } from "@/site/parts/prompt";
 
 const TOOLS: PromptBoxProps["tools"] = [
-  { id: "search", label: "Search", icon: <Globe />, cues: ["latest", "today", "news", "this week", "right now", /https?:\/\/\S+/] },
+  { id: "search", label: "Search", icon: <Globe />, cues: ["search", "look up", "online", "the web", "reviews", "latest", "today", "news", "this week", "right now", /https?:\/\/\S+/] },
   { id: "think", label: "Think", icon: <Hourglass />, cues: ["carefully", "step by step", "compare", "prove", "why"] },
-  { id: "code", label: "Code", icon: <Code />, cues: ["function", "script", "query", "regex", "bug"] },
-  { id: "draw", label: "Draw", icon: <ImageIcon />, cues: ["draw", "picture", "poster", "diagram"] },
+  { id: "code", label: "Code", icon: <Code />, cues: ["code", "function", "script", "query", "regex", "bug"] },
+  { id: "draw", label: "Draw", icon: <ImageIcon />, cues: ["draw", "sketch", "picture", "poster", "diagram"] },
 ];
 const MODELS = [
   { id: "quick", label: "Quick", note: "Everyday questions" },
@@ -78,7 +78,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Ask defaultValue="ما هي آخر الأخبار اليوم؟" tools={[{ id: "search", label: "بحث", icon: <Globe />, cues: ["اليوم"] }, { id: "think", label: "تفكير", icon: <Hourglass /> }]} models={[{ id: "quick", label: "سريع" }]} />
           </div>
         </DirectionProvider>
