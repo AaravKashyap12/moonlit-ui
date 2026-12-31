@@ -107,7 +107,7 @@ export function RepeatField({ defaultText = "", onValueChange, start: startIso, 
             onPress: (i) => {
               const was = rule?.unit === "week" ? (rule.on ?? []) : [];
               const on = was.includes(i) ? was.filter((x) => x !== i) : [...was, i].sort((a, b) => a - b);
-              if (on.length) change({ every: 1, ...(rule?.unit === "week" ? rule : { time: rule?.time, until: rule?.until }), unit: "week", on, date: undefined, nth: undefined, month: undefined });
+              if (on.length) change({ ...(rule?.unit === "week" ? rule : { every: 1, time: rule?.time, until: rule?.until }), unit: "week", on, date: undefined, nth: undefined, month: undefined });
               else (setText(""), put({ rule: null, skip: [] }));
             },
           }}
