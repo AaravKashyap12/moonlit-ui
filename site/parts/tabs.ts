@@ -39,7 +39,7 @@ export const part: PartMeta = {
     ["Select", "on pointerdown (mouse and pen); touch selects on tap"],
     ["Block travel", "clip-path on the glide spring · 700 ms, nearly there by 300 · pointer only; interruptible"],
     ["Pages", "the strip and the ink travel together · 560 ms, most of it in the first 150; the height goes with them"],
-    ["Panels", "without TabsPages, crossfade: out 220 ms (opacity, scale .985, 2 px blur); in 400 ms, with a 4 px rise on the block's spring"],
+    ["Panels", "without TabsPages, crossfade: out 220 ms (opacity, scale .985, 2 px blur); in 400 ms, with a 4 px rise on the block’s spring"],
     ["Keyboard", "block 0 ms · panel 100 ms fade"],
     ["Label colour", "280 ms in, 440 ms out · cubic-bezier(.2,.8,.12,1); 150 ms from the keyboard"],
   ],

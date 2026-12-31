@@ -112,7 +112,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
     ["alert","Alert","Keeps an important message in the page until it is dealt with.","kinds","alert"],
     ["progress","Progress","Shows measured work, or a wait with no known end.","counted","progress bar"],
     ["meter","Capacity meter","Shows how much of a fixed capacity is used, and by what.","storage","usage meter"],
-    ["skeleton","Skeleton","Holds a region's exact layout while its content loads.","card","skeleton loader"],
+    ["skeleton","Skeleton","Holds a region’s exact layout while its content loads.","card","skeleton loader"],
     ["empty","Empty state","Says why a place is empty and offers one way forward.","first","empty state"],
     ["live-pill","Live pill","Follows one job from start to finish in one small place, while people get on with something else.","working","live progress pill"],
     ["notifications","Notifications","Lists what has happened, and lets people put each thing off until a time that suits them.","list","notification center"],

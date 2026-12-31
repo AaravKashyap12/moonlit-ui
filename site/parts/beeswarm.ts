@@ -47,7 +47,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Twenty to four hundred dots. For thousands, draw how many there are at each value instead.",
-    "Give it real people's figures only if they can't be known by them.",
+    "Give it real people’s figures only if they can’t be known by them.",
     "Offer two to five groups, the ones people would argue about.",
   ],
   usage: {

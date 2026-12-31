@@ -23,7 +23,7 @@ export const part: PartMeta = {
     "Reduced motion: tokens fade only, the count changes in place",
   ],
   keys: [
-    ["Enter / Space / ↓", "Open a filter chip's menu"],
+    ["Enter / Space / ↓", "Open a filter chip’s menu"],
     ["↑ ↓ · Space", "Move through options · toggle one"],
     ["Esc", "Close the menu, or clear the search text"],
     ["Backspace / Delete", "Remove the focused token"],

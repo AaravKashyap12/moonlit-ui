@@ -19,7 +19,7 @@ export const part: PartMeta = {
     "Presses only when the whole chord matches, with exactly its modifiers",
     "Each cap rises when its own key is released; a quick tap is held 90 ms so it can be seen",
     "Bare keys (E, /) are ignored while typing in a field; chords with ⌘, Ctrl or Alt still count",
-    "static makes a plain label; onTrigger makes it the shortcut's handler",
+    "static makes a plain label; onTrigger makes it the shortcut’s handler",
     "Reduced motion: no travel, the shadow fades",
   ],
   keys: [["The shown shortcut", "Presses the caps"]],
@@ -33,14 +33,14 @@ export const part: PartMeta = {
   ],
   motion: [
     ["Press", "face translate 0 → 1.5 px · 60 ms · cubic-bezier(.23,1,.32,1); shadow opacity 1 → 0 · 60 ms"],
-    ["Release", "per key, on --moon-ease-thud · 390 ms; shadow back over 360 ms, the legend's ink over 440 ms"],
+    ["Release", "per key, on --moon-ease-thud · 390 ms; shadow back over 360 ms, the legend’s ink over 440 ms"],
     ["Hold", "at least 90 ms down, so a fast tap still shows"],
     ["Reduced motion", "no travel; shadow and legend colour by opacity · 100 ms"],
   ],
   rules: [
     "Only show a shortcut that really works on that page.",
-    "Put modifiers first, in the platform's order: ⌃ ⌥ ⇧ ⌘ on Mac.",
-    "Use static for shortcuts listed in help text or docs, where the page doesn't handle them.",
+    "Put modifiers first, in the platform’s order: ⌃ ⌥ ⇧ ⌘ on Mac.",
+    "Use static for shortcuts listed in help text or docs, where the page doesn’t handle them.",
   ],
   usage: {
     imports: `import { KbdShortcut } from "@/components/moonlit/kbd";`,

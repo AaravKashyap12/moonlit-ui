@@ -18,7 +18,7 @@ export const part: PartMeta = {
     "Turns by the angle moved, from where it was taken hold of; it never jumps to the pointer",
     "Turned past either end it stops, and comes back only once the hand has",
     "Let go outside the window, it lets go",
-    "Only the arc and the mark change as it turns; the page isn't drawn again for each step of the way",
+    "Only the arc and the mark change as it turns; the page isn’t drawn again for each step of the way",
     "A finger turns it without scrolling the page",
     "Reduced motion: it stops where it is let go, and keys move it at once",
   ],

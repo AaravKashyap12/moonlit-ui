@@ -16,7 +16,7 @@ export const part: PartMeta = {
   checklist: [
     "With `movable`, a grip at the top pulls it off. It stays inside the window, and a press outside no longer closes it",
     "The grip is a button: the arrow keys move it, Shift moves it further, Home puts it back",
-    "Grows from Base UI's --transform-origin, which sits at the arrow's tip",
+    "Grows from Base UI’s --transform-origin, which sits at the arrow’s tip",
     "Shifted by a boundary, the arrow follows the trigger frame for frame; it fades if the trigger is past the corner",
     "Keep it inside any element with collisionBoundary; it hides when its trigger scrolls out of view",
     "Focus moves into the panel and returns to the trigger on close",
@@ -43,11 +43,11 @@ export const part: PartMeta = {
     ["PopoverClose", "Base UI Popover.Close props", "Closes the panel"],
   ],
   motion: [
-    ["Open", "scale .97 → 1 from the arrow's tip and opacity · 340 ms · cubic-bezier(.2,.8,.12,1)"],
+    ["Open", "scale .97 → 1 from the arrow’s tip and opacity · 340 ms · cubic-bezier(.2,.8,.12,1)"],
     ["Line", "hangs a little and swings as the panel is moved, on a damped spring; still under reduced motion"],
     ["Let go near home", "within 28 px it returns · 620 ms, quick at first"],
     ["Close", "scale .985 and opacity · 220 ms · cubic-bezier(.2,.8,.12,1)"],
-    ["Arrow", "follows the trigger along the panel's edge with no lag; fades in 280 ms when it can't aim"],
+    ["Arrow", "follows the trigger along the panel’s edge with no lag; fades in 280 ms when it can’t aim"],
     ["Keyboard open", "no growth; opacity 80 ms. Escape closes at once"],
     ["Reduced motion", "opacity only · 100 ms"],
   ],

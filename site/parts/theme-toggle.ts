@@ -25,7 +25,7 @@ export const part: PartMeta = {
   keys: [["Enter / Space", "Change the theme"]],
   props: [
     ["variant", "button · sky · segmented · dropdown", "In the sky the sun sets while the moon rises"],
-    ["data-default-theme", "light · dark", "On <html>: the theme before anybody has chosen. Without it, the system's"],
+    ["data-default-theme", "light · dark", "On <html>: the theme before anybody has chosen. Without it, the system’s"],
     ["setReinkDefaults", "{ duration }", "Site-wide: how long the light takes"],
   ],
   motion: [

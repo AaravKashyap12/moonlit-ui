@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Tracks several files in flight and recovers the ones that fail.",
   behaviour:
-    "Each row's rule is its progress: ink fills along it on a spring, finished rows settle with a drawn tick, and a failed row says why and offers Retry in place.",
+    "Each row’s rule is its progress: ink fills along it on a spring, finished rows settle with a drawn tick, and a failed row says why and offers Retry in place.",
   file: "registry/moonlit/upload-queue.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [{ id: "queue", label: "Queue" }],

@@ -16,12 +16,12 @@ export const part: PartMeta = {
     { id: "empty", label: "Nobody yet" },
   ],
   checklist: [
-    "Tinted by how far from usual for that age, so it isn't always dark on the left",
+    "Tinted by how far from usual for that age, so it isn’t always dark on the left",
     "A small arrow says better or worse as well as the tint",
     "The bars under it say what each column comes to; by age they lie flat",
     "It takes apart age, date and group, and says the largest in words",
     "The row under your hand goes with your hand, and carries on the way it was thrown",
-    "Months that haven't come yet are left out, never shown as nothing",
+    "Months that haven’t come yet are left out, never shown as nothing",
     "Too narrow for figures, the tints stay and a press reads the cell",
     "A real table to a screen reader, each cell saying its month and how it compares",
   ],
@@ -43,8 +43,8 @@ export const part: PartMeta = {
   ],
   rules: [
     "Six to fourteen groups.",
-    "A steady drift can't be told apart from age, by this or by anybody; it is counted as age.",
-    "Give the size of each group, so a small one isn't taken for a trend.",
+    "A steady drift can’t be told apart from age, by this or by anybody; it is counted as age.",
+    "Give the size of each group, so a small one isn’t taken for a trend.",
   ],
   usage: {
     imports: `import { Cohort } from "@/components/moonlit/cohort";`,

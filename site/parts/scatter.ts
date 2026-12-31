@@ -16,7 +16,7 @@ export const part: PartMeta = {
   ],
   checklist: [
     "What another one beats both ways is pale; point at it and it says which, and by how much",
-    "The answer is in words and in your own units: if one more hour is worth £3 to you, it's Heron",
+    "The answer is in words and in your own units: if one more hour is worth £3 to you, it’s Heron",
     "The strip shows how long each one stays the best, so a close call looks like one",
     "Less or more can be the better way, on either axis",
     "Take hold of the ruler itself, or slide the strip",

@@ -31,7 +31,7 @@ export const part: PartMeta = {
     ["Page Up / Down", "Jump a sixth of the chart"],
     ["Home / End", "First or last bar"],
     ["Enter / Space", "Measure from this bar, or stop"],
-    ["↑ ↓", "On the line: nudge it; Page Up and Page Down go to the next bar's top"],
+    ["↑ ↓", "On the line: nudge it; Page Up and Page Down go to the next bar’s top"],
     ["Esc", "Put the line back on zero, then stop reading"],
   ],
   props: [
@@ -53,7 +53,7 @@ export const part: PartMeta = {
   rules: [
     "One or two measures. For parts of a whole, stack them instead.",
     "Give bars a short axisLabel and a full label; the full one is read aloud.",
-    "Mark the week that isn't over with partial, or it looks like a fall.",
+    "Mark the week that isn’t over with partial, or it looks like a fall.",
   ],
   usage: {
     imports: `import { BarChart } from "@/components/moonlit/bar-chart";`,

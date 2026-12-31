@@ -19,7 +19,7 @@ export const part: PartMeta = {
     "On touch, a vertical swipe still scrolls the page",
     "Double-click the handle to spring back to 50%",
     "Captions fade as the line reaches them, or once their side shows under 12%; they give way 4 px at most; small marks at the top and bottom show 50% during a drag",
-    "The captions are decorative: the slider's value text names both sides at every position",
+    "The captions are decorative: the slider’s value text names both sides at every position",
     "The reveal is transform-only; both pictures must share one geometry",
     "Reduced motion: the line jumps, the grip does not scale",
   ],
@@ -44,7 +44,7 @@ export const part: PartMeta = {
     ["Keys", "spring k1500 c78 (~150 ms, critically damped); a 90 px/s knock at a limit"],
     ["Double-click home", "spring k130 c23 (~700 ms, no overshoot)"],
     ["Grip", "pointerdown: scale .94 in 120 ms ease-out, chevrons part 2 px; release: spring 360 ms, bounce .12"],
-    ["Captions", "opacity follows the line over the last 28 px, and the side's share from 12% down to 4%; as they fade they give way up to 4 px toward their own edge (none under reduced motion)"],
+    ["Captions", "opacity follows the line over the last 28 px, and the side’s share from 12% down to 4%; as they fade they give way up to 4 px toward their own edge (none under reduced motion)"],
   ],
   rules: [
     "Both pictures must be the same crop and size, or the comparison misleads.",

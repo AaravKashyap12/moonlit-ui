@@ -39,7 +39,7 @@ export const part: PartMeta = {
   ],
   props: [
     ["columns", "DataGridColumn<T>[]", "key, header, type (text, number, date, choice), value, format, options, width, editable, check, render"],
-    ["rows, rowKey", "T[], (row) => string", "The records, and a name for each that doesn't change"],
+    ["rows, rowKey", "T[], (row) => string", "The records, and a name for each that doesn’t change"],
     ["label, noun", "string", "Names the grid, and what its rows are: orders"],
     ["sort / defaultSort / onSortChange", "{ key, desc } | null", "What it is sorted by"],
     ["selected / defaultSelected / onSelectedChange", "string[]", "The rows chosen, by key"],

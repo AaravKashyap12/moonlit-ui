@@ -22,7 +22,7 @@ export const part: PartMeta = {
     "It follows the newest line only while you are at the end; scroll up and it waits, and counts what you missed",
     "Find, and show or hide each level; the counts of lines and kinds keep up",
     "Press a sentence for its last few lines, or a line to read all of it",
-    "The log isn't read out as it arrives, which would never stop; it can be walked with the arrow keys",
+    "The log isn’t read out as it arrives, which would never stop; it can be walked with the arrow keys",
     "Reduced motion: it folds at once",
   ],
   keys: [

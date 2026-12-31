@@ -13,7 +13,7 @@ export const part: PartMeta = {
     { id: "states", label: "States" },
   ],
   checklist: [
-    "On and off read without colour: the thumb's position and an inked track",
+    "On and off read without colour: the thumb’s position and an inked track",
     "Label click and Space toggle",
     "Re-toggling mid-throw reverses from where the thumb is",
     "Two sizes; disabled",

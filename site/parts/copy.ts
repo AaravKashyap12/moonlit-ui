@@ -35,7 +35,7 @@ export const part: PartMeta = {
     ["label", "string = “Copy”", "Accessible name; start it with the visible word"],
     ["duration", "number = 2200", "ms before it returns to rest"],
     ["onCopied, onError", "(text) => void · (error) => void", ""],
-    ["data-copy-surface", "attribute on an ancestor", "That bar or block's edge inks once on success"],
+    ["data-copy-surface", "attribute on an ancestor", "That bar or block’s edge inks once on success"],
     ["--copy-tag-surface", "colour = var(--card)", "What the icon’s “Copied” sits on; match the surface behind the button"],
   ],
   motion: [

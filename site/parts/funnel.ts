@@ -15,7 +15,7 @@ export const part: PartMeta = {
     { id: "empty", label: "Nobody yet" },
   ],
   checklist: [
-    "Says which step costs most in words, and why it isn't the one that loses most",
+    "Says which step costs most in words, and why it isn’t the one that loses most",
     "Rings, dots and pale dots: told apart by shape and strength, not by colour alone",
     "Pull more than one row; the words add them up",
     "The figures are the real ones; the dots are for the eye",

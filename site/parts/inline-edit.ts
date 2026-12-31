@@ -14,7 +14,7 @@ export const part: PartMeta = {
     { id: "failed", label: "Save fails" },
   ],
   checklist: [
-    "The field has the text's exact metrics, so nothing moves",
+    "The field has the text’s exact metrics, so nothing moves",
     "A click puts the caret where you clicked; Enter or Space on the text selects it all",
     "Enter saves, Escape cancels; both return focus to the text",
     "Leaving the field drops a changed draft by default (blurBehavior)",

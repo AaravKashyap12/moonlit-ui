@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Shows change over a period, read point by point.",
   behaviour:
-    "A hairline rule snaps to the nearest real point and its label in the margin rolls to the new values; at rest the same label is the lines' end label.",
+    "A hairline rule snaps to the nearest real point and its label in the margin rolls to the new values; at rest the same label is the lines’ end label.",
   file: "registry/moonlit/line-chart.tsx",
   deps: ["@number-flow/react", "motion"],
   states: [

@@ -47,7 +47,7 @@ export const part: PartMeta = {
   rules: [
     "Always say why a code failed in text next to the field; the shake alone is easy to miss.",
     "Give the field a name with aria-label or aria-labelledby, and keep autocomplete=\"one-time-code\".",
-    "Don't split the code into separate inputs; it breaks paste and autofill.",
+    "Don’t split the code into separate inputs; it breaks paste and autofill.",
   ],
   usage: {
     imports: `import { OtpInput } from "@/components/moonlit/otp-input";`,

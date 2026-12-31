@@ -29,14 +29,14 @@ export const part: PartMeta = {
     ["Tab", "From corner to corner, then down the list"],
     ["← →", "Ask for a little less or more"],
     ["Page Up / Down, Home, End", "Further, and to the ends"],
-    ["Space on a name", "It doesn't matter, or it does again"],
+    ["Space on a name", "It doesn’t matter, or it does again"],
   ],
   props: [
     ["axes", "RadarAxis[]", "key, label, want (about, at least, at most), format, miss, min, max"],
     ["items", "RadarItem[]", "id, label, and values by axis"],
     ["label", "string", "Names the chart"],
     ["wish / defaultWish / onWishChange", "Record<string, number>", "What is asked for; also gives what comes closest"],
-    ["defaultIgnored", "string[]", "The axes that don't matter to begin with"],
+    ["defaultIgnored", "string[]", "The axes that don’t matter to begin with"],
     ["show, hideList", "number, boolean", "How many to list, or none"],
   ],
   motion: [

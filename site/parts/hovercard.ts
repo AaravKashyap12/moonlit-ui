@@ -34,7 +34,7 @@ export const part: PartMeta = {
     ["LinkPreviewData", "{ title, domain, excerpt?, meta? }", "What the card shows"],
     ["line, before?, after?", "string, in LinkPreviewData", "The words the link is about, exactly as they are on that page, and those on either side"],
     ["linkToLine", "(href, line) => string", "The address of a line on a page, for a link of your own"],
-    ["HoverCardFace", "preview", "The card's face, if you compose your own"],
+    ["HoverCardFace", "preview", "The card’s face, if you compose your own"],
   ],
   motion: [
     ["Open", "rises 6 px out of the link, scale .97 → 1 and 2 px blur clears · 340 ms · cubic-bezier(.2,.8,.12,1)"],

@@ -15,7 +15,7 @@ export const part: PartMeta = {
   ],
   checklist: [
     "One shared tooltip per toolbar: after the first, neighbours open at once and it glides there",
-    "Unfolds from the side that faces the trigger, using Base UI's --transform-origin",
+    "Unfolds from the side that faces the trigger, using Base UI’s --transform-origin",
     "Shortcut keycaps inside the slip",
     "Opens at once on keyboard focus; arrow keys move along the toolbar and the tip follows without gliding",
     "Escape dismisses it",
@@ -39,7 +39,7 @@ export const part: PartMeta = {
     ["Open", "opacity, scale .97 × .86 → 1 and 4 px toward the trigger; 2 px blur clears · 340 ms · cubic-bezier(.2,.8,.12,1)"],
     ["Close", "opacity and scale .98 × .94 · 220 ms · cubic-bezier(.2,.8,.12,1)"],
     ["Glide between buttons", "spring, no bounce, 340 ms visual duration, from where it is; the surface reaches its new width first (200 ms), so the label is never cut"],
-    ["Label swap", "old: opacity, scale .985, 2 px blur · 220 ms; new, overlapping: 6 px from the direction of travel, on the glide's spring"],
+    ["Label swap", "old: opacity, scale .985, 2 px blur · 220 ms; new, overlapping: 6 px from the direction of travel, on the glide’s spring"],
     ["Keyboard and instant opens", "no unfold or glide; opacity 80 ms"],
     ["Buttons", "tint in 280 ms, out 440 ms; press scale .97 on pointerdown in 120 ms, out 260 ms"],
     ["Reduced motion", "opacity 100 ms only"],

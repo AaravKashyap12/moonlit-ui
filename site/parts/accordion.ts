@@ -16,7 +16,7 @@ export const part: PartMeta = {
   checklist: [
     "Heading and button semantics",
     "One or several open (multiple)",
-    "Height animates to Base UI's measured value",
+    "Height animates to Base UI’s measured value",
     "Text never blurs or scales",
     "The minus reads without motion",
     "Instant under reduced motion",

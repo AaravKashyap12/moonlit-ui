@@ -43,7 +43,7 @@ export const part: PartMeta = {
     ["Overflow list", "grows from the +N button: scale .97 → 1 · 340 ms · cubic-bezier(.2,.8,.12,1); leaves in 220 ms"],
   ],
   rules: [
-    "Always pass the person's name.",
+    "Always pass the person’s name.",
     "Inside a card, set [--avatar-halo:var(--card)] on the card so overlaps cut cleanly.",
     "Show four portraits or fewer; the rest go behind “+N”.",
   ],

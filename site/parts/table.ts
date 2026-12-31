@@ -38,7 +38,7 @@ export const part: PartMeta = {
     ["columns", "DataTableColumn<T>[]", "key, header, numeric, value, cell, total, firstDirection. total can be a function of the rows it adds up"],
     ["rows", "T[]", "The records"],
     ["rowKey", "(row: T) => string", "Stable id, so a row can be followed"],
-    ["caption", "ReactNode", "The table's name; captionHidden keeps it for screen readers"],
+    ["caption", "ReactNode", "The table’s name; captionHidden keeps it for screen readers"],
     ["sort / defaultSort", "{ column, direction } | null", "Controlled or initial sort"],
     ["onSortChange", "(sort) => void", "Called on every header press"],
     ["selectable", "boolean", "A checkbox on every row, and one in the header"],
@@ -52,7 +52,7 @@ export const part: PartMeta = {
   ],
   motion: [
     ["Rows", "FLIP translateY on each cell · 520 ms cubic-bezier(.2,.8,.12,1), most of it in the first 150; the row travelling furthest passes over the rest, and a new row fades in over 220 ms; when rows come or go, the ones that stay settle 8 px into place in 340 ms"],
-    ["Sort chevron", "translate and 180° turn, on the rows' spring"],
+    ["Sort chevron", "translate and 180° turn, on the rows’ spring"],
     ["Ticked row", "a tint in 440 ms; rows next to each other share one shape"],
     ["Pen", "from the box, down the margin, to the total · 620 ms · cubic-bezier(.4,.1,.12,1); lifted off in 220 ms. The total itself changes at once"],
     ["Header press", "scale 0.975 on pointerdown · 120 ms; release 260 ms"],
