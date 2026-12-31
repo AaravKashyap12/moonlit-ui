@@ -36,7 +36,7 @@
     display: flex;
     flex: 1 0 auto;
     gap: 10px;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -98,7 +98,7 @@
     overscroll-behavior: contain;
     scrollbar-width: none;
     font-family: var(--moon-font-mono);
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 21px;
     tab-size: 2;
     text-align: left;
@@ -235,7 +235,7 @@
   }
   .moon-stream-fold .moon-stream-number {
     font-family: var(--moon-font-mono);
-    font-size: 12.5px;
+    font-size: 13px;
     color: inherit;
   }
   .moon-stream-fold[data-now] {

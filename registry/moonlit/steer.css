@@ -76,7 +76,7 @@
   .moon-steer-mark > svg {
     width: 14px;
     height: 14px;
-    stroke-width: 2.6;
+    stroke-width: 3;
   }
   .moon-steer-mark > i {
     width: 8px;
@@ -113,7 +113,7 @@
     display: flex;
     gap: 10px;
     margin-top: 1px;
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 18px;
     color: var(--moon-brand-text);
   }
@@ -123,8 +123,8 @@
     gap: 5px;
   }
   .moon-steer-note svg {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     stroke-width: 3;
   }
   .moon-steer-note button {
@@ -199,8 +199,8 @@
     outline-offset: -2px;
   }
   .moon-steer-grip > svg {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
   }
   .moon-steer-field {
     display: grid;
@@ -243,8 +243,8 @@
     align-items: flex-start;
     gap: 6px;
     padding: 0 12px 8px 9px;
-    font-size: 12.5px;
-    line-height: 17px;
+    font-size: 13px;
+    line-height: 18px;
     color: var(--muted-foreground);
   }
   [dir="rtl"] .moon-steer-slip > p {
@@ -255,8 +255,8 @@
   }
   .moon-steer-slip > p > svg {
     flex-shrink: 0;
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
     margin-top: 2px;
   }
   [dir="rtl"] .moon-steer-slip > p > svg {

@@ -17,7 +17,7 @@
     background: var(--card);
     color: var(--card-foreground);
     font-family: var(--moon-font-sans);
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 20px;
     letter-spacing: -0.003em;
     text-align: start;
@@ -79,8 +79,8 @@
   .moon-run-mark > span {
     display: grid;
     place-items: center;
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     color: var(--muted-foreground);
     animation: moon-run-arrive var(--moon-tempo-swap) var(--moon-ease-quiet);
   }
@@ -155,7 +155,7 @@
     height: 9px;
   }
   .moon-run-time {
-    font-size: 12.5px;
+    font-size: 13px;
     text-align: end;
     white-space: nowrap;
     color: var(--muted-foreground);
@@ -413,7 +413,7 @@
   }
   .moon-run-note {
     margin-inline-start: 8px;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--muted-foreground);
   }
   .moon-run-step[data-state="next"] .moon-run-name,
@@ -430,7 +430,7 @@
   .moon-run-detail {
     margin-inline: calc(var(--run-pad) + 32px) var(--run-pad);
     padding: 2px 0 10px;
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 19px;
     color: var(--muted-foreground);
     overflow-wrap: anywhere;
@@ -451,7 +451,7 @@
   .moon-run-trouble p {
     max-width: 440px;
     margin-top: 0;
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 18px;
     color: var(--muted-foreground);
   }

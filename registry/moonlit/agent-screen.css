@@ -171,7 +171,7 @@
   }
   .moon-screen-foot small {
     display: block;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 400;
     color: var(--muted-foreground);
   }

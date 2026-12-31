@@ -8,8 +8,8 @@
     background: var(--card);
     color: var(--card-foreground);
     font-family: var(--moon-font-sans);
-    font-size: 13.5px;
-    line-height: 18px;
+    font-size: 14px;
+    line-height: 19px;
     text-align: start;
     box-shadow:
       0 0 0 1px var(--moon-border-strong),
@@ -210,7 +210,7 @@
     height: 28px;
     padding-inline: 10px 2px;
     border-radius: 9px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
     color: var(--moon-brand-foreground);
