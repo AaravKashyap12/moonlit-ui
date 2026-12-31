@@ -125,14 +125,14 @@ export function Nav({ current }: { current?: Current }) {
         </button>
         {SOURCE_URL && (
           // the repository, and what one can do there for a library that costs nothing. A phone has room for the mark only
-          <a href={SOURCE_URL} aria-label={`Star ${LIBRARY_NAME} on GitHub`} className="nav-star max-[359px]:hidden">
+          <a href={SOURCE_URL} aria-label={`Star ${LIBRARY_NAME} on GitHub`} className="nav-star max-[359px]:hidden!">
             <GitHubMark className="size-[17px]" />
             <span className="max-sm:hidden">Star</span>
             <Star aria-hidden className="max-sm:hidden" />
           </a>
         )}
         {SPONSOR_URL && (
-          <a href={SPONSOR_URL} aria-label="Sponsor" className="nav-icon max-sm:hidden">
+          <a href="/sponsor" aria-label="Sponsor" className="nav-icon max-sm:hidden!">
             <Heart aria-hidden />
           </a>
         )}

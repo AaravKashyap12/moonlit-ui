@@ -39,7 +39,7 @@ export function Sponsors() {
           </ul>
         )}
         {SPONSOR_URL && (
-          <a href={SPONSOR_URL} className="link-ink mt-8 text-[15px] text-muted-foreground">
+          <a href="/sponsor" className="link-ink mt-8 text-[15px] text-muted-foreground">
             Sponsor it too
           </a>
         )}
