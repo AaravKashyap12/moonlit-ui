@@ -27,6 +27,7 @@
     /* what the table is made of, laid thinly over it while one print is held up */
     --prints-veil: color-mix(in oklab, var(--prints-ground, var(--card)) 74%, transparent);
     container-type: inline-size;
+    contain: layout; /* what is placed by measuring is a moment late when the width changes: that is nobody else's business */
     width: 100%;
     min-width: 0;
   }
@@ -404,6 +405,12 @@
     .moon-prints-tool {
       padding: 0 7px;
       gap: 6px;
+    }
+  }
+  /* no room for both: the words stay */
+  @container (max-width: 319px) {
+    .moon-prints-tool:has(.moon-prints-name) > .moon-prints-glyph {
+      display: none;
     }
   }
 

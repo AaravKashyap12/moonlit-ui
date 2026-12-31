@@ -53,6 +53,7 @@
 }
 .moon-hours {
   container-type: inline-size;
+  contain: layout; /* what is placed by measuring is a moment late when the width changes: that is nobody else's business */
 }
 .moon-hours[data-clock="12"] {
   --hours-margin: 200px;
@@ -374,9 +375,14 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* on the same day there is nothing beside it */
+.moon-hours-place:has(~ .moon-hours-when:empty) {
+  grid-column: 1 / -1;
+}
 .moon-hours-when {
   grid-area: 2 / 2 / 3 / 4;
   text-align: right;
+  font-size: 12px;
   white-space: nowrap;
 }
 

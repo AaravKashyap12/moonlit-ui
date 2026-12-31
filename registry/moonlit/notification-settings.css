@@ -5,6 +5,7 @@
     position: relative;
     z-index: 1;
     container-type: inline-size;
+    contain: layout; /* what is placed by measuring is a moment late when the width changes: that is nobody else's business */
     height: 154px;
     border-radius: 4px;
     outline: none;
