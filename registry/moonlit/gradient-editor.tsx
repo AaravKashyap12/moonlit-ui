@@ -279,7 +279,7 @@ export function GradientEditor({ value: valueProp, defaultValue = DAWN, onValueC
             aria-label={`${words}. Arrow keys move the words`}
             className="moon-gradient-words"
             data-glide={glide ? "" : undefined}
-            style={{ left: `${place.x * 100}%`, top: `${place.y * 100}%`, fontSize: `calc(${size / width} * var(--pw))` }}
+            style={{ left: `${place.x * 100}%`, top: `${place.y * 100}%`, fontSize: `calc(${size / width} * var(--pw))`, lineHeight: size < 20 ? 1.36 : undefined }}
             onKeyDown={(e) => {
               const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
               if (!d) return;

@@ -6,6 +6,7 @@
     --g: calc(var(--s) + 1.25px);
     position: relative;
     container-type: inline-size;
+    touch-action: pan-y;
   }
   .moon-off-row {
     position: relative;

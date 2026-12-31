@@ -49,6 +49,8 @@ export type EnsembleProps = Omit<React.ComponentProps<"section">, "title"> & {
 /** Lines in a braid, and pixels to a twist of it. */
 const LINES = 7;
 const TWIST = 38;
+/** Milliseconds for the sound’s own clock to start before we say that there is nothing here to hear it on. */
+const PATIENCE = 5000;
 
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -138,14 +140,14 @@ function heardIn(b: AudioBuffer) {
 export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingChange, onHeardChange, className, ...props }: EnsembleProps) {
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [alone, setAlone] = useState<ReadonlySet<number>>(new Set());
   const [time, setTime] = useState(0);
   const [found, setFound] = useState<Record<number, readonly number[]>>({});
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const loud = useMemo(() => parts.map((p, i) => p.peaks ?? found[i] ?? null), [parts, found]);
-  const m = useRef({ band: null as Band | null, at: 0, raf: 0, told: 0, seen: true, calm: false, on: parts.map(() => 1), alone: alone as ReadonlySet<number>, loud, parts, drag: null as number | null, resume: false, w: 0, row: 60 });
+  const m = useRef({ band: null as Band | null, at: 0, raf: 0, told: 0, seen: true, calm: false, on: parts.map(() => 1), alone: alone as ReadonlySet<number>, loud, parts, drag: null as number | null, resume: false, w: 0, row: 60, tick: -1, ticked: 0 });
   Object.assign(m.current, { alone, loud, parts });
   const calls = useRef({ onPlayingChange, onHeardChange });
   calls.current = { onPlayingChange, onHeardChange };
@@ -214,11 +216,16 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
       last = now;
       if (s.band?.playing) {
         s.at = s.band.at;
-        if (s.at >= seconds) {
+        const tick = s.band.ctx.currentTime;
+        if (tick !== s.tick) [s.tick, s.ticked] = [tick, now];
+        // with nothing to hear it on, the clock it goes by stands still: say so, and stop
+        const mute = now - s.ticked > PATIENCE;
+        if (mute || s.at >= seconds) {
           s.band.stop();
-          s.at = 0;
+          if (mute) setFailed("No sound here");
+          else s.at = 0;
           setPlaying(false);
-          setTime(0);
+          setTime(Math.floor(s.at));
           calls.current.onPlayingChange?.(false);
         }
       }
@@ -248,18 +255,19 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
     const band = open();
     if (band.ctx.state === "suspended") void band.ctx.resume();
     parts.forEach((_, i) => band.hear(i, !s.alone.size || s.alone.has(i)));
-    setFailed(false);
+    setFailed(null);
     if (band.buffers.some((b) => !b)) {
       setLoading(true);
       try {
         await band.load(parts, (i, b) => { if (!parts[i].peaks) setFound((f) => ({ ...f, [i]: heardIn(b) })); });
       } catch {
         setLoading(false);
-        return setFailed(true);
+        return setFailed("Couldn\u2019t load");
       }
       setLoading(false);
       if (s.band !== band) return;
     }
+    s.tick = -1;
     band.play(s.at);
     setPlaying(true);
     calls.current.onPlayingChange?.(true);
@@ -353,7 +361,8 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
           <p>{title}</p>
           {by && <p>{by}</p>}
         </div>
-        <p className="moon-ensemble-time" dir="ltr">{failed ? "Couldn\u2019t load" : loading ? "Loading" : <><b>{clock(time)}</b> / {clock(seconds)}</>}</p>
+        <p className="moon-ensemble-time" dir="ltr">{failed ?? (loading ? "Loading" : <><b>{clock(time)}</b> / {clock(seconds)}</>)}</p>
+        <p role="status" className="sr-only">{failed}</p>
       </header>
       <div className="moon-ensemble-body" style={{ "--moon-ensemble-parts": parts.length } as React.CSSProperties}>
         <div role="group" aria-label="Hear only" className="moon-ensemble-names">

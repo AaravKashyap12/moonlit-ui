@@ -133,9 +133,24 @@ type Sourced = { id: string; from: number; to: number; cites: Citation[]; found:
 
 type Setting = { src: string; claims: Sourced[]; /** words laid from here on are still wet */ wet: number; laid: number };
 
+/** A number or an address with no spaces, too long for its line, is broken after one of its marks and not inside a number. */
+const seams = (text: string): React.ReactNode =>
+  /\S{24}/.test(text)
+    ? text.split(/(\S{24,})/).map((bit, i) =>
+        i % 2 === 0
+          ? bit
+          : (bit.match(/[^-_/.]+[-_/.]*|[-_/.]+/g) ?? [bit]).map((b, k) => (
+              <Fragment key={`${i}-${k}`}>
+                {k > 0 && <wbr />}
+                {b}
+              </Fragment>
+            )),
+      )
+    : text;
+
 function Words({ run, wet, src }: { run: Run; wet: number; src: string }) {
   const text = src.slice(run.from, run.to);
-  let out: React.ReactNode = text;
+  let out: React.ReactNode = seams(text);
   if (run.to > wet) {
     let at = run.from;
     out = (text.match(/\s*\S+\s*/g) ?? [text]).map((word) => {
@@ -143,7 +158,7 @@ function Words({ run, wet, src }: { run: Run; wet: number; src: string }) {
       at += word.length;
       return (
         <span key={key} className="moon-answer-word">
-          {word.replace(/\s+/g, " ")}
+          {seams(word.replace(/\s+/g, " "))}
         </span>
       );
     });

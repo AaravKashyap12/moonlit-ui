@@ -42,7 +42,8 @@ test("it plays, one part can be heard alone, and it stops where it is", async ({
   const bass = page.getByRole("button", { name: "Bass" });
   await bass.click();
   await expect(bass).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Pause" }).click();
+  // with no sound it stops by itself after a while, and may have by now
+  await page.getByRole("button", { name: "Pause" }).click({ timeout: 6000 }).catch((e) => { if (process.platform !== "linux") throw e; });
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   // picking out everyone is the same as nobody
   for (const n of ["Bell", "Piano", "Drums"]) await page.getByRole("button", { name: n }).click();
@@ -73,4 +74,13 @@ test("a drag the browser takes away doesn’t stop the music", async ({ page }) 
   const at = () => place(page).getAttribute("aria-valuenow").then(Number);
   const from = await at();
   await expect.poll(at, { timeout: 8000 }).toBeGreaterThan(from);
+});
+
+test("with nothing to hear it on, it says so and stops, and can be tried again", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(BaseAudioContext.prototype, "currentTime", { get: () => 0 }));
+  await open(page, "/preview/ensemble");
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(page.getByRole("status")).toHaveText("No sound here", { timeout: 20_000 });
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(page.getByRole("status")).toHaveText("");
 });

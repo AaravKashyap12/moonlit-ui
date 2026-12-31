@@ -160,11 +160,16 @@ export function Changelog({
           </div>
         </div>
 
-        <div data-copy-surface className="relative flex h-11 items-center gap-2 ps-4 pe-2">
-          <code className="min-w-0 flex-1 truncate font-mono text-[13px] @max-[340px]:text-[12px]/[16px] @max-[340px]:whitespace-normal" aria-label="The command">
-            {say}
-          </code>
-          <CopyButton value={say} variant="label" label="Copy the command" />
+        {/* with the latest there is nothing to install */}
+        <div className="moon-fold" data-shut={missed.length ? undefined : ""} inert={!missed.length}>
+          <div>
+            <div data-copy-surface className="relative flex h-11 items-center gap-2 ps-4 pe-2">
+              <code className="min-w-0 flex-1 truncate font-mono text-[13px] @max-[340px]:text-[12px]/[16px] @max-[340px]:whitespace-normal" aria-label="The command">
+                {say}
+              </code>
+              <CopyButton value={say} variant="label" label="Copy the command" />
+            </div>
+          </div>
         </div>
       </div>
 

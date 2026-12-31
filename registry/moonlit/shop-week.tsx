@@ -4,7 +4,7 @@ import { Slider } from "@base-ui/react/slider";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { Count, Told } from "./count";
+import { Count, Told, useUntilPressed } from "./count";
 import "./moonlit.css";
 import "./block.css";
 import "./shop-week.css";
@@ -64,6 +64,7 @@ export function ShopWeek({ days = SAMPLE_WEEK, least = 6, onHoursChange, currenc
   const [open, setOpen] = useState(was);
   const [held, setHeld] = useState(false);
   const [near, setNear] = useState<{ day: number; hour: number } | null>(null);
+  useUntilPressed(near !== null, () => setNear(null));
 
   const lo = Math.min(...was.map((w) => w[0])) - 1;
   const hi = Math.max(...was.map((w) => w[1])) + 1;
@@ -120,6 +121,11 @@ export function ShopWeek({ days = SAMPLE_WEEK, least = 6, onHoursChange, currenc
             const h = lit === null ? null : d.hours[lit - d.from];
             const top = most[k] * 1.04;
             const poor = inside(k).filter((q) => q.took < q.cost).length;
+            const point = (e: React.PointerEvent) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const hour = lo + Math.floor(((e.clientX - r.left) / r.width) * (hi - lo));
+              setNear(!held && !(e.target as Element).closest(".moon-shop-pull") && hour >= a && hour < b ? { day: k, hour } : null);
+            };
             return (
               <div key={d.name} className="grid grid-cols-[minmax(0,1fr)_58px] items-end gap-x-3 pt-3 @[560px]:grid-cols-[92px_minmax(0,1fr)_62px]">
                 <p className="col-span-2 mb-1 flex items-baseline gap-2 @[560px]:col-span-1 @[560px]:mb-0 @[560px]:block @[560px]:pb-1">
@@ -132,12 +138,9 @@ export function ShopWeek({ days = SAMPLE_WEEK, least = 6, onHoursChange, currenc
                 <div
                   className="moon-shop-day"
                   style={{ height: Math.round(Math.min(104, Math.max(34, (top / quiet) * 46))) }}
-                  onPointerMove={(e) => {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    const hour = lo + Math.floor(((e.clientX - r.left) / r.width) * (hi - lo));
-                    setNear(!held && !(e.target as Element).closest(".moon-shop-pull") && hour >= a && hour < b ? { day: k, hour } : null);
-                  }}
-                  onPointerLeave={() => setNear(null)}
+                  onPointerDown={point}
+                  onPointerMove={point}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setNear(null)}
                 >
                   {d.hours.map((q, i) => (
                     <span key={i} aria-hidden className="moon-shop-hour" data-lit={lit === d.from + i ? "" : undefined} style={{ "--x": x(d.from + i).toFixed(4), "--w": (1 / (hi - lo)).toFixed(4) } as React.CSSProperties}>

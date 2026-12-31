@@ -4,7 +4,7 @@ import { Check, Send } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { Told } from "./count";
+import { Told, useUntilPressed } from "./count";
 import { Slider } from "./slider";
 import "./moonlit.css";
 import "./block.css";
@@ -49,6 +49,7 @@ export function Owed({ bills = SAMPLE_BILLS, days: given = 30, sooner = 14, now 
   const [days, setDays] = useState(given);
   const [held, setHeld] = useState(false);
   const [near, setNear] = useState<number | null>(null);
+  useUntilPressed(near !== null, () => setNear(null));
   const [asked, setAsked] = useState<string[]>([]);
 
   const today = now.getTime();
@@ -94,6 +95,12 @@ export function Owed({ bills = SAMPLE_BILLS, days: given = 30, sooner = 14, now 
   const s = near === null ? null : slabs[near];
   const say = s && { title: `${s.b.who}, ${whole.format(s.b.amount)}`, text: `${s.b.what ? `${s.b.what}. ` : ""}${s.out ? `Sent on ${day.format(s.b.sent)}, and not paid yet` : `Kept for ${Math.round((s.stop - s.from) / DAY)} days`}${s.late > 0 ? `, ${s.late} of them late` : ""}` };
   const months = Array.from({ length: 13 }, (_, i) => new Date(new Date(start).getFullYear(), new Date(start).getMonth() + i, 1)).filter((d) => d.getTime() >= start && x(d.getTime()) < 0.93);
+  const point = (e: React.PointerEvent) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const y = (e.clientY - r.top) / r.height;
+    const i = slabs.findIndex((q) => y >= q.y && y < q.y + q.h);
+    setNear(i < 0 ? null : i);
+  };
 
   return (
     <section data-slot="moon-owed" aria-label="What you are owed" className={cn("moon-tray @container min-w-0 [overflow-wrap:anywhere] text-[13px]/[19px] tracking-[-0.006em] text-foreground", className)} {...props}>
@@ -120,13 +127,9 @@ export function Owed({ bills = SAMPLE_BILLS, days: given = 30, sooner = 14, now 
           className="moon-owed mt-6 h-[230px] @[560px]:h-[262px]"
           data-held={held ? "" : undefined}
           data-looking={near !== null ? "" : undefined}
-          onPointerMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            const y = (e.clientY - r.top) / r.height;
-            const i = slabs.findIndex((q) => y >= q.y && y < q.y + q.h);
-            setNear(i < 0 ? null : i);
-          }}
-          onPointerLeave={() => setNear(null)}
+          onPointerDown={point}
+          onPointerMove={point}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setNear(null)}
           onBlur={() => setNear(null)}
           onKeyDown={(e) => {
             if (e.key === "Escape") return setNear(null);

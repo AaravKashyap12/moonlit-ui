@@ -134,7 +134,7 @@
     -webkit-line-clamp: 2;
     overflow-wrap: anywhere;
     text-wrap: pretty;
-    line-height: 17px;
+    line-height: 18px;
     white-space: normal;
   }
   .moon-queue-label > small {

@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Avatar } from "./avatar";
 import { Button } from "./button";
-import { Told } from "./count";
+import { Told, useUntilPressed } from "./count";
 import "./moonlit.css";
 import "./block.css";
 import "./keep-in-touch.css";
@@ -140,6 +140,7 @@ function Thread({ f, from, now, done, locale }: { f: Shown; from: number; now: n
   const loose = useRef<SVGPathElement>(null);
   const end = useRef<HTMLSpanElement>(null);
   const [near, setNear] = useState<number | null>(null);
+  useUntilPressed(near !== null, () => setNear(null));
   const x = (t: number) => ((t - from) / (now - from)) * 100;
   const sag = (days: number) => Math.min(30, 2.5 * Math.sqrt(days));
   const seen = f.days.filter((d) => d >= from);
@@ -168,16 +169,18 @@ function Thread({ f, from, now, done, locale }: { f: Shown; from: number; now: n
 
   const dated = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" });
   const i = near === null ? -1 : f.days.indexOf(near);
+  const point = (e: React.PointerEvent) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * 100;
+    const best = seen.reduce<number | null>((b, d) => (Math.abs(x(d) - px) * r.width < 1400 && (b === null || Math.abs(x(d) - px) < Math.abs(x(b) - px)) ? d : b), null);
+    setNear(best);
+  };
   return (
     <div
       className="moon-kept-line order-last col-span-2 @[620px]:order-none @[620px]:col-span-1"
-      onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        const px = ((e.clientX - r.left) / r.width) * 100;
-        const best = seen.reduce<number | null>((b, d) => (Math.abs(x(d) - px) * r.width < 1400 && (b === null || Math.abs(x(d) - px) < Math.abs(x(b) - px)) ? d : b), null);
-        setNear(best);
-      }}
-      onPointerLeave={() => setNear(null)}
+      onPointerDown={point}
+      onPointerMove={point}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setNear(null)}
     >
       <svg aria-hidden viewBox="0 0 100 50" preserveAspectRatio="none">
         {(before === undefined ? seen : [before, ...seen]).slice(0, -1).map((d, k, all) => {

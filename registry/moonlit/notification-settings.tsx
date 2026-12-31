@@ -163,6 +163,8 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
 
   const same = (a: NotificationChoice) => choice.on === a.on && String(choice.quiet) === String(a.quiet) && kinds.every((k) => (choice.when[k.id] ?? "now") === (a.when[k.id] ?? "now"));
   const changed = !same(first);
+  /** Every one of them would have called you, as it did. */
+  const every = total === week.length;
   const [until, from] = choice.quiet ?? [0, 24];
 
   /* what is under the pointer, or in the stretch that was drawn */
@@ -222,22 +224,22 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
       {/* last week. On a narrow screen it stays in sight while the choices go by under it */}
       <div className="moon-panel sticky top-1.5 z-10 px-4 pt-3.5 pb-3 @[720px]:static">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <div className="flex min-w-0 flex-1 basis-full items-center gap-3 @[520px]:basis-[190px]" role="status" aria-label={`${total} would have reached you last week, instead of ${week.length}.${known ? ` Of the ${opened} you opened, ${still} still come.` : ""}`}>
+          <div className="flex min-w-0 flex-1 basis-full items-center gap-3 @[520px]:basis-[190px]" role="status" aria-label={`${total} interruptions last week${every ? "" : `, instead of ${week.length}`}.${!known ? "" : every ? ` You opened ${opened}.` : ` Of the ${opened} you opened, ${still || "none"} still come.`}`}>
             <span aria-hidden className="min-w-[1.72em] shrink-0 text-[38px]/[42px] font-[580] tracking-[-0.045em] tabular-nums">
               <Count to={total} ms={ms} />
             </span>
             {/* both sentences have the room of the longer one, so nothing under them moves when they change */}
             <span aria-hidden className="grid items-center text-[13px]/[18px] text-pretty text-muted-foreground *:[grid-area:1/1]">
               <span className="invisible">
-                would have reached you, instead of {week.length}.{known && <span className="block">Of the {opened} you opened, {opened} still come.</span>}
+                interruptions, instead of {week.length}.{known && <span className="block">Of the {opened} you opened, {opened} still come.</span>}
               </span>
               <span>
-                {total === week.length ? "reached you last week." : `would have reached you, instead of ${week.length}.`}
+                {every ? "interruptions last week." : `interruptions, instead of ${week.length}.`}
                 {known && (
                   <span className="block">
-                    {total !== week.length ? (
+                    {!every ? (
                       <>
-                        Of the {opened} you opened, <span className="font-[560] text-foreground">{still === opened ? "all" : <Count to={still} ms={ms} />} still come.</span>
+                        Of the {opened} you opened, <span className="font-[560] text-foreground">{still === opened ? "all" : still ? <Count to={still} ms={ms} /> : "none"} still come.</span>
                       </>
                     ) : (
                       <>
