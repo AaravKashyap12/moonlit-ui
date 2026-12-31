@@ -52,7 +52,7 @@ export const part: PartMeta = {
   usage: {
     imports: `import { Progress, ProgressRing } from "@/components/moonlit/progress";`,
     code: `<Progress
-  label="Printing sheets"
+  label="Printing"
   value={1240}
   max={4000}
   counter="count"

@@ -32,16 +32,37 @@ const rows = [
   { name: "Offline notes", what: "Kept on the phone until there is signal", at: "430", state: "Started" },
 ];
 const tone: Record<string, string> = { Ready: green, "In review": blue, Started: amber };
+/** What each page says of itself. */
+const about: Record<string, string> = {
+  Search: "Look through every note, in every release.",
+  Inbox: "Three notes want an answer from you.",
+  Releases: "Goes out on Friday. Two things still need a look.",
+  "4.2, this week": "Goes out on Friday. Two things still need a look.",
+  "4.1": "Sent on 27 November, to 2,214 people.",
+  "4.0": "Sent on 30 October, to 1,980 people.",
+  Changes: "Fourteen since Monday.",
+  Updates: "Nothing new since this morning.",
+  People: "Four of you write here.",
+  "Help and questions": "Somebody answers within the hour.",
+  "Ada Okafor": "Your name, your picture and your keys.",
+};
+/** The two notebooks Ada has. */
+const books = ["Fieldnotes", "Harbour Press"];
 
 function App({ defaultOpen = true, page: first = "Releases" }: { defaultOpen?: boolean; page?: string }) {
   const [page, setPage] = useState(first);
+  const [book, setBook] = useState(0);
+  const [mine, setMine] = useState(0);
+  // a page shows the notes that belong to it: all of them under Releases, some of them elsewhere
+  const some = rows.filter((_, i) => page === "Releases" || page === "4.2, this week" || (i + page.length) % 3 !== 0);
+  const list = [...Array.from({ length: mine }, (_, i) => ({ name: "New note", what: "Nothing written yet", at: String(430 + mine - i), state: "Started" })), ...some].slice(0, 7);
   const go = (name: string) => ({ label: name, active: page === name, onClick: () => setPage(name) });
   return (
     <SidebarLayout defaultOpen={defaultOpen} className="h-[540px] w-full rounded-[18px] bg-muted text-foreground shadow-[inset_0_0_0_1px_var(--border)]">
       <Sidebar label="Main">
         <SidebarHeader>
-          <SidebarItem label="Fieldnotes" icon={<Mark />} end={<ChevronsUpDown />} className="font-[580] text-foreground" />
-          <SidebarItem field label="Search" icon={<Search />} end={<kbd className="font-sans">⌘K</kbd>} />
+          <SidebarItem label={books[book]} aria-description="Change to the other notebook" icon={<Mark />} end={<ChevronsUpDown />} onClick={() => setBook(1 - book)} className="font-[580] text-foreground" />
+          <SidebarItem {...go("Search")} field icon={<Search />} end={<kbd className="font-sans">⌘K</kbd>} />
         </SidebarHeader>
         <SidebarBody>
           <SidebarGroup>
@@ -63,7 +84,7 @@ function App({ defaultOpen = true, page: first = "Releases" }: { defaultOpen?: b
         </SidebarBody>
         <SidebarFooter>
           <SidebarItem {...go("Help and questions")} icon={<LifeBuoy />} />
-          <SidebarItem label="Ada Okafor" note="ada@fieldnotes.example" icon={<Face tone={blue}>AO</Face>} end={<Settings2 />} className="text-foreground" />
+          <SidebarItem {...go("Ada Okafor")} note="ada@fieldnotes.example" icon={<Face tone={blue}>AO</Face>} end={<Settings2 />} className="text-foreground" />
         </SidebarFooter>
       </Sidebar>
       <SidebarPage render={<div />} className="m-1.5 ms-0 rounded-[13px] bg-card shadow-(--moon-elevation-sheet) @max-[639px]:ms-1.5">
@@ -71,17 +92,17 @@ function App({ defaultOpen = true, page: first = "Releases" }: { defaultOpen?: b
           <SidebarToggle />
           <h2 className="min-w-0 truncate text-[14px]/[20px] font-[560] tracking-[-0.005em]">{page}</h2>
           <span className="grow" />
-          <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-foreground pe-3 ps-2 text-[13px] font-medium text-background outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <button type="button" onClick={() => setMine((n) => Math.min(3, n + 1))} disabled={mine === 3} className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-foreground disabled:opacity-45 pe-3 ps-2 text-[13px] font-medium text-background outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             <Plus aria-hidden className="size-4" /> New
           </button>
         </header>
         <div className="px-5 pt-5 @max-[639px]:px-4">
           <p className="text-[22px]/[28px] font-[560] tracking-[-0.022em]">{page === "Releases" ? "Release 4.2" : page}</p>
-          <p className="mt-1 text-[13px]/[19px] text-muted-foreground">Goes out on Friday. Two things still need a look.</p>
+          <p className="mt-1 text-[13px]/[19px] text-muted-foreground">{about[page] ?? "Written this month, and not yet sent."}</p>
         </div>
         <ul className="mt-4 border-t text-[13.5px]/[20px]">
-          {rows.map((r) => (
-            <li key={r.name} className="flex items-center gap-4 border-b px-5 py-[11px] @max-[639px]:gap-2.5 @max-[639px]:px-4">
+          {list.map((r) => (
+            <li key={r.at} className="flex items-center gap-4 border-b px-5 py-[11px] @max-[639px]:gap-2.5 @max-[639px]:px-4">
               <span className="w-[116px] shrink-0 font-medium @max-[639px]:w-auto">{r.name}</span>
               <span className="min-w-0 flex-1 truncate text-muted-foreground @max-[639px]:hidden">{r.what}</span>
               <span className="ms-auto inline-flex shrink-0 items-center gap-1.5 text-[12.5px] text-muted-foreground tabular-nums">

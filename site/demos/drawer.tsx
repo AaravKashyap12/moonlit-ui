@@ -156,25 +156,29 @@ function Ledger({ phone }: { phone: boolean }) {
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   const [chosen, setChosen] = useState<Invoice | null>(null);
-  const inv = useLast(open ? chosen : null) ?? invoices[0];
-  return (
+  /** What was done here: paid, or reminded. */
+  const [done, setDone] = useState<Record<string, "paid" | "reminded">>({});
+  const now = (i: Invoice): Invoice => (done[i.id] === "paid" ? { ...i, status: "Paid" } : i);
+  const inv = now(useLast(open ? chosen : null) ?? invoices[0]);
+  const owed = invoices.filter((i) => now(i).status !== "Paid").reduce((n, i) => n + Number(i.amount.replace(/[£,]/g, "")), 0);
+  const app = (
     <div
       ref={setFrame}
       className={cn(
         "relative mx-auto overflow-clip bg-secondary shadow-(--moon-elevation-sheet)",
-        phone ? "h-[600px] w-[320px] max-w-full rounded-[34px]" : "h-[460px] w-full max-w-[720px] rounded-[16px]",
+        phone ? "h-full rounded-[31px]" : "h-[460px] w-full max-w-[720px] rounded-[16px]",
       )}
     >
       <Drawer open={open} onOpenChange={setOpen} modal="trap-focus">
-        <DrawerStage className={cn("absolute inset-0 overflow-clip bg-card", phone ? "rounded-[34px]" : "rounded-[16px]")}>
+        <DrawerStage className={cn("absolute inset-0 overflow-clip bg-card", phone ? "rounded-[31px]" : "rounded-[16px]")}>
           <div className={cn("flex flex-wrap items-baseline justify-between gap-x-4 border-b px-6 pb-4", phone ? "pt-12" : "pt-6")}>
             <div>
               <h3 className="text-[20px] leading-7 font-semibold tracking-[-0.015em]">Recent invoices</h3>
             </div>
-            {!phone && <p className="text-[13px]/[18px] text-muted-foreground tabular-nums">£8,400.50 outstanding</p>}
+            {!phone && <p className="text-[13px]/[18px] text-muted-foreground tabular-nums">£{owed.toLocaleString("en-GB", { minimumFractionDigits: 2 })} outstanding</p>}
           </div>
           <ul className="px-2 py-1.5">
-            {invoices.map((i) => (
+            {invoices.map(now).map((i) => (
               <li key={i.id}>
                 <DrawerTrigger
                   onClick={() => setChosen(i)}
@@ -202,10 +206,10 @@ function Ledger({ phone }: { phone: boolean }) {
             description={`${inv.id}, due ${inv.due}`}
             footer={
               <>
-                <Button variant="secondary" size="sm">
-                  Send reminder
+                <Button variant="secondary" size="sm" disabled={inv.status === "Paid" || done[inv.id] === "reminded"} onClick={() => setDone((d) => ({ ...d, [inv.id]: "reminded" }))}>
+                  {done[inv.id] === "reminded" ? "Reminder sent" : "Send reminder"}
                 </Button>
-                <Button size="sm" disabled={inv.status === "Paid"}>
+                <Button size="sm" disabled={inv.status === "Paid"} onClick={() => setDone((d) => ({ ...d, [inv.id]: "paid" }))}>
                   {inv.status === "Paid" ? "Paid" : "Mark as paid"}
                 </Button>
               </>
@@ -217,6 +221,8 @@ function Ledger({ phone }: { phone: boolean }) {
       </Drawer>
     </div>
   );
+  if (!phone) return app;
+  return <div className="mx-auto h-[600px] w-[334px] max-w-full rounded-[38px] bg-[#0c0d10] p-[7px] shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1.5px_rgb(255_255_255/0.14)] dark:bg-black dark:shadow-[0_0_0_1px_rgb(255_255_255/0.2)]">{app}</div>;
 }
 
 function Proof({ state }: { state: string }) {

@@ -42,7 +42,7 @@ function Site({ start }: { start: boolean }) {
         <span className="text-muted-foreground">{open ? "" : all.find((p) => p.id === at)?.label}</span>
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={cn("ms-auto flex h-9 items-center gap-2 rounded-[10px] px-3 font-[530] outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:h-11", open && "bg-muted")}><LayoutGrid aria-hidden className="size-4" />All pages</button>
       </div>
-      <Overview className="h-[508px] max-sm:h-[470px]" open={open} onOpenChange={setOpen} value={at} onValueChange={setAt} pages={all.map(({ id, label, Page }) => ({ id, label, page: <div style={{ zoom }}><Page /></div> }))} />
+      <Overview className="h-[508px] [--moon-over-paper:var(--card)] max-sm:h-[470px]" open={open} onOpenChange={setOpen} value={at} onValueChange={setAt} pages={all.map(({ id, label, Page }) => ({ id, label, page: <div className="h-full" style={{ zoom }}><Page /></div> }))} />
     </div>
   );
 }
@@ -67,7 +67,7 @@ function Tile({ run }: { run: number }) {
   }, [run]);
   return (
     <div inert className="h-[204px] w-[272px] overflow-clip rounded-[16px] shadow-(--moon-elevation-float)">
-      <Overview className="h-full" open={open} value={at} columns={3} pages={all.slice(0, 6).map(({ id, label, Page }) => ({ id, label, page: <div style={{ zoom: 272 / 860 }}><Page /></div> }))} />
+      <Overview className="h-full [--moon-over-paper:var(--card)]" open={open} value={at} columns={3} pages={all.slice(0, 6).map(({ id, label, Page }) => ({ id, label, page: <div style={{ zoom: 272 / 860 }}><Page /></div> }))} />
     </div>
   );
 }

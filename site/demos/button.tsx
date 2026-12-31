@@ -48,6 +48,7 @@ function Proof({ state }: { state: string }) {
       <Button>
         <Send /> Send invoice
       </Button>
+      <Button variant="brand">Upgrade</Button>
       <Button variant="secondary">Save draft</Button>
       <Button variant="destructive">
         <Trash2 /> Void

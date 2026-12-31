@@ -46,7 +46,7 @@ function App({ start }: { start: boolean }) {
       <div ref={setFrame} className="relative h-[540px] overflow-clip rounded-[18px] bg-card text-foreground shadow-(--moon-elevation-sheet)">
         <div className="flex h-14 items-center justify-between border-b px-6 max-sm:px-4">
           <h2 className="text-[15px] font-[570]">Release 4.2</h2>
-          <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-[10px] px-3 text-[13.5px] font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+          <button type="button" onClick={() => setOpen(true)} className="-me-3 inline-flex h-9 items-center gap-2 rounded-[10px] px-3 text-[13.5px] font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
             Keys <kbd className="rounded-[6px] bg-muted px-1.5 font-sans text-[12px]">?</kbd>
           </button>
         </div>

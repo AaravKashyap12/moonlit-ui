@@ -50,7 +50,7 @@ function Article() {
       <p className="mt-3 text-sm text-pretty text-muted-foreground">
         Printed in one ink on uncoated paper. The light is the paper itself, left bare. Open a print to look closely.
       </p>
-      <Lightbox className="mt-5" images={[images[0], images[1], images[3]]} label="Prints in this note" />
+      <Lightbox className="mt-5" images={[images[0], images[1], images[6]]} label="Prints in this note" />
     </article>
   );
 }

@@ -11,12 +11,14 @@ import { part } from "@/site/parts/bottom-bar";
 type Page = { title: string; note?: string; art?: "coast" | "cliffs" | "ferry" | "map"; rows: [name: string, aside: string, to?: string][] };
 /** A small app for walkers: four tabs, and pages inside pages. */
 const pages: Record<string, Page> = {
-  walks: { title: "Walks", art: "coast", rows: [["Coast path", "3 days", "coast"], ["Round the lake", "2 hours", "lake"], ["The old line", "1 day"], ["Up to the bell", "40 min"]] },
+  walks: { title: "Walks", art: "coast", rows: [["Coast path", "3 days", "coast"], ["Round the lake", "2 hours", "lake"], ["The old line", "1 day", "line"], ["Up to the bell", "40 min", "bell"]] },
+  line: { title: "The old line", note: "Where the trains went. Take a lamp for the tunnel.", art: "map", rows: [["The station", "0"], ["The tunnel", "3 miles"], ["The viaduct", "8 miles"]] },
+  bell: { title: "Up to the bell", note: "Steep, and worth it.", art: "cliffs", rows: [["The gate", "Start"], ["The bench", "20 min"], ["The bell", "40 min"]] },
   coast: { title: "Coast path", note: "Thirty-one miles, with the sea on your left.", art: "cliffs", rows: [["Day one", "9 miles", "one"], ["Day two", "12 miles", "two"], ["Day three", "10 miles"]] },
   lake: { title: "Round the lake", note: "Flat, and good after rain.", art: "map", rows: [["Start at the boathouse", "0"], ["The long bench", "2 miles"], ["Back again", "4 miles"]] },
   one: { title: "Day one", note: "Up early for the tide.", art: "map", rows: [["The steps", "08:00"], ["Green door", "11:30"], ["The inn", "16:00"]] },
   two: { title: "Day two", note: "A short crossing in the middle.", art: "map", rows: [["The lower path", "09:00"], ["The ferry", "12:10", "ferry"], ["Lamp house", "17:00"]] },
-  ferry: { title: "The ferry", note: "Ring the bell and wait. It holds twelve.", art: "ferry", rows: [["Goes at", "12:10"], ["Then at", "12:50"], ["Costs", "2.40"]] },
+  ferry: { title: "The ferry", note: "Ring the bell and wait. It holds twelve.", art: "ferry", rows: [["Goes at", "12:10"], ["Then at", "12:50"], ["Costs", "£2.40"]] },
   map: { title: "Map", art: "map", rows: [["Near you", "4 walks"], ["Saved for no signal", "2"]] },
   letters: { title: "Letters", rows: [["Priya", "2 new", "priya"], ["Tom", "Tuesday"], ["Harbour office", "Monday"], ["Kofi", "Last week"]] },
   priya: { title: "Priya", rows: [["Is the lower path dry?", "09:14"], ["I have the flask.", "09:15"]] },
@@ -87,7 +89,7 @@ function Screen({ of, back, onBack, onGo }: { of: string; back?: string; onBack:
               {to ? (
                 <button type="button" onClick={() => onGo(to)} className="flex min-h-12 w-full items-center gap-2 rounded-[8px] text-start text-[14.5px] outline-none focus-visible:outline-2 focus-visible:outline-ring">{inside}<ChevronRight aria-hidden className="size-4 text-muted-foreground" /></button>
               ) : (
-                <span className="flex min-h-12 items-center gap-2 pe-6 text-[14.5px]">{inside}</span>
+                <span className={cn("flex min-h-12 items-center gap-2 text-[14.5px]", p.rows.some((r) => r[2]) && "pe-6")}>{inside}</span>
               )}
             </li>
           );

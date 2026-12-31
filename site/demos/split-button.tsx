@@ -21,7 +21,7 @@ function Proof({ state }: { state: string }) {
           </div>
           <span className="text-sm whitespace-nowrap text-foreground tabular-nums">£4,800.00</span>
         </div>
-        <p className="px-5 pt-1 text-[13px]/[18px] text-muted-foreground">To accounts@northfield.studio, due 14 Dec</p>
+        <p className="px-5 pt-1 text-[13px]/[18px] text-muted-foreground">To accounts@northfield.studio, <span className="whitespace-nowrap">due 14 Dec</span></p>
         <div className="mt-5 flex items-center justify-end gap-2 border-t border-border px-5 py-4">
           <Button variant="ghost" size="sm" onClick={() => setStatus("Preview opened.")}>
             Preview

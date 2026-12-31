@@ -16,33 +16,36 @@ function JobHeader() {
   );
 }
 
+/** Each thing it asks for can be done, and then it says so in its place. */
 function Kinds() {
+  const [card, setCard] = useState(false);
+  const [plate, setPlate] = useState(false);
   return (
     <div className="mx-auto w-full max-w-[600px] rounded-[16px] bg-card px-6 py-6 shadow-(--moon-elevation-sheet) sm:px-8">
       <JobHeader />
       <div className="grid gap-6">
         <Alert
-          variant="error"
-          urgent
-          title="The card for this job was declined"
+          variant={card ? "success" : "error"}
+          urgent={!card}
+          title={card ? "The new card works" : "The card for this job was declined"}
           action={
-            <Button size="sm" variant="secondary">
-              Update card
+            <Button size="sm" variant="secondary" onClick={() => setCard(!card)}>
+              {card ? "Undo" : "Update card"}
             </Button>
           }
         >
-          Printing is paused until payment goes through.
+          {card ? "It ends in 4417. Printing has started again." : "Printing is paused until payment goes through."}
         </Alert>
         <Alert
-          variant="warning"
-          title="Plate 3 is below 300 ppi"
+          variant={plate ? "success" : "warning"}
+          title={plate ? "Plate 3 is now 340 ppi" : "Plate 3 is below 300 ppi"}
           action={
-            <Button size="sm" variant="secondary">
-              Replace image
+            <Button size="sm" variant="secondary" onClick={() => setPlate(!plate)}>
+              {plate ? "Undo" : "Replace image"}
             </Button>
           }
         >
-          At 220 ppi the photograph will print soft. Replace it, or approve the proof as it is.
+          {plate ? "The photograph will print sharp." : "At 220 ppi the photograph will print soft. Replace it, or approve the proof as it is."}
         </Alert>
         <Alert variant="success" title="Paper reserved">
           Munken Pure 120 gsm, 400 sheets, held at the press until 19 December.
@@ -58,6 +61,8 @@ function Kinds() {
 function Dismissible() {
   const [shown, setShown] = useState(true);
   const [round, setRound] = useState(0);
+  const [dates, setDates] = useState(false);
+  const [approved, setApproved] = useState(false);
   return (
     <div className="mx-auto w-full max-w-[560px] rounded-[16px] bg-card px-6 py-6 shadow-(--moon-elevation-sheet) sm:px-8">
       <JobHeader />
@@ -68,20 +73,23 @@ function Dismissible() {
           variant="info"
           title="The studio is closed from 24 December to 2 January"
           action={
-            <Button size="sm" variant="secondary">
-              See dates
+            <Button size="sm" variant="secondary" aria-expanded={dates} onClick={() => setDates(!dates)}>
+              {dates ? "Hide dates" : "See dates"}
             </Button>
           }
           onDismiss={() => setShown(false)}
         >
           Jobs approved before 19 December still ship this year.
+          {dates && " The last day is Wednesday 23 December. We open again on Monday 4 January, at nine."}
         </Alert>
       )}
       <p className="text-sm text-muted-foreground">
-        Six new titles, each set by hand in the studio and printed in runs of three hundred. Approve the proof to send the job to press.
+        Six new titles, each set by hand in the studio and printed in runs of three hundred. {approved ? "Approved, and on its way to press." : "Approve the proof to send the job to press."}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Button size="sm">Approve proof</Button>
+        <Button size="sm" variant={approved ? "secondary" : "primary"} onClick={() => setApproved(!approved)}>
+          {approved ? "Take back approval" : "Approve proof"}
+        </Button>
         {!shown && (
           <Button
             size="sm"

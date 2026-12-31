@@ -2,6 +2,7 @@
 
 import { Archive } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Checkbox } from "@/registry/moonlit/checkbox";
 import { UndoBar, useUndo } from "@/registry/moonlit/undo-bar";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
@@ -43,8 +44,8 @@ function Box({ start, small, box }: { start?: boolean; small?: boolean; box?: Re
           const back = mail.peeking && !mail.now.includes(l.id);
           return (
             <li key={l.id} inert={!here} className={cn("grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows,opacity] duration-[420ms] ease-(--moon-ease-quiet) motion-reduce:transition-none", here ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0")}>
-              <label className={cn("flex min-h-0 items-center gap-3 overflow-clip border-b px-4 text-[13.5px]/[18px]", back ? "bg-(--moon-brand)/[0.09]" : mail.peeking ? "opacity-40" : "has-checked:bg-foreground/[0.03]")}>
-                <input type="checkbox" checked={picked.includes(l.id)} onChange={() => setPicked((p) => (p.includes(l.id) ? p.filter((x) => x !== l.id) : [...p, l.id]))} aria-label={l.who} className="size-4 accent-(--moon-brand)" />
+              <label className={cn("flex min-h-0 items-center gap-3 overflow-clip border-b px-4 text-[13.5px]/[18px]", back ? "bg-(--moon-brand)/[0.09]" : mail.peeking ? "opacity-40" : "has-data-checked:bg-foreground/[0.03]")}>
+                <Checkbox checked={picked.includes(l.id)} onCheckedChange={(on) => setPicked((p) => (on ? [...p, l.id] : p.filter((x) => x !== l.id)))} aria-label={l.who} />
                 <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-semibold text-white" style={{ background: l.tone }}>{l.who[0]}</span>
                 <span className="min-w-0 flex-1 py-[9px]"><span className="block truncate font-[550]">{l.who}</span><span className="block truncate text-muted-foreground">{l.what}</span></span>
                 <span className="text-[12.5px] text-muted-foreground tabular-nums">{l.when}</span>

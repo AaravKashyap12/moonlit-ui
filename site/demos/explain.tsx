@@ -16,7 +16,7 @@ const rows: Row[] = [
   { id: "plates", when: "24 Jun", what: "Plates, sent back", sum: -45.5, state: "due" },
   { id: "post", when: "30 Jun", what: "Post", sum: 8.25, state: "due" },
 ];
-const f = (n: number) => `${n < 0 ? "\u2212" : ""}${Math.abs(n).toFixed(2)}`;
+const f = (n: number) => `${n < 0 ? "\u2212" : ""}£${Math.abs(n).toFixed(2)}`;
 
 function Account({ start, off }: { start?: boolean; off?: boolean }) {
   const id = useId();
@@ -32,7 +32,7 @@ function Account({ start, off }: { start?: boolean; off?: boolean }) {
       <div className="rounded-[18px] bg-card p-7 text-foreground shadow-(--moon-elevation-float) max-sm:p-5">
         <p className="text-[14px]/[20px] text-muted-foreground">You owe the print shop</p>
         <p className="mt-1 text-[44px]/[52px] font-[570] tracking-[-0.035em]">
-          <Explain label="Not paid yet, in June" value={off ? 174.2 : sum} rest="A line that is not in this list" open={open} onOpenChange={setOpen} parts={owed.map((r) => ({ label: r.what.replace(/, 40 sheets/, ""), value: r.sum, from: `${id}${r.id}` }))} />
+          <Explain label="Not paid yet, in June" format={f} value={off ? 174.2 : sum} rest="A line that is not in this list" open={open} onOpenChange={setOpen} parts={owed.map((r) => ({ label: r.what.replace(/, 40 sheets/, ""), value: r.sum, from: `${id}${r.id}` }))} />
         </p>
         <table className="mt-5 w-full text-[14px]/[20px]">
           <thead className="sr-only"><tr><th>Date</th><th>What</th><th>State</th><th>Amount</th></tr></thead>

@@ -1,30 +1,68 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FileText } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { EmptyState, type EmptyReason } from "@/registry/moonlit/empty-state";
 import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/empty";
 
+/** The first proof is one press away, and can be taken out again to see the page empty. */
 function FirstUse() {
+  const [state, setState] = useState<"empty" | "busy" | "here">("empty");
+  const [files, setFiles] = useState(false);
+  const timer = useRef(0);
+  const next = useRef<HTMLElement>(null);
+  const pressed = useRef(false);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // the button that was pressed has gone: the keyboard goes on to the one that took its place
+  useEffect(() => void (pressed.current && state !== "busy" && next.current?.focus({ preventScroll: true })), [state]);
   return (
     <div className="mx-auto w-full max-w-[460px] rounded-xl bg-card shadow-[inset_0_0_0_1px_var(--border)]">
       <div className="flex items-center justify-between border-b px-4 py-2.5">
         <span className="text-sm font-medium text-foreground">Spring catalogue</span>
-        <span className="text-[13px]/[18px] text-(--moon-subtle-foreground) tabular-nums">0 files</span>
+        <span className="text-[13px]/[18px] text-(--moon-subtle-foreground) tabular-nums">{state === "here" ? "1 file" : "0 files"}</span>
       </div>
-      <EmptyState
-        reason="empty"
-        title="No proofs yet"
-        description="Upload a PDF or an image and it is set here for review, page by page."
-        action={<Button>Upload a proof</Button>}
-        secondary={
-          <Button variant="ghost" size="sm" className="text-muted-foreground">
-            What files work?
+      {state === "here" ? (
+        <div className="flex min-h-[72px] items-center gap-3 px-4">
+          <span aria-hidden className="grid h-10 w-8 place-items-center rounded-[4px] bg-background text-muted-foreground shadow-[inset_0_0_0_1px_var(--moon-border-strong)]">
+            <FileText className="size-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium">spring-proof-1.pdf</span>
+            <span className="block truncate text-[13px]/[18px] text-muted-foreground">12 pages, ready to review</span>
+          </span>
+          <Button ref={next} variant="ghost" size="sm" aria-label="Remove spring-proof-1.pdf" onClick={() => setState("empty")}>
+            Remove
           </Button>
-        }
-      />
+        </div>
+      ) : (
+        <EmptyState
+          reason="empty"
+          title="No proofs yet"
+          description={files ? "PDF, PNG, JPEG or TIFF, up to 200 MB. Ten at a time." : "Upload a PDF or an image and it is set here for review, page by page."}
+          action={
+            <Button
+              ref={next}
+              loading={state === "busy"}
+              onClick={() => {
+                pressed.current = true;
+                setState("busy");
+                window.clearTimeout(timer.current);
+                timer.current = window.setTimeout(() => setState("here"), 900);
+              }}
+            >
+              Upload a proof
+            </Button>
+          }
+          secondary={
+            <Button variant="ghost" size="sm" className="text-muted-foreground" aria-pressed={files} onClick={() => setFiles(!files)}>
+              What files work?
+            </Button>
+          }
+        />
+      )}
     </div>
   );
 }

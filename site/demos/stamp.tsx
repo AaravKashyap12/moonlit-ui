@@ -47,7 +47,7 @@ function Invoice() {
         </div>
 
         {/* the terms on the left, blank paper kept on the right for the stamp, so it never lands on a word */}
-        <div className="mt-5 grid min-h-[136px] grid-cols-[minmax(0,1fr)_216px] gap-4">
+        <div className="mt-5 grid min-h-[136px] grid-cols-[minmax(0,1fr)_216px] gap-4 max-[380px]:min-h-[176px] max-[380px]:grid-cols-1 max-[380px]:content-between">
           <p className="text-xs leading-4 text-pretty text-(--moon-subtle-foreground)">
             {paid ? "Paid in full, with thanks." : "Payable within 14 days to Northfield Studio Ltd. Thank you."}
           </p>
@@ -85,7 +85,7 @@ function Inks() {
   const [run, setRun] = useState(0);
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-5">
-      <div className="grid w-full grid-cols-2 place-items-center gap-x-4 gap-y-8 rounded-[10px] bg-card px-6 py-9 shadow-(--moon-elevation-sheet) sm:grid-cols-3">
+      <div className="grid w-full grid-cols-2 place-items-center gap-x-4 gap-y-8 rounded-[10px] bg-card px-6 py-9 shadow-(--moon-elevation-sheet) max-[380px]:px-3 max-[380px]:[&>*]:[zoom:0.84] sm:grid-cols-3">
         {INKS.map((s, i) => (
           <Stamp key={`${s.word}-${run}`} ink={s.ink} date={s.date} around="Ferrow and Company" rotate={s.rotate} appear={run > 0} delay={i * 130}>
             {s.word}
@@ -111,7 +111,7 @@ function Sizes() {
   const [run, setRun] = useState(0);
   return (
     <div className="mx-auto flex w-full max-w-[460px] flex-col items-center gap-8">
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6">
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-6">
         <Stamp key={`lg-${run}`} size="lg" date="24 Dec 2026" around={["Ferrow and Company", "Mill Lane"]} appear={run > 0}>
           Paid
         </Stamp>

@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/nested-menu";
 
-type Book = { size: "A5" | "A6" | "Square"; paper: "White" | "Cream" | "Grey"; ink: "Black" | "Blue" | "Green"; bind: "Thread" | "Staples" | "Glue"; thread: "Red" | "Blue" | "White" };
-const first: Book = { size: "A5", paper: "Cream", ink: "Blue", bind: "Thread", thread: "Red" };
+type Book = { size: "A5" | "A6" | "Square"; paper: "White" | "Cream" | "Grey"; ink: "Black" | "Blue" | "Green"; bind: "Thread" | "Staples" | "Glue"; thread: "Red" | "Blue" | "White"; trim: boolean };
+const first: Book = { size: "A5", paper: "Cream", ink: "Blue", bind: "Thread", thread: "Red", trim: false };
 const paper = { White: "#fdfdfc", Cream: "#f7efdc", Grey: "#dfe2e6" };
 const ink = { Black: "#17191e", Blue: "#23408e", Green: "#1c5c43" };
 const thread = { Red: "#c8372d", Blue: "#2f5bff", White: "#ffffff" };
@@ -18,13 +18,15 @@ function Open({ of, className }: { of: Book; className?: string }) {
   const [w, h] = of.size === "A5" ? [150, 212] : of.size === "A6" ? [112, 158] : [158, 158];
   const line = (i: number) => <span key={i} className="block h-[3px] rounded-full opacity-45" style={{ background: ink[of.ink], width: `${[100, 94, 98, 88, 100, 92, 60][i % 7]}%` }} />;
   const page = "relative flex flex-col overflow-clip transition-[width,height,background-color] duration-500 ease-(--moon-ease-quiet) motion-reduce:transition-none";
+  /** Untrimmed, the leaves underneath look out a little, no two by the same. */
+  const rough = (side: 1 | -1) => (of.trim ? undefined : { filter: `drop-shadow(${side * 2}px 1px 0 ${paper[of.paper]}) drop-shadow(${side}px 1px 0 rgb(12 13 16 / 0.2))` });
   return (
     <div className={cn("flex", className)}>
-      <div className={cn(page, "rounded-s-[4px] p-[9%] shadow-[0_0_0_1px_rgb(12_13_16/0.1),0_2px_3px_rgb(12_13_16/0.12)]")} style={{ width: w, height: h, background: paper[of.paper] }}>
+      <div className={cn(page, "rounded-s-[4px] p-[9%] shadow-[0_0_0_1px_rgb(12_13_16/0.1),0_2px_3px_rgb(12_13_16/0.12)]")} style={{ width: w, height: h, background: paper[of.paper], ...rough(-1) }}>
         <span className="mb-3 block shrink-0 text-[13px]/[16px] font-[600] tracking-[-0.02em]" style={{ color: ink[of.ink] }}>Low water</span>
         <span className="grid gap-[7px] overflow-clip">{Array.from({ length: 14 }, (_, i) => line(i))}</span>
       </div>
-      <div className={cn(page, "rounded-e-[4px] p-[9%] shadow-[0_0_0_1px_rgb(12_13_16/0.1),0_2px_3px_rgb(12_13_16/0.12)]")} style={{ width: w, height: h, background: paper[of.paper] }}>
+      <div className={cn(page, "rounded-e-[4px] p-[9%] shadow-[0_0_0_1px_rgb(12_13_16/0.1),0_2px_3px_rgb(12_13_16/0.12)]")} style={{ width: w, height: h, background: paper[of.paper], ...rough(1) }}>
         <svg viewBox="0 0 60 44" aria-hidden className="mb-3 w-full shrink-0"><g fill="none" stroke={ink[of.ink]} strokeWidth="1.600" strokeLinecap="round"><path d="M8 27h40l-6 9H15zM28 27V8M28 9l13 14H28M28 12 17 23h11" strokeLinejoin="round" /><path d="M3 41c4-2 6-2 9 0s6 2 9 0 6-2 9 0 6 2 9 0 6-2 9 0 6 2 9 0" /></g></svg>
         <span className="grid gap-[7px] overflow-clip">{Array.from({ length: 9 }, (_, i) => line(i + 3))}</span>
         {/* what holds it, down the fold */}
@@ -42,7 +44,7 @@ const rows = (b: Book, set: (part: Partial<Book>) => void): NestedItem[] => {
     { id: "paper", label: "Paper", icon: <FileText aria-hidden />, aside: `${b.size}, ${b.paper.toLowerCase()}`, items: [{ id: "size", label: "Size", items: one("size", ["A5", "A6", "Square"]) }, { id: "colour", label: "Colour", items: one("paper", ["White", "Cream", "Grey"]) }] },
     { id: "ink", label: "Ink", icon: <Droplet aria-hidden />, items: one("ink", ["Black", "Blue", "Green"]) },
     { id: "binding", label: "Binding", icon: <BookOpen aria-hidden />, items: [{ id: "how", label: "Held with", items: one("bind", ["Thread", "Staples", "Glue"]) }, { id: "thread", label: "Thread", disabled: b.bind !== "Thread", items: one("thread", ["Red", "Blue", "White"]) }] },
-    { id: "trim", label: "Trim the edges", icon: <Scissors aria-hidden /> },
+    { id: "trim", label: b.trim ? "Leave the edges rough" : "Trim the edges", icon: <Scissors aria-hidden />, onSelect: () => set({ trim: !b.trim }) },
     { id: "again", label: "Start again", icon: <Undo2 aria-hidden />, onSelect: () => set(first) },
   ];
 };

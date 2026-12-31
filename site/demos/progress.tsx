@@ -39,7 +39,7 @@ function Counted() {
       <p className="text-sm font-medium text-foreground">Spring catalogue</p>
       <Progress
         className="mt-4"
-        label="Printing sheets"
+        label="Printing"
         value={value}
         max={4000}
         counter="count"
@@ -110,7 +110,7 @@ function Waiting() {
       </div>
       <Progress
         className="mt-4"
-        label="Preparing pages"
+        label="Preparing"
         value={counting ? pages : null}
         max={48}
         counter="count"

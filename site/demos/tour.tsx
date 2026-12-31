@@ -95,7 +95,7 @@ function Board({ go }: { go: boolean }) {
             onClick={() => setNotes((all) => (all.some((n) => n.mine) ? all : [{ id: 9, name: "", where: "write", mine: true }, ...all]))}
             className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[9px] bg-foreground pe-3 ps-2 text-[13px] font-medium text-background outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            <Plus aria-hidden className="size-4" /> New <span className="max-sm:sr-only">note</span>
+            <Plus aria-hidden className="size-4" /> <span>New<span className="max-sm:sr-only"> note</span></span>
           </button>
         </div>
         <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 p-2.5 max-sm:grid-cols-1 max-sm:grid-rows-2">

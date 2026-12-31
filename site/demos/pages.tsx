@@ -9,7 +9,7 @@ const H = ({ children }: { children: React.ReactNode }) => <p className="text-[4
 const P = ({ children, className }: { children: React.ReactNode; className?: string }) => <p className={cn("text-[20px]/[31px] text-muted-foreground", className)}>{children}</p>;
 const Dot = ({ c }: { c: string }) => <span className="size-3.5 shrink-0 rounded-full" style={{ background: c }} />;
 const green = "#12935c", blue = "#2f5bff", amber = "#d98200", pink = "#e0407f";
-const Frame = ({ children, className }: { children: React.ReactNode; className?: string }) => <div className={cn("h-[640px] w-full bg-card p-14 text-foreground", className)}>{children}</div>;
+const Frame = ({ children, className }: { children: React.ReactNode; className?: string }) => <div className={cn("min-h-[max(640px,100%)] w-full bg-card p-14 text-foreground", className)}>{children}</div>;
 
 export const NotesPage = () => (
   <Frame>
