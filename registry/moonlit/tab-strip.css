@@ -156,6 +156,13 @@
   .moon-strip-cell:not([data-piled=""]) .moon-strip-shut {
     display: none;
   }
+  .moon-strip-label,
+  .moon-strip-icon {
+    transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-strip-cell[data-half] :is(.moon-strip-label, .moon-strip-icon) {
+    opacity: 0;
+  }
 
   /* the cross comes where the dot was */
   .moon-strip-shut {
