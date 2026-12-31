@@ -7,9 +7,15 @@ test("a source pulled down starves what it feeds, and comes back", async ({ page
   const saved = page.getByRole("button", { name: /^Saved/ });
   await expect(saved).toHaveAccessibleName(/£900.*88% Prints, 12% Classes/);
   const box = (await prints.boundingBox())!;
-  await page.mouse.move(box.x + 5, box.y + box.height - 6);
+  const grip = async () => (await prints.locator("i").boundingBox())!.y - box.y;
+  // full, the grip is at the top; down is less, for the hand as for the words
+  expect(await grip()).toBeLessThan(0);
+  await page.mouse.move(box.x + 5, box.y + 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + 5, box.y - 30, { steps: 8 });
+  await page.mouse.move(box.x + 5, box.y + box.height / 2, { steps: 8 });
+  await expect(prints).toHaveAttribute("aria-valuenow", /^5\d$/);
+  expect(await grip()).toBeGreaterThan(box.height * 0.4);
+  await page.mouse.move(box.x + 5, box.y + box.height + 30, { steps: 8 });
   await page.mouse.up();
   await expect(prints).toHaveAttribute("aria-valuenow", "0");
   await expect(page.locator(".moon-flow-foot p")).toHaveText("£5,200 less comes in. Saved loses the most, down 88%.");

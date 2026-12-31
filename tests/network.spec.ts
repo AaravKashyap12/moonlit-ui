@@ -55,12 +55,18 @@ const behind = (page: import("@playwright/test").Page) =>
     return [...new Set(wrong)];
   });
 
-for (const width of [390, 360, 320])
+for (const width of [420, 390, 375, 360, 340, 320])
   test(`${width} wide, no thread runs behind somebody it isn't joined to`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await open(page, "/preview/network?state=shop");
-    await expect.poll(() => behind(page), { timeout: 6000 }).toEqual([]);
     await expect(page.locator(".moon-network-chip")).toHaveCount(13);
+    await expect(page.locator(".moon-network-thread")).toHaveCount(14);
+    // once it hangs still: before that everything is on its way, and there is nothing to say about it
+    const places = () => page.locator(".moon-network-chip").evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => `${Math.round(r.x)} ${Math.round(r.y)}`).join());
+    let was = "";
+    await expect.poll(async () => [was, (was = await places())].every((now, _, all) => now && now === all[0]), { timeout: 8000, intervals: [250] }).toBe(true);
+    expect(await behind(page)).toEqual([]);
+    expect(await page.evaluate(() => (scrollTo(9999, 0), scrollX))).toBe(0);
   });
 
 test("a thread that holds something up by itself is a heavier one", async ({ page }) => {

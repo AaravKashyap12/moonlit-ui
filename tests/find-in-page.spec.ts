@@ -15,7 +15,9 @@ test("the page folds round the word, and opens where you press", async ({ page }
   await expect(page.getByRole("heading", { name: "Quiet hours" })).toBeHidden();
   const line = page.getByText("Never put it out with water.", { exact: false });
   await expect.poll(async () => Math.round((await line.boundingBox())!.height)).toBeLessThan(26);
-  const before = (await line.boundingBox())!.y;
+  // the rest of the page is still folding when this line has: wait until it lies still
+  let before = 0;
+  await expect.poll(async () => Math.abs(before - (before = (await line.boundingBox())!.y)), { intervals: [120] }).toBe(0);
   await line.click({ position: { x: 30, y: 10 } });
   await expect(page.getByText("Logs are in the lean-to.", { exact: false })).toBeVisible();
   await page.waitForTimeout(700);

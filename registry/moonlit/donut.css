@@ -89,7 +89,8 @@
   }
 }
 
-.moon-donut-stage {
+/* as it uncurls it leans a little way into the gap beside it. Two classes, to win whichever stylesheet comes last */
+.moon-plot .moon-donut-stage {
   cursor: pointer;
   overflow-x: visible;
 }

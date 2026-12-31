@@ -1,5 +1,8 @@
 /* waterfall: sums, steps, and what it would take */
 
+.moon-waterfall {
+  container-type: inline-size;
+}
 .moon-waterfall-stage {
   position: relative;
   user-select: none;
@@ -231,6 +234,17 @@
   color: var(--muted-foreground);
   font-size: 13px;
   line-height: 20px;
+}
+/* room for the longer sentence before it is said, so that setting a goal moves nothing */
+@container (max-width: 439px) {
+  .moon-waterfall .moon-waterfall-foot {
+    min-height: 60px;
+  }
+}
+@container (max-width: 300px) {
+  .moon-waterfall .moon-waterfall-foot {
+    min-height: 80px;
+  }
 }
 .moon-waterfall-foot p {
   flex: 1 1 220px;

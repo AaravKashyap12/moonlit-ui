@@ -71,3 +71,16 @@ test("a name is never cut short, and one with no room is said when pointed at", 
   await small.hover();
   await expect(page.locator(".moon-treemap-told")).toContainText(name);
 });
+
+test("the line can be pulled from anywhere along it", async ({ page }) => {
+  await open(page, "/preview/treemap?state=page");
+  const line = page.getByRole("slider", { name: "Room for" });
+  const box = (await line.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.3, box.y + 1);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.3, box.y - 60, { steps: 6 });
+  await page.mouse.up();
+  expect(Number(await line.getAttribute("aria-valuenow"))).toBeLessThan(800);
+  // and no tile was pressed on the way
+  await expect(page.locator(".moon-treemap-tile[aria-pressed=true]")).toHaveCount(0);
+});

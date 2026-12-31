@@ -14,8 +14,9 @@ import "./flow.css";
  *
  * Every ribbon keeps the colours of the sources it came from, however many places it has
  * been through, so the end of the picture still says whose money it was. And the sources
- * are taps. Pull one down and less runs through everything it feeds; the empty part of
- * each place stays drawn, so what is missing can be seen as well as read.
+ * are taps. Pull one down and less runs through everything it feeds. Each place is full
+ * from the floor up, like a tank: its empty part stays drawn over it, so what is missing
+ * can be seen as well as read.
  *
  * What a place receives it passes on in the proportions you gave. Nothing else moves
  * while a tap is turned: each place keeps the room it had when everything was running.
@@ -160,6 +161,8 @@ export function Flow({
     return { inside, carried };
   };
   const { inside, carried } = run((k) => now[k] ?? 1);
+  /** Where a place is full to: it empties from the top. */
+  const brim = (i: number) => places[i]!.y + places[i]!.h - inside[i]!.reduce((s, v) => s + v, 0) * scale;
   // figures are written from where the taps are going, not from half-way there
   const settled = run((k) => levelOf(sources[k]!));
   const amount = (i: number) => settled.inside[i]!.reduce((s, v) => s + v, 0);
@@ -169,8 +172,8 @@ export function Flow({
   const ribbons = useMemo(() => {
     const out: Ribbon[] = [];
     if (!w) return out;
-    const leave = places.map((p) => p.y);
-    const reach = places.map((p) => p.y);
+    const leave = places.map((_, i) => brim(i));
+    const reach = places.map((_, i) => brim(i));
     const at = new Map<string, [number, number]>();
     const byTarget = links.map((_, j) => j).sort((a, b) => ids.get(links[a]!.to)! - ids.get(links[b]!.to)!);
     const bySource = links.map((_, j) => j).sort((a, b) => ids.get(links[a]!.from)! - ids.get(links[b]!.from)!);
@@ -289,7 +292,7 @@ export function Flow({
             ))}
             {places.map((p, i) => {
               if (!p.base) return null;
-              let y = p.y;
+              let y = brim(i);
               return (
                 <g key={p.node.id} className="moon-flow-place" data-dim={(lit && !lit.nodes.has(i)) || undefined} transform={`translate(${xOf(p.column).toFixed(2)} 0)`}>
                   <rect className="moon-flow-room" y={p.y} width={BAR} height={Math.max(2, p.h)} rx={3} />
@@ -356,7 +359,7 @@ export function Flow({
                       onPointerMove={(e) => {
                         const from = pull.current;
                         if (!from) return;
-                        let to = from.level + (e.clientY - from.y) / Math.max(40, p.h);
+                        let to = from.level - (e.clientY - from.y) / Math.max(40, p.h);
                         if (to > 0.97) to = 1;
                         if (to < 0.03) to = 0;
                         turn(i, to);
@@ -371,7 +374,7 @@ export function Flow({
                       }}
                       onDoubleClick={() => turn(i, 1)}
                     >
-                      <i style={{ transform: `translateY(${(level * p.h).toFixed(2)}px)` }} />
+                      <i style={{ transform: `translateY(${((1 - level) * p.h).toFixed(2)}px)` }} />
                     </div>
                   </>
                 ) : (

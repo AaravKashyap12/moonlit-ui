@@ -208,7 +208,7 @@ export function Funnel({ steps, label, outcome = "got to the end", kept: keptPro
                 {!tight && (
                   <span className="moon-funnel-count" style={{ width: last, height: high }}>
                     <b data-more={stay - s.count > first / 1000 || undefined}>{count.format(stay)}</b>
-                    {k > 0 && <small>{lost[k]! ? `−${count.format(leave)}` : "all"}</small>}
+                    {k > 0 && <small>{leave >= 0.5 ? `−${count.format(leave)}` : "all"}</small>}
                   </span>
                 )}
               </div>
