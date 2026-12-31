@@ -394,7 +394,7 @@ function FileCard({ id, file, index, reduced, disabled, onRemove }: { id: string
         exit={{ opacity: 0, scale: reduced ? 1 : 0.985, filter: reduced ? "none" : "blur(2px)", transition: { duration: 0.22, ease: easeQuiet } }}
       >
         <Thumb file={file} />
-        <span className="min-w-0 flex-1 truncate text-sm text-foreground">{file.name}</span>
+        <span className="line-clamp-2 min-w-0 flex-1 text-sm/[18px] text-foreground [overflow-wrap:anywhere]">{file.name}</span>
         <span className="shrink-0 text-[13px]/[18px] text-muted-foreground tabular-nums">{formatBytes(file.size)}</span>
         <button type="button" data-slot="moon-file-remove" aria-label={`Remove ${file.name}`} disabled={disabled} onClick={onRemove} className="moon-file-remove moon-target">
           <X aria-hidden className="size-3.5" />

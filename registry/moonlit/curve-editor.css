@@ -259,14 +259,14 @@
     flex: 1;
     min-width: 0;
     height: 32px;
-    padding: 0 6px;
+    padding: 0 4px;
     border: 0;
     border-radius: 8px;
     background: none;
     color: inherit;
     font-family: var(--moon-font-mono);
-    font-size: 12px;
-    letter-spacing: -0.035em;
+    font-size: 11.5px;
+    letter-spacing: -0.045em;
     outline: none;
     user-select: text;
     -webkit-user-select: text;
