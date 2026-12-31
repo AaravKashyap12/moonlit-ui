@@ -3,7 +3,7 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { cn } from "@/lib/utils";
-import { partById } from "@/site/catalogue";
+import { lightById as partById } from "@/site/light";
 import { LIBRARY_NAME, REGISTRY_LIVE } from "@/site/config";
 import { installCommand, sourceHref, type PM } from "@/site/prompt";
 import { CopyLine } from "@/site/copy-line";

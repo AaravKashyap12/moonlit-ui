@@ -4,7 +4,7 @@ import { CopyButton } from "@/registry/moonlit/copy-button";
 import { SiteHeader } from "@/site/shell";
 import { HomeFooter } from "@/site/home/footer";
 import { AgentsMdLine, CopyAgentsMd, Handoff } from "@/site/handoff";
-import { parts } from "@/site/catalogue";
+import { partById, parts } from "@/site/catalogue";
 import { groupOf } from "@/site/parts";
 import { agentPrompt } from "@/site/prompt";
 import { AGENT_RULES } from "@/site/agents-doc";
@@ -89,7 +89,7 @@ export default function AgentsPage() {
               {REGISTRY_LIVE ? "the install command" : "where its source is"}, what the part is for and the behaviour to keep. This is the Stamp&apos;s, and what your agent puts on the page.
             </p>
           </div>
-          <Handoff id="stamp" />
+          <Handoff part={partById.stamp} />
         </section>
 
         <section aria-labelledby="one" className="mt-20 pb-8">

@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "@/registry/moonlit/copy-button";
-import { partById } from "@/site/catalogue";
+import { lightById as partById } from "@/site/light";
 import { installCommand } from "@/site/prompt";
 import { Hand, Stopped } from "./hand";
 import styles from "./table.module.css";

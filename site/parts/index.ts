@@ -281,6 +281,3 @@ export const partList: PartMeta[] = partGroups.flatMap((g) => g.parts);
 export const groupOf: Record<string, string> = Object.fromEntries(
   partGroups.flatMap((g) => g.parts.map((p) => [p.id, g.title])),
 );
-
-/** Recently added parts, tagged "New" in the catalogue. For when a handful arrive: on a hundred at once it says nothing. */
-export const newParts = new Set<string>([]);

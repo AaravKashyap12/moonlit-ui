@@ -16,82 +16,6 @@ import type { Part } from "@/site/catalogue";
 import { useTheme } from "@/registry/moonlit/use-theme";
 import { fitArea, fitOf, type Fit } from "@/site/preview-stage";
 
-/**
- * The one thing to try first, set as a typesetter's note in the margin beside
- * the specimen. A single imperative, no mechanics: the caption under the stage
- * says how it behaves.
- */
-const TRY: Record<string, string> = {
-  button: "Hover or tab onto a button; its second impression slides into register.",
-  "split-button": "Open the chevron. The menu grows out of the pill, as wide as it.",
-  copy: "Copy the install line. The tick waits for the clipboard to say yes.",
-  bin: "Delete a draft, then press Undo to throw it back out.",
-  stamp: "Press Mark as paid. The impression lands once and never moves.",
-  confirm: "Hold Delete project, and let go before the bin is full.",
-  "theme-toggle": "Press it, and watch where the light goes.",
-  toast: "Send a few in a row, then point at the stack to fan it out.",
-  alert: "In the second example, dismiss one; the text below closes up.",
-  progress: "Replay it and watch the count roll as the hairline fills.",
-  meter: "Replay it: the shares are laid down left to right.",
-  skeleton: "Replay it: the placeholders develop once, then hold still.",
-  empty: "Replay it and watch the drawing ink itself in.",
-  field: "Click partway along a field; the baseline inks from there.",
-  combobox: "Type a letter or two and press Enter. Then try a name that isn’t there.",
-  select: "Pass over the papers and watch the price. Then choose one.",
-  choice: "Pick another card and watch the pen check its corner.",
-  checkbox: "Tick a setting; the pen writes into the elbow, then lifts.",
-  radio: "Choose another, and watch the dot go there.",
-  switch: "Press and hold a switch, then let go.",
-  stepper: "Click in a number and type *3, or +10%.",
-  slider: "Drag the thumb; the ticks you pass rise and settle.",
-  date: "Type “the 15th”, “in 3 weeks” or “end of march”.",
-  otp: "Type a wrong code; it shakes once and clears.",
-  rating: "Sweep across the marks, then use the arrow keys.",
-  tags: "Type a word and press comma; a slip condenses around it.",
-  "inline-edit": "Click partway along a value and rename it.",
-  composer: "Write two lines with Shift+Enter, then send.",
-  signature: "Sign on the line, then Undo the last stroke.",
-  file: "Drag any file over the sheet; a hairline draws round its edge.",
-  upload: "Replay it and watch each row's rule fill with ink.",
-  tabs: "Take hold of the ink and pull it along.",
-  breadcrumb: "Press a slash. Then pick a neighbour.",
-  pagination: "Run along the edge and find Quay Architects.",
-  steps: "Press Next, then Back. The line drains the way it filled.",
-  tree: "Open a folder and watch its branch draw down.",
-  command: "Type a few letters, then press Enter on a row.",
-  dropdown: "Copy a link. Then void an invoice.",
-  "context-menu": "Duplicate one with a right-click, then right-click another.",
-  popover: "Take the panel by its grip and move it. Then set a margin.",
-  hovercard: "Follow a link: it lands on the line you saw.",
-  tooltip: "Move along the toolbar; one tooltip glides between buttons.",
-  dialog: "Add a client, and watch where the sheet goes.",
-  drawer: "Open an invoice, then drag the sheet and let it go.",
-  score: "Press play, then take hold of the line and pull it back.",
-  peel: "Take the loose corner and pull. Let go early and it lies back down.",
-  folder: "Come near, thumb through the headings, then drop a loose paper in.",
-  folio: "Lift the cover by its corner, and look again at the moon.",
-  hours: "Slide the ribbon until it shows through every paper.",
-  measure: "Take the corner of the text and pull. Then watch the wren.",
-  witness: "Choose a claim, then change your mind before the line lands.",
-  prints: "Gather them, lay them out, then follow the tracks.",
-  lightbox: "Open a print, click to zoom 2×, then close it home.",
-  card: "Point at a card to lift it off its stack.",
-  accordion: "Read down the answers. Then open one.",
-  resizable: "Drag a seam until a panel reaches its limit.",
-  carousel: "Throw the strip and let it settle on a frame.",
-  sortable: "Drag a slip by its handle, or lift it with Space.",
-  table: "Tick another row, or drag down the boxes. Then sort.",
-  filters: "Pick a status, then remove its token below.",
-  chart: "Run along the lines; the label rolls to each real point.",
-  stat: "Replay it; the digits roll and the line reshapes in place.",
-  heatmap: "Point at a busy week, or open View as table.",
-  timeline: "Replay it: the newest event opens at the top.",
-  compare: "Drag the line across the picture, or use ← and →.",
-  avatar: "Point along the group; one name label follows you.",
-  badge: "Move the invoice on, and watch its moon fill.",
-  kbd: "Press one of the shortcuts shown; its caps sink and rise.",
-};
-
 type Usage = { imports: string; code: string };
 const PMS = ["pnpm", "npm", "yarn", "bun"] as const;
 export type PM = (typeof PMS)[number];
@@ -186,33 +110,15 @@ type Stock = "paper" | "ink";
 /** The theme class that scopes the tokens to one stock, so a preview can sit on paper inside an ink page and back. */
 const stockClass = (stock?: Stock) => (stock === "paper" ? "light" : stock === "ink" ? "dark" : undefined);
 
-/** The margin note: one thing to try, in the editorial italic, with a pencil tick that points at the specimen. */
-function MarginNote({ children, tick = true, small, className }: { children: React.ReactNode; tick?: boolean; small?: boolean; className?: string }) {
-  return (
-    <div className={className}>
-      <p className={cn("relative font-editorial text-muted-foreground italic text-pretty", small ? "text-[16px] leading-[22px]" : "text-[17px] leading-[23px]")}>
-        {tick && <span aria-hidden className="absolute top-[11px] -left-[22px] hidden h-px w-[14px] bg-foreground/35 xl:block" />}
-        <span className="sr-only">Try this: </span>
-        {children}
-      </p>
-    </div>
-  );
-}
-
 const stageSurface =
   // on ink the stage sits a step below the sheets, so a card in the demo reads as a sheet
   "relative flex flex-col overflow-hidden rounded-[18px] bg-card text-foreground transition-colors duration-[120ms] ease-[cubic-bezier(.2,0,0,1)] motion-reduce:transition-none dark:bg-background";
 
-/** The stage's top line: the note (when the margin is too narrow to hold it), what the frame measures, and Replay. */
-function StageRow({ note, label, onReplay }: { note?: React.ReactNode; label?: React.ReactNode; onReplay: () => void }) {
+/** The stage's top line: what the frame measures, and Replay. */
+function StageRow({ label, onReplay }: { label?: React.ReactNode; onReplay: () => void }) {
   return (
     <div className="relative z-10 flex items-start gap-3 py-1.5 pr-1.5 pl-4 sm:pl-5">
       <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-1.5">
-        {note && (
-          <MarginNote small tick={false} className="xl:hidden">
-            {note}
-          </MarginNote>
-        )}
         {label}
       </div>
       <button
@@ -241,7 +147,7 @@ const frameFallback: Record<Fit, number> = { compact: 240, sheet: 420, drop: 540
  * mounted, so whatever the reader did (paid, picked, dragged) carries across.
  * Nothing is written to storage.
  */
-function MeasuredFrame({ part, state, width, stock, note }: { part: Part; state: string; width: Width; stock: Stock; note?: React.ReactNode }) {
+function MeasuredFrame({ part, state, width, stock }: { part: Part; state: string; width: Width; stock: Stock }) {
   const fit = fitOf(part.id);
   const holder = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -286,7 +192,7 @@ function MeasuredFrame({ part, state, width, stock, note }: { part: Part; state:
   );
   return (
     <div className={cn(stageSurface, hair, "bg-background dark:bg-background")}>
-      <StageRow note={note} label={label} onReplay={() => (setH(null), setReplay((r) => r + 1))} />
+      <StageRow label={label} onReplay={() => (setH(null), setReplay((r) => r + 1))} />
       <div ref={holder} className="relative px-3 pb-3">
         <div
           style={{ width: avail > 0 ? px * scale : "100%", height: height * scale }}
@@ -308,14 +214,14 @@ function MeasuredFrame({ part, state, width, stock, note }: { part: Part; state:
 }
 
 /** One specimen on its stage, sized to its job, with a replay control; the same stage serves the main preview and every example. */
-function Frame({ part, state, stock, note }: { part: Part; state: string; stock?: Stock; note?: React.ReactNode }) {
+function Frame({ part, state, stock }: { part: Part; state: string; stock?: Stock }) {
   const demo = demos[part.id];
   const reduce = useReducedMotion();
   const [replay, setReplay] = useState(0);
   return (
     <div className={cn(stageSurface, hair, stockClass(stock))}>
       <div aria-hidden className="dot-ground pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
-      <StageRow note={note} onReplay={() => setReplay((r) => r + 1)} />
+      <StageRow onReplay={() => setReplay((r) => r + 1)} />
       <div className={cn("relative flex justify-center", fitArea[fitOf(part.id)])}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div
@@ -339,14 +245,12 @@ function PreviewCode({
   usage,
   width,
   setWidth,
-  note,
   className,
 }: {
   part: Part;
   usage?: Usage;
   width: Width;
   setWidth: (w: Width) => void;
-  note?: React.ReactNode;
   className?: string;
 }) {
   const code = usage ? `${usage.imports}\n\n${usage.code}` : undefined;
@@ -427,9 +331,9 @@ function PreviewCode({
       {/* kept mounted, so a look at the code does not undo what was done in the preview */}
       <TabsPanel value="preview" keepMounted>
         {framed ? (
-          <MeasuredFrame part={part} state={state} width={width} stock={stock} note={note} />
+          <MeasuredFrame part={part} state={state} width={width} stock={stock} />
         ) : (
-          <Frame part={part} state={state} stock={own ?? undefined} note={note} />
+          <Frame part={part} state={state} stock={own ?? undefined} />
         )}
         <p className="mt-3 max-w-[640px] px-1 text-[14px] leading-5 text-muted-foreground text-pretty">
           {part.behaviour}
@@ -670,7 +574,7 @@ export function Sidebar({ current, className }: { current: string; className?: s
       style={{ maskImage: mask }}
       // no fade over a focused link, and the native scrollbar back where the system asks for one
       className={cn(
-        "hidden [scrollbar-width:none] has-[:focus-visible]:[mask-image:none]! forced-colors:[mask-image:none]! forced-colors:[scrollbar-width:auto] lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:px-1 lg:pt-1 lg:pb-10",
+        "hidden [scrollbar-width:none] has-[:focus-visible]:[mask-image:none]! forced-colors:[mask-image:none]! forced-colors:[scrollbar-width:auto] lg:sticky lg:top-[calc(var(--nav-room,64px)+16px)] lg:transition-[top] lg:duration-[420ms] lg:ease-(--ease-quiet) lg:block lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:px-1 lg:pt-1 lg:pb-10",
         className,
       )}
     >
@@ -783,7 +687,7 @@ export function OnThisPage({ items, className }: { items: [id: string, label: st
   return (
     <nav
       aria-label="On this page"
-      className={cn("hidden overscroll-contain [scrollbar-width:thin] xl:sticky xl:top-24 xl:block xl:max-h-[calc(100dvh-112px)] xl:self-start xl:overflow-y-auto xl:px-1 xl:pb-4", className)}
+      className={cn("hidden overscroll-contain [scrollbar-width:thin] xl:sticky xl:top-[calc(var(--nav-room,64px)+32px)] xl:transition-[top] xl:duration-[420ms] xl:ease-(--ease-quiet) xl:block xl:max-h-[calc(100dvh-112px)] xl:self-start xl:overflow-y-auto xl:px-1 xl:pb-4", className)}
     >
       <p className="mb-3 text-[12px] font-medium text-muted-foreground">On this page</p>
       <ul className="flex flex-col gap-0.5">
@@ -825,11 +729,11 @@ export function usePm() {
 
 /* ---------- the page ---------- */
 
-export function PartPage({ id, files }: { id: string; files: PartFile[] }) {
+export function PartPage({ part, files }: { part: Part; files: PartFile[] }) {
+  const id = part.id;
   const demo = demos[id];
   const i = demoList.indexOf(demo);
-  const part = { ...demo.part, no: i + 1 } as Part;
-  const usage = demo.part.usage;
+  const usage = part.usage;
   const prev = demoList[i - 1];
   const next = demoList[i + 1];
   const examples = part.states.slice(1);
@@ -838,20 +742,19 @@ export function PartPage({ id, files }: { id: string; files: PartFile[] }) {
   const toc = useMemo(() => {
     const t: [string, string, boolean?][] = [["installation", "Installation"]];
     if (usage) t.push(["usage", "Usage"]);
-    if (demo.part.rules.length) t.push(["when", "When and how to use it"]);
-    const ex = demo.part.states.slice(1);
+    if (part.rules.length) t.push(["when", "When and how to use it"]);
+    const ex = part.states.slice(1);
     if (ex.length) {
       t.push(["examples", "Examples"]);
       ex.forEach((e) => t.push([`example-${e.id}`, e.label, true]));
     }
-    if (demo.part.props.length) t.push(["api", "API reference"]);
-    if (demo.part.keys.length) t.push(["accessibility", "Accessibility"]);
-    if (demo.part.motion.length) t.push(["motion", "Motion"]);
+    if (part.props.length) t.push(["api", "API reference"]);
+    if (part.keys.length) t.push(["accessibility", "Accessibility"]);
+    if (part.motion.length) t.push(["motion", "Motion"]);
     return t;
-  }, [demo, usage]);
+  }, [part, usage]);
 
   const group = groups.find((g) => g.demos.includes(demo));
-  const note = TRY[id];
   const [width, setWidth] = useState<Width>("wide");
   // broad specimens, and the 768 px frame, borrow the margin on a wide screen
   const spread = fitOf(id) === "broad" || width === "tablet";
@@ -907,18 +810,12 @@ export function PartPage({ id, files }: { id: string; files: PartFile[] }) {
           <p className="mt-1.5 max-w-[600px] text-[16px] leading-[25px] text-muted-foreground text-pretty sm:mt-2">{part.purpose}</p>
         </header>
 
-        {note && (
-          <MarginNote tick={!spread} className={cn("hidden xl:col-start-3 xl:block", spread ? "xl:row-start-1 xl:self-end xl:pb-1" : "xl:row-start-2 xl:pt-[62px]")}>
-            {note}
-          </MarginNote>
-        )}
 
         <PreviewCode
           part={part}
           usage={usage}
           width={width}
           setWidth={setWidth}
-          note={note}
           className={cn("mt-3 sm:mt-7 xl:col-start-1 xl:row-start-2", spread && "xl:col-end-4")}
         />
 

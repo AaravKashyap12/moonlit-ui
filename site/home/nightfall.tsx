@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
 import { WhenIdle } from "@/site/demos/lazy-demo";
-import { partById } from "@/site/catalogue";
+import { lightById as partById } from "@/site/light";
 import { Dusk } from "@/site/home/dusk";
 
 /*

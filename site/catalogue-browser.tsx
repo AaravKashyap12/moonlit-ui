@@ -2,17 +2,19 @@
 
 import { SEARCH_WORDS } from "@/site/search-words";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { LayoutGrid, List, Search, X } from "lucide-react";
+import { ChevronDown, LayoutGrid, List, Search, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { demoList, groups, newParts } from "@/site/demos";
 import type { Demo } from "@/site/demos/types";
+import { tileFit } from "@/site/tile-fit";
 
 type View = "grid" | "list";
 export type CatalogueState = { q: string; group: string; view: View };
 
-/** Where the nav capsule ends; the sticky controls start here. */
+/** The room the bar at the top takes while it is there. It steps aside as the reader goes down, and says so in --nav-room. */
 const NAV_BOTTOM = 64;
+const navRoom = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-room") || `${NAV_BOTTOM}`);
 
 /** Remembered on the way into a docs page, so Back can return to the same card at the same height. */
 type Departure = { id: string; top: number };
@@ -176,17 +178,18 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
     const p = pending.current;
     pending.current = null;
     const b = bar.current?.getBoundingClientRect();
-    if (!p || !b || b.top > NAV_BOTTOM + 1 || window.scrollY === 0) return;
+    if (!p || !b || b.top > navRoom() + 1 || window.scrollY === 0) return;
     if (p.kind === "view") {
       const el = document.querySelector<HTMLElement>(`[data-part-link="${CSS.escape(p.id)}"]`);
       const off = el ? el.getBoundingClientRect().top - p.top : 0;
       if (Math.abs(off) > 1) window.scrollBy(0, off);
       return;
     }
-    // the results heading (or the empty message) belongs 16 px under the controls
+    // the results heading (or the empty message) belongs 16 px under the controls, with room for the bar at the
+    // top, which comes back when the page moves up
     const top = results.current?.getBoundingClientRect().top;
     if (top === undefined) return;
-    if (top < b.bottom || top > window.innerHeight - 120) window.scrollBy(0, top - (b.bottom + 16));
+    if (top < b.bottom || top > window.innerHeight - 120) window.scrollBy(0, top - (NAV_BOTTOM + b.height + 16));
   }, [needle, group, view]);
 
   // the polite announcement waits for typing to pause; the visible count does not
@@ -195,6 +198,16 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
     const t = window.setTimeout(() => setSpoken(count === 1 ? "1 component" : `${count} components`), 250);
     return () => window.clearTimeout(t);
   }, [count]);
+
+  const showing = count === demoList.length ? `${count} components` : `${count} of ${demoList.length}`;
+  const chips = (where: string) => (
+    <>
+      <Chip where={where} on={group === "all"} onPick={() => ask(() => setGroup("all"))} label="All" n={everywhere} />
+      {groups.map((g) => (
+        <Chip where={where} key={g.id} on={group === g.id} onPick={() => ask(() => setGroup(g.id))} label={g.title} n={counts[g.id]} />
+      ))}
+    </>
+  );
 
   return (
     <section ref={section} aria-labelledby="catalogue-title" className="mx-auto w-full max-w-[1320px] px-6 pt-16 pb-32 sm:px-10 sm:pt-20">
@@ -207,15 +220,20 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
         </p>
       </header>
 
-      <div ref={sentinel} aria-hidden className="mt-8 h-px sm:mt-10" />
-      {/* the controls. Phone: two 44 px rows (search and view, then the group
-          rail), 108 px in all. Wider: search, count and view, then the groups. */}
+      {/* every group, to look over before setting off. It stays behind; the row under it comes along. */}
+      <ChipRail id="all" selected={group} className="mt-8 md:mt-10 md:flex-wrap md:overflow-visible md:[mask-image:none]!">
+        {chips("all")}
+      </ChipRail>
+
+      <div ref={sentinel} aria-hidden className="h-px md:mt-2" />
+      {/* one row, however long the page is: search, and what is showing. Once it is all that is left of the
+          controls, the groups come into it, on one line. Its height never changes, so nothing under it moves. */}
       <div
         ref={bar}
         data-pinned={pinned || undefined}
-        className="sticky top-16 z-10 -mx-2 grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5 bg-background/94 px-2 py-[7px] backdrop-blur-[8px] transition-shadow duration-(--tempo-hover) supports-[not(backdrop-filter:blur(1px))]:bg-background data-pinned:shadow-[0_0.5px_0_var(--border-strong)] md:flex md:flex-wrap md:items-center md:gap-3 md:py-3 dark:bg-background/92"
+        className="sticky top-(--nav-room,64px) z-10 -mx-2 flex h-15 items-center gap-2 bg-background/94 px-2 backdrop-blur-[8px] transition-[top,box-shadow] duration-[420ms] ease-(--ease-quiet) supports-[not(backdrop-filter:blur(1px))]:bg-background data-pinned:shadow-[0_0.5px_0_var(--border-strong)] motion-reduce:transition-none md:gap-3 dark:bg-background/92"
       >
-        <label className="relative flex h-11 w-full min-w-0 items-center rounded-full bg-card shadow-[inset_0_0_0_0.5px_var(--border-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--foreground)] md:h-10 md:w-[260px] md:shrink-0">
+        <label className="relative flex h-11 min-w-0 flex-1 items-center rounded-full bg-card shadow-[inset_0_0_0_0.5px_var(--border-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--foreground)] md:h-10 md:w-[240px] md:flex-none">
           <Search aria-hidden className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground" />
           <span className="sr-only">Search components</span>
           <input
@@ -224,7 +242,7 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
             value={q}
             onChange={(e) => ask(() => setQ(e.target.value))}
             onKeyDown={(e) => e.key === "Escape" && q && (e.preventDefault(), ask(() => setQ("")))}
-            placeholder="Search components"
+            placeholder="Search"
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="search"
@@ -246,43 +264,39 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
           )}
         </label>
 
-        {/* what is showing: the count, and the active group as a token you can remove.
-            On a phone the selected chip and its number already say both. */}
-        <div className="hidden min-h-8 items-center gap-2 text-[13px] text-muted-foreground md:flex">
-          <span aria-hidden className="tabular">
-            {count === demoList.length ? `${count} components` : `${count} of ${demoList.length}`}
-          </span>
-          {groupTitle && (
-            <button
-              type="button"
-              onClick={() => ask(() => setGroup("all"))}
-              aria-label={`Remove the ${groupTitle} filter`}
-              className="flex h-7 items-center gap-1 rounded-full pr-1.5 pl-2.5 text-foreground shadow-[inset_0_0_0_0.5px_var(--border-strong)] outline-none quiet hover:shadow-[inset_0_0_0_0.5px_var(--foreground)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.97]"
-            >
-              {groupTitle}
-              <X aria-hidden className="size-3 text-muted-foreground" />
-            </button>
-          )}
-        </div>
+        {/* a phone has no room for the groups on the row: once they are out of sight they are a menu of the phone's own */}
+        <label className={cn(!pinned && "hidden", "relative flex h-11 max-w-[42%] shrink-0 items-center rounded-full bg-card text-[14px] shadow-[inset_0_0_0_0.5px_var(--border-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--foreground)] md:hidden")}>
+          <span className="sr-only">Group</span>
+          <select value={group} onChange={(e) => ask(() => setGroup(e.target.value))} className="h-full w-full appearance-none truncate rounded-full bg-transparent pr-8 pl-4 text-[14px] outline-none pointer-coarse:text-[16px]">
+            <option value="all">All</option>
+            {groups.map((g) => (
+              <option key={g.id} value={g.id}>{g.title}</option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute right-3 size-3.5 text-muted-foreground" />
+        </label>
 
-        <div role="group" aria-label="View" className="col-start-2 row-start-1 flex shrink-0 gap-0.5 self-center rounded-full bg-card p-0.5 shadow-[inset_0_0_0_0.5px_var(--border-strong)] md:ml-auto">
-          <ViewButton on={view === "grid"} onPick={() => switchView("grid")} label="Previews">
-            <LayoutGrid className="size-3.5" />
-          </ViewButton>
-          <ViewButton on={view === "list"} onPick={() => switchView("list")} label="Names">
-            <List className="size-3.5" />
-          </ViewButton>
-        </div>
-
-        <ChipRail selected={group}>
-          <Chip on={group === "all"} onPick={() => ask(() => setGroup("all"))} label="All" n={everywhere} />
-          {groups.map((g) => (
-            <Chip key={g.id} on={group === g.id} onPick={() => ask(() => setGroup(g.id))} label={g.title} n={counts[g.id]} />
-          ))}
-        </ChipRail>
-
-        {/* a short lip of paper under the pinned controls, over the results only */}
-        <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-full h-3 bg-gradient-to-b from-background/65 to-transparent", pinned ? "block" : "hidden")} />
+        {pinned ? (
+          <ChipRail id="row" selected={group} className="hidden flex-1 md:flex">
+            {chips("row")}
+          </ChipRail>
+        ) : (
+          <div className="hidden min-w-0 flex-1 items-center gap-2 text-[13px] text-muted-foreground md:flex">
+            <span aria-hidden className="tabular">{showing}</span>
+            {groupTitle && (
+              <button
+                type="button"
+                onClick={() => ask(() => setGroup("all"))}
+                aria-label={`Remove the ${groupTitle} filter`}
+                className="flex h-7 items-center gap-1 rounded-full pr-1.5 pl-2.5 text-foreground shadow-[inset_0_0_0_0.5px_var(--border-strong)] outline-none quiet hover:shadow-[inset_0_0_0_0.5px_var(--foreground)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring active:scale-[0.97]"
+              >
+                {groupTitle}
+                <X aria-hidden className="size-3 text-muted-foreground" />
+              </button>
+            )}
+          </div>
+        )}
+        <ViewSwitch view={view} onPick={switchView} className={pinned ? "max-md:hidden" : undefined} />
       </div>
 
       <p role="status" className="sr-only">
@@ -290,7 +304,7 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
       </p>
 
       {count === 0 ? (
-        <div ref={results} data-results className="mt-2 flex flex-col items-start gap-3 py-16 sm:py-24">
+        <div ref={results} data-results className="flex flex-col items-start gap-3 py-16 sm:py-24">
           <p className="text-[15px] text-foreground">
             {needle ? <>Nothing matches “{q.trim()}”</> : "Nothing here"}
             {groupTitle && <> in {groupTitle}</>}.
@@ -320,7 +334,8 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
               {view === "grid" ? (
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {s.demos.map((d) => (
-                    <li key={d.part.id}>
+                    // what is far off the screen is neither styled nor laid out until it is near
+                    <li key={d.part.id} className="[contain-intrinsic-size:auto_332px] [content-visibility:auto]">
                       <TileCard demo={d} onOpen={(el) => remember(d.part.id, el)} />
                     </li>
                   ))}
@@ -370,9 +385,10 @@ function TileCard({ demo, onOpen }: { demo: Demo; onOpen: (el: HTMLElement) => v
       onFocus={() => setRun((r) => r + 1)}
       className="group/card flex h-full flex-col overflow-hidden rounded-[20px] bg-card shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.12)] outline-none quiet hover:shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.3)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
-      <div aria-hidden inert className="pointer-events-none relative grid h-[200px] place-items-center overflow-hidden">
+      {/* one frame for all of them: 20 px of air above and below, 18 at the sides, and nothing larger than what is left */}
+      <div aria-hidden inert className="pointer-events-none relative h-[240px] overflow-hidden">
         <div className="dot-ground absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-        <div className="relative">
+        <div data-tile className="absolute inset-x-[18px] inset-y-5 grid grid-cols-[100%] grid-rows-[100%] place-items-center" style={tileFit[part.id] ? { scale: tileFit[part.id] } : undefined}>
           <Tile run={run} />
         </div>
       </div>
@@ -387,7 +403,7 @@ function TileCard({ demo, onOpen }: { demo: Demo; onOpen: (el: HTMLElement) => v
   );
 }
 
-function Chip({ on, onPick, label, n }: { on: boolean; onPick: () => void; label: string; n: number }) {
+function Chip({ where, on, onPick, label, n }: { where: string; on: boolean; onPick: () => void; label: string; n: number }) {
   const reduce = useReducedMotion();
   return (
     // 44 px tall to the finger on a phone, a 36 px pill to the eye
@@ -403,7 +419,7 @@ function Chip({ on, onPick, label, n }: { on: boolean; onPick: () => void; label
       {on && (
         <motion.span
           aria-hidden
-          layoutId="catalogue-chip"
+          layoutId={`catalogue-chip-${where}`}
           // measure only when the selection moves, not when a count changes under a keystroke
           layoutDependency={label}
           transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0, visualDuration: 0.44 }}
@@ -417,12 +433,12 @@ function Chip({ on, onPick, label, n }: { on: boolean; onPick: () => void; label
 }
 
 /**
- * The group chips. On a phone they run off the edge as one 44 px rail you can
- * swipe or Tab along; a 20 px fade at an edge says there is more past it (and
- * lifts while a chip there has focus). The chosen group is scrolled into the
- * rail, never the page. Wider screens wrap the chips instead.
+ * The group chips, as one rail you can swipe or Tab along; a 20 px fade at an
+ * edge says there is more past it (and lifts while a chip there has focus). The
+ * chosen group is scrolled into the rail, never the page. Above the results a
+ * wider screen wraps them instead.
  */
-function ChipRail({ selected, children }: { selected: string; children: React.ReactNode }) {
+function ChipRail({ id, selected, className, children }: { id: string; selected: string; className?: string; children: React.ReactNode }) {
   const rail = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: false, end: false });
   useEffect(() => {
@@ -453,10 +469,25 @@ function ChipRail({ selected, children }: { selected: string; children: React.Re
       ref={rail}
       role="group"
       aria-label="Filter by group"
+      data-rail={id}
       style={{ maskImage: mask }}
-      className="col-span-2 row-start-2 -mx-2 flex min-w-0 scroll-px-6 gap-1 overflow-x-auto overscroll-x-contain px-2 [scrollbar-width:none] has-[:focus-visible]:[mask-image:none]! forced-colors:[mask-image:none]! md:mx-0 md:basis-full md:flex-wrap md:overflow-visible md:px-0 md:[mask-image:none]!"
+      className={cn("flex min-w-0 scroll-px-6 gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] has-[:focus-visible]:[mask-image:none]! forced-colors:[mask-image:none]!", className)}
     >
       {children}
+    </div>
+  );
+}
+
+/** Previews, or names only. */
+function ViewSwitch({ view, onPick, className }: { view: View; onPick: (v: View) => void; className?: string }) {
+  return (
+    <div role="group" aria-label="View" className={cn("flex shrink-0 gap-0.5 rounded-full bg-card p-0.5 shadow-[inset_0_0_0_0.5px_var(--border-strong)]", className)}>
+      <ViewButton on={view === "grid"} onPick={() => onPick("grid")} label="Previews">
+        <LayoutGrid className="size-3.5" />
+      </ViewButton>
+      <ViewButton on={view === "list"} onPick={() => onPick("list")} label="Names">
+        <List className="size-3.5" />
+      </ViewButton>
     </div>
   );
 }

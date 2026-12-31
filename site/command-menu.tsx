@@ -5,8 +5,7 @@ import { useRouter } from "next/navigation";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/registry/moonlit/use-theme";
 import { CommandMenu as Menu, type CommandItem } from "@/registry/moonlit/command-menu";
-import { parts } from "@/site/catalogue";
-import { groupOf } from "@/site/parts";
+import { lightGroupOf as groupOf, lightParts as parts } from "@/site/light";
 import { SEARCH_WORDS } from "@/site/search-words";
 
 export const OPEN_COMMAND_MENU = "open-command-menu";

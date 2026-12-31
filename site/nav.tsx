@@ -35,8 +35,10 @@ function useModKey() {
 }
 
 /**
- * One small bar, floating at the top. On every page but the home page it is
- * simply there. The home page opens without it: the sheet has the whole window
+ * One small bar, floating at the top. It steps out of the way as the reader goes
+ * down a page, and is back at the first move up, or for the keyboard. What else
+ * sticks to the top of a page reads --nav-room, the height it takes at the moment.
+ * The home page opens without it: the sheet has the whole window
  * to itself, and the bar unrolls out of the hare as the reader sets off down
  * the page. It rolls up again at the top. A key press on it brings it out
  * wherever the page is.
@@ -53,11 +55,23 @@ export function Nav({ current }: { current?: Current }) {
     // where the page has gone dark under it (data-night-edge), the bar goes dark too. The edge may be moved in the
     // frame after a scroll, so it is read again once it has been
     const edge = document.querySelector<HTMLElement>("[data-night-edge]");
+    const page = document.documentElement;
     let again = 0, night = false, out = !waits;
+    // where the reader last turned round
+    let was = scrollY, turn = scrollY, down = false;
     const look = () => {
       const now = !!edge && edge.getBoundingClientRect().bottom < 118;
       if (now !== night) el.classList.toggle("dark", (night = now));
-      if (!waits) return;
+      if (!waits) {
+        const y = Math.max(0, scrollY);
+        if (y !== was && y > was !== down) [down, turn] = [y > was, was];
+        was = y;
+        const on = y < 96 || (down ? out && y - turn < 28 : out || turn - y > 36);
+        if (on === out) return;
+        el.toggleAttribute("data-away", !(out = on));
+        page.style.setProperty("--nav-room", out ? "64px" : "0px");
+        return;
+      }
       const on = scrollY > innerHeight * (out ? 0.16 : 0.3);
       if (on !== out) el.toggleAttribute("data-away", !(out = on));
     };
@@ -71,6 +85,7 @@ export function Nav({ current }: { current?: Current }) {
     return () => {
       removeEventListener("scroll", onScroll);
       cancelAnimationFrame(again);
+      page.style.removeProperty("--nav-room");
     };
   }, [waits]);
 

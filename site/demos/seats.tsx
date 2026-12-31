@@ -48,7 +48,8 @@ function Tile({ run }: { run: number }) {
     setI((n) => (n + 1) % seats.length);
   }, [run]);
   return (
-    <div className="h-full w-full overflow-clip px-5 pt-5">
+    // the view from the seat, and the first rows under it: the rest of the house is on its page
+    <div className="h-full w-[264px] overflow-clip [mask-image:linear-gradient(black_calc(100%-26px),transparent)]">
       <SeatPicker plan={theatre} taken={taken} value={seats[i]} />
     </div>
   );

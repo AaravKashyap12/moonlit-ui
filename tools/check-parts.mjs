@@ -43,6 +43,13 @@ for (const [f, t] of [...css, ...code])
     if (THEME.has(n) || BASE.test(n) || defined.has(n) || m[2]) continue;
     problems.push(`${f}: ${n} is not defined`);
   }
+// a page in the browser may know every part's name, but only its own part's documentation (site/light.ts)
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
+for (const f of [...walk("site"), ...walk("app")]) {
+  if (!/\.tsx?$/.test(f)) continue;
+  const t = fs.readFileSync(f, "utf8");
+  if (/^\s*["']use client["']/.test(t) && /^import (?!type)[^;]*from "@\/site\/(catalogue|parts)";/m.test(t)) problems.push(`${f}: brings the documentation of every part into the browser. Use site/light`);
+}
 const list = [...new Set(problems)].sort();
 console.log(list.length ? list.join("\n") : `${Object.keys(files).length} files stand on their own`);
 process.exitCode = list.length ? 1 : 0;

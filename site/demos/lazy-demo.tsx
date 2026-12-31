@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { LightPart } from "@/site/light";
 import type { PartMeta } from "@/site/parts/types";
 import type { Demo } from "./types";
 
@@ -28,6 +29,14 @@ export const WhenIdle = createContext(false);
 let queue: Promise<unknown> = Promise.resolve();
 const quiet = () => (queue = queue.then(() => new Promise((r) => ("requestIdleCallback" in window ? requestIdleCallback(r, { timeout: 2500 }) : setTimeout(r, 200)))));
 
+/** Parts that come near together are put in one at a time, with a breath for the browser after each: a dozen in one go is a page that hangs. */
+let line: Promise<unknown> = Promise.resolve();
+const inTurn = (put: () => void) =>
+  void (line = line.then(() => {
+    put();
+    return new Promise((r) => (document.hidden ? setTimeout(r, 0) : requestAnimationFrame(() => setTimeout(r, 0))));
+  }));
+
 const never = () => () => {};
 
 function useDemo(id: string, load: () => Promise<{ demo: Demo }>) {
@@ -44,7 +53,9 @@ function useDemo(id: string, load: () => Promise<{ demo: Demo }>) {
     const wake = () =>
       void load().then((m) => {
         loaded.set(id, m.demo);
-        if (here) setDemo(m.demo);
+        // one that was asked for by name is wanted now; the rest wait their turn
+        if (!still) here && setDemo(m.demo);
+        else inTurn(() => here && setDemo(m.demo));
       });
     // the host is display: contents, so watch what it holds; with nothing to watch, it was just asked for
     const seen = still ? host.current?.firstElementChild : null;
@@ -76,9 +87,9 @@ function Still({ host }: { host: React.Ref<HTMLDivElement> }) {
   return <div key="still" ref={host} className="contents" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />;
 }
 
-export function lazyDemo(part: Pick<PartMeta, "id">, load: () => Promise<{ demo: Demo }>): Demo {
+export function lazyDemo(part: Pick<LightPart, "id">, load: () => Promise<{ demo: Demo }>): Demo {
   return {
-    part: part as PartMeta,
+    part: part as unknown as PartMeta,
     Proof: function Proof(props) {
       const { demo, host } = useDemo(part.id, load);
       return demo ? (

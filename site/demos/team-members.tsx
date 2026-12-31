@@ -23,7 +23,7 @@ function Tile({ run }: { run: number }) {
     return () => ts.forEach(clearTimeout);
   }, [run]);
   return (
-    <div className="moon-plan w-[252px]">
+    <div className="moon-plan w-[252px] !grid-rows-[auto_auto]">
       <div className="moon-plan-row" data-side="top">
         {["Orders", "Stock", "Takings"].map((r, k) => (
           <div key={r} className="moon-plan-room h-[104px]" data-way={ROLES[i].ways[k]}>

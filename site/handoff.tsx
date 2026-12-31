@@ -7,7 +7,7 @@ import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
-import { partById } from "@/site/catalogue";
+import type { Part } from "@/site/catalogue";
 import { agentPrompt, installCommand, landsIn, sourceHref } from "@/site/prompt";
 import { agentsDoc } from "@/site/agents-doc";
 import { LIBRARY_NAME, REGISTRY_LIVE } from "@/site/config";
@@ -29,12 +29,10 @@ const panel = cn(
  * reads, then the part as it lands, live, with its docs. The install command
  * stays put above both. Tab order runs instruction, action, result.
  */
-export function Handoff({ id = "stamp", className }: { id?: string; className?: string }) {
+export function Handoff({ part, className }: { part: Part; className?: string }) {
   const [tab, setTab] = useState<"prompt" | "result">("prompt");
   const origin = useSiteOrigin();
-  const part = partById[id];
-  const demo = demos[id];
-  if (!part || !demo) return null;
+  const demo = demos[part.id];
   const command = installCommand(part);
   // the prompt names the source's full address once the origin is known
   const prompt = agentPrompt(part, origin || undefined);

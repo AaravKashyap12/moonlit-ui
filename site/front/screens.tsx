@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/registry/moonlit/tabs";
-import { partById } from "@/site/catalogue";
+import { lightById as partById } from "@/site/light";
 import { CopyLine } from "@/site/copy-line";
 import { demos } from "@/site/demos";
 import { WhenIdle } from "@/site/demos/lazy-demo";

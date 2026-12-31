@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <SiteHeader current="components" />
       <main>
-        <PartPage id={part.id} files={files} />
+        <PartPage part={part} files={files} />
       </main>
       <HomeFooter />
     </>

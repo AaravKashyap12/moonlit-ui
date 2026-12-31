@@ -1,6 +1,6 @@
 "use client";
 
-import { partById } from "@/site/catalogue";
+import { lightById as partById } from "@/site/light";
 import { demos } from "@/site/demos";
 import { Cell, type Act } from "./cell";
 import styles from "./table.module.css";

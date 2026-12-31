@@ -19,7 +19,7 @@
     "build": "next build",
     "start": "next start -p 4340",
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p tsconfig.parts.json",
-    "check:parts": "node tools/check-parts.mjs",
+    "check:parts": "node tools/light.mjs --check && node tools/check-parts.mjs",
     "check": "npm run typecheck && npm run check:parts",
     "test": "playwright test"
   },
