@@ -12,6 +12,7 @@ export const part: PartMeta = {
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [
     { id: "talk", label: "Talking" },
+    { id: "faces", label: "With their pictures" },
     { id: "new", label: "A new room" },
   ],
   checklist: [
@@ -28,7 +29,7 @@ export const part: PartMeta = {
   ],
   props: [
     ["rooms", "ChatRoom[]", "id, name, messages, decided and unread"],
-    ["people", "{ id, name, tint? }[]", "Everyone who can be named by a message"],
+    ["people", "{ id, name, tint?, src? }[]", "Everyone who can be named by a message. src is their picture; without one, their initials"],
     ["you", "string", "Whose screen it is"],
     ["onSend", "(room, text, files) => void | Promise", "Reject it and the draft is kept"],
     ["onSettle", "(room, decision) => void", "decision has the words, and the first and last message behind it"],

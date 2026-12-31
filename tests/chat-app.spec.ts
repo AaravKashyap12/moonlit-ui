@@ -43,3 +43,12 @@ test("a room where nothing has been said says so", async ({ page }) => {
   await expect(page.getByRole("log")).toContainText("Who has the keys?");
   await expect(page.getByRole("log")).not.toContainText("Nothing has been said");
 });
+
+test("people who have a picture are shown by it, and the rest by their initials", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page, "/preview/chat-app/faces");
+  await expect(page.locator('img[src="/art/face-ines.avif"]').first()).toBeVisible();
+  await expect(page.locator('img[src="/art/face-mei.avif"]').first()).toBeVisible();
+  await expect(page.getByText("TL", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("IM", { exact: true })).toHaveCount(0);
+});

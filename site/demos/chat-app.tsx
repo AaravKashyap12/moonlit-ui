@@ -8,8 +8,17 @@ import type { Demo } from "./types";
 import { part } from "@/site/parts/chat-app";
 
 const NEW = [{ id: "garden", name: "Garden", messages: [] }];
+/** The same people with their pictures, and two who haven't given one. */
+const FACES = [
+  { id: "ada", name: "Ada Okafor", src: "/art/face-ada.avif" },
+  { id: "ines", name: "Ines Moreau", src: "/art/face-ines.avif" },
+  { id: "mei", name: "Mei Tanaka", src: "/art/face-mei.avif" },
+  { id: "priya", name: "Priya Nair", src: "/art/face-sara.avif" },
+  { id: "theo", name: "Theo Lark", tint: "#12925a" },
+  { id: "hana", name: "Hana Ito", tint: "#a86400" },
+];
 function Proof({ state }: { state: string }) {
-  return <ChatApp key={state} rooms={state === "new" ? NEW : undefined} className="mx-auto max-w-[1180px]" />;
+  return <ChatApp key={state} rooms={state === "new" ? NEW : undefined} people={state === "faces" ? FACES : undefined} className="mx-auto max-w-[1180px]" />;
 }
 
 const SAID = [["Theo Lark", "#12925a", "Tuesday?"], ["Mei Tanaka", "#0f8a8a", "Lisbon is on Tuesday."], ["Ines Moreau", "#c02c68", "Thursday at 10, then."]];

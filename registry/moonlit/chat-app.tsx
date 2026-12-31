@@ -21,7 +21,7 @@ import "./chat-app.css";
  * that is still going left open underneath. Agreeing is the one reaction there is, and enough of it offers to settle.
  */
 
-export type ChatPerson = { id: string; name: string; tint?: string };
+export type ChatPerson = { id: string; name: string; tint?: string; /** A picture of them. Without one, their initials on their colour. */ src?: string };
 export type ChatMessage = {
   id: string;
   from: string;
@@ -155,7 +155,7 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
     return (
       <div key={m.id} className={cn("moon-chat-message group/m px-4 @[720px]:px-5", same ? "pt-[3px] pb-[3px]" : "pt-2 pb-[3px]")} data-in={edge}>
         <div className="flex gap-2.5">
-          <span className="w-8 shrink-0">{!same && <Avatar name={p.name} tint={p.tint} size="sm" aria-hidden />}</span>
+          <span className="w-8 shrink-0">{!same && <Avatar name={p.name} tint={p.tint} src={p.src} size="sm" aria-hidden />}</span>
           <div className="min-w-0 flex-1">
             {!same && (
               <p className="flex items-baseline gap-2">
@@ -287,7 +287,7 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
           })}
         </ul>
         <div className="flex items-center gap-2 px-2 pt-2 pb-1">
-          <Avatar name={who(you).name} tint={who(you).tint} size="xs" aria-hidden />
+          <Avatar name={who(you).name} tint={who(you).tint} src={who(you).src} size="xs" aria-hidden />
           <span className="truncate font-[560]">{who(you).name}</span>
         </div>
       </nav>
@@ -337,7 +337,7 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
                 <button type="button" aria-expanded={wide} onClick={() => setOpen(wide ? open.filter((x) => x !== d.id) : [...open, d.id])} className="flex w-full items-center gap-2 rounded-[9px] px-2.5 py-2 text-start text-[13px]/[18px] text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring">
                   <span className="flex -space-x-1.5 rtl:space-x-reverse" aria-hidden>
                     {talkers.slice(0, 4).map((t) => (
-                      <Avatar key={t} name={who(t).name} tint={who(t).tint} size="xs" className="rounded-full shadow-[0_0_0_2px_var(--moon-tray)]" />
+                      <Avatar key={t} name={who(t).name} tint={who(t).tint} src={who(t).src} size="xs" className="rounded-full shadow-[0_0_0_2px_var(--moon-tray)]" />
                     ))}
                   </span>
                   <span className="flex-1 tabular-nums">
