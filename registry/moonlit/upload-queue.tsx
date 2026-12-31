@@ -366,7 +366,8 @@ function Swap({ children, kind = "button" }: { children: React.ReactNode; kind?:
 /** Drawn once when the server confirms the file; static when the row mounts finished. */
 function Tick({ fresh, landed }: { fresh: boolean; landed: boolean }) {
   return (
-    <span data-slot="moon-upload-tick" className="flex size-8 items-center justify-center text-foreground">
+    // under the cross of the one above and the one below
+    <span data-slot="moon-upload-tick" className="-mr-2 flex size-8 items-center justify-center text-foreground">
       <svg viewBox="0 0 16 16" aria-hidden data-fresh={fresh || undefined} data-landed={landed || undefined} className="moon-upload-tick size-4 overflow-visible">
         <path d="M3.5 8.4 6.6 11.5 12.5 4.75" pathLength={1} />
       </svg>
