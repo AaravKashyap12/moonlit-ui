@@ -16,8 +16,8 @@ export const part: PartMeta = {
     { id: "rtl", label: "Right to left" },
   ],
   checklist: [
-    "How much of each is shown as a number and said in words as it's dragged",
-    "At the end of its travel, what's been pushed aside counts for nothing",
+    "How much of each is shown as a number and said in words as it’s dragged",
+    "At the end of its travel, what’s been pushed aside counts for nothing",
     "Any one of the four can be used as it is",
     "Moves by arrow key, both ways; Home puts it back in the middle",
     "New pictures start even again",
@@ -42,7 +42,7 @@ export const part: PartMeta = {
     ["A new picture", "laid down from the top · 900 ms, 110 ms apart · ease-quiet"],
     ["Reduced motion", "none"],
   ],
-  rules: ["Use the proportions: as weights on the four seeds or image prompts, not as a hint in the words.", "Describe each picture in alt; it's how someone who can't see them chooses."],
+  rules: ["Use the proportions: as weights on the four seeds or image prompts, not as a hint in the words.", "Describe each picture in alt; it’s how someone who can’t see them chooses."],
   usage: {
     imports: `import { PictureVariations } from "@/components/moonlit/picture-variations";`,
     code: `<PictureVariations pictures={four} busy={busy} onMore={(mix) => generate({ images: four, weights: mix })} onUse={use} />`,

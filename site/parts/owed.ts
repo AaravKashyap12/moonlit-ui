@@ -18,7 +18,7 @@ export const part: PartMeta = {
   checklist: [
     "Says what is out on an ordinary day, as well as today",
     "Knows how late each customer usually is, and says when to expect the money",
-    "Doesn't pretend that asking sooner makes people punctual",
+    "Doesn’t pretend that asking sooner makes people punctual",
     "Point at any slab for whose it was and how long they kept it",
     "Asking again is one press, and says that you have",
   ],
@@ -41,7 +41,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Count from the day it was sent, not from the day it was due.",
-    "Don't send anything without being asked. The reminder is theirs to press.",
+    "Don’t send anything without being asked. The reminder is theirs to press.",
   ],
   usage: {
     imports: `import { Owed } from "@/components/moonlit/owed";`,

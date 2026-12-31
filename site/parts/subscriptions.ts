@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "Everything somebody pays for by the month, since the first of them, and what they still open.",
   behaviour:
-    "Each one is a stream as wide as its price, joining on the day it began and widening when it went up. The more it is opened, the deeper the blue; what isn't opened is grey. End what you don't open, with one press or one at a time, and the river narrows from today on, while the number falls to what you would pay.",
+    "Each one is a stream as wide as its price, joining on the day it began and widening when it went up. The more it is opened, the deeper the blue; what isn’t opened is grey. End what you don’t open, with one press or one at a time, and the river narrows from today on, while the number falls to what you would pay.",
   file: "registry/moonlit/subscriptions.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "motion"],
   states: [
@@ -38,7 +38,7 @@ export const part: PartMeta = {
     ["Reduced motion", "it is at once as wide as it would be"],
   ],
   rules: [
-    "Ending one here should end it. If it can't, link to the page where it can be done.",
+    "Ending one here should end it. If it can’t, link to the page where it can be done.",
     "opened is for the last three months. Without it, leave this out and use a table.",
   ],
   usage: {

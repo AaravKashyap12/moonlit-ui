@@ -15,8 +15,8 @@ export const part: PartMeta = {
     { id: "half", label: "Fewer of the emptied ones" },
   ],
   checklist: [
-    "Counts people's hours, and not money, which nobody believes",
-    "Leaves out the weeks it wasn't held",
+    "Counts people’s hours, and not money, which nobody believes",
+    "Leaves out the weeks it wasn’t held",
     "Says in words how many still come",
     "Each meeting has its own choice, by key as well",
     "Point at a week for who came and what it took",
@@ -26,7 +26,7 @@ export const part: PartMeta = {
     ["↑ ↓", "How it should be held"],
   ],
   props: [
-    ["meetings", "Meeting[]", "id, name, asked, minutes, and how many came each week, null where it wasn't held"],
+    ["meetings", "Meeting[]", "id, name, asked, minutes, and how many came each week, null where it wasn’t held"],
     ["from", "Date", "The Monday of the first week"],
     ["onChange", "(choices) => void", "as, half, short or none, by meeting"],
     ["week", "number = 37.5", "The hours in a working week"],

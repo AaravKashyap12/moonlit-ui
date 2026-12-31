@@ -12,20 +12,20 @@ export const part: PartMeta = {
   states: [
     { id: "one", label: "One picture" },
     { id: "wall", label: "Several" },
-    { id: "failed", label: "Didn't load" },
+    { id: "failed", label: "Didn’t load" },
   ],
   checklist: [
     "Keeps its space from the start, so nothing on the page moves",
     "A picture that is already there, or arrives out of sight, is simply shown",
     "A real <img> with your alt text: it can be dragged, saved and searched for",
-    "If it can't be loaded it says so, keeps its dots and offers to try again",
+    "If it can’t be loaded it says so, keeps its dots and offers to try again",
     "One WebGL context for the whole page, let go of when every picture is in",
-    "Without WebGL, or from a site that can't be read, it fades in over its own colours",
+    "Without WebGL, or from a site that can’t be read, it fades in over its own colours",
     "Reduced motion: a short fade",
   ],
   keys: [],
   props: [
-    ["src", "string?", "The picture. Leave it out while there isn't one yet"],
+    ["src", "string?", "The picture. Leave it out while there isn’t one yet"],
     ["alt", "string", "What it shows. \"\" if it says nothing"],
     ["width, height", "number", "Its own size, or any two numbers in proportion"],
     ["tiny", "string", "The first dots, about 330 letters. Grey dots without it"],
@@ -41,7 +41,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Make tiny when the picture is saved and keep it beside the address.",
-    "Give the box a background close to your page's: the dots are set on it.",
+    "Give the box a background close to your page’s: the dots are set on it.",
     "For small round portraits use Avatar.",
   ],
   usage: {

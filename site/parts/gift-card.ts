@@ -29,7 +29,7 @@ export const part: PartMeta = {
     ["to", "string", "Who it is for, or a few words"],
     ["kind", "string = \"Gift card\"", "What kind of thing it is: \"Ticket\", \"Voucher\""],
     ["inks", "[string, string, string]", "Three inks, left to right. They run into one another"],
-    ["emblem", "string", "A picture for the medallion. Only its darkness is printed, in the card's own ink"],
+    ["emblem", "string", "A picture for the medallion. Only its darkness is printed, in the card’s own ink"],
     ["hint", "boolean = true", "Tilts once when first seen"],
   ],
   motion: [

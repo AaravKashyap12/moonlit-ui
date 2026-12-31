@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "Where a parcel is, and everything you have said about when it would come.",
   behaviour:
-    "Each time you gave stays where it was, one under another on the same days, and the space between them narrows to an hour. If one passes and nothing has come, it is marked, and the page says so. When the parcel arrives, a line goes up through all of them, and each one was kept or it wasn't.",
+    "Each time you gave stays where it was, one under another on the same days, and the space between them narrows to an hour. If one passes and nothing has come, it is marked, and the page says so. When the parcel arrives, a line goes up through all of them, and each one was kept or it wasn’t.",
   file: "registry/moonlit/order-tracking.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [

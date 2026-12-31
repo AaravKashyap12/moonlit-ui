@@ -20,7 +20,7 @@ export const part: PartMeta = {
   checklist: [
     "Puts them in order by itself, so nobody has to choose which to show",
     "Says “These are all of them” or “These are 6 of 214”, and links to the rest",
-    "A complaint can say what was done, that it isn't done yet, or that you don't agree",
+    "A complaint can say what was done, that it isn’t done yet, or that you don’t agree",
     "Fewer than four are simply shown, with no slider to make them look like more",
     "With none, it says so, and asks for the first",
   ],
@@ -30,7 +30,7 @@ export const part: PartMeta = {
   ],
   props: [
     ["quotes", "Quote[]", "text, who, role, when, a score from 1 to 5, and after: what came of it"],
-    ["total", "number", "How many you have had, if these aren't all of them"],
+    ["total", "number", "How many you have had, if these aren’t all of them"],
     ["all, add", "{ label, href }", "Where the rest are, and where to say something"],
     ["since", "string", "When you opened, such as \"on 3 December\", for when there are none"],
     ["title", "ReactNode = \"The worst first\"", ""],

@@ -33,7 +33,7 @@ export const part: PartMeta = {
   props: [
     ["label", "string", "Required. What is under the seal, in plain words: \"gift code\""],
     ["children", "ReactNode", "The private content; in the document only while open"],
-    ["load", "(signal: AbortSignal) => Promise<ReactNode>", "Fetches the content on opening. Use it for real secrets: `children` still travel in your page's code"],
+    ["load", "(signal: AbortSignal) => Promise<ReactNode>", "Fetches the content on opening. Use it for real secrets: `children` still travel in your page’s code"],
     ["open · defaultOpen · onOpenChange", "boolean · boolean · (open, reason) => void", "reason is \"press\", \"drag\" or \"timer\""],
     ["resealAfter", "number", "ms until it seals itself again"],
     ["maker", "string", "Printed on the seal: who sealed it"],
@@ -56,7 +56,7 @@ export const part: PartMeta = {
     "Say what is under the seal in the label, never the secret itself.",
     "Use `load` for keys and codes. A seal hides things on the page; only the server can keep them.",
     "Give it a height that fits the content, so nothing moves when it opens.",
-    "Leave room around it: the paper swings over its neighbours, so don't clip the card it sits on.",
+    "Leave room around it: the paper swings over its neighbours, so don’t clip the card it sits on.",
     "One or two seals to a page. It is a moment, not a password field.",
   ],
   usage: {

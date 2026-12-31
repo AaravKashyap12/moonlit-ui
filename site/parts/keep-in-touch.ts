@@ -5,9 +5,9 @@ export const part: PartMeta = {
   name: "Keep in touch",
   kind: "Section",
   wide: true,
-  purpose: "Who somebody hasn't spoken to for longer than the two of them usually leave it.",
+  purpose: "Who somebody hasn’t spoken to for longer than the two of them usually leave it.",
   behaviour:
-    "Each person is a thread through the year, tied at every time you spoke. It sags between the knots, and the end since the last hangs loose, lower the later it is by their own measure and not by anybody else's. Say you have spoken, and the end is picked up and tied to today.",
+    "Each person is a thread through the year, tied at every time you spoke. It sags between the knots, and the end since the last hangs loose, lower the later it is by their own measure and not by anybody else’s. Say you have spoken, and the end is picked up and tied to today.",
   file: "registry/moonlit/keep-in-touch.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [
@@ -16,14 +16,14 @@ export const part: PartMeta = {
   ],
   checklist: [
     "Two months is nothing for one friend and a long time for another: each is measured against themselves",
-    "Whoever is most overdue is at the top, and stays there when you say you've spoken",
+    "Whoever is most overdue is at the top, and stays there when you say you’ve spoken",
     "A slip can be put right from the same button",
     "Point at a knot for the day, and what the last time was about",
     "Each thread is told in a sentence to anybody listening",
   ],
   keys: [
     ["Tab", "From one person to the next"],
-    ["Enter · Space", "You've spoken, or you haven't after all"],
+    ["Enter · Space", "You’ve spoken, or you haven’t after all"],
   ],
   props: [
     ["people", "Friend[]", "id, name, who, picture, every day you spoke, and what it was about"],
@@ -37,7 +37,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Never send anything for them. The whole of it is to make somebody ring.",
-    "Leave out people they have chosen not to speak to. Ask, don't guess.",
+    "Leave out people they have chosen not to speak to. Ask, don’t guess.",
   ],
   usage: {
     imports: `import { KeepInTouch } from "@/components/moonlit/keep-in-touch";`,

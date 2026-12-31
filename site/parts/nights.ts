@@ -40,7 +40,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "About ninety nights is the most that can be told apart on a phone.",
-    "Don't praise or scold. It is their sleep, and they can count.",
+    "Don’t praise or scold. It is their sleep, and they can count.",
   ],
   usage: {
     imports: `import { Nights } from "@/components/moonlit/nights";`,

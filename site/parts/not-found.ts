@@ -5,7 +5,7 @@ export const part: PartMeta = {
   name: "404",
   kind: "Section",
   wide: true,
-  purpose: "A page that isn't there, how much of the way was, and what is near it.",
+  purpose: "A page that isn’t there, how much of the way was, and what is near it.",
   behaviour:
     "The address is drawn as a pier. Each part of it has a lamp: the parts that exist are lit and can be pressed, and past the end of the boards the rest stand dark in the water. Under it is what is really at the end, with the nearest to what was asked for first. The boat goes where you point.",
   file: "registry/moonlit/not-found.tsx",
@@ -36,7 +36,7 @@ export const part: PartMeta = {
     ["Reduced motion", "the lamps are lit and the boat is there at once"],
   ],
   rules: [
-    "Send the page with a 404 status, so search engines don't keep it.",
+    "Send the page with a 404 status, so search engines don’t keep it.",
     "Give every page a short note in plain words. It is what people choose by.",
   ],
   usage: {

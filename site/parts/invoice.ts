@@ -5,9 +5,9 @@ export const part: PartMeta = {
   name: "Invoice",
   kind: "Section",
   wide: true,
-  purpose: "A bill that says first why it isn't the same as the last one.",
+  purpose: "A bill that says first why it isn’t the same as the last one.",
   behaviour:
-    "The changes come first, each with its reason. A line comes down through them, from last month's total to this one, stepping out for what was added and back for what has gone. Something charged only once is named, and the next bill is worked out without it. Any line can be asked about where it stands.",
+    "The changes come first, each with its reason. A line comes down through them, from last month’s total to this one, stepping out for what was added and back for what has gone. Something charged only once is named, and the next bill is worked out without it. Any line can be asked about where it stands.",
   file: "registry/moonlit/invoice.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -29,7 +29,7 @@ export const part: PartMeta = {
     ["Esc", "Leaves a question"],
   ],
   props: [
-    ["lines", "InvoiceLine[]", "name, detail, now, was, why, and once for what won't come again"],
+    ["lines", "InvoiceLine[]", "name, detail, now, was, why, and once for what won’t come again"],
     ["period, before", "string", "What to call this bill, and the last"],
     ["tax, taxLabel", "number = 0.2, string", ""],
     ["number, from, to, date, due, next", "", "What every invoice has to say"],

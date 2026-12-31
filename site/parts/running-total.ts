@@ -26,7 +26,7 @@ export const part: PartMeta = {
   props: [
     ["value", "number", "The number"],
     ["format", "Intl.NumberFormatOptions", "{ style: \"currency\", currency: \"GBP\" }"],
-    ["locale", "string", "The reader's own when left out"],
+    ["locale", "string", "The reader’s own when left out"],
     ["working", "boolean = true", "Show the sum. Without it no room is kept, and the figures turn over"],
     ["pace", "number = 120", "Milliseconds from one column to the next"],
     ["announce", "boolean = false", "Read each new total out"],

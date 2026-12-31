@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "The end of a page: what somebody could have by a certain minute today.",
   behaviour:
-    "It reads the reader's own clock and works it out: start now and it's sent by 14:31, with what happens at each minute on the way. Choose tomorrow and every time turns over to the morning, and the button puts it in their calendar.",
+    "It reads the reader’s own clock and works it out: start now and it’s sent by 14:31, with what happens at each minute on the way. Choose tomorrow and every time turns over to the morning, and the button puts it in their calendar.",
   file: "registry/moonlit/call-to-action.tsx",
   deps: ["@base-ui/react", "@number-flow/react", "class-variance-authority", "lucide-react", "motion"],
   states: [
@@ -15,7 +15,7 @@ export const part: PartMeta = {
     { id: "live", label: "Your own clock" },
   ],
   checklist: [
-    "The time is the reader's own, told once a minute and never guessed on the server",
+    "The time is the reader’s own, told once a minute and never guessed on the server",
     "Before the clock is known it says how many minutes, so there is always a sentence to read",
     "Tomorrow saves a plain calendar file, with no account and nothing sent anywhere",
     "Minutes run along on a wide screen and down on a narrow one",
@@ -23,7 +23,7 @@ export const part: PartMeta = {
   keys: [["← →", "Now or tomorrow"]],
   props: [
     ["steps", "{ after, label, text?, picture? }[]", "after is minutes from the start. A picture is a few lines of your product"],
-    ["done", "string = \"it's sent\"", "What will have happened by the last step"],
+    ["done", "string = \"it’s sent\"", "What will have happened by the last step"],
     ["action", "{ label, href }", "The button for now"],
     ["tomorrowAt", "number = 9", "The hour that tomorrow means"],
     ["reminder", "{ title, url? }", "What the calendar entry says"],

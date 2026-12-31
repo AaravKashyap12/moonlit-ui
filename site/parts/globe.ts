@@ -15,10 +15,10 @@ export const part: PartMeta = {
     { id: "bare", label: "On its own" },
   ],
   checklist: [
-    "The sun's place is worked out from the date and time, to within a fraction of a degree",
+    "The sun’s place is worked out from the date and time, to within a fraction of a degree",
     "Every place is a button with its name and its own time. Tab goes round them, and the globe turns to each",
     "Arrow keys turn it; the time is an ordinary slider, in quarter hours",
-    "Names keep out of each other's way, and show when you point at them if there is no room",
+    "Names keep out of each other’s way, and show when you point at them if there is no room",
     "It keeps up with the clock, and is drawn only when something changes",
     "Nothing is downloaded: the coastline is in the file, about 3,700 letters",
     "Reduced motion: it goes straight to a place. Without WebGL: a plain globe, with the places on it",

@@ -5,7 +5,7 @@ export const part: PartMeta = {
   name: "Status page",
   kind: "Section",
   wide: true,
-  purpose: "What works, what didn't, and what that was to the person reading.",
+  purpose: "What works, what didn’t, and what that was to the person reading.",
   behaviour:
     "Under each time that something was wrong are the things they were doing then, each a mark, with the ones it touched standing up and an arch for how long each was held. The number is how many of theirs that was, and whether any was lost. Turn it over to see how it was for everybody.",
   file: "registry/moonlit/status-page.tsx",
@@ -20,7 +20,7 @@ export const part: PartMeta = {
     "Says first whether anything was lost",
     "While it is going on, says not to send it again",
     "Faults are named by what people saw, and not by what broke",
-    "What went through is shown beside what didn't",
+    "What went through is shown beside what didn’t",
     "“You were asleep” is an answer too",
   ],
   keys: [["← →", "You, or everybody"]],
@@ -35,7 +35,7 @@ export const part: PartMeta = {
     ["Reduced motion", "they are there"],
   ],
   rules: [
-    "Keep it somewhere that doesn't break when you do.",
+    "Keep it somewhere that doesn’t break when you do.",
     "Send yours for a while before and after as well, so that they can see what went right.",
   ],
   usage: {

@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "What may call you, when, and how much of last week that would have been.",
   behaviour:
-    "Last week is drawn as a mark for each time it called you: tall and blue if you opened it, short and pale if you didn't. Point at one to hear what it was, or draw across several to hear what they were together. Make it quieter, and what won't come any more leaves, what can wait goes to the hour it waits for, and it says how many of the ones you opened you would still have had.",
+    "Last week is drawn as a mark for each time it called you: tall and blue if you opened it, short and pale if you didn’t. Point at one to hear what it was, or draw across several to hear what they were together. Make it quieter, and what won’t come any more leaves, what can wait goes to the hour it waits for, and it says how many of the ones you opened you would still have had.",
   file: "registry/moonlit/notification-settings.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "motion"],
   states: [

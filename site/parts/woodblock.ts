@@ -20,7 +20,7 @@ export const part: PartMeta = {
     "The inks it finds are handed to you: a palette from a picture",
     "The photograph is still there underneath, with your alt text, to save, drag and search for",
     "Finished when you first see it. Then it lifts one ink by itself, once, and puts it back",
-    "From a site that can't be read, or without WebGL, the photograph is shown as it is",
+    "From a site that can’t be read, or without WebGL, the photograph is shown as it is",
     "Drawn only while something changes. Reduced motion: nothing lifts by itself",
   ],
   keys: [

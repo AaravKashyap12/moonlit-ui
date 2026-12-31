@@ -18,9 +18,9 @@ export const part: PartMeta = {
   checklist: [
     "Says so when there is nobody your size",
     "Every logo is a button, and says what they really use it for",
-    "Marks are drawn in one colour, so that nobody's is louder",
+    "Marks are drawn in one colour, so that nobody’s is louder",
     "Logos make room for each other, at any width",
-    "Asks how many you are, and doesn't look you up",
+    "Asks how many you are, and doesn’t look you up",
   ],
   keys: [
     ["← →", "A few more of you, or fewer"],
@@ -38,7 +38,7 @@ export const part: PartMeta = {
     ["Reduced motion", "the same, as nothing moves"],
   ],
   rules: [
-    "Ask before you put anybody's logo here, and show them the line you've written.",
+    "Ask before you put anybody’s logo here, and show them the line you’ve written.",
     "Put the small ones in. They are who most people are looking for.",
   ],
   usage: {

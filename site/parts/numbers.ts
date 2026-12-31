@@ -15,7 +15,7 @@ export const part: PartMeta = {
     { id: "two", label: "Two figures" },
   ],
   checklist: [
-    "Today's numbers are there at once, and nothing counts up from nothing at you",
+    "Today’s numbers are there at once, and nothing counts up from nothing at you",
     "Says how each one is counted",
     "Has a place for a bad one, in amber",
     "The day, and every figure on it, is read out as it changes",
@@ -38,7 +38,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Four is plenty. Make one of them something you would rather not say.",
-    "Use what was counted at the time. If you don't have it, begin the line where you do.",
+    "Use what was counted at the time. If you don’t have it, begin the line where you do.",
   ],
   usage: {
     imports: `import { Numbers } from "@/components/moonlit/numbers";`,

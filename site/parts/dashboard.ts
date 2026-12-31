@@ -15,7 +15,7 @@ export const part: PartMeta = {
     { id: "empty", label: "First day" },
   ],
   checklist: [
-    "A dip in the line explains itself: the same day's table, sources and notes are already on the page",
+    "A dip in the line explains itself: the same day’s table, sources and notes are already on the page",
     "Press a figure and the chart is about it",
     "By touch, drag along the chart; the page stays where you let go",
     "Every figure is set against the same day the week before",

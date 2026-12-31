@@ -17,9 +17,9 @@ export const part: PartMeta = {
   ],
   checklist: [
     "Says how much was gone before anything was chosen",
-    "Rent and the like can't be taken out: nobody could have not paid them",
+    "Rent and the like can’t be taken out: nobody could have not paid them",
     "A pale square is where the next thing begins, so a month of small things looks like one",
-    "If the month went below nothing, the squares that weren't there are red",
+    "If the month went below nothing, the squares that weren’t there are red",
     "Each kind of thing is an on and off button that says how often, and how much",
   ],
   keys: [
@@ -39,8 +39,8 @@ export const part: PartMeta = {
     ["Reduced motion", "they are at once where they would be"],
   ],
   rules: [
-    "Name things as people would: “Lunch on the quay”, not the shop's company number.",
-    "Don't call anything a waste. Show it, and let them take it out.",
+    "Name things as people would: “Lunch on the quay”, not the shop’s company number.",
+    "Don’t call anything a waste. Show it, and let them take it out.",
   ],
   usage: {
     imports: `import { Spending } from "@/components/moonlit/spending";`,

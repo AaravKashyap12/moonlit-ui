@@ -20,7 +20,7 @@ export const part: PartMeta = {
     "Keyboard: Tab goes round them, left and right turn one on its nail, Enter opens it if it can be opened",
     "Pictures are loaded as they are needed, and their places are kept from the start",
     "Nothing runs once the last frame is still",
-    "Reduced motion: they don't swing, and can still be turned",
+    "Reduced motion: they don’t swing, and can still be turned",
   ],
   keys: [
     ["Tab", "To the next picture"],

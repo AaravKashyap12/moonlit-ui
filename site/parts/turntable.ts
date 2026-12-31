@@ -20,7 +20,7 @@ export const part: PartMeta = {
     "Start, Stop, speed and every song are buttons with names; the song that starts is said once",
     "Silent until asked. No sound is fetched before the first press, and one song is held at a time with its neighbours",
     "Works in a background tab; stops drawing when it is off screen, and stops completely when the record does",
-    "A song that can't be loaded says so, and the rest still play",
+    "A song that can’t be loaded says so, and the rest still play",
     "Reduced motion: the record stands still and the arm goes straight to its place",
   ],
   keys: [
@@ -48,7 +48,7 @@ export const part: PartMeta = {
     ["Arm", "lifts in 130 ms, crosses on a critically damped spring of about 600 ms, comes down in 220 ms"],
     ["Turned over", "comes up off the platter, over, and down · 1050 ms, once the arm is clear"],
     ["A hand on the record", "one to one, forwards and backwards; let go and the motor takes it again"],
-    ["Dots on the platter's edge", "spaced so that at 33⅓ they stand still on a 60 Hz screen, as they do under a strobe lamp"],
+    ["Dots on the platter’s edge", "spaced so that at 33⅓ they stand still on a 60 Hz screen, as they do under a strobe lamp"],
     ["Reduced motion", "nothing turns or swings"],
   ],
   rules: [

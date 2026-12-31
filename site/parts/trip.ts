@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "A journey with its changes, and how late any part of it can be before the rest falls down.",
   behaviour:
-    "Each part is a bar on one length of time, with the room for changing between them. Make one of them late, and everything after it is pushed along, until something goes without you and you are on the next one. It says the minute at which that happens, and what time you'd be there if it did. Leave earlier, and see how much room that buys.",
+    "Each part is a bar on one length of time, with the room for changing between them. Make one of them late, and everything after it is pushed along, until something goes without you and you are on the next one. It says the minute at which that happens, and what time you’d be there if it did. Leave earlier, and see how much room that buys.",
   file: "registry/moonlit/trip.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [
@@ -19,7 +19,7 @@ export const part: PartMeta = {
     "Finds the breaking minute for any part, and not only the first",
     "Counts how long it takes to change, and not only the gap",
     "The one you missed stays, in outline",
-    "If there's no later one, it says tomorrow",
+    "If there’s no later one, it says tomorrow",
     "Every part is read out with its new times",
   ],
   keys: [

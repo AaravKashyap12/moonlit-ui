@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Shows someone what an AI knows about them, where each piece came from, and lets them take it back.",
   behaviour:
-    "It reads as a few plain sentences about you. Press any of it for the words of yours it came from. What it only worked out is on a dotted line. Take something back and it's blacked out, along with every guess that rested on nothing else, and for a few seconds the bars can be lifted.",
+    "It reads as a few plain sentences about you. Press any of it for the words of yours it came from. What it only worked out is on a dotted line. Take something back and it’s blacked out, along with every guess that rested on nothing else, and for a few seconds the bars can be lifted.",
   file: "registry/moonlit/memory.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -22,7 +22,7 @@ export const part: PartMeta = {
     "Before anything goes, what would go with it is lit and counted",
     "fallsWith is the same rule with no React in it, for your server",
     "Nothing is reported as forgotten until the time to undo has passed",
-    "Each phrase can be put right in the person's own words",
+    "Each phrase can be put right in the person’s own words",
     "Works by keyboard, with Delete to take a phrase back",
     "Reduced motion: the bars are simply there",
   ],
@@ -47,7 +47,7 @@ export const part: PartMeta = {
     ["Lifting it", "400 ms · ease-quiet"],
     ["Reduced motion", "none"],
   ],
-  rules: ["Really delete it: from what's sent, from search indexes and from backups you control.", "Keep the person's own words with every fact, or call it a guess.", "Write in the second person, as you'd say it to their face."],
+  rules: ["Really delete it: from what’s sent, from search indexes and from backups you control.", "Keep the person’s own words with every fact, or call it a guess.", "Write in the second person, as you’d say it to their face."],
   usage: {
     imports: `import { Memory } from "@/components/moonlit/memory";`,
     code: `<Memory

@@ -25,7 +25,7 @@ export const part: PartMeta = {
     "Enter sends, Shift+Enter is a new line, and nothing is sent while an input method is composing",
     "Files can be chosen, pasted or dropped; very long pasted text becomes a file",
     "A failed send keeps everything and says why",
-    "Under 480 px a switch shows its name only while it's on",
+    "Under 480 px a switch shows its name only while it’s on",
   ],
   keys: [
     ["Enter", "Send"],

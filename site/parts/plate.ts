@@ -18,7 +18,7 @@ export const part: PartMeta = {
     "On a phone the parts are numbered on the picture and named in a list beneath",
     "One list, read out in the order you gave, with a button for each note",
     "Point at the picture and the name answers. Point at a name and the picture does",
-    "Drawn in the page's own ink. A second picture for the dark, if yours is a drawing",
+    "Drawn in the page’s own ink. A second picture for the dark, if yours is a drawing",
     "Reduced motion: the lines are there, and the names move at once",
   ],
   keys: [["Tab", "To the next name"], ["Enter, Space", "Opens and closes its note"]],

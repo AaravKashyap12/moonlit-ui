@@ -5,7 +5,7 @@ export const part: PartMeta = {
   name: "Unread books",
   kind: "Section",
   wide: true,
-  purpose: "The books somebody owns and hasn't read, and the month they would have read them all.",
+  purpose: "The books somebody owns and hasn’t read, and the month they would have read them all.",
   behaviour:
     "They stand on the shelf in the order they would be read, each spine as thick as the book, with the years marked along the edge where they would come. Slide the pages you read in a night, and the years move along. Pick one out to read it next or give it away, and the rest close up. If you buy faster than you read, it says so.",
   file: "registry/moonlit/bookshelf.tsx",
@@ -17,9 +17,9 @@ export const part: PartMeta = {
   ],
   checklist: [
     "A month in plain words, which counts its way there",
-    "Doesn't pretend: at two books a month the shelf never empties",
+    "Doesn’t pretend: at two books a month the shelf never empties",
     "Drawn from the title and the pages alone, and a book looks the same every time",
-    "Every spine is a button, and says when you'd finish it",
+    "Every spine is a button, and says when you’d finish it",
     "Any number of books, on as many shelves as they need",
   ],
   keys: [

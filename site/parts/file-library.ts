@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "A folder that knows which of the six posters is the real one.",
   behaviour:
-    "Files whose names differ only by “final”, “v2”, “copy” and the like are put in one pile, with the newest on top. Press a pile and it is spread out in the order it was made. If the one called final isn't the last, it says so. Say which is the real one, take out what doesn't belong, or put the rest away.",
+    "Files whose names differ only by “final”, “v2”, “copy” and the like are put in one pile, with the newest on top. Press a pile and it is spread out in the order it was made. If the one called final isn’t the last, it says so. Say which is the real one, take out what doesn’t belong, or put the rest away.",
   file: "registry/moonlit/file-library.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [

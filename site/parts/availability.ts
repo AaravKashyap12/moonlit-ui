@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "An hour for people in different places, and whose turn it is to be put out by it.",
   behaviour:
-    "Everybody's day lies on yours, and one hour goes through all of them, with each person's own time beside it. Under each is a dot for every time you met, amber where it fell outside their day. The number is how many the hour would put out, and it says how often the worst off have done it already. One press finds the fairest hour, and not the usual one.",
+    "Everybody’s day lies on yours, and one hour goes through all of them, with each person’s own time beside it. Under each is a dot for every time you met, amber where it fell outside their day. The number is how many the hour would put out, and it says how often the worst off have done it already. One press finds the fairest hour, and not the usual one.",
   file: "registry/moonlit/availability.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "motion"],
   states: [
@@ -16,9 +16,9 @@ export const part: PartMeta = {
   ],
   checklist: [
     "Remembers who has stayed up before, and counts it",
-    "The whole hour has to fit in somebody's day, and not only its beginning",
-    "Follows the clocks as they change, by the day it's for",
-    "Doesn't wake anybody unless there's nothing else",
+    "The whole hour has to fit in somebody’s day, and not only its beginning",
+    "Follows the clocks as they change, by the day it’s for",
+    "Doesn’t wake anybody unless there’s nothing else",
     "Asks everybody, and books nothing",
   ],
   keys: [
@@ -28,7 +28,7 @@ export const part: PartMeta = {
   props: [
     ["people", "AvailabilityPerson[]", "id, name, place, zone, and their own day. You are the first"],
     ["past", "Date[]", "Every time you met before"],
-    ["usual", "number", "The hour it's usually held, by your clock"],
+    ["usual", "number", "The hour it’s usually held, by your clock"],
     ["day", "Date", "The day it is for"],
     ["onChoose", "(hour) => void", "Put it to everybody"],
     ["locale", "string", ""],
@@ -38,7 +38,7 @@ export const part: PartMeta = {
     ["Reduced motion", "it is there"],
   ],
   rules: [
-    "Ask people for the hours they'd like, and not the ones they are paid for.",
+    "Ask people for the hours they’d like, and not the ones they are paid for.",
     "Show it to everybody. The count is what makes it change.",
   ],
   usage: {

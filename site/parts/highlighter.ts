@@ -45,7 +45,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "One or two Highlight phrases a screen. If everything is marked, nothing is.",
-    "Don't put controls inside Highlighter: a pen in hand is for words.",
+    "Don’t put controls inside Highlighter: a pen in hand is for words.",
     "Save marks with the version of the text they were made on.",
   ],
   usage: {

@@ -30,7 +30,7 @@ export const part: PartMeta = {
     "Reduced motion and forced colours: pages change with a 120 ms fade",
   ],
   keys: [
-    ["← / →", "Back / on, from the buttons or anything on the page that doesn't use arrows itself"],
+    ["← / →", "Back / on, from the buttons or anything on the page that doesn’t use arrows itself"],
     ["Home / End", "Cover / back cover"],
     ["Tab", "Links and controls on the pages in view, then Previous and Next"],
   ],
@@ -60,10 +60,10 @@ export const part: PartMeta = {
     ["Reduced motion", "120 ms fade, no leaves in the air"],
   ],
   rules: [
-    "Lay pages out in cqw (1cqw is 1% of the page's width), so they look the same at every size. Keep body text at 3.6cqw or more.",
+    "Lay pages out in cqw (1cqw is 1% of the page’s width), so they look the same at every size. Keep body text at 3.6cqw or more.",
     "Give every page a title; it is how a screen reader user knows where they are.",
     "Keep links and controls 32 px in from the outer edge: that strip is for turning.",
-    "Pages don't scroll. If the text doesn't fit, it wants another page.",
+    "Pages don’t scroll. If the text doesn’t fit, it wants another page.",
     "Use four, six or eight pages. For more than about twenty, use a page of its own with headings.",
   ],
   usage: {

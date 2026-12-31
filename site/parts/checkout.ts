@@ -17,7 +17,7 @@ export const part: PartMeta = {
   ],
   checklist: [
     "Says what the bank will call it, which is why people think they have been robbed",
-    "Counts working days, so a Friday order isn't promised for Sunday",
+    "Counts working days, so a Friday order isn’t promised for Sunday",
     "A wrong digit in a card number is caught before it is sent",
     "Goes to the first thing that is wrong, and says what in words",
     "Browsers can fill all of it in: every field says what it is for",
@@ -31,7 +31,7 @@ export const part: PartMeta = {
     ["delivery", "CheckoutDelivery[]", "Each way of sending it: price, working days to post and to arrive, and what time"],
     ["statement", "string", "The name on their bank statement"],
     ["returns, returnsNote", "number = 28, string", "Days to send it back, and how"],
-    ["cardFields, cardEnds", "ReactNode, string", "Your payment company's own fields in place of these"],
+    ["cardFields, cardEnds", "ReactNode, string", "Your payment company’s own fields in place of these"],
     ["onPay", "(order) => Promise", "Throw an Error, and what it says is shown"],
     ["now", "Date", "The day it is, from your server"],
     ["shop, defaultDetails, currency, locale", "", ""],
@@ -42,7 +42,7 @@ export const part: PartMeta = {
     ["Reduced motion", "the marks are simply there"],
   ],
   rules: [
-    "Use your payment company's card fields. The ones here are for drawing with, and card numbers should never reach your server.",
+    "Use your payment company’s card fields. The ones here are for drawing with, and card numbers should never reach your server.",
     "Look up what your bank statement name really is. It is often the company, not the shop.",
     "Count bank holidays on your server if you promise a day.",
   ],

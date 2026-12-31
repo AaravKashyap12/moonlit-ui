@@ -40,7 +40,7 @@ export const part: PartMeta = {
   ],
   motion: [
     ["An answer", "its sentence is written in over 180 to 620 ms by length; typing takes over at once"],
-    ["The moon", "its lit part grows with each answer, over the badge's own time"],
+    ["The moon", "its lit part grows with each answer, over the badge’s own time"],
     ["Filing", "the row slides away and the rest close up · 420 ms · cubic-bezier(.2,.8,.12,1)"],
     ["Reduced motion", "words appear at once and rows fade"],
   ],

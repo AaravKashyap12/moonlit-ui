@@ -87,7 +87,7 @@
       0 0 0 2.5px var(--card);
     cursor: pointer;
   }
-  .moon-wear-cloth::after {
+  .moon-wear-cloth::before {
     content: "";
     position: absolute;
     inset: -4.5px;
@@ -95,10 +95,10 @@
     box-shadow: 0 0 0 1.75px transparent;
     transition: box-shadow 200ms var(--moon-ease-quiet);
   }
-  .moon-wear-cloth[data-checked]::after {
+  .moon-wear-cloth[data-checked]::before {
     box-shadow: 0 0 0 1.75px var(--foreground);
   }
-  .moon-wear-cloth:focus-visible::after {
+  .moon-wear-cloth:focus-visible::before {
     box-shadow: 0 0 0 2.5px var(--ring);
   }
 }

@@ -26,7 +26,7 @@ export const part: PartMeta = {
     ["↑ ↓", "In a list of roles: see what each would open"],
   ],
   props: [
-    ["members", "TeamMember[]", "id, name, email, role, tint, and asked for somebody who hasn't joined yet"],
+    ["members", "TeamMember[]", "id, name, email, role, tint, and asked for somebody who hasn’t joined yet"],
     ["rooms", "{ id, name, note? }[]", "The parts of your product. Three to eight make a good plan"],
     ["roles", "{ id, name, note?, opens, looks? }[]", "opens is a list of rooms or \"all\"; looks is a list of rooms they can see but not change"],
     ["you", "string", "Whose screen this is"],

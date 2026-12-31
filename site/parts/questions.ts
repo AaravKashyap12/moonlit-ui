@@ -16,8 +16,8 @@ export const part: PartMeta = {
   ],
   checklist: [
     "One list of tabs and their panels: arrow keys move, and the answer is read out",
-    "A pointer passing over a question on its way somewhere else doesn't ask it",
-    "Every answer is on the page, so a search engine and the browser's own search find it",
+    "A pointer passing over a question on its way somewhere else doesn’t ask it",
+    "Every answer is on the page, so a search engine and the browser’s own search find it",
     "On a phone the answer stays at the top while the list goes by",
     "An answer fits itself to its room: one word as large as it will go, a longer one on two or three lines",
   ],
@@ -28,7 +28,7 @@ export const part: PartMeta = {
   props: [
     ["questions", "{ ask, word, why, link? }[]", "word is the answer in a word or two; why is the rest of it"],
     ["title", "ReactNode", "The heading"],
-    ["other", "{ text, label, href } | null", "The last line, for a question that isn't there"],
+    ["other", "{ text, label, href } | null", "The last line, for a question that isn’t there"],
     ["defaultOpen", "number = 0", "The question answered at first"],
     ["--moon-questions-ground", "CSS colour = var(--background)", "What the page behind it is. On a phone the answer stays in sight, and the questions go by under it"],
   ],
@@ -38,7 +38,7 @@ export const part: PartMeta = {
     ["Reduced motion", "one word fades into the next"],
   ],
   rules: [
-    "Say no when it is no. A list of yeses isn't believed.",
+    "Say no when it is no. A list of yeses isn’t believed.",
     "The shorter the better, and up to about thirty letters works. If it needs “It depends”, split the question in two.",
     "Five to nine questions, the ones people really send you.",
   ],

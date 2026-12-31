@@ -20,7 +20,7 @@ export const part: PartMeta = {
     "Says the longest anybody waited, and not only the middle",
     "Something that comes after the last look is answered at the first one the day after",
     "Point near a line and it says who it was, what about, and how long",
-    "The hours are three sliders that can't pass each other",
+    "The hours are three sliders that can’t pass each other",
   ],
   keys: [
     ["← →", "Between messages, or an hour by thirty minutes"],

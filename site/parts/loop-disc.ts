@@ -19,7 +19,7 @@ export const part: PartMeta = {
     "Give it frames and it prints the disc, or draw the whole disc yourself",
     "Anything but a multiple of the number of drawings drifts at speed, as the grass does here",
     "Drawn only when the picture changes: twelve times a second at twelve a second, and not at all at rest",
-    "Reduced motion: it isn't pushed for you, and only turns if you ask it to",
+    "Reduced motion: it isn’t pushed for you, and only turns if you ask it to",
   ],
   keys: [
     ["→ ←", "A drawing on · back"],

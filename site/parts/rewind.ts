@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Shows what several agents did over time, and what going back would undo.",
   behaviour:
-    "Each agent has a lane. Pull the line back and everything after it lets go: what can be put back goes hollow, and what can't, such as an email that was sent, stays red where it is. The same is said in words under it before anything is done.",
+    "Each agent has a lane. Pull the line back and everything after it lets go: what can be put back goes hollow, and what can’t, such as an email that was sent, stays red where it is. The same is said in words under it before anything is done.",
   file: "registry/moonlit/rewind.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -17,7 +17,7 @@ export const part: PartMeta = {
     { id: "rtl", label: "Right to left" },
   ],
   checklist: [
-    "What can't be undone is shown before anything is, and never hidden in a count",
+    "What can’t be undone is shown before anything is, and never hidden in a count",
     "Something can be put back and still leave a mark: a file restored after someone read it",
     "The line is drawn to the moment before each thing, so nothing is cut in half",
     "Ids come newest first, the order they have to be put back in",
@@ -34,7 +34,7 @@ export const part: PartMeta = {
     ["events", "{ id, agent, label, at, to?, can, leaves? }[]", "can: undo · mark · never · none. leaves says what stays"],
     ["onRewind", "(at, ids) => void | Promise", "Put things back. Reject to leave the line where it is"],
     ["end · defaultAt", "number", "Milliseconds since 1970"],
-    ["timeZone", "string", "The zone times are shown in. Default: the reader's own"],
+    ["timeZone", "string", "The zone times are shown in. Default: the reader’s own"],
     ["rewindTo", "(events, at) => { undone, stays, kept }", "From rewind-rules"],
     ["words", "Partial<Words>", "Every word in it"],
   ],
@@ -43,7 +43,7 @@ export const part: PartMeta = {
     ["Letting go", "each mark empties · 400 ms · ease-quiet"],
     ["Reduced motion", "none"],
   ],
-  rules: ["Mark anything that left the building, an email, a payment, a post, as never.", "Take the state from before each step, or don't call it undo."],
+  rules: ["Mark anything that left the building, an email, a payment, a post, as never.", "Take the state from before each step, or don’t call it undo."],
   usage: {
     imports: `import { Rewind } from "@/components/moonlit/rewind";`,
     code: `<Rewind

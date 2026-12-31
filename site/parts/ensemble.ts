@@ -14,14 +14,14 @@ export const part: PartMeta = {
     { id: "two", label: "Two" },
   ],
   checklist: [
-    "The parts start on the same instant of the same clock, so they can't drift apart",
+    "The parts start on the same instant of the same clock, so they can’t drift apart",
     "Names are buttons that say whether they are picked out. Pick everyone and it is everyone again",
     "The lines are one slider: arrow keys go two seconds, Page Up and Page Down ten, Space plays",
     "Silent, and nothing fetched, until Play is pressed",
     "Give peaks and the lines are there from the start; otherwise they are worked out as it loads",
     "Plays on in a background tab, and draws nothing there or off screen",
     "With nothing to hear it on, it says so and stops",
-    "Reduced motion: the braids don't turn",
+    "Reduced motion: the braids don’t turn",
   ],
   keys: [
     ["→ ←", "Two seconds on · back"],

@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "Every hour a shop was open, against what it cost to be open, and what closing earlier would do.",
   behaviour:
-    "Each hour stands for what it took: the pale part went on wages and lights, the blue is what was made, and the hatched amber is what it fell short by. The hours it was shut are shutters. Pull one across a slow evening, or close all the slow ends at once, and the week's figure follows.",
+    "Each hour stands for what it took: the pale part went on wages and lights, the blue is what was made, and the hatched amber is what it fell short by. The hours it was shut are shutters. Pull one across a slow evening, or close all the slow ends at once, and the week’s figure follows.",
   file: "registry/moonlit/shop-week.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "motion"],
   states: [
@@ -17,7 +17,7 @@ export const part: PartMeta = {
   checklist: [
     "Counts what was left after the goods, the wages and the lights, and not what the till says",
     "Only offers to close the ends of a day, as nobody shuts for an hour at eleven",
-    "Won't guess at hours you have never been open",
+    "Won’t guess at hours you have never been open",
     "Says what it assumes about the customers who would be missed",
     "Each shutter is a slider, an hour at a time",
   ],
@@ -38,7 +38,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Use a few weeks together, not one. Any Tuesday can be wet.",
-    "took is after the goods are paid for. The till's own figure will make every hour look well.",
+    "took is after the goods are paid for. The till’s own figure will make every hour look well.",
   ],
   usage: {
     imports: `import { ShopWeek } from "@/components/moonlit/shop-week";`,

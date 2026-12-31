@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Agrees what an AI will look into, and for how long, before it starts.",
   behaviour:
-    "The time is a strip, and each question has a length of it. Pull the join between two and one gets the minutes the other gives up, with how many sources that buys. The same strip fills as it works, and each question ends with how many sources agree, how many don't, or that nothing certain was found.",
+    "The time is a strip, and each question has a length of it. Pull the join between two and one gets the minutes the other gives up, with how many sources that buys. The same strip fills as it works, and each question ends with how many sources agree, how many don’t, or that nothing certain was found.",
   file: "registry/moonlit/research-plan.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [

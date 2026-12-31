@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "What is coming, what came, and what you said about it at the time.",
   behaviour:
-    "Each thing has a trail from where it was first promised to where it is now. One hand goes through all of them: pull it back to any day, and the plan is as it was then, with things that slipped still where you said they'd be. The number is how many came when you first said.",
+    "Each thing has a trail from where it was first promised to where it is now. One hand goes through all of them: pull it back to any day, and the plan is as it was then, with things that slipped still where you said they’d be. The number is how many came when you first said.",
   file: "registry/moonlit/roadmap.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [
@@ -17,7 +17,7 @@ export const part: PartMeta = {
   checklist: [
     "Keeps every date you gave, and not only the last",
     "Something you decided against stays, struck out, with the reason",
-    "Can't be pulled past today",
+    "Can’t be pulled past today",
     "A few days late is as good as on time",
     "The whole plan is read out for the day the hand is on",
   ],
@@ -38,7 +38,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Add a promise when you change a date. Never change the old one.",
-    "Give a day, even if you say “spring” out loud. It is what you'll be held to.",
+    "Give a day, even if you say “spring” out loud. It is what you’ll be held to.",
   ],
   usage: {
     imports: `import { Roadmap } from "@/components/moonlit/roadmap";`,

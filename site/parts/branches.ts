@@ -21,7 +21,7 @@ export const part: PartMeta = {
   checklist: [
     "The words that differ are worked out from the versions; nothing has to be marked",
     "Two ways and a press goes to the other; three or more and it opens a list of just those words",
-    "Words added to a sentence are shown with the word beside them, so there's always something to press",
+    "Words added to a sentence are shown with the word beside them, so there’s always something to press",
     "Questions with too little in common fall back to arrows and a count",
     "Editing happens where the question stands, and says the first one is kept",
     "Each switch is read out with what pressing it will change to",

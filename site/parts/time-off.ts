@@ -5,9 +5,9 @@ export const part: PartMeta = {
   name: "Days off",
   kind: "Section",
   wide: true,
-  purpose: "A team's holidays for a year, and what to do about the days nobody has booked.",
+  purpose: "A team’s holidays for a year, and what to do about the days nobody has booked.",
   behaviour:
-    "Every day somebody is owed is a square: on the week they took it, or in a pile at the end of their row if they haven't. The number is how many will be lost when the year ends. Spread them out, and each pile goes to the weeks that are left, whole weeks first, with never more than two people away. Then put it to them.",
+    "Every day somebody is owed is a square: on the week they took it, or in a pile at the end of their row if they haven’t. The number is how many will be lost when the year ends. Spread them out, and each pile goes to the weeks that are left, whole weeks first, with never more than two people away. Then put it to them.",
   file: "registry/moonlit/time-off.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [
@@ -16,10 +16,10 @@ export const part: PartMeta = {
     { id: "one", label: "Only one away at once" },
   ],
   checklist: [
-    "Shows who isn't away, which a calendar of leave can't",
-    "Says who hasn't had a whole week since the summer",
+    "Shows who isn’t away, which a calendar of leave can’t",
+    "Says who hasn’t had a whole week since the summer",
     "Books nothing: it puts it to them",
-    "Any that can't be fitted in stay in the pile, and are still counted",
+    "Any that can’t be fitted in stay in the pile, and are still counted",
     "Point at a week to hear who is away",
   ],
   keys: [["Tab", "To the button, and to put it to them"]],
@@ -36,7 +36,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Show it in January, while something can still be done.",
-    "Leave out why anybody was away. It is nobody else's business.",
+    "Leave out why anybody was away. It is nobody else’s business.",
   ],
   usage: {
     imports: `import { TimeOff } from "@/components/moonlit/time-off";`,

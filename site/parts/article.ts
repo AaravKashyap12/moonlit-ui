@@ -41,7 +41,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Read it aloud at its shortest before you publish it. It has to stand up.",
-    "Begin with all of it. People who have the time shouldn't have to ask.",
+    "Begin with all of it. People who have the time shouldn’t have to ask.",
   ],
   usage: {
     imports: `import { Article } from "@/components/moonlit/article";`,

@@ -4,7 +4,7 @@ export const part: PartMeta = {
   id: "correction",
   name: "Correction",
   kind: "Component",
-  purpose: "Lets someone say exactly what was wrong in an answer, and what's right.",
+  purpose: "Lets someone say exactly what was wrong in an answer, and what’s right.",
   behaviour:
     "Draw through the wrong words, as you would on paper, and write the right ones over them. Whatever else in the answer rested on those words is marked at once, since a wrong date is never wrong by itself, and only that is written again.",
   file: "registry/moonlit/correction.tsx",
@@ -16,7 +16,7 @@ export const part: PartMeta = {
     { id: "rtl", label: "Right to left" },
   ],
   checklist: [
-    "What's reported is the wrong words, the right ones, and whether to remember it",
+    "What’s reported is the wrong words, the right ones, and whether to remember it",
     "restingOn follows what rests on what, however many steps away",
     "Only the sentences that rested on it are written again; the rest never changes",
     "A press on a correction puts the first words back. What was written again because of it is marked once more",
@@ -37,12 +37,12 @@ export const part: PartMeta = {
     ["words", "Partial<Words>", "Every word in it"],
   ],
   motion: [
-    ["The pen", "a line through each word as it's reached · 110 ms"],
-    ["What's right", "written in · 400 ms · ease-quiet"],
+    ["The pen", "a line through each word as it’s reached · 110 ms"],
+    ["What’s right", "written in · 400 ms · ease-quiet"],
     ["Written again", "in the live colour, drying to ink · 1400 ms"],
     ["Reduced motion", "none"],
   ],
-  rules: ["Ask your model which sentences each one rests on, when it writes them.", "Do something with keep. If it can't be remembered, leave it out of the words."],
+  rules: ["Ask your model which sentences each one rests on, when it writes them.", "Do something with keep. If it can’t be remembered, leave it out of the words."],
   usage: {
     imports: `import { Correction } from "@/components/moonlit/correction";`,
     code: `<Correction

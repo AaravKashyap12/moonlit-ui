@@ -5,7 +5,7 @@ export const part: PartMeta = {
   name: "Chat",
   kind: "Section",
   wide: true,
-  purpose: "A team's rooms, where a talk can be settled and folded away.",
+  purpose: "A team’s rooms, where a talk can be settled and folded away.",
   behaviour:
     "Press “Settle it” on the message that did it. The talk that led there is bracketed in the margin, and folds up behind one line that says what was decided. Anyone can open it again to see why. So a room reads as what has been agreed, with only the talk still going left open.",
   file: "registry/moonlit/chat-app.tsx",
@@ -41,7 +41,7 @@ export const part: PartMeta = {
     ["Reduced motion", "it is folded at once"],
   ],
   rules: [
-    "Write a decision so that somebody who wasn't there can use it: “Thursday at 10”, not “Yes”.",
+    "Write a decision so that somebody who wasn’t there can use it: “Thursday at 10”, not “Yes”.",
     "Let anyone settle, and anyone open it again. It is a habit, not a permission.",
   ],
   usage: {

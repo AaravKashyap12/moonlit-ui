@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "A table of you and the others that can end by sending somebody to them.",
   behaviour:
-    "It begins with what you are worse at. Press the things that matter, and each goes on the pile of whoever does it best, so that the tallest pile is who to buy from. The heading says who that is, and the button goes there, even when it isn't you.",
+    "It begins with what you are worse at. Press the things that matter, and each goes on the pile of whoever does it best, so that the tallest pile is who to buy from. The heading says who that is, and the button goes there, even when it isn’t you.",
   file: "registry/moonlit/comparison.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -19,12 +19,12 @@ export const part: PartMeta = {
     "What you lose at comes first, and is counted in the heading",
     "Says what each does in words, and not with ticks",
     "Two can be as good as each other",
-    "Says when somebody last looked, and where to say that it's wrong",
+    "Says when somebody last looked, and where to say that it’s wrong",
     "Read out as a table, with who is best at each",
   ],
   keys: [
     ["Tab", "To the next thing"],
-    ["Enter · Space", "It matters, or it doesn't"],
+    ["Enter · Space", "It matters, or it doesn’t"],
   ],
   props: [
     ["columns", "ComparisonColumn[]", "id, name, note, href. You are the first"],
@@ -39,7 +39,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Look at the others yourself, and use them for a week. Then write what they do, as they would.",
-    "If you lose at nothing you haven't finished writing it.",
+    "If you lose at nothing you haven’t finished writing it.",
   ],
   usage: {
     imports: `import { Comparison } from "@/components/moonlit/comparison";`,

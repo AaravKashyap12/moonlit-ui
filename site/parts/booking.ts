@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "Somewhere to choose a time, which shows what it will take out of your day.",
   behaviour:
-    "Each free time is drawn from your own door and back to it: the way there, how late they usually run by that hour, the visit, and the way home. Say how long it takes you to get there and when you have to be back, and the times that won't do step aside. If nothing is left, it finds the next day that has something.",
+    "Each free time is drawn from your own door and back to it: the way there, how late they usually run by that hour, the visit, and the way home. Say how long it takes you to get there and when you have to be back, and the times that won’t do step aside. If nothing is left, it finds the next day that has something.",
   file: "registry/moonlit/booking.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "date-fns", "lucide-react", "motion", "react-day-picker"],
   states: [
@@ -16,9 +16,9 @@ export const part: PartMeta = {
     { id: "taken", label: "Somebody was quicker" },
   ],
   checklist: [
-    "Tells people how late you run, which is the one thing they can't look up",
+    "Tells people how late you run, which is the one thing they can’t look up",
     "What goes in their calendar is the whole outing, and not only your half hour",
-    "Times that don't fit stay readable, and can still be chosen",
+    "Times that don’t fit stay readable, and can still be chosen",
     "Never a dead end: it knows which day to try next",
     "If the time was taken meanwhile, what they typed is kept",
   ],
@@ -40,12 +40,12 @@ export const part: PartMeta = {
   ],
   motion: [
     ["The way there and back", "stretches as you say how far it is · 520 ms · cubic-bezier(.2,.8,.12,1)"],
-    ["Times that don't fit", "fade as the end of your day passes them · 400 ms"],
+    ["Times that don’t fit", "fade as the end of your day passes them · 400 ms"],
     ["Reduced motion", "nothing slides"],
   ],
   rules: [
     "Work the lateness out from what happened, by the hour, and keep it up to date.",
-    "If you don't know, leave it out. A guess here is worse than nothing.",
+    "If you don’t know, leave it out. A guess here is worse than nothing.",
   ],
   usage: {
     imports: `import { Booking } from "@/components/moonlit/booking";`,

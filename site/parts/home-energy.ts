@@ -42,7 +42,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Get the watts by switching each one off for half an hour, and looking.",
-    "Don't add the shower and the oven. They are not what this is about.",
+    "Don’t add the shower and the oven. They are not what this is about.",
   ],
   usage: {
     imports: `import { HomeEnergy } from "@/components/moonlit/home-energy";`,

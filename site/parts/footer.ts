@@ -16,11 +16,11 @@ export const part: PartMeta = {
     { id: "day", label: "By day" },
   ],
   checklist: [
-    "The time is told in the page, never guessed on the server, so the two can't disagree",
+    "The time is told in the page, never guessed on the server, so the two can’t disagree",
     "Knows weekends, summer time and the next hour somebody will be in",
     "The day is a slider: arrow keys move it by a quarter of an hour, and both times are said aloud",
     "The picture is still unless something changes: once a minute, or under your hand",
-    "The moon is at tonight's real phase",
+    "The moon is at tonight’s real phase",
   ],
   keys: [
     ["← →", "A quarter of an hour back or on"],

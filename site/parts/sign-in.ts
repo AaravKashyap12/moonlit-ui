@@ -28,7 +28,7 @@ export const part: PartMeta = {
     ["onEmail", "(email) => \"code\" | \"password\" | Promise", "Told the address. Say what to ask for next"],
     ["onCode, onPassword", "(email, secret) => unknown", "Reject with an Error and its message is shown"],
     ["ways, onWay", "{ id, label, icon }[]", "Other ways in, such as a passkey"],
-    ["lastWay", "string", "The way this person used last time: a way's id, or \"email\""],
+    ["lastWay", "string", "The way this person used last time: a way’s id, or \"email\""],
     ["onDone", "() => void", "Once the sun is up. Open the app here"],
     ["Night", "time, moon?, sorry?", "The picture by itself, from the same install"],
   ],

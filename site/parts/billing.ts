@@ -17,7 +17,7 @@ export const part: PartMeta = {
     { id: "new", label: "Two months in" },
   ],
   checklist: [
-    "Every figure is worked out from what was used and what you charge, so it can't flatter you",
+    "Every figure is worked out from what was used and what you charge, so it can’t flatter you",
     "Says nothing until there are three months to go on",
     "Shows the months when the cheaper plan would have cost more",
     "Moving can be taken back from the same place",
@@ -43,7 +43,7 @@ export const part: PartMeta = {
     ["Reduced motion", "the bars change at once"],
   ],
   rules: [
-    "Leave the cheaper plan first, even when it isn't the one you would like them to buy.",
+    "Leave the cheaper plan first, even when it isn’t the one you would like them to buy.",
     "Give what was really used, not what was billed. The two are often different.",
   ],
   usage: {

@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Shows what to change in a piece of writing, marked on it in red pencil. Press a mark to take it.",
   behaviour:
-    "What goes is struck through, with the printer's loop at the end of the stroke, and what comes is written above. The text underneath can still be read. Take a mark and the old words close up, the new ones drop into the line, and the pencil is gone.",
+    "What goes is struck through, with the printer’s loop at the end of the stroke, and what comes is written above. The text underneath can still be read. Take a mark and the old words close up, the new ones drop into the line, and the pencil is gone.",
   file: "registry/moonlit/proof.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -37,7 +37,7 @@ export const part: PartMeta = {
   rules: [
     "For writing, a few hundred words at a time. For code, use a diff.",
     "More pencil than print means it should be written again: show the new one plainly.",
-    "Say whose marks they are, whether a person's or a program's.",
+    "Say whose marks they are, whether a person’s or a program’s.",
   ],
   usage: {
     imports: `import { Proof } from "@/components/moonlit/proof";`,

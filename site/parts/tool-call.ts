@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Shows what an agent asked a tool to do, and what came back.",
   behaviour:
-    "The call is a sentence with its values standing in it. Press the braces and those values travel to their places in the call itself, so it's plain the two are the same, and anything left unlit is what the sentence didn't say. Press a value in the sentence to change it and run it again.",
+    "The call is a sentence with its values standing in it. Press the braces and those values travel to their places in the call itself, so it’s plain the two are the same, and anything left unlit is what the sentence didn’t say. Press a value in the sentence to change it and run it again.",
   file: "registry/moonlit/tool-call.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -33,7 +33,7 @@ export const part: PartMeta = {
     ["Escape", "Leave a value as it was"],
   ],
   props: [
-    ["name", "string", "The tool's own name"],
+    ["name", "string", "The tool’s own name"],
     ["say · saying", "string", "The sentence, and the same while it runs"],
     ["input · output", "JSON", "Exactly what went in and what came back"],
     ["result", "ReactNode", "What came back, in a few words"],
@@ -45,7 +45,7 @@ export const part: PartMeta = {
   ],
   motion: [
     ["Values", "sentence to call · 560 ms, 26 ms apart · ease-quiet; back in 420 ms, from wherever they are"],
-    ["The rest of the call", "fades in · 400 ms, once they've set off"],
+    ["The rest of the call", "fades in · 400 ms, once they’ve set off"],
     ["Opening", "520 ms · ease-quiet"],
     ["Reduced motion", "none"],
   ],

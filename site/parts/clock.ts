@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "The time somewhere, on an engraved face whose lines swell where the hands are.",
   behaviour:
-    "No hands are drawn. The face is ruled with level lines, and they are thicker where a hand is, so the hand moves and the lines stay. Each face has the light of its own place: blue by day, dark by night, with tonight's moon in the middle.",
+    "No hands are drawn. The face is ruled with level lines, and they are thicker where a hand is, so the hand moves and the lines stay. Each face has the light of its own place: blue by day, dark by night, with tonight’s moon in the middle.",
   file: "registry/moonlit/clock.tsx",
   deps: [],
   states: [
@@ -17,7 +17,7 @@ export const part: PartMeta = {
   checklist: [
     "When the hands come together the hour hand goes a tone darker under the other, so there are always two to be seen",
     "Read out as the place and the time. Nothing is announced as it ticks",
-    "The time in figures underneath, the reader's way, and how far ahead or behind them it is",
+    "The time in figures underneath, the reader’s way, and how far ahead or behind them it is",
     "Any number on a page share one WebGL context",
     "Drawn once a second while it is on screen, and not at all when it is not",
     "The same on a server and in a browser: the time is put in once the page is alive",
@@ -25,13 +25,13 @@ export const part: PartMeta = {
   ],
   keys: [],
   props: [
-    ["timeZone", "string", "\"Asia/Tokyo\". The reader's own when left out"],
+    ["timeZone", "string", "\"Asia/Tokyo\". The reader’s own when left out"],
     ["label", "string", "What is under it"],
     ["at", "Date | string | number", "The moment to show. Now, and it keeps up, when left out"],
     ["seconds", "boolean = true", "The second hand"],
     ["figures", "boolean = true", "The time in figures, and the difference"],
     ["daylight", "[number, number] = [6.5, 18.5]", "When it gets light and dark there, in hours"],
-    ["locale", "string", "How the time is written. The reader's own when left out"],
+    ["locale", "string", "How the time is written. The reader’s own when left out"],
   ],
   motion: [
     ["Each second", "the hand passes its mark and comes back · 260 ms"],

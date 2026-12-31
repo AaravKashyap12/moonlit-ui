@@ -15,12 +15,12 @@ export const part: PartMeta = {
     { id: "new", label: "The first day" },
   ],
   checklist: [
-    "Ordinary buttons or links, in the order you give them. The popular ones shine and don't move",
+    "Ordinary buttons or links, in the order you give them. The popular ones shine and don’t move",
     "A screen reader is told how often each has been pressed. figures writes it on the button",
     "Figures can be read on dull brass and on bright, and the words are cut into the plate beside them",
     "Yours counts: press one a few times and it is a little brighter",
     "Drawn when the light moves or something is pressed, in the one WebGL context small pictures share",
-    "Without WebGL: flat colours between dull and bright. Reduced motion: the light doesn't lag",
+    "Without WebGL: flat colours between dull and bright. Reduced motion: the light doesn’t lag",
   ],
   keys: [["Enter, Space", "Presses it, and it goes in"]],
   props: [
@@ -37,7 +37,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "For choices where what others do is a help: help topics, floors, a menu. Not for a vote, where it would sway people.",
-    "Use true numbers. A shine that isn't earned is a lie.",
+    "Use true numbers. A shine that isn’t earned is a lie.",
     "One panel to a page.",
   ],
   usage: {

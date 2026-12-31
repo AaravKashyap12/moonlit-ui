@@ -39,7 +39,7 @@ export const part: PartMeta = {
     ["Reduced motion", "it is open"],
   ],
   rules: [
-    "End a trial on your server as well. A closed laptop shouldn't keep the till shut.",
+    "End a trial on your server as well. A closed laptop shouldn’t keep the till shut.",
     "Record what called, and not only how often. “The till” is worth more than a number.",
   ],
   usage: {

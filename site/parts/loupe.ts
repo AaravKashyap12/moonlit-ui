@@ -21,7 +21,7 @@ export const part: PartMeta = {
     "The ruler always has round numbers, whatever the magnification",
     "A larger version of the picture is fetched once the glass is on screen and the page is quiet",
     "Drawn only when something moves. Without WebGL the glass is flat and works the same",
-    "Reduced motion: it goes straight there and doesn't slide on",
+    "Reduced motion: it goes straight there and doesn’t slide on",
   ],
   keys: [
     ["→ ← ↑ ↓", "Move it a little. With Shift, further"],

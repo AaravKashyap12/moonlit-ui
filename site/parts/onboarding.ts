@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "A first screen with one box in it: paste anything, and it becomes a workspace.",
   behaviour:
-    "It opens half done: a mess on the left, some of it already in its place on the right. Paste an email, a list or last week's notes as they are, and each line goes to its place while you watch: people to people, dates to dates in the order they come, jobs to whoever they were given to. What it couldn't read is kept as a note, and anything it got wrong is moved with one press.",
+    "It opens half done: a mess on the left, some of it already in its place on the right. Paste an email, a list or last week’s notes as they are, and each line goes to its place while you watch: people to people, dates to dates in the order they come, jobs to whoever they were given to. What it couldn’t read is kept as a note, and anything it got wrong is moved with one press.",
   file: "registry/moonlit/onboarding.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [
@@ -18,7 +18,7 @@ export const part: PartMeta = {
     "Reads addresses, names, lists and “Mei to send…”, and days however they are put: 12 Jan, 2nd of March, 12/1, tomorrow, next Friday, in two weeks",
     "12/1 is read the way round the reader writes it, and every day it finds is shown as a date, so a wrong guess is seen",
     "Everything is read on the page itself; nothing is sent anywhere",
-    "Nothing is thrown away: a line it can't read becomes a note",
+    "Nothing is thrown away: a line it can’t read becomes a note",
     "The pasted text stays beside the result, so the two can be compared",
     "Bring your own reader, and it can take its time",
   ],
@@ -38,7 +38,7 @@ export const part: PartMeta = {
   rules: [
     "In your product start with the box empty. The example stands beside it, never in it.",
     "“Friday” is the next one there is, and “next Friday” is the one in the week after this. It reads English.",
-    "Ask only for what you can't read here, and ask for it later.",
+    "Ask only for what you can’t read here, and ask for it later.",
   ],
   usage: {
     imports: `import { Onboarding } from "@/components/moonlit/onboarding";`,

@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Fills in a form from a document, and shows the words each answer came from.",
   behaviour:
-    "Go to a field and the words it came from light up in the document. If they're the wrong ones, point at the right ones: draw across them and they're the answer. What it wasn't sure of says so, and what it couldn't find is left empty, never filled with something that sounds right.",
+    "Go to a field and the words it came from light up in the document. If they’re the wrong ones, point at the right ones: draw across them and they’re the answer. What it wasn’t sure of says so, and what it couldn’t find is left empty, never filled with something that sounds right.",
   file: "registry/moonlit/fill-in.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -17,11 +17,11 @@ export const part: PartMeta = {
     { id: "rtl", label: "Right to left" },
   ],
   checklist: [
-    "Quotes are looked for in the document; one that isn't there lights nothing",
+    "Quotes are looked for in the document; one that isn’t there lights nothing",
     "Pointing keeps the field in hand, so a second try is one more stroke",
     "A finger drawn along a line points; drawn up or down, the document scrolls",
-    "What you've pointed at, typed or passed has a line of ink beside it",
-    "It can't be used until everything it doubted has been looked at",
+    "What you’ve pointed at, typed or passed has a line of ink beside it",
+    "It can’t be used until everything it doubted has been looked at",
     "Words can be chosen by keyboard as well",
   ],
   keys: [
@@ -30,7 +30,7 @@ export const part: PartMeta = {
     ["Enter", "Use those words"],
   ],
   props: [
-    ["title · text", "string", "The document's name and its words"],
+    ["title · text", "string", "The document’s name and its words"],
     ["fields", "{ id, label, value?, quote?, sure?, yours?, read? }[]", "quote is copied exactly from the text; read turns words pointed at into a value"],
     ["onChange", "(fields) => void", ""],
     ["onDone", "(values) => void", "Offered once everything has been looked at"],
@@ -43,7 +43,7 @@ export const part: PartMeta = {
     ["Yours", "the line of ink is drawn · 400 ms · ease-pen"],
     ["Reduced motion", "none"],
   ],
-  rules: ["Ask your model for the exact words, and leave the field empty when it can't give them.", "Never guess a value for a field that wasn't found."],
+  rules: ["Ask your model for the exact words, and leave the field empty when it can’t give them.", "Never guess a value for a field that wasn’t found."],
   usage: {
     imports: `import { FillIn } from "@/components/moonlit/fill-in";`,
     code: `<FillIn

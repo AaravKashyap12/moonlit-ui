@@ -32,7 +32,7 @@
     background: var(--foreground);
     pointer-events: none;
   }
-  .moon-photos-say {
+  .moon-say.moon-photos-say {
     position: absolute;
     z-index: 4;
     display: flex;

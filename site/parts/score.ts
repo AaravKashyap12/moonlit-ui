@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Plays a recording you can read: a voice note, a podcast clip or a sample, with its passages named.",
   behaviour:
-    "The sound is one pen line: dry pencil ahead, wet ink behind, laid stroke by stroke as it plays. Strokes lean toward your hand as you scrub, and the passage you're in comes forward under its brace.",
+    "The sound is one pen line: dry pencil ahead, wet ink behind, laid stroke by stroke as it plays. Strokes lean toward your hand as you scrub, and the passage you’re in comes forward under its brace.",
   file: "registry/moonlit/score.tsx",
   deps: ["@base-ui/react", "class-variance-authority"],
   states: [
@@ -16,13 +16,13 @@ export const part: PartMeta = {
   ],
   checklist: [
     "Never plays until asked; starting one pauses any other",
-    "Peaks are worked out in the browser when they aren't given; measurePeaks does it once, at upload",
+    "Peaks are worked out in the browser when they aren’t given; measurePeaks does it once, at upload",
     "Drag, flick or tap with a mouse, pen or finger; the playhead stays exactly under it, and the page still scrolls up and down",
     "A slider to assistive tech, read as “10 seconds of 21 seconds, The long table”; it never counts aloud while playing",
     "Each passage is a button; a name that has no room steps aside, then hides, and its button stays",
     "Escape, or a cancelled gesture, puts the recording back where it was",
-    "Loading and failed states, with Try again; a file that plays but can't be read is drawn as an even line",
-    "Nothing runs while it's idle, and nothing is drawn off screen",
+    "Loading and failed states, with Try again; a file that plays but can’t be read is drawn as an even line",
+    "Nothing runs while it’s idle, and nothing is drawn off screen",
     "Reduced motion: no lean, swing or soaking; the ink is simply where the sound is",
   ],
   keys: [
@@ -42,7 +42,7 @@ export const part: PartMeta = {
     ["defaultTime", "number = 0", "Where to start, in seconds"],
     ["size", "md · sm", "A sheet with named passages, or one row for a message or a list"],
     ["speeds", "number[] = [1, 1.25, 1.5, 2]", "[] takes the speed button away. Pitch is kept"],
-    ["audibleScrub", "boolean = true", "Hear it under your hand when you scrub while it's playing (up to 4 minutes long)"],
+    ["audibleScrub", "boolean = true", "Hear it under your hand when you scrub while it’s playing (up to 4 minutes long)"],
     ["onPlayingChange · onTimeChange · onPassageChange", "callbacks", "onTimeChange runs about four times a second, and on every seek"],
     ["ScoreLine", "component", "The drawing alone: peaks, progress, pace, breaks, size"],
     ["measurePeaks", "(file: ArrayBuffer, count?) => Promise", "Returns { peaks, duration } to store with the file"],

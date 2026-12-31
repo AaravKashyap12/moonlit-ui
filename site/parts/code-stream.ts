@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Shows a file as an agent writes it, and only the parts that are different.",
   behaviour:
-    "Give it the file as it was, and the pen skims over what hasn't changed, counting the lines, then slows where something has: the old line is struck through and the new one written under it. A strip down the side is the whole file, with a mark for every change.",
+    "Give it the file as it was, and the pen skims over what hasn’t changed, counting the lines, then slows where something has: the old line is struck through and the new one written under it. A strip down the side is the whole file, with a mark for every change.",
   file: "registry/moonlit/code-stream.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -19,7 +19,7 @@ export const part: PartMeta = {
   ],
   checklist: [
     "Lines are compared as they arrive, and what it has said about one never changes",
-    "The words that differ are marked inside a line that's only partly new",
+    "The words that differ are marked inside a line that’s only partly new",
     "Lines that are the same fold behind their count; press to see them",
     "It follows the pen until you scroll away to read",
     "Falling behind, it writes faster rather than later",
@@ -35,7 +35,7 @@ export const part: PartMeta = {
     ["code", "string", "The new file so far"],
     ["before", "string", "The file as it was. Leave it out for a new one"],
     ["state", "writing · done · stopped", "Default done"],
-    ["lang · name", "string", "What it's written in, and what it's called"],
+    ["lang · name", "string", "What it’s written in, and what it’s called"],
     ["around", "number = 2", "Lines kept in sight either side of a change"],
     ["maxHeight", "number = 380", "Before it scrolls"],
     ["onStop, onCarryOn", "() => void", "Stop while it is writing, and write the rest once it has been stopped"],

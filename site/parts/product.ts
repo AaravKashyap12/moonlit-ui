@@ -32,7 +32,7 @@ export const part: PartMeta = {
     ["picture", "(age, colour) => ReactNode", "The thing itself, at any age"],
     ["colours", "{ id, label, colour }[]", ""],
     ["repairs", "{ year, what, price }[]", "What it will need"],
-    ["instead", "{ what, price, lasts }", "What they'd buy if not this"],
+    ["instead", "{ what, price, lasts }", "What they’d buy if not this"],
     ["onAdd", "(colour) => Promise", ""],
     ["years, defaultAge, delivery, currency, locale", "", ""],
   ],

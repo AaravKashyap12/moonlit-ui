@@ -16,7 +16,7 @@ export const part: PartMeta = {
   ],
   checklist: [
     "A mouse, a finger or a pen. What is rubbed stays rubbed",
-    "A button that does the rubbing, for anybody who can't or would rather not",
+    "A button that does the rubbing, for anybody who can’t or would rather not",
     "A screen reader is told what it says once it has been found, and is given the button until then",
     "The first strokes are made by themselves, so people see what to do",
     "White paper and lead by day, black paper and white wax by night",

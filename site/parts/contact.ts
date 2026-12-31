@@ -7,7 +7,7 @@ export const part: PartMeta = {
   wide: true,
   purpose: "How to reach somebody, and the hour you would hear from them.",
   behaviour:
-    "Everybody who answers has a line with the hours they are at their desk, in the reader's own time. Another goes from when you write to when you would hear, worked out from how long it took last month and leaving out the nights. Slide when you write, or choose another way, and it follows. The button says the hour.",
+    "Everybody who answers has a line with the hours they are at their desk, in the reader’s own time. Another goes from when you write to when you would hear, worked out from how long it took last month and leaving out the nights. Slide when you write, or choose another way, and it follows. The button says the hour.",
   file: "registry/moonlit/contact.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -16,10 +16,10 @@ export const part: PartMeta = {
     { id: "failed", label: "It didn’t go" },
   ],
   checklist: [
-    "Says how long nine in ten had to wait, as well as what's usual",
+    "Says how long nine in ten had to wait, as well as what’s usual",
     "Knows that nobody answers at night, or on a Sunday",
     "If nobody is there to pick up, says until when",
-    "What was written is kept if it doesn't go",
+    "What was written is kept if it doesn’t go",
     "Rounds to five minutes, as nobody could promise better",
   ],
   keys: [
@@ -38,7 +38,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Work the waits out every night from what really happened. If they get longer, let it say so.",
-    "Give the hours in the reader's own time, wherever you are.",
+    "Give the hours in the reader’s own time, wherever you are.",
   ],
   usage: {
     imports: `import { Contact } from "@/components/moonlit/contact";`,

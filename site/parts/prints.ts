@@ -45,7 +45,7 @@ export const part: PartMeta = {
     ["printWidth", "number = 200", "The widest a print gets, in pixels. They shrink to fit"],
     ["columns", "[narrow, wide]", "Prints across when laid out, under and over 520 px. Worked out when left out"],
     ["controls", "boolean = true", "The row underneath. Without it, set arrangement yourself"],
-    ["--prints-ground", "CSS colour", "What the prints lie on, if it isn't --card. The others fade towards it while one is held up"],
+    ["--prints-ground", "CSS colour", "What the prints lie on, if it isn’t --card. The others fade towards it while one is held up"],
   ],
   motion: [
     ["Under the hand", "rises 5 px and 3%, and squares up · spring k150, damping ratio 0.9; the turn is looser (k135, 0.74) and settles last"],
@@ -61,10 +61,10 @@ export const part: PartMeta = {
   ],
   rules: [
     "Between four and twelve prints. For more, use a Lightbox, which is built for looking through a long set.",
-    "Say what each picture shows in alt; the caption is for what you'd pencil on it, in two or three words. A long one is cut short.",
-    "Don't put anything on the back that people need. It's for a note, a date, a credit.",
+    "Say what each picture shows in alt; the caption is for what you’d pencil on it, in two or three words. A long one is cut short.",
+    "Don’t put anything on the back that people need. It’s for a note, a date, a credit.",
     "Pictures of one shape sit best together. Set ratio to suit them, and keep faces away from the edges.",
-    "Give images at about twice the size they're held up at; on a wide table that is around 900 px.",
+    "Give images at about twice the size they’re held up at; on a wide table that is around 900 px.",
     "Needs --font-editorial (Newsreader italic here) for the pencil; it falls back to your serif.",
   ],
   usage: {

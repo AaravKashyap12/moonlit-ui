@@ -18,7 +18,7 @@ export const part: PartMeta = {
     "Three ways to say how many: type it, slide the ruler, or drag on the chart",
     "The cheapest plan is worked out from your prices, never set by hand",
     "What the chart shows is also said in a sentence, and announced when it changes",
-    "A plan that can't take that many says so",
+    "A plan that can’t take that many says so",
     "Prices are plain numbers in your currency, so there is one place to change them",
   ],
   keys: [
@@ -41,9 +41,9 @@ export const part: PartMeta = {
     ["Reduced motion", "the panel and the prices change at once"],
   ],
   rules: [
-    "Two to four plans. With more, the lines can't be told apart.",
+    "Two to four plans. With more, the lines can’t be told apart.",
     "Set max to about twice the size at which the last plan becomes the cheapest.",
-    "Don't add a “most popular” mark. The section already says which is right for the reader.",
+    "Don’t add a “most popular” mark. The section already says which is right for the reader.",
   ],
   usage: {
     imports: `import { Pricing } from "@/components/moonlit/pricing";`,

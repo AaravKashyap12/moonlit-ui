@@ -46,7 +46,7 @@ export const part: PartMeta = {
     ["A tooth", "bends as it is plucked and rings for about a second"],
   ],
   rules: [
-    "For a moment worth marking: a thank-you page, an invitation, a birthday, a page that isn't there.",
+    "For a moment worth marking: a thank-you page, an invitation, a birthday, a page that isn’t there.",
     "One to three words. Longer ones take a while to go round.",
     "Never start it by yourself: no page should make a sound nobody asked for.",
   ],
