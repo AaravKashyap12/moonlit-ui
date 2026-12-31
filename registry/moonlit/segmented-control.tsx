@@ -110,7 +110,8 @@ export function SegmentedControl({ options, value: valueProp, defaultValue, onVa
   }, [chosen, list]);
   useEffect(() => {
     const again = () => {
-      if (!at.current) return;
+      // it may be told of a size just after it has gone
+      if (!at.current || !row.current) return;
       cancelAnimationFrame(at.current.frame);
       at.current.block = boxOf(chosen);
       place(at.current.block);

@@ -228,11 +228,12 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-/** A bare tree, grown once: a trunk that divides until it is twigs. */
+/** A bare tree, grown once: a trunk that divides until it is twigs. On the hare's side they end before they reach her. */
 function growTree() {
   const c = document.createElement("canvas");
-  c.width = c.height = 512;
+  c.width = c.height = 1024;
   const g = c.getContext("2d")!;
+  g.scale(2, 2);
   g.fillStyle = "#000";
   g.fillRect(0, 0, 512, 512);
   g.strokeStyle = "#fff";
@@ -242,24 +243,28 @@ function growTree() {
     a = (a * 16807) % 2147483647;
     return a / 2147483647;
   };
-  const limb = (x: number, y: number, angle: number, long: number, thick: number) => {
+  const limb = (x: number, y: number, angle: number, long: number, thick: number, ended = false) => {
     if (thick < 0.7 || long < 5) return;
     const steps = 4;
     for (let i = 0; i < steps; i++) {
       angle += (r() - 0.5) * 0.24 - Math.cos(angle) * 0.03;
       const nx = x + (Math.cos(angle) * long) / steps;
       const ny = y + (Math.sin(angle) * long) / steps;
-      g.lineWidth = thick * (1 - (i / steps) * 0.28);
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(nx, ny);
-      g.stroke();
+      const spare = nx - 14 - 13 * Math.sin(ny * 0.13) - 6 * Math.sin(ny * 0.41);
+      ended ||= spare < 0;
+      if (!ended) {
+        g.lineWidth = Math.min(thick * (1 - (i / steps) * 0.28), 0.8 + spare * 0.11);
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(nx, ny);
+        g.stroke();
+      }
       [x, y] = [nx, ny];
-      if (i > 0 && r() < 0.5) limb(x, y, angle + (r() < 0.5 ? -1 : 1) * (0.55 + r() * 0.5), long * (0.42 + r() * 0.2), thick * 0.42);
+      if (i > 0 && r() < 0.5) limb(x, y, angle + (r() < 0.5 ? -1 : 1) * (0.55 + r() * 0.5), long * (0.42 + r() * 0.2), thick * 0.42, ended);
     }
     const spread = 0.26 + r() * 0.2;
-    limb(x, y, angle - spread, long * (0.7 + r() * 0.12), thick * 0.68);
-    limb(x, y, angle + spread, long * (0.68 + r() * 0.14), thick * 0.66);
+    limb(x, y, angle - spread, long * (0.7 + r() * 0.12), thick * 0.68, ended);
+    limb(x, y, angle + spread, long * (0.68 + r() * 0.14), thick * 0.66, ended);
   };
   limb(256, 510, -Math.PI / 2 + 0.05, 128, 15);
   return c;

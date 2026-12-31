@@ -541,7 +541,8 @@ export function Turntable({
       const t = s.cut.time(r);
       const i = s.cut.trackAt(t);
       const text = !over ? (r >= OUTER ? "Off the record" : "The end") : i === null ? "Between songs" : `${s.tracks[i].title}  ${clock(t - s.cut.starts[i])}`;
-      if (tag.current.textContent !== text) tag.current.textContent = text;
+      // let go of, it fades with the last thing it said
+      if (s.mode === "held" && tag.current.textContent !== text) tag.current.textContent = text;
     }
   }, []);
 
