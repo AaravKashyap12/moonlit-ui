@@ -3,6 +3,7 @@
 import { ChevronUp, X } from "lucide-react";
 import { useCallback, useEffect, useId, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./announcement-bar.css";
 
@@ -58,6 +59,7 @@ export function AnnouncementBar({ from: fromProp, until: untilProp, before, duri
   const [clock, setClock] = useState<number | null>(null);
   const [first, setFirst] = useState<number | null>(null);
   const words = useId();
+  const keep = useKeepFocus<HTMLDivElement>();
   /** How wide the line is, to know where its words have room. */
   const [wide, setWide] = useState(0);
   const ruler = useCallback((el: HTMLElement | null) => {
@@ -138,7 +140,7 @@ export function AnnouncementBar({ from: fromProp, until: untilProp, before, duri
     </span>
   );
   return (
-    <div role="region" aria-label="Notice" data-slot="moon-announce" data-phase={phase} data-open={open ? "" : undefined} className={cn("moon-announce", className)} {...props}>
+    <div ref={keep} role="region" aria-label="Notice" data-slot="moon-announce" data-phase={phase} data-open={open ? "" : undefined} className={cn("moon-announce", className)} {...props}>
       <div className="moon-announce-fold" inert={!open}>
         <div id={words} className="moon-announce-words">
           <p>

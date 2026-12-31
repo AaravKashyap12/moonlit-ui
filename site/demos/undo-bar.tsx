@@ -35,7 +35,8 @@ function Box({ start, small, box }: { start?: boolean; small?: boolean; box?: Re
     <div ref={box} className={cn("relative overflow-clip bg-card text-foreground shadow-(--moon-elevation-float)", small ? "h-[300px] w-[384px] rounded-[20px]" : "h-[480px] rounded-[18px]")}>
       <div className="flex h-[52px] items-center gap-3 border-b px-4">
         <h2 className="text-[15px] font-[570]">Letters</h2>
-        <button type="button" disabled={!picked.some((id) => mail.now.includes(id))} onClick={away} data-away className="ms-auto flex h-9 items-center gap-2 rounded-[10px] px-3 text-[13.5px] font-[540] outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40 pointer-coarse:h-11"><Archive aria-hidden className="size-4" />Put away</button>
+        {/* not switched off, only said to be: the keyboard stays on it when the last of them has gone */}
+        <button type="button" aria-disabled={!picked.some((id) => mail.now.includes(id))} onClick={() => picked.some((id) => mail.now.includes(id)) && away()} data-away className="ms-auto flex h-9 items-center gap-2 rounded-[10px] px-3 text-[13.5px] font-[540] outline-none not-aria-disabled:hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-disabled:cursor-default aria-disabled:opacity-40 pointer-coarse:h-11"><Archive aria-hidden className="size-4" />Put away</button>
       </div>
       <ul>
         {list.map((l) => {

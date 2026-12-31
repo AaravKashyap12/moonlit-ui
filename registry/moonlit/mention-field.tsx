@@ -3,6 +3,7 @@
 import { ArrowUp, AtSign, BellOff, EyeOff, Moon, Users } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./mention-field.css";
 
@@ -217,8 +218,10 @@ export function MentionField({ people: given, value: valueProp, defaultValue = "
   for (const a of by("away")) lines.push({ kind: "away", icon: <BellOff />, who: first(a.who.name), says: a.says });
   for (const a of by("never")) lines.push({ kind: "never", icon: <EyeOff />, who: first(a.who.name), says: a.says, shut: a.who });
 
+  // once it is sent there is nothing to send, and the next thing is to write again
+  const keep = useKeepFocus<HTMLDivElement>((el) => el.querySelector("textarea"));
   return (
-    <div className={cn("moon-mention", className)} data-slot="moon-mention">
+    <div ref={keep} className={cn("moon-mention", className)} data-slot="moon-mention">
       <div className="moon-mention-panel">
         <div ref={mirror} className="moon-mention-text" aria-hidden>
           {parts}

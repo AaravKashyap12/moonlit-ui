@@ -3,6 +3,7 @@
 import { Check, Lock, Minus, Plus, Search, Undo2 } from "lucide-react";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./transfer-list.css";
 
@@ -173,8 +174,10 @@ export function TransferList({ items, value: valueProp, defaultValue = [], onVal
   const sentence = [change.added.length && `Adds ${named(change.added)}.`, change.removed.length && `Removes ${named(change.removed)}.`].filter(Boolean).join(" ");
   const extra = changed ? note?.(change) : null;
 
+  // with everything on one side there is nothing left to add
+  const keep = useKeepFocus<HTMLDivElement>(undefined, root);
   return (
-    <div ref={root} className={cn("moon-transfer", className)} data-slot="moon-transfer">
+    <div ref={keep} className={cn("moon-transfer", className)} data-slot="moon-transfer">
       <div className="moon-transfer-lists">
         {sides.map(({ key, title, count, was: old, came, home, here }) => {
           const rows = [...came, ...home];

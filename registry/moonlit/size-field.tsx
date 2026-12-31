@@ -3,6 +3,7 @@
 import { CornerDownLeft } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { besideWhat, KNOWN, METRES, printSize, readSize, type SizeUnit } from "./size-words";
 import "./moonlit.css";
 import "./size-field.css";
@@ -110,8 +111,10 @@ export function SizeField({ value: valueProp, defaultValue = 84, onValueChange, 
   const meant = odd ? units.filter((u) => u !== unit && old(u) === old(unit)).find((u) => figure * METRES[u] >= lo * 0.999 && figure * METRES[u] <= hi * 1.001) : undefined;
   const says = besideWhat(shown);
 
+  // a question that is answered is no longer there
+  const stay = useKeepFocus<HTMLDivElement>((el) => el.querySelector("input"));
   return (
-    <div role="group" aria-label={label} data-slot="moon-size" data-odd={odd ? "" : undefined} data-disabled={disabled ? "" : undefined} className={cn("moon-size", className)}>
+    <div ref={stay} role="group" aria-label={label} data-slot="moon-size" data-odd={odd ? "" : undefined} data-disabled={disabled ? "" : undefined} className={cn("moon-size", className)}>
       <div className="moon-size-panel">
         <div className="moon-size-top">
           <span className="moon-size-figure" data-typing={text !== null && text.length > 9 ? "" : undefined} data-lost={lost ? "" : undefined}>

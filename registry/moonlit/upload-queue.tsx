@@ -13,6 +13,7 @@ import {
 } from "motion/react";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "./button";
+import { useKeepFocus } from "./keep-focus";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./upload-queue.css";
@@ -102,6 +103,8 @@ const QueueContext = createContext<Ctx>({ reduce: false });
 export function UploadQueue({ items, onRetry, onCancel, className, ...props }: UploadQueueProps) {
   const reduce = !!useReducedMotion();
   const listRef = useRef<HTMLUListElement>(null);
+  // a file that is there has no Cancel any more, whoever was on it
+  const keep = useKeepFocus<HTMLUListElement>(undefined, listRef);
 
   // ---- announcements: each outcome, then a summary once nothing is moving ----
   const [announce, setAnnounce] = useState("");
@@ -147,7 +150,7 @@ export function UploadQueue({ items, onRetry, onCancel, className, ...props }: U
 
   return (
     <QueueContext.Provider value={{ reduce }}>
-      <ul ref={listRef} data-slot="moon-upload-queue" tabIndex={-1} className={cn("upload-queue grid outline-none", className)} {...props}>
+      <ul ref={keep} data-slot="moon-upload-queue" tabIndex={-1} className={cn("upload-queue grid outline-none", className)} {...props}>
         <AnimatePresence initial={false}>
           {items.map((item) => (
             <Row

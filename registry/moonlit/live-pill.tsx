@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./live-pill.css";
 
@@ -95,6 +96,8 @@ export function LivePill({
   const line = useRef<SVGPathElement>(null);
   const track = useRef<SVGPathElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  // an answer takes its buttons away with it
+  const keep = useKeepFocus<HTMLDivElement>(undefined, root);
   /** Size and line, each with where it is, its speed and where it is going. */
   const at = useRef({ w: TALL, h: TALL, vw: 0, vh: 0, gw: TALL, gh: TALL, head: 0, tail: 0, tick: 0, ticking: false, clock: 0, spin: 0, frame: 0, last: 0, set: false });
   const job = useRef({ status, value });
@@ -257,7 +260,7 @@ export function LivePill({
   );
   return (
     <div
-      ref={root}
+      ref={keep}
       data-slot="moon-live-pill"
       data-status={show.status}
       data-here={here ? "" : undefined}

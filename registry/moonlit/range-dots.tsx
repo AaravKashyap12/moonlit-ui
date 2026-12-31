@@ -4,6 +4,7 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./range-dots.css";
 
@@ -102,8 +103,10 @@ export function RangeDots({ items, value: valueProp, defaultValue, onValueChange
   const pointed = over === null ? null : dots.list[over];
   const ringed = (v: number) => !!offer && (offer.end === 1 ? v > b && v <= offer.to : v < a && v >= offer.to);
 
+  // an offer that is taken is no longer there
+  const keep = useKeepFocus<HTMLDivElement>();
   return (
-    <div role="group" aria-labelledby={name} data-slot="moon-range" className={cn("moon-range", className)}>
+    <div ref={keep} role="group" aria-labelledby={name} data-slot="moon-range" className={cn("moon-range", className)}>
       <div className="moon-range-panel">
         <div className="moon-range-top">
           <span id={name} className="moon-range-name">
