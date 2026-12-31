@@ -502,8 +502,9 @@ function Installation({ part, files, pm, setPm }: { part: Part; files: PartFile[
 export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
     <div className={cn("overflow-x-auto rounded-[14px]", hair)}>
-      <table className="w-full border-collapse text-left text-[14px] leading-5">
-        <thead>
+      {/* on a phone each row is a small block, its name over what is said of it: three columns there are three slivers */}
+      <table className="w-full border-collapse text-left text-[14px] leading-5 max-sm:block">
+        <thead className="max-sm:sr-only">
           <tr className="border-b-[0.5px] border-foreground/12">
             {head.map((h) => (
               <th key={h} scope="col" className="px-4 py-2.5 text-[12.5px] font-medium text-muted-foreground">
@@ -512,15 +513,15 @@ export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-sm:block">
           {rows.map((r, i) => (
-            <tr key={i} className="border-b-[0.5px] border-foreground/8 align-top last:border-0">
+            <tr key={i} className="border-b-[0.5px] border-foreground/8 align-top last:border-0 max-sm:flex max-sm:flex-col max-sm:gap-1 max-sm:px-4 max-sm:py-3">
               {r.map((c, j) => (
                 <td
                   key={j}
                   className={cn(
-                    "px-4 py-3 leading-5",
-                    j === 0 ? "font-mono text-[12.5px] text-foreground max-sm:min-w-[132px] sm:whitespace-nowrap" : j === 1 && head.length > 2 ? "font-mono text-[12px] text-muted-foreground" : "text-muted-foreground",
+                    "px-4 py-3 leading-5 max-sm:p-0 max-sm:[overflow-wrap:anywhere]",
+                    j === 0 ? "font-mono text-[12.5px] text-foreground sm:whitespace-nowrap" : j === 1 && head.length > 2 ? "font-mono text-[12px] text-muted-foreground" : "text-muted-foreground",
                   )}
                 >
                   {c}
