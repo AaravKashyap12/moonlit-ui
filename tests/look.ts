@@ -20,6 +20,8 @@ export function sound(id: string, states: string[], ready?: (page: Page, state: 
         await see(page, `/preview/${id}?state=${state}`);
         await ready?.(page, state);
         await page.waitForTimeout(500);
+        // on a slow machine something may still be fading in, and a word half there is a faint one
+        await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity), null, { timeout: 5000 }).catch(() => {});
         // round an open panel, in Safari only, Base UI puts guards with no name that keep VoiceOver inside it
         const { violations } = await new AxeBuilder({ page }).include("main").exclude("[data-base-ui-focus-guard]").disableRules(["region", "page-has-heading-one", "landmark-one-main"]).analyze();
         expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`), state).toEqual([]);

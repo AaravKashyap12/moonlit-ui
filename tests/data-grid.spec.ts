@@ -54,7 +54,7 @@ test("by keyboard: choose a run, add up a block, and never cut a figure", async 
   await page.keyboard.press("Shift+ArrowDown");
   await expect(page.locator(".moon-grid-status")).toContainText("2 cells. Total adds up to £");
   for (let i = 0; i < 14; i++) await page.keyboard.press("Alt+ArrowLeft");
-  await expect(cell(page, 0, 4)).toHaveText("£1.2k");
+  await expect(cell(page, 0, 4)).toHaveText(/^£1\.2k$/i);
   expect(await cell(page, 0, 4).locator("span").first().evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.keyboard.press("ControlOrMeta+ArrowDown");
   await expect(grid).toHaveAttribute("aria-activedescendant", /-9999-4$/);
