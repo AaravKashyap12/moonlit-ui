@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SOURCE_URL } from "@/site/config";
 import { Mark } from "@/site/logo";
 import { Quiet } from "./cell";
 import { ButtonCell, CodeCell, DialCell, ProgressCell, SkyCell, SliderCell, StarsCell, StepperCell, SwitchCell, TabsCell, TasksCell, TeamCell } from "./controls";
@@ -25,7 +26,7 @@ export function Table() {
           <div className={s.words}>
             <p className={s.brand}><Mark small className="size-[22px]" />Moonlit UI</p>
             <h1 id="table-title" className={s.head}>Try it <span>before <br />you copy it.</span></h1>
-            <p className={s.sub}>Free, open-source React components. Everything on this table works, so pick something up.</p>
+            <p className={s.sub}>Free, <a href={SOURCE_URL}>open-source</a> React components. Everything on this table works, so pick something up.</p>
             <div className={s.go}>
               <a href="/components" className={cn(s.button, s.main)}>Browse components<ArrowRight aria-hidden /></a>
               <a href="#ask" className={cn(s.button, s.plain)}>Ask your agent</a>

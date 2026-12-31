@@ -1,15 +1,15 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
 import { motion } from "motion/react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
-import type { Part } from "@/site/catalogue";
-import { agentPrompt, installCommand, landsIn, sourceHref } from "@/site/prompt";
-import { agentsDoc } from "@/site/agents-doc";
+import { lightById, lightGroups } from "@/site/light";
+import { installCommand, sourceHref } from "@/site/prompt";
 import { LIBRARY_NAME, REGISTRY_LIVE } from "@/site/config";
 import { NudgeArrow, WELL } from "@/site/surface";
 import { CopyLine } from "@/site/copy-line";
@@ -24,25 +24,87 @@ const panel = cn(
   "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:pointer-events-none",
 );
 
+type Brief = { id: string; prompt: string; lands: string };
+
 /**
- * One component handed to an agent, in two stable states: the prompt it
- * reads, then the part as it lands, live, with its docs. The install command
- * stays put above both. Tab order runs instruction, action, result.
+ * Any part, handed to an agent: choose it on the left, and on the right is the prompt it reads, then the part as it
+ * lands, live. The list has a height of its own, however many parts there are, and only the chosen prompt is fetched.
  */
-export function Handoff({ part, className }: { part: Part; className?: string }) {
+export function HandoffDesk({ first }: { first: Brief }) {
+  const [id, setId] = useState(first.id);
+  const [q, setQ] = useState("");
+  const [brief, setBrief] = useState(first);
+  const known = useRef(new Map([[first.id, first]]));
+  const list = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const had = known.current.get(id);
+    if (had) return setBrief(had);
+    const stop = new AbortController();
+    fetch(`/prompt/${id}`, { signal: stop.signal })
+      .then((r) => (r.ok ? (r.json() as Promise<Brief>) : Promise.reject(new Error(String(r.status)))))
+      .then((b) => (known.current.set(id, b), setBrief(b)))
+      .catch(() => {});
+    return () => stop.abort();
+  }, [id]);
+  const needle = q.trim().toLowerCase();
+  const groups = lightGroups
+    .map((g) => ({ ...g, parts: g.parts.filter((p) => !needle || `${p.name} ${p.purpose}`.toLowerCase().includes(needle)) }))
+    .filter((g) => g.parts.length);
+  // up and down go through the list, from the search as well
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const all = [...list.current!.querySelectorAll<HTMLButtonElement>("button")];
+    const at = all.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0 && e.key === "ArrowUp") return;
+    e.preventDefault();
+    (all[at + (e.key === "ArrowDown" ? 1 : -1)] ?? e.currentTarget.querySelector("input"))?.focus();
+  };
+  return (
+    <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+      <div onKeyDown={onKeyDown} className={cn("flex h-[320px] min-w-0 flex-col overflow-hidden rounded-[22px] bg-card lg:h-auto lg:max-h-[676px]", hair)}>
+        <label className="relative flex h-13 shrink-0 items-center border-b-[0.5px] border-foreground/12">
+          <Search aria-hidden className="pointer-events-none absolute left-5 size-4 text-muted-foreground" />
+          <span className="sr-only">Find a part</span>
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a part" autoComplete="off" spellCheck={false} className="h-full w-full bg-transparent pr-4 pl-12 text-[14px] outline-none placeholder:text-muted-foreground pointer-coarse:text-[16px] [&::-webkit-search-cancel-button]:hidden" />
+        </label>
+        <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-3 [scrollbar-width:thin]">
+          {groups.map((g) => (
+            <div key={g.id} role="group" aria-label={g.title}>
+              <p aria-hidden className="sticky top-0 z-1 bg-card px-3 pt-4 pb-1.5 text-[12px] text-muted-foreground">{g.title}</p>
+              {g.parts.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={p.id === id}
+                  onClick={() => setId(p.id)}
+                  className="flex min-h-9 w-full items-center rounded-[10px] px-3 text-left text-[14px] outline-none quiet hover:bg-foreground/[0.04] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring aria-pressed:bg-foreground/[0.07] aria-pressed:font-medium pointer-coarse:min-h-11"
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+          ))}
+          {!groups.length && <p className="px-3 pt-5 text-[14px] text-muted-foreground">No part matches “{q.trim()}”.</p>}
+        </div>
+      </div>
+      <Handoff brief={brief} />
+    </div>
+  );
+}
+
+/** One of them, in two stable states: the prompt, then the part as it lands. The command stays put above both. */
+function Handoff({ brief, className }: { brief: Brief; className?: string }) {
   const [tab, setTab] = useState<"prompt" | "result">("prompt");
-  const origin = useSiteOrigin();
+  const { prompt, lands } = brief;
+  const part = lightById[brief.id];
   const demo = demos[part.id];
-  const command = installCommand(part);
-  // the prompt names the source's full address once the origin is known
-  const prompt = agentPrompt(part, origin || undefined);
-  const lands = landsIn(part);
+  const command = installCommand(part.id);
 
   return (
     <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-card", hair, className)}>
       {/* 1. the instruction: the command, steady in both states. With no registry yet, it says so instead. */}
       <div className="flex flex-col gap-2 border-b-[0.5px] border-foreground/12 px-5 pt-4 pb-4">
-        <p className="font-mono text-[11.5px] text-muted-foreground">handoff · {part.id}</p>
+        <p className="text-[14.5px] font-medium">{part.name}</p>
         {REGISTRY_LIVE ? (
           <div className="flex items-start gap-3">
             <span aria-hidden className="pt-[7px] font-mono text-[12.5px] text-muted-foreground select-none">
@@ -63,7 +125,7 @@ export function Handoff({ part, className }: { part: Part; className?: string })
           <p className="text-[13.5px] leading-[21px] text-muted-foreground text-pretty">
             <span className="text-foreground">No install command yet.</span> The {LIBRARY_NAME} registry is not published, so the prompt
             sends your agent to the{" "}
-            <a href={sourceHref(part)} className="link-ink">
+            <a href={sourceHref(part.id)} className="link-ink">
               {part.name} source
             </a>{" "}
             instead.
@@ -94,9 +156,9 @@ export function Handoff({ part, className }: { part: Part; className?: string })
             </pre>
           </BaseTabs.Panel>
           <BaseTabs.Panel value="result" tabIndex={-1} className={cn(panel, "gap-3 p-1.5")}>
-            <div className={cn(WELL, "flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 py-5")}>
-              <div className="relative w-full max-w-[320px]">
-                <demo.Proof state={part.states[0]?.id ?? "default"} />
+            <div className={cn(WELL, "flex min-h-0 flex-1 overflow-auto px-4 py-5 [scrollbar-width:thin]")}>
+              <div className="relative m-auto w-full max-w-[640px]">
+                <demo.Proof key={part.id} state={part.states[0]?.id ?? "default"} />
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 pb-2.5">
@@ -147,7 +209,7 @@ export function AgentsMdLine({ className }: { className?: string }) {
 export function CopyAgentsMd() {
   return (
     <CopyButton
-      value={() => agentsDoc(window.location.origin)}
+      value={() => fetch("/agents.md").then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))}
       variant="label"
       label="Copy agents.md, the whole file"
       className="h-10 gap-2 rounded-full bg-transparent pr-4 pl-3.5 text-[13.5px] font-normal shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.2)] hover:bg-foreground/[0.04]"

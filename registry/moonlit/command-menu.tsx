@@ -80,8 +80,11 @@ export type CommandPanelProps = {
 /** How long the Enter keycap stays down after a row runs. */
 const PRESS_MS = 140;
 
-const defaultFilter = (item: CommandItem, q: string) =>
-  `${item.label} ${item.group ?? ""} ${item.keywords ?? ""}`.toLowerCase().includes(q);
+/** Every word of the question, anywhere and in any order: "invoice new" finds New invoice. */
+const defaultFilter = (item: CommandItem, q: string) => {
+  const text = `${item.label} ${item.group ?? ""} ${item.keywords ?? ""}`.toLowerCase();
+  return q.split(/\s+/).every((word) => text.includes(word));
+};
 
 
 /**

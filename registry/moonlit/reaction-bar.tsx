@@ -60,7 +60,7 @@ export function phrasesOf(text: string): string[] {
     held = SHORT.test(piece) ? piece : "";
     if (held) continue;
     const words = piece.trim().split(/\s+/).length;
-    const cut = words > 7 ? /^(.{12,}?\s)((?:and|but|so|because|which|when|if|with)\s.{8,})$/is.exec(piece) : null;
+    const cut = words > 7 ? /^([\s\S]{12,}?\s)((?:and|but|so|because|which|when|if|with)\s[\s\S]{8,})$/i.exec(piece) : null;
     out.push(...(cut ? [cut[1], cut[2]] : [piece]));
   }
   return held ? [...out, held] : out;

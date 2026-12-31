@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
-import { CopyButton } from "@/registry/moonlit/copy-button";
 import { SiteHeader } from "@/site/shell";
 import { HomeFooter } from "@/site/home/footer";
-import { AgentsMdLine, CopyAgentsMd, Handoff } from "@/site/handoff";
-import { partById, parts } from "@/site/catalogue";
-import { groupOf } from "@/site/parts";
-import { agentPrompt } from "@/site/prompt";
+import { AgentsMdLine, CopyAgentsMd, HandoffDesk } from "@/site/handoff";
+import { partById } from "@/site/catalogue";
+import { agentPrompt, landsIn } from "@/site/prompt";
+import { pageMeta } from "@/site/seo";
 import { AGENT_RULES } from "@/site/agents-doc";
-import { LIBRARY_NAME, REGISTRY_LIVE } from "@/site/config";
+import { LIBRARY_NAME, REGISTRY_LIVE, SITE_URL } from "@/site/config";
 
-export const metadata: Metadata = { title: `For agents · ${LIBRARY_NAME}` };
+export const metadata: Metadata = pageMeta({
+  title: "React components your coding agent can install",
+  description: "Give Claude Code, Codex, Cursor or any agent the list of every part, or the prompt for one: the install command, the props and the rules to keep.",
+  path: "/agents",
+});
 
 const hair = "shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.12)]";
 
@@ -79,44 +82,14 @@ export default function AgentsPage() {
           </ol>
         </section>
 
-        <section aria-labelledby="handoff" className="mt-20 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
-          <div>
-            <h2 id="handoff" className="text-[28px] leading-[1.1] font-semibold tracking-[-0.03em]">
-              One handoff, start to finish
-            </h2>
-            <p className="mt-3 max-w-[340px] text-[14.5px] leading-[23px] text-muted-foreground text-pretty">
-              agents.md tells your agent what there is. A part&apos;s prompt gives it one thing to build:{" "}
-              {REGISTRY_LIVE ? "the install command" : "where its source is"}, what the part is for and the behaviour to keep. This is the Stamp&apos;s, and what your agent puts on the page.
-            </p>
-          </div>
-          <Handoff part={partById.stamp} />
-        </section>
-
-        <section aria-labelledby="one" className="mt-20 pb-8">
-          <h2 id="one" className="text-[28px] leading-[1.1] font-semibold tracking-[-0.03em]">
+        <section aria-labelledby="handoff" className="mt-20 pb-32 sm:pb-40">
+          <h2 id="handoff" className="text-[28px] leading-[1.1] font-semibold tracking-[-0.03em]">
             One part at a time
           </h2>
-          <p className="mt-3 max-w-[520px] text-[14.5px] leading-[23px] text-muted-foreground">
-            Each prompt installs one part and tells your agent how to use it well.
+          <p className="mt-3 max-w-[560px] text-[14.5px] leading-[23px] text-muted-foreground text-pretty">
+            Choose one. Its prompt gives your agent {REGISTRY_LIVE ? "the install command" : "the way to its source"}, what the part is for and the behaviour to keep. Then see what it puts on your page.
           </p>
-          <ul className={`mt-8 overflow-hidden rounded-[22px] bg-card ${hair}`}>
-            {parts.map((p) => (
-              <li key={p.id} className="flex items-center gap-4 border-b-[0.5px] border-foreground/8 px-5 py-3.5 last:border-0">
-                <div className="min-w-0 flex-1">
-                  <a
-                    href={`/components/${p.id}`}
-                    className="rounded-sm text-[14.5px] font-medium underline decoration-transparent underline-offset-[3px] quiet hover:decoration-current"
-                  >
-                    {p.name}
-                  </a>
-                  <p className="text-[13px] leading-[19px] text-muted-foreground text-pretty sm:truncate">{p.purpose}</p>
-                </div>
-                {/* an even column, with room before the button for its "Copied" to turn in */}
-                <span className="mr-[56px] hidden w-[132px] shrink-0 text-[12.5px] text-muted-foreground sm:block">{groupOf[p.id]}</span>
-                <CopyButton value={agentPrompt(p)} label={`Copy the ${p.name} prompt`} />
-              </li>
-            ))}
-          </ul>
+          <HandoffDesk first={{ id: "stamp", prompt: agentPrompt(partById.stamp, SITE_URL), lands: landsIn(partById.stamp) }} />
         </section>
       </main>
       <HomeFooter />

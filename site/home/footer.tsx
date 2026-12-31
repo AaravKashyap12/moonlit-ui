@@ -10,7 +10,9 @@ const links = (
     ["agents.md", "/agents.md"],
     ["GitHub", SOURCE_URL],
     ["Sponsor", SPONSOR_URL],
+    ["Help make it", SOURCE_URL && `${SOURCE_URL}/blob/main/CONTRIBUTING.md`],
     ["Report an issue", ISSUES_URL],
+    ["MIT licence", SOURCE_URL && `${SOURCE_URL}/blob/main/LICENSE`],
   ] as [string, string][]
 ).filter(([, href]) => href);
 
@@ -33,7 +35,9 @@ export function HomeFooter({ dusk = true, picture = true }: { dusk?: boolean; /*
           <Dusk />
         </div>
       )}
-      <div className="dark relative overflow-clip bg-background text-foreground">
+      <div className="dark relative overflow-clip bg-[rgb(9_14_28)] text-foreground">
+        {/* the sky it was cut from, over the ink of the engraving */}
+        {picture && <div aria-hidden className="pointer-events-none absolute inset-0 z-1 bg-[linear-gradient(rgb(20_38_84),rgb(16_29_62)_46%,rgb(9_14_28))] mix-blend-screen opacity-70" />}
         {picture && <picture>
           <source media="(max-width: 700px)" srcSet="/art/night-small.avif" width={1500} height={1218} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -43,14 +47,14 @@ export function HomeFooter({ dusk = true, picture = true }: { dusk?: boolean; /*
             height={1312}
             loading="lazy"
             alt="A winter night. A small house with one window lit, bare trees, and a hare sitting on a hill against a very large moon. Her tracks lead up to her from the corner."
-            className="block h-auto w-full select-none max-sm:-mx-[14%] max-sm:w-[128%] max-sm:max-w-none"
+            className="block h-auto w-full opacity-95 select-none max-sm:-mx-[14%] max-sm:w-[128%] max-sm:max-w-none"
             draggable={false}
           />
         </picture>}
-        <div className={`mx-auto ${picture ? "-mt-[clamp(0px,2.2vw,44px)]" : "mt-0"} flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-x-10 gap-y-7 px-6 ${picture ? "pt-6" : "pt-24 sm:pt-32"} pb-9 sm:px-10 sm:pb-11`}>
+        <div className={`relative z-2 mx-auto ${picture ? "-mt-[clamp(0px,2.2vw,44px)]" : "mt-0"} flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-x-10 gap-y-7 px-6 ${picture ? "pt-6" : "pt-24 sm:pt-32"} pb-9 sm:px-10 sm:pb-11`}>
           <div>
-            <p className="display text-[34px] sm:text-[42px]">{LIBRARY_NAME}</p>
-            <p className="mt-2 font-editorial text-[17px] leading-6 text-muted-foreground italic">Made slowly by{" "}
+            <p className="font-(family-name:--font-host) text-[28px] leading-8 font-semibold tracking-[-0.04em]">{LIBRARY_NAME}</p>
+            <p className="mt-1.5 text-[14px] leading-6 text-muted-foreground">Made by{" "}
               <a href={AUTHOR.href} className="link-ink">
                 {AUTHOR.name}
               </a>

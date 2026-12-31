@@ -6,7 +6,7 @@ import { Moon, Sun } from "lucide-react";
 import { useTheme } from "@/registry/moonlit/use-theme";
 import { CommandMenu as Menu, type CommandItem } from "@/registry/moonlit/command-menu";
 import { lightGroupOf as groupOf, lightParts as parts } from "@/site/light";
-import { SEARCH_WORDS } from "@/site/search-words";
+import { wordsOf } from "@/site/search";
 
 export const OPEN_COMMAND_MENU = "open-command-menu";
 export const openCommandMenu = () => window.dispatchEvent(new Event(OPEN_COMMAND_MENU));
@@ -108,7 +108,7 @@ export function CommandMenu() {
       group: groupOf[p.id] ?? "Components",
       label: p.name,
       hint: p.purpose,
-      keywords: `${SEARCH_WORDS[p.id] ?? ""} ${p.purpose}`,
+      keywords: wordsOf(p),
       onSelect: () => router.push(`/components/${p.id}`),
     }));
     const theme: CommandItem = {

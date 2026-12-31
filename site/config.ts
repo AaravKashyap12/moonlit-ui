@@ -28,3 +28,6 @@ export const SPONSOR_URL: string = "";
 /** Who makes it. */
 export const AUTHOR = { name: "Aarav Kashyap Singh", href: "https://aaravkashyapsingh.com" };
 export const ISSUES_URL = SOURCE_URL ? `${SOURCE_URL.replace(/\/$/, "")}/issues` : "";
+
+/** A new issue with its first words written. The person who opens it finishes it, and nothing is sent until they do. */
+export const tellUs = (title: string, body = "") => `${ISSUES_URL}/new?${new URLSearchParams({ title, ...(body && { body }) })}`;

@@ -1,0 +1,11 @@
+name: An idea for a part
+description: Something you had to build yourself, or a part here that could do more.
+labels: [idea]
+body:
+  - type: textarea
+    id: job
+    attributes: { label: What were you trying to do?, description: "The job, not the component: \"let people choose a table by how quiet it is\"." }
+    validations: { required: true }
+  - type: textarea
+    id: now
+    attributes: { label: What do you use for it now?, description: "Links are welcome." }
