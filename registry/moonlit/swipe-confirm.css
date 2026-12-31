@@ -110,7 +110,7 @@
       0 0 0 1px var(--moon-border-strong),
       -5px 0 9px -4px rgb(0 0 0 / 0.2);
   }
-  .moon-swipe:dir(rtl) .moon-swipe-door {
+  .moon-swipe:is([dir="rtl"], [dir="rtl"] *) .moon-swipe-door {
     translate: calc(var(--at) * (100cqw - var(--knob) - 10px) * -1);
     box-shadow:
       0 0 0 1px var(--moon-border-strong),
@@ -154,10 +154,10 @@
     width: 19px;
     height: 19px;
   }
-  .moon-swipe:dir(rtl) .moon-swipe-knob svg:not(.moon-swipe-turn) {
+  .moon-swipe:is([dir="rtl"], [dir="rtl"] *) .moon-swipe-knob svg:not(.moon-swipe-turn) {
     scale: -1 1;
   }
-  .moon-swipe[data-state="done"]:dir(rtl) .moon-swipe-knob svg {
+  .moon-swipe[data-state="done"]:is([dir="rtl"], [dir="rtl"] *) .moon-swipe-knob svg {
     scale: 1;
   }
   .moon-swipe-track[data-held] .moon-swipe-knob {

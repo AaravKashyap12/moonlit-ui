@@ -105,7 +105,7 @@
   .moon-lever-thumb[data-checked] {
     --shift: calc(100cqw - var(--thumb-w));
   }
-  .moon-lever-thumb:dir(rtl)[data-checked] {
+  .moon-lever-thumb:is([dir="rtl"], [dir="rtl"] *)[data-checked] {
     --shift: calc(var(--thumb-w) - 100cqw);
   }
   /* pressed: stretch toward the far stop, on pointerdown (160 ms); the release settles.

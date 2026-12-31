@@ -57,6 +57,7 @@
   .moon-week-event {
     z-index: 1;
     padding: 1.5px 3px;
+    container-type: inline-size;
     touch-action: pan-y;
   }
   .moon-week-event > button {
@@ -86,6 +87,36 @@
   /* a quarter of an hour is barely as tall as its words: it takes the gap as well */
   .moon-week-event[data-short="least"] {
     padding-block: 0.5px;
+  }
+  .moon-week-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* seven days side by side: the name has the room of the lock, and a second line where there is one */
+  @container (max-width: 112px) {
+    .moon-week-event > button {
+      width: calc(100% + 3px);
+      margin-inline: -1.5px;
+      padding-inline: 4px;
+      letter-spacing: -0.025em;
+    }
+    .moon-week-lock {
+      display: none;
+    }
+    /* no room to say when it was: its name is in the colour of what has changed */
+    .moon-week-event[data-short] .moon-week-hour {
+      display: none;
+    }
+    .moon-week-event[data-short][data-moved] .moon-week-name {
+      color: var(--moon-brand-text);
+    }
+    .moon-week-event:not([data-short]) .moon-week-name {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+    }
   }
   .moon-week-event[data-loose] > button {
     cursor: grab;

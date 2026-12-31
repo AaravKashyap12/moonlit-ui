@@ -227,6 +227,8 @@ function Frame({ part, state, stock }: { part: Part; state: string; stock?: Stoc
         <motion.div
           key={replay}
           className="relative w-full min-w-0"
+          // an example's links lead nowhere: pressing one must not throw the reader to the top of the page
+          onClickCapture={(e) => (e.target as Element).closest("a")?.getAttribute("href") === "#" && e.preventDefault()}
           // reduced motion: the replayed specimen is simply there, final frame first
           initial={reduce ? false : { opacity: 0, scale: 0.985, y: 6, filter: "blur(2px)" }}
           animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)", transition: reduce ? { duration: 0 } : { type: "spring", bounce: 0, visualDuration: 0.5 } }}

@@ -34,7 +34,7 @@
     border-radius: 2px;
     background: rgb(from var(--foreground) r g b / 0.13);
   }
-  .moon-contents-track:dir(rtl) {
+  .moon-contents-track:is([dir="rtl"], [dir="rtl"] *) {
     margin-inline: 4px 0;
   }
   .moon-contents-ink {
@@ -137,7 +137,7 @@
     flex: none;
     stroke-width: 2.2;
   }
-  .moon-contents-back svg:dir(rtl) {
+  .moon-contents-back svg:is([dir="rtl"], [dir="rtl"] *) {
     scale: -1 1;
   }
   .moon-contents-back:focus-visible {

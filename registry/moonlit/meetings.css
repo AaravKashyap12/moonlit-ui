@@ -6,6 +6,7 @@
     height: 46px;
     align-items: end;
     border-bottom: 1px solid var(--moon-border-strong);
+    touch-action: pan-y;
   }
   .moon-rooms-week {
     position: relative;
@@ -51,7 +52,7 @@
   .moon-rooms-say {
     position: absolute;
     z-index: 4;
-    left: clamp(0px, calc(var(--x) * 100% - 90px), calc(100% - 190px));
+    left: clamp(0px, calc(var(--x) * 100% - 90px), calc(100% - 210px));
     top: calc(100% + 6px);
     max-width: 210px;
   }

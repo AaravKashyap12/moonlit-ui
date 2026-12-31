@@ -69,7 +69,7 @@
   .moon-river-say {
     position: absolute;
     z-index: 4;
-    left: clamp(0px, calc(var(--x) * 100% - 90px), calc(100% - 200px));
+    left: clamp(0px, calc(var(--x) * 100% - 90px), calc(100% - 210px));
     top: calc(var(--y) * 100% + 14px);
     max-width: 210px;
   }

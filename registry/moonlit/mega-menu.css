@@ -246,7 +246,7 @@
   .moon-mega-small > div {
     transform-origin: 0 0;
   }
-  .moon-mega-small:dir(rtl) > div {
+  .moon-mega-small:is([dir="rtl"], [dir="rtl"] *) > div {
     transform-origin: 100% 0;
   }
   .moon-mega-address {

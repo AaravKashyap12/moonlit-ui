@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { Count, Told } from "./count";
+import { Count, Told, useUntilPressed } from "./count";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "./select";
 import "./moonlit.css";
 import "./block.css";
@@ -45,6 +45,7 @@ const long = (m: number) => (m === 60 ? "an hour" : m === 30 ? "half an hour" : 
 export function Meetings({ meetings = YEAR, from = new Date(2026, 0, 5), onChange, week = 37.5, locale = "en-GB", className, ...props }: MeetingsProps) {
   const [choice, setChoice] = useState<Record<string, MeetingChoice>>({});
   const [lit, setLit] = useState<{ id: string; i: number } | null>(null);
+  useUntilPressed(lit !== null, () => setLit(null));
   const list = useMemo(
     () =>
       meetings.map((m) => {
@@ -98,6 +99,10 @@ export function Meetings({ meetings = YEAR, from = new Date(2026, 0, 5), onChang
           {list.map((m) => {
             const c = choice[m.id] ?? "as";
             const shown = lit?.id === m.id && m.came[lit.i] !== null ? lit.i : null;
+            const point = (e: React.PointerEvent) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setLit({ id: m.id, i: Math.min(weeks - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * weeks))) });
+            };
             return (
               <li key={m.id} className="border-b border-border/70 pt-3 pb-3.5 last:border-0">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -131,11 +136,9 @@ export function Meetings({ meetings = YEAR, from = new Date(2026, 0, 5), onChang
                   aria-hidden
                   className="moon-rooms mt-2"
                   style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}
-                  onPointerMove={(e) => {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    setLit({ id: m.id, i: Math.min(weeks - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * weeks))) });
-                  }}
-                  onPointerLeave={() => setLit(null)}
+                  onPointerDown={point}
+                  onPointerMove={point}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setLit(null)}
                 >
                   {m.came.map((n, i) => {
                     const k = kept(m, i, c);

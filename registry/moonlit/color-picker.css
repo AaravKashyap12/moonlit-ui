@@ -202,7 +202,7 @@
       repeating-conic-gradient(rgb(128 128 128 / 0.28) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
   }
-  .moon-color-clear:dir(rtl) {
+  .moon-color-clear:is([dir="rtl"], [dir="rtl"] *) {
     background:
       linear-gradient(to left, transparent, var(--c)),
       repeating-conic-gradient(rgb(128 128 128 / 0.28) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
@@ -272,7 +272,7 @@
     user-select: text;
     -webkit-user-select: text;
   }
-  .moon-color:dir(rtl) .moon-color-say input {
+  .moon-color:is([dir="rtl"], [dir="rtl"] *) .moon-color-say input {
     text-align: right;
   }
   .moon-color-say input[data-told] {

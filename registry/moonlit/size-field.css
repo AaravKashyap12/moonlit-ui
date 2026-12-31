@@ -63,7 +63,7 @@
     outline: none;
     transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
-  .moon-size:dir(rtl) .moon-size-figure input {
+  .moon-size:is([dir="rtl"], [dir="rtl"] *) .moon-size-figure input {
     text-align: right;
   }
   .moon-size-figure[data-typing] input {

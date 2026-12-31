@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { Told, useGlide } from "./count";
+import { Told, useGlide, useUntilPressed } from "./count";
 import { Switch } from "./switch";
 import "./moonlit.css";
 import "./block.css";
@@ -48,6 +48,7 @@ export function HomeEnergy({ week = WEEK, always = SAMPLE_FLOOR, price = 0.26, f
   const [off, setOff] = useState<string[]>([]);
   const [lit, setLit] = useState<string | null>(null);
   const [near, setNear] = useState<number | null>(null);
+  useUntilPressed(near !== null, () => setNear(null));
   const layers = useRef<(HTMLElement | null)[]>([]);
   const used = useRef<SVGGElement>(null);
 
@@ -141,7 +142,7 @@ export function HomeEnergy({ week = WEEK, always = SAMPLE_FLOOR, price = 0.26, f
           className="moon-power mt-5"
           onPointerMove={point}
           onPointerDown={point}
-          onPointerLeave={() => setNear(null)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setNear(null)}
           onBlur={() => setNear(null)}
           onKeyDown={(e) => {
             const by = { ArrowLeft: -1, ArrowRight: 1, PageDown: HALVES, PageUp: -HALVES }[e.key];
@@ -165,7 +166,7 @@ export function HomeEnergy({ week = WEEK, always = SAMPLE_FLOOR, price = 0.26, f
           <span aria-hidden className="moon-power-was" style={{ "--low": all / ceiling, opacity: some ? 1 : 0 } as React.CSSProperties} />
           {near !== null && <span aria-hidden className="moon-power-at" style={{ "--x": (near + 0.5) / week.length } as React.CSSProperties} />}
           {say && near !== null && (
-            <span aria-hidden className="moon-say moon-power-say" style={{ "--x": near / week.length } as React.CSSProperties}>
+            <span aria-hidden className="moon-say moon-power-say" style={{ [near < week.length / 2 ? "left" : "right"]: `min(calc(${((near < week.length / 2 ? near + 1 : week.length - near) / week.length) * 100}% + 9px), calc(100% - 200px))` }}>
               <span className="block font-[560] text-foreground">{say.title}</span>
               <span className="block text-muted-foreground tabular-nums">{say.text}</span>
             </span>

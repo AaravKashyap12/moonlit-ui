@@ -348,7 +348,7 @@
     translate: -50% 0;
     transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
   }
-  .moon-note-ruler > span:dir(rtl) {
+  .moon-note-ruler > span:is([dir="rtl"], [dir="rtl"] *) {
     translate: 50% 0;
   }
   .moon-note-ruler > span::after {

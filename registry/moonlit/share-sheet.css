@@ -133,7 +133,7 @@
     stroke-linecap: round;
     pointer-events: none;
   }
-  .moon-share-threads:dir(rtl) {
+  .moon-share-threads:is([dir="rtl"], [dir="rtl"] *) {
     transform: scaleX(-1);
   }
   .moon-share-threads path {
@@ -185,7 +185,7 @@
     clip-path: var(--moon-share-cut);
     isolation: isolate;
   }
-  .moon-share-paper:dir(rtl) {
+  .moon-share-paper:is([dir="rtl"], [dir="rtl"] *) {
     --moon-share-cut: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%);
   }
   .moon-share-paper::before {
@@ -243,7 +243,7 @@
     rotate: var(--moon-share-lean, 2deg);
     translate: 5px 2px;
   }
-  .moon-share-tag[aria-checked="false"]:dir(rtl) {
+  .moon-share-tag[aria-checked="false"]:is([dir="rtl"], [dir="rtl"] *) {
     translate: -5px 2px;
   }
   .moon-share-tag[aria-checked="false"] .moon-share-paper {

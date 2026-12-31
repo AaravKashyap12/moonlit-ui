@@ -134,12 +134,16 @@
     -webkit-line-clamp: 2;
     overflow-wrap: anywhere;
     text-wrap: pretty;
-    line-height: 17px;
+    line-height: 18px;
     white-space: normal;
+  }
+  /* and for two and what it is doing, if they stand closer */
+  .moon-queue-label:has(small) > span {
+    line-height: 16px;
   }
   .moon-queue-label > small {
     font-size: 12px;
-    line-height: 15px;
+    line-height: 14px;
     font-weight: 400;
     color: var(--moon-brand-text);
   }

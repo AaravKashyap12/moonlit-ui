@@ -3,7 +3,7 @@ import { expect, open, test } from "./watch";
 test("choices change what last week would have been, and can be put back", async ({ page }) => {
   await open(page, "/preview/notification-settings");
   const said = page.getByRole("status");
-  await expect(said).toHaveAccessibleName(/^274 would have reached you last week, instead of 274\. Of the 54 you opened, 54 still come/);
+  await expect(said).toHaveAccessibleName(/^274 interruptions last week\. You opened 54\.$/);
   await page.getByRole("radiogroup", { name: "Builds and checks" }).getByRole("radio", { name: "Never" }).click();
   await expect(said).toHaveAccessibleName(/^180 .* 52 still come/);
   await page.getByRole("button", { name: "Put it back" }).click();

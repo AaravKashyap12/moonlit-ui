@@ -20,6 +20,7 @@ export const part: PartMeta = {
     "Silent, and nothing fetched, until Play is pressed",
     "Give peaks and the lines are there from the start; otherwise they are worked out as it loads",
     "Plays on in a background tab, and draws nothing there or off screen",
+    "With nothing to hear it on, it says so and stops",
     "Reduced motion: the braids don't turn",
   ],
   keys: [

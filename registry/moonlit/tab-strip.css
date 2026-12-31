@@ -106,7 +106,7 @@
     white-space: nowrap;
     mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
   }
-  .moon-strip-label:dir(rtl) {
+  .moon-strip-label:is([dir="rtl"], [dir="rtl"] *) {
     mask-image: linear-gradient(to left, #000 calc(100% - 14px), transparent);
   }
 

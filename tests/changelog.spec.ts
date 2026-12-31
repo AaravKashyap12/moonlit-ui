@@ -26,5 +26,7 @@ test("the latest is said to be the latest, and the command is copied", async ({ 
   }
   await page.locator("article").first().getByRole("button", { name: "I have this" }).click({ force: true });
   await expect(page.getByText("You have the latest")).toBeVisible();
+  // and with nothing to install, there is no command
+  await expect(page.getByRole("button", { name: "Copy the command" })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
