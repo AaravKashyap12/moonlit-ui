@@ -164,9 +164,12 @@
   .moon-context-label {
     flex: 1;
     min-width: 0;
+    display: -webkit-box;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
   .moon-context-state,
   .moon-context-tokens {
@@ -232,6 +235,12 @@
   }
   .moon-context .moon-context-size {
     margin-inline-start: auto;
+  }
+  .moon-context li {
+    gap: 7px;
+  }
+  .moon-context li > .moon-context-pin {
+    width: 24px;
   }
 }
 @media (forced-colors: active) {

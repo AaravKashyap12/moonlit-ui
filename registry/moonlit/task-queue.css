@@ -126,6 +126,17 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* a row has room for two lines of it */
+  .moon-queue-label > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+    line-height: 17px;
+    white-space: normal;
+  }
   .moon-queue-label > small {
     font-size: 12px;
     line-height: 15px;

@@ -460,9 +460,12 @@
   }
   .moon-approval-waiting li span {
     min-width: 0;
+    display: -webkit-box;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
   .moon-approval-waiting li i {
     display: grid;

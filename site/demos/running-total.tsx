@@ -23,8 +23,10 @@ function Basket() {
       <ul className="rounded-[15px] bg-card px-4 shadow-(--moon-elevation-sheet)">
         {shop.map((p, i) => (
           <li key={p.name} className="flex items-center gap-3 border-b py-2.5 last:border-b-0">
-            <span className="min-w-0 flex-1 truncate text-[14px] font-[520]">{p.name}</span>
-            <span className="text-[13px] text-muted-foreground tabular-nums">£{p.price.toFixed(2)}</span>
+            <span className="flex min-w-0 flex-1 items-center justify-between gap-3 max-[360px]:flex-col max-[360px]:items-start max-[360px]:gap-0">
+              <span className="text-[14px] font-[520]">{p.name}</span>
+              <span className="text-[13px] text-muted-foreground tabular-nums">£{p.price.toFixed(2)}</span>
+            </span>
             <span className="flex items-center rounded-[10px] shadow-[inset_0_0_0_1px_var(--border)]">
               <button type="button" aria-label={`One less ${p.name}`} disabled={!many[i]} onClick={() => put(i, -1)} className="grid size-8 cursor-pointer place-items-center rounded-[10px] disabled:opacity-30 pointer-coarse:size-11"><Minus className="size-3.5" aria-hidden /></button>
               <span className="w-5 text-center text-[13px] font-[540] tabular-nums">{many[i]}</span>

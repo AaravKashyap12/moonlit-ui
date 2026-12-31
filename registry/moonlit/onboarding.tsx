@@ -248,9 +248,9 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
       {i.kind === "person" && <Avatar name={i.text} tint={tint(i.text)} size="xs" aria-hidden className="-mt-0.5" />}
       {i.kind === "date" && <span className="w-[46px] shrink-0 font-[560] text-(--moon-brand-text) tabular-nums">{i.when ?? "Some day"}</span>}
       {i.kind === "job" && <Checkbox aria-label={i.text} className="mt-px" />}
-      <span className={cn("min-w-0 flex-1", i.kind === "person" && "flex items-baseline")}>
+      <span className={cn("min-w-0 flex-1", i.kind === "person" && "flex flex-wrap items-baseline gap-x-2")}>
         <span className={cn(i.kind === "person" && "max-w-full shrink-0 truncate font-[540]", i.kind === "note" && "text-muted-foreground")}>{i.text}</span>
-        {i.kind === "person" && i.email && <span className="ms-2 min-w-0 truncate text-[12px] text-(--moon-subtle-foreground)">@{i.email.split("@")[1]}</span>}
+        {i.kind === "person" && i.email && <span className="min-w-0 truncate text-[12px] text-(--moon-subtle-foreground)">@{i.email.split("@")[1]}</span>}
         {i.kind === "job" && i.when && <span className="ms-2 text-[12px] whitespace-nowrap text-(--moon-brand-text) tabular-nums">by {i.when}</span>}
       </span>
       {i.kind === "job" && i.who && <Avatar name={i.who} tint={tint(i.who)} size="xs" className="-mt-0.5" />}
@@ -353,7 +353,7 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
               </span>
               {sorted ? <InlineEdit key={sorted.name} as="h3" label="The workspace’s name" value={sorted.name} onSave={(name) => setSorted({ ...sorted, name })} textClassName="text-[16px]/[24px] font-[580] tracking-[-0.018em]" /> : <h3 className="text-[16px]/[24px] font-[580] tracking-[-0.018em] text-(--moon-subtle-foreground)">Your workspace</h3>}
             </div>
-            <div className="mt-3 grid flex-1 content-start gap-x-8 gap-y-4 @[560px]:grid-cols-2">
+            <div className="mt-3 grid flex-1 content-start gap-x-8 gap-y-4 @[560px]:grid-cols-[minmax(0,1.14fr)_minmax(0,1fr)]">
               {!sorted && <p className="text-(--moon-subtle-foreground) @[560px]:col-span-2">A list like this one becomes:</p>}
               {PLACES.map(({ kind, label, icon: Icon }) => {
                 const all = sorted ? inPlace(kind) : shownBeside.items.filter((i) => i.kind === kind).slice(0, 3);

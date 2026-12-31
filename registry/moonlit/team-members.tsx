@@ -119,7 +119,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
         return (
           <button key={r.id} type="button" className="moon-plan-room min-h-[126px] @[560px]:min-h-[148px]" data-way={way} aria-pressed={r.id === room} onClick={() => setRoom(room === r.id ? null : r.id)}>
             <span aria-hidden className="moon-plan-window" />
-            <span className={cn("max-w-full truncate rounded-[4px] text-[13px]/[18px] font-[570]", way === "shut" && "bg-card px-1 -mx-1")}>{r.name}</span>
+            <span className={cn("max-w-full truncate rounded-[4px] text-[13px]/[18px] font-[570] @max-[340px]:text-[12px]", way === "shut" && "bg-card px-1 -mx-1")}>{r.name}</span>
             <span className={cn("max-w-full truncate rounded-[4px] text-[12px]/[17px] @max-[380px]:text-[11px]/[14px] @max-[380px]:whitespace-normal", way === "open" ? "text-(--moon-brand-text)" : "text-muted-foreground", way === "shut" && "bg-card px-1 -mx-1")}>
               {theRoom ? `${keys.length} ${keys.length === 1 ? "key" : "keys"}` : SAYS[way]}
             </span>
@@ -242,7 +242,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
                           </Badge>
                         )}
                       </span>
-                      <span className="block truncate text-[12px]/[17px] text-muted-foreground">{m.email}</span>
+                      <span className="block truncate text-[12px]/[17px] text-muted-foreground @max-[340px]:text-[11px]">{m.email}</span>
                     </span>
                   </button>
                   {mine ? (
@@ -271,7 +271,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
                     </Select>
                   )}
                   <DropdownMenu>
-                    <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`More about ${m.name}`} className={cn("relative text-muted-foreground", mine && "invisible")} />}>
+                    <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`More about ${m.name}`} className={cn("relative text-muted-foreground", mine && "invisible @max-[380px]:hidden")} />}>
                       <MoreHorizontal />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
