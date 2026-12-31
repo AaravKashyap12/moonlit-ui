@@ -103,3 +103,18 @@ test("two that are written the same are not said to be apart", async ({ page }) 
   await page.getByRole("option", { name: "Season" }).click();
   await expect(page.locator(".moon-pivot-words")).toHaveText(/^Spring is only just ahead of Summer, both at 85\.3%/);
 });
+
+test("a board with more to one side fades there, and a date is never broken", async ({ page }) => {
+  await page.setViewportSize({ width: 808, height: 700 });
+  await open(page, "/preview/kanban?state=release");
+  const board = page.locator(".moon-kanban-board");
+  await expect(board).toHaveAttribute("data-after", "");
+  await expect(board).not.toHaveAttribute("data-before", "");
+  await board.evaluate((b) => b.scrollTo(9999, 0));
+  await expect(board).toHaveAttribute("data-before", "");
+  await expect(board).not.toHaveAttribute("data-after", "");
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open(page, "/preview/json-viewer?state=orders");
+  const day = page.locator(".moon-json-text", { hasText: /^2026-12-28T/ }).first();
+  expect(await day.evaluate((e) => e.getClientRects().length)).toBe(1);
+});
