@@ -29,7 +29,7 @@ const columns: DataGridColumn<Order>[] = [
   { key: "what", header: "Bought", type: "choice", options: things, editable: true },
   { key: "day", header: "Ordered", type: "date", editable: true },
   { key: "state", header: "State", type: "choice", options: states, editable: true },
-  { key: "total", header: "Total", type: "number", format: pounds, editable: true, check: (v) => (typeof v === "number" && v < 0 ? "It can't be less than nothing." : undefined) },
+  { key: "total", header: "Total", type: "number", format: pounds, editable: true, check: (v) => (typeof v === "number" && v < 0 ? "It can’t be less than nothing." : undefined) },
 ];
 
 function Proof({ state }: { state: string }) {

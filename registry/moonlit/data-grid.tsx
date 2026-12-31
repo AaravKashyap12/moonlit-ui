@@ -363,7 +363,7 @@ export function DataGrid<T>({
     setEdit({ r, c, text: typed !== undefined && col.type !== "choice" && col.type !== "date" ? typed : v === null || v === undefined ? "" : String(v) });
   };
   const said = (col: DataGridColumn<T>, value: DataGridValue, i: number) =>
-    value === undefined ? (col.type === "number" ? "That isn't a number." : "That isn't a date.") : col.options && value !== null && !col.options.includes(String(value)) ? `It has to be one of ${col.options.join(", ")}.` : col.check?.(value, rows[i]!);
+    value === undefined ? (col.type === "number" ? "That isn’t a number." : "That isn’t a date.") : col.options && value !== null && !col.options.includes(String(value)) ? `It has to be one of ${col.options.join(", ")}.` : col.check?.(value, rows[i]!);
   const closing = useRef(false);
   const close = (keep: boolean, then?: [number, number]) => {
     // giving the focus back takes it from the field, which would close it a second time

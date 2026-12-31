@@ -33,7 +33,7 @@ const people: OrgPerson[] = staff.split("\n").map((line) => {
 
 function Proof({ state }: { state: string }) {
   return (
-    <Tray title="Who's who" note={state === "plain" ? "Everybody, from the top" : "Seen from Amira's desk"} wide>
+    <Tray title="Who’s who" note={state === "plain" ? "Everybody, from the top" : "Seen from Amira’s desk"} wide>
       {state === "plain" ? <OrgChart label="Everybody at work" people={people} /> : <OrgChart label="Everybody at work" people={people} me="amira" defaultSelected={state === "boss" ? "ada" : "bea"} />}
     </Tray>
   );
@@ -49,7 +49,7 @@ function Tile({ run }: { run: number }) {
   }, [run]);
   return (
     <div className="w-[258px] scale-[0.88] [&_.moon-org-bar]:hidden!">
-      <OrgChart label="Who's who" people={few} me="amira" selected={who} hideSearch />
+      <OrgChart label="Who’s who" people={few} me="amira" selected={who} hideSearch />
     </div>
   );
 }

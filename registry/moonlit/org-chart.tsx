@@ -67,13 +67,13 @@ function say(up: OrgPerson[], down: OrgPerson[]) {
   const top = up[up.length - 1]!;
   const [u, d] = [up.length - 1, down.length - 1];
   if (!u && !d) return "This is you.";
-  if (!d) return u === 1 ? `${them.name} is your manager.` : u === 2 ? `${them.name} is your manager's manager.` : `${them.name} is ${u} steps above you, through ${first(up[1])}.`;
+  if (!d) return u === 1 ? `${them.name} is your manager.` : u === 2 ? `${them.name} is your manager’s manager.` : `${them.name} is ${u} steps above you, through ${first(up[1])}.`;
   if (!u) return d === 1 ? `${them.name} reports to you.` : d === 2 ? `${them.name} reports to ${first(down[1])}, who reports to you.` : `${them.name} is ${d} steps below you, through ${first(down[1])}.`;
   if (u === 1 && d === 1) return `${them.name} is a teammate. You both report to ${first(top)}.`;
   if (u === 1 && d === 2) return `${them.name} reports to your teammate ${first(down[1])}.`;
-  if (u === 1) return `${them.name} is on your teammate ${first(down[1])}'s side, ${d - 1} steps down.`;
-  if (u === 2 && d === 1) return `${them.name} is your manager's teammate. ${first(up[1])} and ${first(them)} both report to ${first(top)}.`;
-  if (u === 2 && d === 2) return `${them.name}'s manager and yours are teammates. ${first(down[1])} and ${first(up[1])} both report to ${first(top)}.`;
+  if (u === 1) return `${them.name} is on your teammate ${first(down[1])}’s side, ${d - 1} steps down.`;
+  if (u === 2 && d === 1) return `${them.name} is your manager’s teammate. ${first(up[1])} and ${first(them)} both report to ${first(top)}.`;
+  if (u === 2 && d === 2) return `${them.name}’s manager and yours are teammates. ${first(down[1])} and ${first(up[1])} both report to ${first(top)}.`;
   return `You and ${them.name} meet at ${first(top)}, ${u} ${u === 1 ? "step" : "steps"} up from you and ${d} down to them.`;
 }
 
@@ -120,7 +120,7 @@ export function OrgChart({ people, label, me, selected: selectedProp, defaultSel
       ? `${byId.get(them)!.name} ${under.get(them)?.length ? `has ${under.get(them)!.length} ${under.get(them)!.length === 1 ? "report" : "reports"}` : "has no reports"}${theirs[1] ? `, and reports to ${theirs[1].name}` : ""}.`
       : meet
         ? say(up, down)
-        : `You and ${byId.get(them)!.name} don't come under the same person here.`;
+        : `You and ${byId.get(them)!.name} don’t come under the same person here.`;
 
   /* ---- who is shown, and where ---- */
   const steps = Math.max(mine.length, theirs.length + (them && under.get(them)?.length ? 1 : 0));

@@ -152,7 +152,7 @@ export function TrendTable({ rows, dates, label, rowLabel = "Name", since: since
   const after = zones[here + 1];
   // the nearer turning point is the one worth knowing about
   const turn = before && (!after || since - before.to <= after.from - since) ? { row: rows[before.row], text: `Count from ${dates[before.to]} or just before` } : after ? { row: rows[after.row], text: `Count from ${dates[after.from]} instead` } : null;
-  const words = !first || rise === null ? "" : `Since ${dates[since]}, ${first.label} ${rise > 0 ? "is up most" : "has fallen least"}. ${turn?.row ? `${turn.text}, and it's ${turn.row.label}.` : "It would be, whichever day you counted from."}`;
+  const words = !first || rise === null ? "" : `Since ${dates[since]}, ${first.label} ${rise > 0 ? "is up most" : "has fallen least"}. ${turn?.row ? `${turn.text}, and it’s ${turn.row.label}.` : "It would be, whichever day you counted from."}`;
 
   const heading = (by: TrendSort, text: React.ReactNode, className?: string) => (
     <div role="columnheader" aria-sort={sort.by === by ? (sort.up ? "ascending" : "descending") : "none"} className={cn("moon-trend-heading", className)}>

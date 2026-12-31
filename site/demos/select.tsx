@@ -17,7 +17,7 @@ function TermsSelect({ placeholder, defaultValue }: { placeholder?: string; defa
     <Select items={terms} defaultValue={defaultValue}>
       <SelectTrigger placeholder={placeholder} />
       <SelectContent>
-        <SelectItem value="0" description="Paid the day it's sent">
+        <SelectItem value="0" description="Paid the day it’s sent">
           Due on receipt
         </SelectItem>
         <SelectItem value="14" description="Most common for studios">

@@ -102,7 +102,7 @@ function iconFor(f: File) {
 const keyOf = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
 
 function defaultError(e: unknown) {
-  return e instanceof Error && e.message ? e.message : "Couldn't send.";
+  return e instanceof Error && e.message ? e.message : "Couldn’t send.";
 }
 
 type Notice = { kind: "failed" | "refused"; text: string };

@@ -15,7 +15,7 @@ const people: CalendarPerson[] = [
 ];
 const away: CalendarAway[] = [
   { who: "priya", from: "2027-01-11", to: "2027-01-13" },
-  { who: "tom", from: "2027-01-21", to: "2027-01-22", why: "is at his sister's wedding" },
+  { who: "tom", from: "2027-01-21", to: "2027-01-22", why: "is at his sister’s wedding" },
   { who: "kit", from: "2027-01-25" },
 ];
 const events: CalendarEvent[] = [
@@ -38,7 +38,7 @@ function Proof({ state }: { state: string }) {
     );
   return (
     <Tray title="The studio" note="Four people, and what they are doing" wide>
-      <EventCalendar label="The studio's month" people={people} away={away} defaultEvents={state === "settled" ? events.map((e) => (e.id === "review" ? { ...e, start: "2027-01-18" } : e)) : events} today="2027-01-05" closed={[0]} />
+      <EventCalendar label="The studio’s month" people={people} away={away} defaultEvents={state === "settled" ? events.map((e) => (e.id === "review" ? { ...e, start: "2027-01-18" } : e)) : events} today="2027-01-05" closed={[0]} />
     </Tray>
   );
 }

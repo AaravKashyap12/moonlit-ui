@@ -9,11 +9,11 @@ import type { Demo } from "./types";
 const make = (...all: [string, number, number][]): ScatterPoint[] => all.map(([label, x, y]) => ({ id: label, label, x, y }));
 const lamps = make(["Wren", 38, 11], ["Finch", 54, 19], ["Heron", 72, 27], ["Swift", 96, 33], ["Kestrel", 128, 41], ["Osprey", 176, 46], ["Dunlin", 62, 14], ["Plover", 84, 18], ["Knot", 91, 25], ["Teal", 108, 22], ["Rook", 119, 31], ["Lark", 141, 28], ["Snipe", 152, 37], ["Avocet", 168, 34], ["Curlew", 187, 42], ["Redwing", 70, 21], ["Siskin", 112, 35.5]);
 const price: ScatterAxis = { label: "Price", better: "less", format: { style: "currency", currency: "GBP", maximumFractionDigits: 2, trailingZeroDisplay: "stripIfInteger" } as ScatterAxis["format"], formatTick: (v) => `£${v}` };
-const hours: ScatterAxis = { label: "Battery", better: "more", format: { style: "unit", unit: "hour", maximumFractionDigits: 1 }, one: "one more hour", formatTick: (v) => `${v} h` };
+const hours: ScatterAxis = { label: "Battery", better: "more", format: { style: "unit", unit: "hour", maximumFractionDigits: 1 }, one: "one more hour", formatTick: (v) => (v === 50 ? "50 h" : `${v}`) };
 
 const flats = make(["Mill Lane", 890, 38], ["Quay Street", 1240, 14], ["Orchard Rise", 980, 27], ["Station Road", 1090, 19], ["Castle View", 1420, 9], ["Fern Close", 940, 41], ["The Maltings", 1310, 22], ["Park Row", 1180, 25], ["Hill Top", 1060, 34], ["Bridge End", 1150, 18], ["Long Acre", 1370, 17]);
 const rent: ScatterAxis = { label: "Rent", better: "less", format: { style: "currency", currency: "GBP", maximumFractionDigits: 0 }, formatTick: (v) => `£${v.toLocaleString("en-GB")}` };
-const walk: ScatterAxis = { label: "Walk to work", better: "less", format: { style: "unit", unit: "minute", maximumFractionDigits: 0 }, one: "a minute less each way", formatTick: (v) => `${v} min` };
+const walk: ScatterAxis = { label: "Walk to work", better: "less", format: { style: "unit", unit: "minute", maximumFractionDigits: 0 }, one: "a minute less each way", formatTick: (v) => (v === 50 ? "50 min" : `${v}`) };
 
 function Proof({ state }: { state: string }) {
   if (state === "flats")

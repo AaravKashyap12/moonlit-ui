@@ -174,7 +174,7 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
     ? ""
     : over === null
       ? top
-        ? `If ${one} is worth ${worth(weight)} to you, it's ${points[winner(weight)]!.label}.`
+        ? `If ${one} is worth ${worth(weight)} to you, it’s ${points[winner(weight)]!.label}.`
         : ""
       : rival
         ? `${points[over]!.label} is never the one. ${better(points[over]!, rival)}.`
@@ -358,7 +358,7 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(weight * 100)}
-            aria-valuetext={`If ${one} is worth ${worth(weight)} to you, it's ${points[winner(weight)]!.label}.`}
+            aria-valuetext={`If ${one} is worth ${worth(weight)} to you, it’s ${points[winner(weight)]!.label}.`}
             onKeyDown={onBarKey}
             onPointerDown={(e) => {
               if (e.button !== 0) return;

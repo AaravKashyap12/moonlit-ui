@@ -32,7 +32,7 @@ function Proof({ state }: { state: string }) {
     );
   return (
     <Tray title="What was left at the end of the year" note="The studio, 2026">
-      <Waterfall label="How the studio's year added up" steps={year} endLabel="Left over" format={pounds} formatTick={tick} defaultGoal={state === "goal" ? 6000 : null} />
+      <Waterfall label="How the studio’s year added up" steps={year} endLabel="Left over" format={pounds} formatTick={tick} defaultGoal={state === "goal" ? 6000 : null} />
     </Tray>
   );
 }

@@ -20,7 +20,7 @@ const services: UptimeService[] = [
     name: "Payments",
     incidents: [
       { start: "2026-12-08T14:30Z", end: "2026-12-08T19:10Z", kind: "slow", note: "Waiting on the API" },
-      { start: "2026-10-24T09:00Z", end: "2026-10-24T09:50Z", kind: "down", note: "The bank's side" },
+      { start: "2026-10-24T09:00Z", end: "2026-10-24T09:50Z", kind: "down", note: "The bank’s side" },
     ],
   },
   { id: "mail", name: "Email", incidents: [{ start: "2026-12-08T15:10Z", end: "2026-12-08T22:45Z", kind: "slow", note: "Clearing the queue" }, { start: "2026-12-21T20:00Z", end: "2026-12-22T05:30Z", kind: "slow", note: "Planned move" }] },
