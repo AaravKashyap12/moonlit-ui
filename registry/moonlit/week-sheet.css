@@ -58,13 +58,18 @@
   .moon-weeks-days i {
     position: absolute;
     z-index: 1;
-    inset-inline-start: 4px;
-    top: 1px;
+    inset-inline: 0;
+    top: calc(50% - 13px);
     font-style: normal;
     font-size: 9.5px;
     line-height: 11px;
     font-weight: 620;
     color: inherit;
+  }
+  /* the month stands over its first day, and the day makes room for it */
+  .moon-weeks-days i + span {
+    position: relative;
+    top: 4.5px;
   }
   .moon-weeks-days button:focus-visible::after {
     content: "";

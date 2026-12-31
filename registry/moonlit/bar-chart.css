@@ -199,8 +199,9 @@
   display: block;
   grid-area: 1 / 1;
   line-height: 24px;
+  /* the one that goes is nearly gone before the other comes, so the two are never read at once */
   transition:
-    opacity var(--moon-tempo-open) var(--moon-ease-quiet),
+    opacity var(--moon-tempo-open) var(--moon-ease-quiet) 110ms,
     visibility 0s;
 }
 .moon-bar-chart-status > [aria-hidden="true"] {

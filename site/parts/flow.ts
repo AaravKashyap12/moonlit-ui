@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Shows where something comes from and where it goes, and what happens if some of it stops.",
   behaviour:
-    "The sources are taps. Pull one down and less runs through everything it feeds, while the empty part of each place stays drawn. Every ribbon keeps the colours of where it came from, to the very end.",
+    "The sources are taps. Pull one down and less runs through everything it feeds, and each place empties from the top, so what is missing can be seen. Every ribbon keeps the colours of where it came from, to the very end.",
   file: "registry/moonlit/flow.tsx",
   deps: ["@number-flow/react", "motion"],
   states: [

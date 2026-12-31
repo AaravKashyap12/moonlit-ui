@@ -58,7 +58,7 @@ function draw() {
   return g.map((r) => r.join(""));
 }
 export const thanks = draw();
-export const wools = { b: "#2352d8", r: "#d5343f", y: "#f3b61f", g: "#1c8455", n: "#4a3a3c", w: "#cfe3f7" };
+export const wools = { b: "#3a66ee", r: "#d5343f", y: "#f3b61f", g: "#1c8455", n: "#4a3a3c", w: "#cfe3f7" };
 
 /** Names made up for the example: a first name and a town, never a real list. */
 const FIRST = "Amina Tomas Priya Joon Ada Kwame Mei Luca Noor Ines Oskar Leila Dev Freya Mateo Sana Ravi Elin Yusuf Clara Bao Nadia Felix Zuri Hana Emre Rosa Ikenna Maja Omar Lucia Anders Tara Kofi Yuki Pavel Asha Niko Selma Arlo Farah Jonas Lien Marco Edie Tariq Vera Milo Aiko Sara".split(" ");

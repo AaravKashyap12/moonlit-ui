@@ -102,7 +102,7 @@ div.moon-flow-name {
   font-style: normal;
 }
 
-/* A tap: the whole source can be taken hold of, and the grip sits where it is turned to. */
+/* A tap: the whole source can be taken hold of, and the grip rides on what is left in it. */
 .moon-flow-tap {
   position: absolute;
   width: 10px;
@@ -114,7 +114,7 @@ div.moon-flow-name {
 .moon-flow-tap::before {
   content: "";
   position: absolute;
-  inset: -8px -10px -12px -14px;
+  inset: -12px -10px -8px -14px;
 }
 .moon-flow-tap > i {
   position: absolute;

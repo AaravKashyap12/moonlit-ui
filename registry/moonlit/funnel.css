@@ -212,9 +212,10 @@
 .moon-funnel-key i[data-is="gone"] {
   background: color-mix(in oklab, var(--plot-ink) 14%, var(--plot-surface));
 }
+/* room for the longest it says at each width, so that pulling a row moves nothing under it */
 .moon-funnel-foot {
   display: flex;
-  min-height: 60px;
+  min-height: 40px;
   flex-wrap: wrap;
   justify-content: space-between;
   align-content: flex-start;
@@ -222,6 +223,16 @@
   margin-top: 10px;
   font-size: 13px;
   line-height: 20px;
+}
+@container (max-width: 519px) {
+  .moon-funnel .moon-funnel-foot {
+    min-height: 80px;
+  }
+}
+@container (max-width: 300px) {
+  .moon-funnel .moon-funnel-foot {
+    min-height: 100px;
+  }
 }
 .moon-funnel-foot p {
   flex: 1 1 260px;

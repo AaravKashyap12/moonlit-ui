@@ -5,7 +5,7 @@ import { animate, useInView } from "motion/react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useKeepFocus } from "./keep-focus";
-import { clamp, compact, has, LANE, PAD, PlotAxis, PlotGrid, PlotReading, PlotTable, PlotTicks, roundScale, thin, useGlide, useStill, useWidth } from "./plot";
+import { clamp, compact, has, LANE, minus, PAD, PlotAxis, PlotGrid, PlotReading, PlotTable, PlotTicks, roundScale, thin, useGlide, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./bar-chart.css";
 
@@ -122,7 +122,11 @@ export function BarChart({
   const [stage, w] = useWidth<HTMLDivElement>();
   const n = data.length;
   const last = Math.max(0, n - 1);
-  const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
+  const written = useMemo(() => {
+    const by = new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions);
+    return { format: (v: number) => minus(by.format(v)) };
+  }, [locale, format]);
+  const signs = (format as Intl.NumberFormatOptions).signDisplay !== undefined;
   const all = useMemo(() => data.flatMap((d) => series.map((s) => d.values[s.key]).filter(has)), [data, series]);
   const empty = !all.length;
 
@@ -453,10 +457,11 @@ export function BarChart({
                   const spot = spots.get(`${d.key}|${lead.key}`);
                   const gap = spot ? spot.v - from : 0;
                   if (!spot || !arrived || Math.abs(gap) < 1e-9) return null;
+                  const text = signed(gap, formatTick);
                   return (
-                    // over the bar, or for one that falls short, over the line: nothing else stands there
-                    <text key={d.key} x={spot.x + spot.w / 2} y={Math.min(y(spot.v), lineY) - 6} data-over={gap > 0 || undefined}>
-                      {signed(gap, formatTick)}
+                    // over the bar, or for one that falls short, over the line: nothing else stands there. The last keeps clear of the tag
+                    <text key={d.key} x={Math.min(spot.x + spot.w / 2, w - 4 - text.length * 3.1)} y={Math.min(y(spot.v), lineY) - 6} data-over={gap > 0 || undefined}>
+                      {text}
                     </text>
                   );
                 })}
@@ -480,7 +485,8 @@ export function BarChart({
                     {series.length > 1 && <i className="moon-bar-chart-swatch" data-quiet={s.quiet || undefined} />}
                     {has(v) ? (
                       <strong>
-                        <NumberFlow value={v} format={format} locales={locale} animated={roll} transformTiming={ROLL} spinTiming={ROLL} opacityTiming={{ duration: 280, easing: "ease-out" }} />
+                        {/* the sign is written by hand: the one it would put there is a hyphen */}
+                        <NumberFlow value={signs ? v : Math.abs(v)} prefix={!signs && v < 0 ? "−" : undefined} format={format} locales={locale} animated={roll} transformTiming={ROLL} spinTiming={ROLL} opacityTiming={{ duration: 280, easing: "ease-out" }} />
                       </strong>
                     ) : (
                       "no data"

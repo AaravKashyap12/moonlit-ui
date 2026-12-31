@@ -88,7 +88,7 @@
 .moon-treemap-words {
   position: absolute;
   inset: 0;
-  padding: 6px 8px;
+  padding: 6px 4px 6px 8px;
   transition: translate var(--moon-tempo-leave) var(--moon-ease-quiet);
 }
 .moon-treemap-tile[data-way="small"] .moon-treemap-words {
@@ -232,6 +232,16 @@
   content: "";
   position: absolute;
   inset: -12px -10px;
+}
+/* with a mouse it can be taken hold of anywhere along it; a finger has the tag, and the tiles stay easy to press */
+@media (hover: hover) and (pointer: fine) {
+  .moon-treemap-line[role="slider"]::before {
+    content: "";
+    position: absolute;
+    inset: -4px 0;
+    cursor: ns-resize;
+    pointer-events: auto;
+  }
 }
 .moon-treemap-line:focus-visible > span {
   outline: 2px solid var(--ring);

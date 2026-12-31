@@ -5,7 +5,6 @@
 }
 .moon-surface-stage {
   cursor: grab;
-  overflow: visible;
 }
 .moon-surface-stage:active {
   cursor: grabbing;

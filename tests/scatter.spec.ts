@@ -1,3 +1,4 @@
+import { phone } from "./finger";
 import { expect, open, test } from "./watch";
 
 test("tilting the ruler changes the answer, in words", async ({ page }) => {
@@ -34,4 +35,30 @@ test("the ruler itself can be taken hold of", async ({ page }) => {
   await page.mouse.move(grip.x + grip.width / 2 + 10, grip.y + grip.height / 2 + 60, { steps: 6 });
   await page.mouse.up();
   expect(await strip.getAttribute("aria-valuenow")).not.toBe(was);
+});
+
+test("on a phone, a dot that was tapped gives way to the ruler", async ({ browser, baseURL, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium can be given real touches");
+  const { page, finger, wrong, close } = await phone(browser, baseURL, "/preview/scatter?state=flats");
+  await page.waitForTimeout(1200);
+  const words = page.locator(".moon-scatter-words");
+  const park = (await page.locator(".moon-scatter-dot").nth(7).boundingBox())!; // Park Row, beaten both ways
+  await page.touchscreen.tap(park.x + park.width / 2, park.y + park.height / 2);
+  await expect(words).toHaveText(/^Park Row is never the one/);
+  const strip = (await page.getByRole("slider", { name: /What matters/ }).boundingBox())!;
+  await finger.down([strip.x + strip.width * 0.45, strip.y + strip.height / 2]);
+  await finger.to([strip.x + strip.width * 0.9, strip.y + strip.height / 2]);
+  await finger.up();
+  await expect(words).toHaveText(/it’s Castle View\.$/);
+  expect(wrong).toEqual([]);
+  await close();
+});
+
+test("a name on the strip with no room beside the handle is not shown by halves", async ({ page }) => {
+  await open(page, "/preview/scatter?state=flats");
+  await page.getByRole("slider", { name: /What matters/ }).focus();
+  await page.keyboard.press("PageUp"); // the handle comes to the middle of Station Road
+  const name = page.locator(".moon-scatter-bar span", { hasText: "Station Road" });
+  await expect(name).toHaveCSS("opacity", "0");
+  await expect(page.locator(".moon-scatter-words")).toHaveText(/it’s Station Road\.$/);
 });

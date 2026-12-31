@@ -29,7 +29,9 @@ export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.ma
 export const has = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
 
 const short = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 });
-export const compact = (v: number) => short.format(v);
+/** A real minus before a figure. The hyphen a formatter writes is shorter than a plus, and is often not read aloud. */
+export const minus = (text: string) => text.replace(/-(?=\p{Sc}?\d)/gu, "−");
+export const compact = (v: number) => minus(short.format(v));
 
 /**
  * Round numbers that cover the data, in at most `rows` rows. Zero is always on the
