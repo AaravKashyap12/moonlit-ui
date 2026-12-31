@@ -34,3 +34,13 @@ test("the room is walked round by keys", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByRole("radio", { name: /^Table 4, / })).toBeChecked();
 });
+test("nothing for so many now, and the nearest time there is", async ({ page }) => {
+  await open(page, "/preview/tables?state=full");
+  await expect(page.getByRole("status")).toContainText("Nothing for 8 at 20:00");
+  await expect(page.getByRole("status")).toContainText("The nearest is at 18:45");
+  await page.getByRole("button", { name: "Go to 18:45" }).click();
+  await expect(page.getByRole("status")).toContainText("1 table for 8 at 18:45");
+  await page.getByRole("button", { name: "Quietest" }).click();
+  await expect(page.getByRole("radio", { name: /^Table 11, / })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Quietest" })).toHaveAttribute("aria-pressed", "true");
+});

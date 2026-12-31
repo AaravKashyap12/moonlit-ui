@@ -261,7 +261,10 @@
   }
   .moon-tables-best {
     display: grid;
+    align-content: start;
     gap: 3px;
+    /* as tall with one button as with three, so nothing under it moves */
+    min-height: 84px;
   }
   .moon-tables-best button {
     height: 26px;
@@ -312,6 +315,7 @@
     }
     .moon-tables-best {
       grid-auto-flow: column;
+      min-height: 0;
       gap: 6px;
     }
   }

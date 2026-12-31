@@ -104,6 +104,21 @@ export function TablePicker({ tables, value: valueProp, defaultValue = null, onV
     onValueChange?.(t, { hour: clock(now), until: s.until === null ? null : clock(s.until), loud: s.loud });
   };
   const free = [...seen.values()].filter((s) => !s.why);
+  const setTime = (t: string) => {
+    if (timeProp === undefined) setOwnTime(t);
+    onTimeChange?.(t);
+  };
+  /** When there is nothing now: the nearest time there is something for so many. */
+  const next = useMemo(() => {
+    const fits = (at: number) =>
+      tables.some((t) => {
+        if (t.seats < party || t.seats > party + 3) return false;
+        const until = Math.min(mins(shuts), ...(t.taken ?? []).map(([a]) => mins(a)).filter((a) => a > at));
+        return until - at >= STAY && !t.taken?.some(([a, b]) => at >= mins(a) && at < mins(b));
+      });
+    const times = Array.from({ length: Math.floor((mins(shuts) - 60 - mins(opens)) / 15) + 1 }, (_, i) => mins(opens) + i * 15).filter(fits);
+    return times.sort((a, b) => Math.abs(a - now) - Math.abs(b - now))[0];
+  }, [tables, party, now, opens, shuts]);
   const best = {
     Quietest: [...free].sort((a, b) => a.loud - b.loud)[0],
     Lightest: [...free].sort((a, b) => b.light - a.light || a.loud - b.loud)[0],
@@ -219,11 +234,7 @@ export function TablePicker({ tables, value: valueProp, defaultValue = null, onV
             max={mins(shuts) - 60}
             step={15}
             value={now}
-            onChange={(e) => {
-              const t = clock(Number(e.target.value));
-              if (timeProp === undefined) setOwnTime(t);
-              onTimeChange?.(t);
-            }}
+            onChange={(e) => setTime(clock(Number(e.target.value)))}
           />
           <span aria-hidden>{clock(now)}</span>
         </label>
@@ -263,14 +274,19 @@ export function TablePicker({ tables, value: valueProp, defaultValue = null, onV
             <>
               <b>{free.length ? `${free.length} table${free.length > 1 ? "s" : ""} for ${party} at ${clock(now)}` : `Nothing for ${party} at ${clock(now)}`}</b>
               <ul>
-                <li>{free.length ? "The rings are how far the noise carries" : "Try another time"}</li>
+                <li>{free.length ? "The rings are how far the noise carries" : next === undefined ? "Nor at any other time this evening" : `The nearest is at ${clock(next)}`}</li>
               </ul>
             </>
           )}
         </div>
         <span className="moon-tables-best" id={id} role="group" aria-label="Find me the">
-          {Object.entries(best).map(([name, s]) => (
-            <button key={name} type="button" className="moon-target" disabled={!s} data-on={s && s.t.id === value ? "" : undefined} onClick={() => s && (setLook(null), choose(s.t.id))}>
+          {!free.length && next !== undefined && (
+            <button type="button" className="moon-target" onClick={() => (setLook(null), setTime(clock(next)))}>
+              Go to {clock(next)}
+            </button>
+          )}
+          {(free.length > 0 || next === undefined) && Object.entries(best).map(([name, s]) => (
+            <button key={name} type="button" className="moon-target" disabled={!s} aria-pressed={!!s && s.t.id === value} data-on={s && s.t.id === value ? "" : undefined} onClick={() => s && (setLook(null), choose(s.t.id))}>
               {name}
             </button>
           ))}
