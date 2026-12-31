@@ -208,14 +208,15 @@
     visibility: hidden;
   }
 
-  /* the pencil ring: a circle round the numeral, not a box round the cell */
-  .moon-calendar-ring {
+  /* the pencil ring: a circle round the numeral, not a box round the cell. It is said with the calendar's name, so that
+     it holds whichever stylesheet is loaded last, this one or the pencil's */
+  [data-slot="moon-calendar"] .moon-calendar-ring {
     inset: 50% auto auto 50%;
     width: min(36px, var(--cal-cell-w) + 2px);
     height: min(33px, var(--cal-cell-h) + 1px);
     translate: -50% -50%;
   }
-  [data-mode="range"] .moon-calendar-ring {
+  [data-slot="moon-calendar"][data-mode="range"] .moon-calendar-ring {
     top: 14px;
   }
   [data-slot="moon-calendar-num"]:is(.moon-calendar-ring + *) {
