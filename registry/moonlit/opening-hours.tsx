@@ -259,7 +259,13 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
                         onKeyDown={(e) => {
                           const by = { ArrowLeft: -15, ArrowRight: 15, ArrowDown: -15, ArrowUp: 15, PageDown: -60, PageUp: 60 }[e.key];
                           if (by) (e.preventDefault(), nudge(day, i, end as 0 | 1, e.shiftKey ? by * 4 : by));
-                          if (e.key === "Delete" || e.key === "Backspace") (e.preventDefault(), put(day, d.filter((_, j) => j !== i)));
+                          if (e.key === "Delete" || e.key === "Backspace") {
+                            e.preventDefault();
+                            kept.current[day] = d;
+                            // on to the day itself, where Enter brings the hours back
+                            e.currentTarget.closest(".moon-opening-week")?.querySelectorAll<HTMLElement>(".moon-opening-days button")[day]?.focus();
+                            put(day, d.filter((_, j) => j !== i));
+                          }
                         }}
                       />
                     ))}

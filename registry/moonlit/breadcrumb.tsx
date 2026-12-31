@@ -6,6 +6,7 @@ import { Ellipsis } from "lucide-react";
 import { Fragment, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "./dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./breadcrumb.css";
 
@@ -337,8 +338,10 @@ export function BreadcrumbTrail({ items, max = 4, linkRender, ...props }: Breadc
   const tail = Math.max(max - 2, 1);
   const shown: (BreadcrumbCrumb | "fold")[] = fold ? [items[0]!, "fold", ...items.slice(items.length - tail)] : items;
   const hidden = fold ? items.slice(1, items.length - tail) : [];
+  // a level picked from the “…” can leave a trail with no “…” in it
+  const keep = useKeepFocus<HTMLElement>();
   return (
-    <Breadcrumb {...props}>
+    <Breadcrumb ref={keep} {...props}>
       <BreadcrumbList>
         {shown.map((crumb, i) => {
           const last = i === shown.length - 1;

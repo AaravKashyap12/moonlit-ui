@@ -76,7 +76,7 @@ export function Contents({ article, headings = "h2, h3", title = "On this page",
   const [done, setDone] = useState<string[]>([]);
   const [left, setLeft] = useState<number | null>(null);
   const [atEnd, setAtEnd] = useState(false);
-  const [back, setBack] = useState<{ y: number; to: number } | null>(null);
+  const [back, setBack] = useState<{ y: number; to: number; id: string } | null>(null);
   /** The heading that was asked for: it stays the current one even where the page can’t scroll it to the top. */
   const chosen = useRef<string | null>(null);
   const way = useRef(back);
@@ -246,7 +246,7 @@ export function Contents({ article, headings = "h2, h3", title = "On this page",
     const here = sections.current[now];
     const y = s.top - offset;
     // from the middle of something: leave a way back to it
-    setBack(here && here.id !== id && from > sections.current[0].top - tall * 0.5 && Math.abs(y - from) > tall * 0.5 ? { y: from, to: Math.max(0, Math.min(y, view.current.end - tall)) } : null);
+    setBack(here && here.id !== id && from > sections.current[0].top - tall * 0.5 && Math.abs(y - from) > tall * 0.5 ? { y: from, to: Math.max(0, Math.min(y, view.current.end - tall)), id: here.id } : null);
     travel(y);
     chosen.current = id;
     setNow(sections.current.indexOf(s));
@@ -269,6 +269,9 @@ export function Contents({ article, headings = "h2, h3", title = "On this page",
       className="moon-contents-back"
       onClick={() => {
         travel(back.y);
+        // and the list goes back with it
+        chosen.current = back.id;
+        setNow(sections.current.findIndex((s) => s.id === back.id));
         setBack(null);
       }}
     >
