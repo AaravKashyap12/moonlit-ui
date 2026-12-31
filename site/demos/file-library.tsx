@@ -8,7 +8,15 @@ import { part } from "@/site/parts/file-library";
 const day = (d: number) => new Date(2026, 11, d);
 const TIDY = ["guest list.csv", "map of the quay.png", "speech.txt", "IMG_2041.jpg", "IMG_2042.jpg"].map((name, i) => ({ id: name, name, modified: day(10 + i) }));
 function Proof({ state }: { state: string }) {
-  return <FileLibrary key={state} files={state === "tidy" ? TIDY : undefined} defaultView={state === "files" ? "files" : "things"} defaultOpen={state === "open" ? "harbour poster" : undefined} className="mx-auto max-w-[1040px]" />;
+  const [opened, setOpened] = useState("");
+  return (
+    <div className="mx-auto max-w-[1040px]">
+      <FileLibrary key={state} files={state === "tidy" ? TIDY : undefined} defaultView={state === "files" ? "files" : "things"} defaultOpen={state === "open" ? "harbour poster" : undefined} onOpenFile={(f) => setOpened(f.name)} />
+      <p role="status" className="mt-3 min-h-[18px] px-2 text-[13px]/[18px] text-muted-foreground">
+        {opened && `Here your app would open “${opened}”.`}
+      </p>
+    </div>
+  );
 }
 
 const PAPERS = ["p1", "p2", "p3", "p4", "p6"].map((id) => SAMPLE_FILES.find((f) => f.id === id)!);

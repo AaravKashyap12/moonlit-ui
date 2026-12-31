@@ -156,10 +156,10 @@ export function Pricing({
             {plans.some((p) => p.yearly) && (
               <Tabs className="gap-0" value={by} onValueChange={(v) => ((pace.current.quick = false), setBy(String(v)))}>
                 <TabsList aria-label="Paid by">
-                  <TabsTab value="month" className="h-[26px] px-2.5 text-[12.5px]">
+                  <TabsTab value="month" className="h-[26px] px-2.5 text-[13px]">
                     Monthly
                   </TabsTab>
-                  <TabsTab value="year" className="h-[26px] gap-1.5 px-2.5 text-[12.5px]">
+                  <TabsTab value="year" className="h-[26px] gap-1.5 px-2.5 text-[13px]">
                     Yearly <span className="opacity-65">{yearlyNote}</span>
                   </TabsTab>
                 </TabsList>
@@ -204,7 +204,8 @@ export function Pricing({
           </p>
         </div>
 
-        <ul className="isolate mt-[5px] grid @[720px]:auto-cols-fr @[720px]:grid-flow-col">
+        {/* side by side they share their rows, so the prices and the buttons stand level whatever is written above them */}
+        <ul className="isolate mt-[5px] grid @[720px]:auto-cols-fr @[720px]:grid-flow-col @[720px]:grid-rows-[repeat(5,auto)_1fr]">
           {plans.map((p) => {
             const c = cost(p, n);
             const on = p === mine;
@@ -212,9 +213,9 @@ export function Pricing({
             const rate = (yearly && p.yearly) || p;
             const sum = [rate.base ? money(rate.base) : "", rate.each ? `${money(rate.each)} a ${unit[0]}` : ""].filter(Boolean).join(" and ");
             return (
-              <li key={p.id} className="relative px-5 pt-4 pb-5" onPointerEnter={() => setLook(p.id)} onPointerLeave={() => setLook(null)}>
+              <li key={p.id} className="relative px-5 pt-4 pb-5 @[720px]:row-span-6 @[720px]:grid @[720px]:grid-rows-subgrid" onPointerEnter={() => setLook(p.id)} onPointerLeave={() => setLook(null)}>
                 {on && <motion.span aria-hidden layoutId={reduced ? undefined : `${id}-front`} className="moon-panel absolute inset-0 z-0" transition={{ duration: 0.56, ease: [0.2, 0.8, 0.12, 1] }} />}
-                <div className="relative z-10 flex h-full flex-col">
+                <div className="relative z-10 flex h-full flex-col @[720px]:row-span-6 @[720px]:grid @[720px]:grid-rows-subgrid">
                   <h3 className="text-[15px]/[22px] font-[580] tracking-[-0.014em]">{p.name}</h3>
                   <p className="min-h-[19px] text-muted-foreground">{p.note}</p>
                   <p className={cn("mt-3.5 flex items-baseline gap-1.5 transition-opacity duration-(--moon-tempo-swap)", c === null && "text-(--moon-subtle-foreground)")}>
@@ -223,7 +224,7 @@ export function Pricing({
                     </span>
                     <span className="text-muted-foreground">a month</span>
                   </p>
-                  <p className="mt-1 text-[12.5px]/[18px] text-(--moon-subtle-foreground) tabular-nums">
+                  <p className="mt-1 text-[13px]/[18px] text-(--moon-subtle-foreground) tabular-nums">
                     {c === null ? (
                       `Only up to ${p.upTo} ${p.upTo === 1 ? unit[0] : unit[1]}`
                     ) : on ? (
