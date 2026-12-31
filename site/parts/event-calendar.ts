@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "A month of events, that knows who has to be there.",
   behaviour:
-    "Pick an event up and every day says whether it would suit everybody in it, or who it wouldn't. One that has somebody missing where it stands is marked before you ask, with the nearest day that would do.",
+    "Pick an event up and every day says whether it would suit everybody in it, or who it wouldn’t. One that has somebody missing where it stands is marked before you ask, with the nearest day that would do.",
   file: "registry/moonlit/event-calendar.tsx",
   deps: ["lucide-react", "motion"],
   states: [
@@ -42,8 +42,9 @@ export const part: PartMeta = {
     ["closed", "number[]", "Days of the week that are never offered, such as [0, 6]"],
   ],
   motion: [
-    ["The days' answers", "come up in 340 ms, all together"],
-    ["An event put down", "goes to its new day on a spring (k200 c27, about 450 ms), and the rest of the week makes room"],
+    ["The days’ answers", "come up in 340 ms, all together"],
+    ["An event let go", "comes down from the hand, at the size it had there, into its day · spring k200 c27, about 450 ms; the rest of the week makes room"],
+    ["An event moved by keys", "goes from its old day to the new one on the same spring, so it is seen where it went"],
     ["Turning the month", "no motion: this happens all day"],
   ],
   rules: [

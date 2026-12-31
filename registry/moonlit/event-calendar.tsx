@@ -66,6 +66,8 @@ const BAR = 22;
 const THIN = 7;
 const MOVE = { type: "spring", stiffness: 200, damping: 27 } as const;
 const REST = 230;
+/** Where the one in the hand lies, from the tip of the pointer. */
+const LABEL = [8, 10] as const;
 const list = (all: string[]) => (all.length < 2 ? (all[0] ?? "") : `${all.slice(0, -1).join(", ")} and ${all[all.length - 1]}`);
 const firstName = (name: string) => name.trim().split(/\s+/)[0]!;
 
@@ -200,11 +202,14 @@ export function EventCalendar({
   const tall = lines.map((n) => HEAD + Math.max(small ? 2 : 2, n) * bar + (small ? 7 : 9));
   const top = (week: number) => tall.slice(0, week).reduce((a, b) => a + b, 0);
   const col = w / 7;
-  const spots = useMemo(() => new Map(bars.map((b) => [b.key, [b.a * col + 3, top(b.week) + HEAD + b.line * bar, (b.b - b.a + 1) * col - 6]])), [bars, col, bar]); // eslint-disable-line react-hooks/exhaustive-deps
+  const spots = useMemo(() => new Map(bars.map((b) => [b.key, [b.a * col + 3, top(b.week) + HEAD + b.line * bar, (b.b - b.a + 1) * col - 6, bar - 3]])), [bars, col, bar]); // eslint-disable-line react-hooks/exhaustive-deps
   const lastShape = useRef(`${w}|${month}`);
   const turned = lastShape.current !== `${w}|${month}`;
   lastShape.current = `${w}|${month}`;
-  const live = useGlideMap(spots, { still: still || turned, spring: MOVE });
+  /** Where the hand let go of one, and which it was, until it lies still. */
+  const [thrown, setThrown] = useState<((to: number[], key: string) => number[] | undefined) | undefined>();
+  const [landing, setLanding] = useState<string | null>(null);
+  const live = useGlideMap(spots, { still: still || turned, spring: MOVE, thrown });
 
   /* ---- an event that has been picked up ---- */
   const [picked, setPicked] = useState<{ id: string; day: number; via: "hand" | "press"; grip: number; x: number; y: number } | null>(null);
@@ -238,6 +243,16 @@ export function EventCalendar({
   const letGo = () => {
     if (held) back.current = held.id;
     setPicked(null);
+  };
+  const carried = useRef<HTMLSpanElement>(null);
+  /** It comes down from the hand: from where it was let go, at the size it had there. What runs on into the next week grows out of its edge. */
+  const land = (e: CalendarEvent) => {
+    const el = carried.current;
+    if (still || !picked || !el) return;
+    // a whole pixel over: the width it is given back is rounded down, and its name would be cut for a moment
+    const at = [picked.x + LABEL[0], picked.y + LABEL[1], el.offsetWidth + 1, el.offsetHeight];
+    setLanding(e.id);
+    setThrown(() => (to: number[], key: string) => (key.slice(0, key.lastIndexOf(".")) !== e.id ? undefined : key.endsWith(".0") ? at : [to[0]!, to[1]!, 0, to[3]!]));
   };
   // the focus goes to the days while something is held, and back to it afterwards
   const byPress = picked?.via === "press";
@@ -317,6 +332,7 @@ export function EventCalendar({
       window.clearTimeout(h?.timer);
       if (h?.moved) {
         const day = dayAt(ev.clientX, ev.clientY) - h.grip;
+        land(h.e);
         if (open(day)) put(h.e, day);
         else letGo();
       }
@@ -461,14 +477,17 @@ export function EventCalendar({
                 data-fixed={b.e.fixed || undefined}
                 data-missing={(no.length > 0 && (now === null || num(b.e.start) >= now)) || undefined}
                 data-held={picked?.id === b.e.id || undefined}
+                data-landing={landing === b.e.id || undefined}
+                onAnimationEnd={(e) => e.target === e.currentTarget && setLanding(null)}
                 data-starts={b.starts || undefined}
                 data-ends={b.ends || undefined}
-                style={{ transform: `translate(${r[0]!.toFixed(1)}px, ${r[1]!.toFixed(1)}px)`, width: Math.max(0, r[2]!), height: bar - 3 }}
+                style={{ transform: `translate(${r[0]!.toFixed(1)}px, ${r[1]!.toFixed(1)}px)`, width: Math.max(0, r[2]!), height: r[3] }}
                 {...onBar(b.e)}
               >
                 {!small && (
                   <>
-                    {b.e.time && b.starts && b.e.title.length * 6.4 + 58 < r[2]! && <time>{b.e.time}</time>}
+                    {/* by the room it will have, so that it doesn’t come and go on the way */}
+                    {b.e.time && b.starts && b.e.title.length * 6.4 + 58 < spots.get(b.key)![2]! && <time>{b.e.time}</time>}
                     <span className="truncate">{b.e.title}</span>
                     <span className="sr-only">{describe(b.e)}</span>
                   </>
@@ -477,7 +496,7 @@ export function EventCalendar({
             );
           })}
         {picked?.via === "hand" && held && (
-          <span aria-hidden className="moon-events-carried" style={{ transform: `translate(${picked.x + 8}px, ${picked.y + 10}px)` }}>
+          <span ref={carried} aria-hidden className="moon-events-carried" style={{ transform: `translate(${picked.x + LABEL[0]}px, ${picked.y + LABEL[1]}px)` }}>
             {held.title}
           </span>
         )}

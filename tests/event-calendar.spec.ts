@@ -52,3 +52,49 @@ test("on a phone, from the list under the month", async ({ page }) => {
   await page.getByRole("button", { name: /Monday,? 18 January: suits everybody/ }).click();
   await expect(page.locator(".moon-events-foot p")).toHaveText("Print review is now Mon 18 Jan.");
 });
+
+test("let go, it settles from the hand and never from the day it came from", async ({ page }) => {
+  await page.setViewportSize({ width: 808, height: 760 });
+  await open(page, "/preview/event-calendar?state=month");
+  await page.waitForTimeout(400);
+  const grid = (await page.locator(".moon-events-grid").boundingBox())!;
+  const col = grid.width / 7;
+  const event = page.locator(".moon-events-event").filter({ has: page.locator("span.truncate", { hasText: /^Print review$/ }) });
+  /** Carries it by so many days and so far down, lets it go, and says where it was in every frame after that. */
+  const drop = async (days: number, down: number) => {
+    const box = (await event.boundingBox())!;
+    await page.mouse.move(box.x + 30, box.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 30 + col * days, box.y + 8 + down, { steps: 8 });
+    await page.waitForTimeout(120);
+    const hand = (await page.locator(".moon-events-carried").boundingBox())!;
+    await event.evaluate((el) => {
+      const seen: number[][] = ((window as unknown as { seen: number[][] }).seen = []);
+      const look = () => {
+        const r = el.getBoundingClientRect();
+        seen.push([r.x, r.y, r.width, r.height]);
+        if (seen.length < 400) requestAnimationFrame(look);
+      };
+      addEventListener("pointerup", () => requestAnimationFrame(look), { once: true, capture: true });
+    });
+    await page.mouse.up();
+    await page.waitForTimeout(1100);
+    const way = await page.evaluate(() => (window as unknown as { seen: number[][] }).seen);
+    return { from: box, hand, way, to: (await event.boundingBox())! };
+  };
+  const near = (a: number[], b: { x: number; y: number; width: number; height: number }, by: number) => [b.x, b.y, b.width, b.height].every((v, i) => Math.abs(a[i]! - v) <= by);
+
+  // to Friday: the first thing seen is what was in the hand, and from there it only comes closer
+  const far = await drop(3, 14);
+  expect(far.way.length).toBeGreaterThan(8);
+  expect(near(far.way[0]!, far.hand, 3), `first seen at ${far.way[0]}, let go at ${Object.values(far.hand)}`).toBe(true);
+  const reach = Math.hypot(far.hand.x - far.to.x, far.hand.y - far.to.y) + 6;
+  for (const [x, y] of far.way) expect(Math.hypot(x! - far.to.x, y! - far.to.y), "on its way to Friday").toBeLessThanOrEqual(reach);
+  expect(Math.abs(far.to.x - far.from.x - col * 3)).toBeLessThan(2);
+
+  // on a Sunday, which is shut, it goes back, and that from the hand as well
+  const back = await drop(2, 6);
+  expect(near(back.way[0]!, back.hand, 3), `first seen at ${back.way[0]}, let go at ${Object.values(back.hand)}`).toBe(true);
+  expect(Math.abs(back.to.x - back.from.x)).toBeLessThan(2);
+  await expect(page.locator(".moon-events-event[data-landing]")).toHaveCount(0);
+});
