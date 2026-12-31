@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Something that could harm people who use a part
+    url: https://github.com/AaravKashyap12/moonlit-ui/security/advisories/new
+    about: Please tell us in private first.

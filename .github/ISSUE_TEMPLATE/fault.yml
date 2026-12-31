@@ -1,0 +1,20 @@
+name: Something is wrong with a part
+description: It looks wrong, does the wrong thing, or can't be used with a keyboard, a finger or a screen reader.
+title: "[part]: "
+labels: [bug]
+body:
+  - type: input
+    id: part
+    attributes: { label: Which part, placeholder: "Seat picker, or the address of its page" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, and what you expected, description: "A short recording helps for anything that moves: drop it in here." }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Browser and device, placeholder: "Safari 26 on an iPhone 15" }
+    validations: { required: true }
+  - type: dropdown
+    id: place
+    attributes: { label: Where, options: [On moonlit-ui.me, In my own project] }
