@@ -19,7 +19,7 @@ const Night = ({ w = 280, hue = "#16203f", x = 190 }: { w?: number; hue?: string
 
 function Wall({ far }: { far?: boolean }) {
   return (
-    <Canvas label="Plan for the book" defaultView={far ? { x: 720, y: 640, zoom: 1 } : { x: 190, y: 150, zoom: 1 }} className="h-[500px] rounded-[18px] shadow-[inset_0_0_0_1px_var(--border)]">
+    <Canvas label="Plan for the book" defaultView={far ? { x: 720, y: 640, zoom: 1 } : { x: 180, y: 150, zoom: 1 }} className="h-[500px] rounded-[18px] shadow-[inset_0_0_0_1px_var(--border)]">
       <CanvasItem id="cover" label="Cover" x={40} y={30}><Night /><p className="mt-2.5 text-[14px] font-medium">Cover, third try</p></CanvasItem>
       <CanvasItem id="ask" label="Ask Priya" x={360} y={60}><Note tone="#ffe07d">Ask Priya: rough paper, or smooth?</Note></CanvasItem>
       <CanvasItem id="pages" label="Pages" x={-420} y={-40}>

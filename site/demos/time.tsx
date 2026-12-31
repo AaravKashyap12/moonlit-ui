@@ -7,7 +7,7 @@ import { part } from "@/site/parts/time";
 
 const day: TimeEvent[] = [
   { from: "09:00", to: "09:20", label: "Standup" },
-  { from: "10:30", to: "11:30", label: "Design review" },
+  { from: "10:30", to: "11:30", label: "Review" },
   { from: "12:30", to: "13:15", label: "Lunch" },
   { from: "15:00", to: "15:30", label: "Call the printer" },
   { from: "17:30", to: "18:30", label: "Swimming" },

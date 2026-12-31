@@ -9,7 +9,7 @@ import type { Demo } from "./types";
 const staff = `ada|Ada Whitlock|Runs the company|
 kit|Kit Marlow|Design|ada
 tom|Tom Lindqvist|Engineering|ada
-ines|Ines Moreau|Shop and customers|ada
+ines|Ines Moreau|Shop|ada
 raj|Raj Patel|Money|ada
 amira|Amira Osei|Product designer|kit
 priya|Priya Nair|Illustrator|kit

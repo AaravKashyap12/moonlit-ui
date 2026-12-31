@@ -35,9 +35,9 @@ function ProjectCard({ title, cover, meta, href }: { title: string; cover: strin
   );
 }
 
-function Proof({ state }: { state: string }) {
-  if (state === "stat")
-    return (
+function Outstanding() {
+  const [fresh, setFresh] = useState(false);
+  return (
       <Card className="mx-auto w-full max-w-xs">
         <CardHeader>
           <CardDescription>Outstanding</CardDescription>
@@ -45,13 +45,17 @@ function Proof({ state }: { state: string }) {
         </CardHeader>
         <CardContent className="text-[13px]/[18px] text-muted-foreground">12 invoices, 3 overdue</CardContent>
         <CardFooter className="justify-between">
-          <span className="text-[13px]/[18px] text-muted-foreground">Updated 2 min ago</span>
-          <Button size="sm" variant="secondary">
-            Review
+          <span role="status" className="text-[13px]/[18px] text-muted-foreground">{fresh ? "Updated just now" : "Updated 2 min ago"}</span>
+          <Button size="sm" variant="secondary" onClick={() => setFresh(true)}>
+            Refresh
           </Button>
         </CardFooter>
       </Card>
-    );
+  );
+}
+
+function Proof({ state }: { state: string }) {
+  if (state === "stat") return <Outstanding />;
   return (
     <div className="mx-auto grid w-full max-w-[520px] gap-5 sm:grid-cols-2">
       <ProjectCard title="Winter folio" cover="/art/wide-mere.avif" meta="48 files, edited today" href="#winter" />

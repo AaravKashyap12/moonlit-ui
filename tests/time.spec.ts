@@ -5,10 +5,10 @@ test("takes a time the way it is said, and says how it stands in the day", async
   const figures = page.getByLabel(/typed any way/);
   const about = page.locator(".moon-time-about");
   await figures.fill("half ten");
-  await expect(about).toHaveText("During Design review");
+  await expect(about).toHaveText("During Review");
   await figures.press("Escape");
   await expect(figures).toHaveValue("09:40");
-  await expect(about).toHaveText("Free until 10:30, Design review");
+  await expect(about).toHaveText("Free until 10:30, Review");
   await figures.fill("after lunch");
   await figures.press("Enter");
   await expect(figures).toHaveValue("13:15");

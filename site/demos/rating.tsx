@@ -29,7 +29,7 @@ function Feedback() {
       <p id={label} className="text-[19px] leading-6 font-medium tracking-[-0.01em] text-foreground">
         How did the colour come out?
       </p>
-      <div className="mt-5 flex items-center gap-4">
+      <div className="mt-5 flex items-center gap-4 max-[360px]:flex-col max-[360px]:items-start max-[360px]:gap-2">
         <Rating aria-labelledby={label} value={value} onValueChange={setValue} onPreviewChange={setPreview} />
         <p aria-live={preview === null ? "polite" : "off"} className="text-sm text-muted-foreground tabular-nums">
           {shown ? (

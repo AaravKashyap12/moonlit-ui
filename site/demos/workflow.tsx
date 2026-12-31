@@ -39,7 +39,7 @@ const messages: { fields: WorkflowField[]; steps: WorkflowStep[]; links: Workflo
     { id: "in", label: "A message arrives", kind: "start", icon: <Mail /> },
     { id: "day", label: "More than a day?", kind: "choice", test: { field: "hours", is: "over", value: 24 } },
     { id: "wait", label: "Leave it in the pile", kind: "end", icon: <Package /> },
-    { id: "ring", label: "Ring them", kind: "do", note: "Whoever is on that week", icon: <Phone /> },
+    { id: "ring", label: "Ring them", kind: "do", note: "Whoever is in", icon: <Phone /> },
   ],
   links: [
     { from: "in", to: "day" },

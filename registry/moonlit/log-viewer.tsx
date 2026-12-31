@@ -296,6 +296,7 @@ export function LogViewer({
             <button key={l.id} type="button" className="moon-log-show moon-target" data-level={l.id} aria-pressed={!hidden.includes(l.id)} aria-label={`${counts[l.id]} ${counts[l.id] === 1 ? l.one : l.many}`} onClick={() => setHidden((h) => (h.includes(l.id) ? h.filter((x) => x !== l.id) : [...h, l.id]))}>
               <i aria-hidden />
               {counts[l.id].toLocaleString(locale)}
+              <span className="moon-log-word">{counts[l.id] === 1 ? l.one : l.many}</span>
             </button>
           ))}
         </div>

@@ -354,7 +354,9 @@ export function EventCalendar({
       ? said.text
       : wrong
         ? `${wrong.e.title} on ${words.day.format(num(wrong.e.start) * MS)} has somebody missing: ${reasons(wrong.no)}.`
-        : "Pick up an event to see which days would suit.";
+        : events.length
+          ? "Pick up an event to see which days would suit."
+          : "Nothing planned yet.";
 
   const dayNames = Array.from({ length: 7 }, (_, i) => words.week.format((first + i) * MS));
   const inMonth = events.filter((e) => num(e.start) <= to && spanOf(e)[1] >= from).sort((a, b) => num(a.start) - num(b.start));

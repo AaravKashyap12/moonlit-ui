@@ -64,15 +64,15 @@ function Estimate() {
       <p className="mb-4 text-[19px]/[24px] font-medium tracking-[-0.01em]">Winter catalogue</p>
       <div className={row}>
         <span className="text-sm">Copies</span>
-        <NumberStepper aria-label="Copies" value={copies} onValueChange={setCopies} min={1} max={20000} step={50} locale="en-GB" />
+        <NumberStepper aria-label="Copies" value={copies} onValueChange={setCopies} min={1} max={20000} step={50} locale="en-GB" inputClassName="max-[370px]:w-14" />
       </div>
       <div className={row}>
         <span className="text-sm">Sheets in each</span>
-        <NumberStepper aria-label="Sheets in each" value={sheets} onValueChange={setSheets} min={1} max={96} locale="en-GB" />
+        <NumberStepper aria-label="Sheets in each" value={sheets} onValueChange={setSheets} min={1} max={96} locale="en-GB" inputClassName="max-[370px]:w-14" />
       </div>
       <div className={row}>
         <span className="text-sm">Pence a sheet</span>
-        <NumberStepper aria-label="Pence a sheet" value={price} onValueChange={setPrice} min={0} max={500} locale="en-GB" />
+        <NumberStepper aria-label="Pence a sheet" value={price} onValueChange={setPrice} min={0} max={500} locale="en-GB" inputClassName="max-[370px]:w-14" />
       </div>
       <div className="flex items-baseline justify-between gap-4 border-t-4 border-double border-t-foreground/60 pt-3">
         <span className="text-sm font-medium">Paper</span>

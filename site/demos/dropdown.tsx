@@ -33,7 +33,7 @@ function InvoiceRow({ children, status }: { children: React.ReactNode; status: s
             <span className="hidden text-[13px]/[18px] text-muted-foreground sm:inline">Due 14 Dec</span>
           </div>
           <p className="truncate text-sm text-muted-foreground">
-            Northfield Studio<span className="sm:hidden">, due 14 Dec</span>
+            Northfield Studio<span className="sm:hidden">, 14 Dec</span>
           </p>
         </div>
         <span className="text-sm whitespace-nowrap text-foreground tabular-nums">£4,800.00</span>

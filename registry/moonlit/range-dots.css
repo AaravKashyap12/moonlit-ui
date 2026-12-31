@@ -231,6 +231,8 @@
     align-items: center;
     gap: 5px;
     height: 34px;
+    /* on a line of its own, its words begin where the count's do */
+    margin-inline-start: -11px;
     padding-inline: 11px;
     border-radius: 10px;
     font-weight: 520;

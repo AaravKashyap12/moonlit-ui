@@ -20,7 +20,7 @@ function Desk() {
         <path d="M0 30H372" stroke="var(--border)" />
         <path d={`M0 ${y(low)}C70 ${y(low)} 90 ${y(mid)} 186 ${y(mid)}S300 ${y(high)} 372 ${y(high)}`} stroke="var(--foreground)" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
-      <div className="mt-6 flex justify-between">
+      <div className="mt-6 flex justify-between max-[370px]:[&_.moon-dial]:[--moon-dial-size:72px]!">
         <Dial label="Low" min={-12} max={12} value={low} onValueChange={setLow} format={db} />
         <Dial label="Middle" min={-12} max={12} value={mid} onValueChange={setMid} format={db} />
         <Dial label="High" min={-12} max={12} value={high} onValueChange={setHigh} format={db} />

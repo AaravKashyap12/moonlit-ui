@@ -70,6 +70,16 @@
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
 }
+/* what the four counts are of, where there is room to say so; the button's own name says it always */
+.moon-log-word {
+  display: none;
+  margin-inline-start: -3px;
+}
+@container (min-width: 660px) {
+  .moon-log-word {
+    display: inline;
+  }
+}
 .moon-log-show i {
   width: 7px;
   height: 7px;

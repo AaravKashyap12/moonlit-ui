@@ -35,7 +35,7 @@ function Proof({ state }: { state: string }) {
     );
   return (
     <div className="mx-auto w-full max-w-[420px] rounded-xl border-[0.5px] border-(--moon-border-strong) bg-card shadow-(--moon-highlight) [--avatar-halo:var(--card)]">
-      <div className="flex flex-col items-start gap-8 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pt-12">
+      <div className="flex flex-col items-start gap-8 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-5">
         <div className="min-w-0">
           <p className="text-sm font-medium">Q4 brand review</p>
           <p className="text-[13px]/[18px] text-muted-foreground">Edited 4 minutes ago</p>

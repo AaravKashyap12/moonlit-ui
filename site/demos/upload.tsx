@@ -80,7 +80,7 @@ function Proof() {
           Sending to the printer
         </p>
         <p className="text-[13px]/[18px] text-muted-foreground tabular-nums">
-          {done} of {files.length} uploaded
+          {done} of {files.length}<span className="max-[360px]:hidden"> uploaded</span>
         </p>
       </div>
       <UploadQueue className="mt-2" items={files} onRetry={retry} onCancel={cancel} aria-labelledby="upload-title" />

@@ -225,17 +225,19 @@ export function Workflow({
   // narrow, a small drawing in a tall frame is mostly nothing: the frame comes down to it
   const deep = Math.max(...[...auto.values()].map((s) => s.y), 0) + HIGH;
   const broad = Math.max(...[...auto.values()].map((s) => s.x), 0) - Math.min(...[...auto.values()].map((s) => s.x), 0) + WIDE;
-  const height = w ? clamp(Math.ceil(deep * clamp((w - 32) / broad, 0.55, 1)) + (w < 420 ? 84 : 72), 180, tallest) : tallest;
+  /** What the buttons in the corner take up: nothing is drawn under them until somebody moves the view. */
+  const foot = w < 420 ? 60 : 44;
+  const height = w ? clamp(Math.ceil(deep * clamp((w - 32) / broad, 0.55, 1)) + foot + 32, 180, tallest) : tallest;
   const fit = (): { x: number; y: number; k: number } => {
     const all = [...spots.values()];
     const [x0, x1] = [Math.min(...all.map((s) => s[0]!)) - WIDE / 2, Math.max(...all.map((s) => s[0]!)) + WIDE / 2];
     const [y0, y1] = [Math.min(...all.map((s) => s[1]!)), Math.max(...all.map((s) => s[1]!)) + HIGH];
-    const k = clamp(Math.min((w - 32) / (x1 - x0), (height - 40) / (y1 - y0)), 0.55, 1);
+    const k = clamp(Math.min((w - 32) / (x1 - x0), (height - foot - 24) / (y1 - y0)), 0.55, 1);
     const wide = (x1 - x0) * k;
     // too wide to see at once: then at least the way through is in the middle
     const along = way.map((s) => spots.get(s.step.id)![0]!);
     const middle = wide > w - 12 ? (Math.min(...along) + Math.max(...along)) / 2 : (x0 + x1) / 2;
-    return { x: w / 2 - middle * k, y: (y1 - y0) * k > height ? 20 : (height - (y1 - y0) * k) / 2 - y0 * k, k };
+    return { x: w / 2 - middle * k, y: (y1 - y0) * k > height ? 20 : Math.max(16, (height - foot - (y1 - y0) * k) / 2) - y0 * k, k };
   };
   useLayoutEffect(() => {
     if (w && steps.length) setView(fit());

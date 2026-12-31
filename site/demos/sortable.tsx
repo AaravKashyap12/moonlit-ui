@@ -13,7 +13,7 @@ type Job = { id: string; title: string; client: string; detail: string };
 
 const jobs: Job[] = [
   { id: "covers", title: "Cover proofs", client: "Orrery Press", detail: "4 plates" },
-  { id: "signatures", title: "Catalogue signatures", client: "Atlas Bindery", detail: "12 sheets" },
+  { id: "signatures", title: "Signatures", client: "Atlas Bindery", detail: "12 sheets" },
   { id: "letterhead", title: "Letterhead reprint", client: "Halden Press", detail: "2,000 sheets" },
   { id: "posters", title: "Exhibition posters", client: "Kiln Studio", detail: "60 sheets" },
   { id: "specimen", title: "Specimen booklet", client: "Marlow Type Foundry", detail: "32 pages" },

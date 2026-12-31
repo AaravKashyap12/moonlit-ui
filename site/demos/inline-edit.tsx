@@ -26,7 +26,7 @@ function Proof({ state }: { state: string }) {
         className="mt-1"
         textClassName="text-[24px]/[28px] tracking-[-0.02em] text-foreground"
       />
-      <dl className="mt-5 grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
+      <dl className="mt-5 grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
         <dt className="text-muted-foreground">Client</dt>
         <dd>
           <InlineEdit label="Client" defaultValue="Northfield Studio" confirm={state === "confirm"} onSave={save} textClassName="text-sm text-foreground" />

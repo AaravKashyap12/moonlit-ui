@@ -933,7 +933,7 @@ export function DateRangePicker({
             value={value?.from}
             locale={locale}
             // takes only its own width, so the dash follows the date
-            className="supports-[field-sizing:content]:w-auto supports-[field-sizing:content]:min-w-24 supports-[field-sizing:content]:flex-none supports-[field-sizing:content]:field-sizing-content pr-2"
+            className="supports-[field-sizing:content]:w-auto supports-[field-sizing:content]:min-w-24 supports-[field-sizing:content]:flex-none supports-[field-sizing:content]:field-sizing-content pr-1.5"
             label={`${start} date`}
             onCommit={(d) => setEnd("from", d)}
             onDone={onInk}
@@ -951,7 +951,7 @@ export function DateRangePicker({
           <DateEntry
             value={value?.to}
             locale={locale}
-            className="pr-1 pl-2"
+            className="pr-0.5 pl-1.5"
             label={`${end} date`}
             onCommit={(d) => setEnd("to", d)}
             onDone={onInk}

@@ -10,7 +10,7 @@ const install = "npx create-next-app@latest winter-shop";
 const snippet = `import { CopyButton } from "./copy-button";
 
 export function InviteLink({ url }: { url: string }) {
-  return <CopyButton value={url} label="Copy invite link" />;
+  return <CopyButton value={url} label="Copy link" />;
 }`;
 
 function InstallRow({ fail = false }: { fail?: boolean }) {
@@ -40,8 +40,8 @@ function CodeBlock() {
         <span className="font-mono text-[11.5px] text-(--moon-subtle-foreground)">invite-link.tsx</span>
         <CopyButton value={snippet} label="Copy code" />
       </figcaption>
-      <pre className="overflow-x-auto px-3.5 py-3 font-mono text-[12px] leading-5 text-muted-foreground">
-        <code>{snippet}</code>
+      <pre tabIndex={0} role="region" aria-label="invite-link.tsx" className="overflow-x-auto rounded-b-[10px] py-3 font-mono text-[12px] leading-5 text-muted-foreground outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+        <code className="block w-max px-3.5">{snippet}</code>
       </pre>
     </figure>
   );

@@ -296,7 +296,7 @@ test("accordion: the answer is there before it is opened, and leads it after", a
   await open(page, "/preview/accordion?state=stack");
   const item = page.locator("[data-slot=moon-accordion-item]").nth(2);
   const question = item.getByRole("button", { name: "What does voiding do?" });
-  await expect(item.locator("[data-slot=moon-accordion-glance]")).toHaveText("It keeps its number and stops the reminders.");
+  await expect(item.locator("[data-slot=moon-accordion-glance]")).toHaveText("The number stays, reminders stop.");
   await question.click();
   await expect(item.locator("[data-slot=moon-accordion-lead]")).toBeVisible();
   await expect(item.locator(".moon-accordion-carried")).toHaveCount(0);

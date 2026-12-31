@@ -49,7 +49,7 @@ function Table({ side }: { side: boolean }) {
             key={k}
             title={kinds[k].title}
             icon={kinds[k].icon}
-            defaultPlace={{ letter: { x: 34, y: 34, width: 330, height: 226 }, night: { x: 470, y: 58, width: 300, height: 236 }, tides: { x: 236, y: 226, width: 296, height: 214 } }[k]}
+            defaultPlace={{ letter: { x: 34, y: 34, width: 330, height: 226 }, night: { x: 470, y: 92, width: 300, height: 236 }, tides: { x: 236, y: 226, width: 296, height: 214 } }[k]}
             defaultZone={side ? ({ letter: "left", night: "top-right", tides: "bottom-right" } as const)[k] : undefined}
             onClose={() => setOpen((o) => o.filter((x) => x !== k))}
           >
