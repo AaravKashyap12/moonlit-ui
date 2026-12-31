@@ -11,7 +11,8 @@ const broken = () => {
     const text = walk.currentNode as Text;
     const el = text.parentElement!;
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest("[aria-hidden=true], svg, textarea, .sr-only")) continue;
-    for (const word of text.data.matchAll(/\S+/g)) {
+    // a line may end after a hyphen: "twenty-" and "five"
+    for (const word of text.data.matchAll(/[^\s\u2010-\u2015-]+/g)) {
       if (word[0].length < 2 || word[0].length > 16) continue;
       const range = document.createRange();
       range.setStart(text, word.index);

@@ -23,7 +23,13 @@ export function sound(id: string, states: string[], ready?: (page: Page, state: 
         // on a slow machine something may still be fading in, and a word half there is a faint one
         await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity), null, { timeout: 5000 }).catch(() => {});
         // round an open panel, in Safari only, Base UI puts guards with no name that keep VoiceOver inside it
-        const { violations } = await new AxeBuilder({ page }).include("main").exclude("[data-base-ui-focus-guard]").disableRules(["region", "page-has-heading-one", "landmark-one-main"]).analyze();
+        const look = async () => (await new AxeBuilder({ page }).include("main").exclude("[data-base-ui-focus-guard]").disableRules(["region", "page-has-heading-one", "landmark-one-main"]).analyze()).violations;
+        let violations = await look();
+        // a word caught while it fades in or out is a faint one: a real fault is there the next time too
+        for (let again = 0; again < 3 && violations.length && violations.every((v) => v.id === "color-contrast"); again++) {
+          await page.waitForTimeout(450);
+          violations = await look();
+        }
         expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`), state).toEqual([]);
       }
     });
