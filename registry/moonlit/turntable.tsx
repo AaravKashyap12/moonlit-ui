@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
+import { pressAhead } from "./press-ahead";
+import { unhurried, type Work } from "./unhurried";
 import "./moonlit.css";
 import "./turntable.css";
 
@@ -251,6 +253,20 @@ class Sound {
       this.out.connect(this.ctx.destination);
     }
     if (this.ctx.state === "suspended") void this.ctx.resume();
+    this.sweep();
+  }
+  private swept: AudioBuffer | null = null;
+  private sweeping = false;
+  /** The dust in the groove, gathered while the arm is still on its way over. */
+  private sweep() {
+    const ctx = this.ctx;
+    if (!ctx || this.swept || this.sweeping || !this.crackle) return;
+    this.sweeping = true;
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);
+    void unhurried(dust(buffer.getChannelData(0)), () => this.ctx === ctx).then((done) => {
+      this.sweeping = false;
+      if (done) this.swept = buffer;
+    });
   }
   setVolume(v: number) {
     this.volume = clamp(v, 0, 1);
@@ -340,23 +356,10 @@ class Sound {
   private noise(speed: number) {
     const ctx = this.ctx!;
     if (!this.dust) {
-      const seconds = 5;
-      const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
-      const d = buffer.getChannelData(0);
-      let low = 0;
-      for (let i = 0; i < d.length; i++) {
-        low += (Math.random() * 2 - 1 - low) * 0.06;
-        d[i] = low * 0.022;
-      }
-      for (let n = 0; n < 34; n++) {
-        const at = Math.floor(Math.random() * (d.length - 400));
-        const loud = 0.03 + 0.16 * Math.random() ** 5;
-        const long = 12 + Math.random() * 50;
-        for (let i = 0; i < 240; i++) d[at + i] += loud * Math.exp(-i / long) * (Math.random() * 2 - 1);
-      }
+      if (!this.swept) return this.sweep();
       const node = ctx.createBufferSource();
       const gain = ctx.createGain();
-      node.buffer = buffer;
+      node.buffer = this.swept;
       node.loop = true;
       gain.gain.value = 0;
       node.connect(gain).connect(this.out!);
@@ -389,10 +392,27 @@ class Sound {
   close() {
     void this.ctx?.close();
     this.ctx = null;
-    this.out = this.dust = this.voice = this.behind = null;
+    this.out = this.dust = this.voice = this.behind = this.swept = null;
     this.buffers.clear();
     this.loading.clear();
   }
+}
+
+/** Five seconds of a worn groove: a low rustle, and thirty-four specks. */
+function* dust(d: Float32Array): Work<true> {
+  let low = 0;
+  for (let i = 0; i < d.length; i++) {
+    low += (Math.random() * 2 - 1 - low) * 0.06;
+    d[i] = low * 0.022;
+    if (i % 16384 === 16383) yield;
+  }
+  for (let n = 0; n < 34; n++) {
+    const at = Math.floor(Math.random() * (d.length - 400));
+    const loud = 0.03 + 0.16 * Math.random() ** 5;
+    const long = 12 + Math.random() * 50;
+    for (let i = 0; i < 240; i++) d[at + i] += loud * Math.exp(-i / long) * (Math.random() * 2 - 1);
+  }
+  return true;
 }
 
 /** Loudness of a sound, twenty times a second, against its own loudest. */
@@ -1036,7 +1056,7 @@ export function Turntable({
           </g>
         </svg>
 
-        <button type="button" className="moon-turntable-start moon-target" aria-pressed={shown.running} onClick={shown.running ? stop : play} aria-label={shown.running ? "Stop" : "Start"}>
+        <button type="button" className="moon-turntable-start moon-target" aria-pressed={shown.running} onPointerDown={pressAhead(wake)} onClick={shown.running ? stop : play} aria-label={shown.running ? "Stop" : "Start"}>
           <svg viewBox="0 0 24 24" aria-hidden>
             {shown.running ? <rect x="7" y="7" width="10" height="10" rx="1.6" /> : <path d="M8.6 5.9 a.9 .9 0 0 1 1.36 -.78 l9 5.3 a.9 .9 0 0 1 0 1.56 l-9 5.3 a.9 .9 0 0 1 -1.36 -.78 Z" />}
           </svg>
