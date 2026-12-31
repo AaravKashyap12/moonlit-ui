@@ -163,16 +163,23 @@ export type HoldLabels = {
   done: string;
 };
 
+/** What people are asked to confirm, where the past doesn't follow the rule. */
+const PAST: Record<string, string> = { reset: "reset", send: "sent", leave: "left", withdraw: "withdrawn", give: "given", take: "taken", pay: "paid", sell: "sold", shut: "shut", cut: "cut", undo: "undone", overwrite: "overwritten" };
+/** “Stop” and “Reset” double their last letter, and so do “Cancel” and “Unplug” in British spelling. “Clear” and “Open” don't. */
+const DOUBLED = /^([^aeiou]*[aeiou][^aeiouwxy]|reset|unplug|unpin|submit|transfer|.*[^aeiou][ae]l)$/;
+
 /** Labels from the action's verb: “Delete project” → Hold to delete, Deleting…, Deleted. */
 function labelsFor(action: string, custom?: Partial<HoldLabels>): HoldLabels {
-  const verb = action.trim().split(/\s+/)[0] ?? "Confirm";
-  const stem = /[^e]e$/i.test(verb) ? verb.slice(0, -1) : verb;
+  const verb = (action.trim().split(/\s+/)[0] || "Confirm").toLowerCase();
+  const stem = DOUBLED.test(verb) ? verb + verb.slice(-1) : /[^e]e$/.test(verb) ? verb.slice(0, -1) : verb;
+  const past = PAST[verb] ?? (/[^aeiou]y$/.test(verb) ? `${verb.slice(0, -1)}ied` : /ee$/.test(verb) ? `${verb}d` : `${stem}ed`);
+  const first = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   return {
-    hold: `Hold to ${verb.toLowerCase()}`,
+    hold: `Hold to ${verb}`,
     holding: "Keep holding…",
     again: "Press again",
-    working: `${stem}ing…`,
-    done: /e$/i.test(verb) ? `${verb}d` : `${verb}ed`,
+    working: `${first(stem)}ing…`,
+    done: first(past),
     ...custom,
   };
 }
@@ -383,8 +390,10 @@ export type ConfirmDialogProps = {
   holdDuration?: number;
   /** The hold button's visible text. Derived from the verb in `action` by default: Hold to delete, Keep holding…, Deleting…, Deleted. */
   holdLabels?: Partial<HoldLabels>;
-  /** Runs when confirmed. If it returns a promise the slip waits for it; if that rejects, the slip stays open. */
+  /** Runs when confirmed. If it returns a promise the slip waits for it; if that rejects, the slip stays open and says so. */
   onConfirm: () => void | Promise<unknown>;
+  /** What it says when `onConfirm` fails. */
+  failed?: string;
   /** Where focus goes on close, when the ref is set. Otherwise the trigger; useful when the trigger goes away with the item. */
   finalFocus?: React.RefObject<HTMLElement | null>;
   /** Extra detail between the consequence and the actions. */
@@ -416,6 +425,7 @@ export function ConfirmDialog({
   holdDuration = 900,
   holdLabels,
   onConfirm,
+  failed = "That didn’t work. Nothing was changed.",
   finalFocus,
   children,
   className,
@@ -426,6 +436,8 @@ export function ConfirmDialog({
   const [done, setDone] = useState(false);
   const [round, setRound] = useState(0); // remounts the hold button after a failure or a close
   const [message, setMessage] = useState("");
+  const [wrong, setWrong] = useState(false);
+  const running = useRef(false);
   const cancel = useRef<HTMLButtonElement>(null);
   const label = confirmLabel ?? action;
   const labels = labelsFor(action, holdLabels);
@@ -440,7 +452,12 @@ export function ConfirmDialog({
 
   const confirm = useCallback(
     async (beat: boolean) => {
+      // a second Enter while the first is being answered is not a second yes
+      if (running.current) return;
+      running.current = true;
       setBusy(true);
+      setWrong(false);
+      setMessage("");
       try {
         await onConfirm();
         if (beat) {
@@ -451,13 +468,15 @@ export function ConfirmDialog({
         }
         setOpen(false);
       } catch {
-        setMessage("That didn’t work. Nothing was changed.");
+        setWrong(true);
+        setMessage(failed);
         setRound((r) => r + 1);
       } finally {
+        running.current = false;
         setBusy(false);
       }
     },
-    [onConfirm, setOpen, labels.done],
+    [onConfirm, setOpen, labels.done, failed],
   );
 
   return (
@@ -471,6 +490,7 @@ export function ConfirmDialog({
         if (isOpen) return;
         setRound((r) => r + 1);
         setDone(false);
+        setWrong(false);
         setMessage("");
       }}
     >
@@ -495,6 +515,11 @@ export function ConfirmDialog({
             </AlertDialog.Title>
             <AlertDialog.Description className="mt-2 text-sm text-pretty text-muted-foreground">{consequence}</AlertDialog.Description>
             {children}
+            {wrong && (
+              <p aria-hidden data-slot="moon-confirm-failed" className="moon-confirm-failed mt-3 text-sm font-medium text-pretty text-(--moon-destructive-text)">
+                {failed}
+              </p>
+            )}
           </div>
           <div className="flex items-center justify-end gap-3 border-t px-5 pt-4 pb-4">
             <AlertDialog.Close ref={cancel} render={<Button variant="secondary" />}>
