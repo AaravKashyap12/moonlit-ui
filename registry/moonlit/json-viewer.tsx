@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronRight, Copy, Search } from "lucide-react";
+import { Check, ChevronRight, Copy, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { clamp } from "./plot";
@@ -226,10 +226,15 @@ export function JsonViewer({ value, label, root = "data", depth = 2, maxHeight =
   }, [rows, on]);
 
   const [copied, setCopied] = useState<"path" | "value" | null>(null);
+  const [refused, setRefused] = useState(false);
   const copy = (what: "path" | "value") => {
     if (!here) return;
     const text = what === "path" ? here.path : typeof here.value === "string" ? here.value : (JSON.stringify(here.value, null, 2) ?? "");
-    void navigator.clipboard?.writeText(text).then(() => setCopied(what), () => {});
+    // the browser may say no, or have no clipboard at all
+    const say = (no: boolean) => (setRefused(no), setCopied(what));
+    void Promise.resolve()
+      .then(() => navigator.clipboard.writeText(text))
+      .then(() => say(false), () => say(true));
   };
   useEffect(() => {
     if (!copied) return;
@@ -311,8 +316,8 @@ export function JsonViewer({ value, label, root = "data", depth = 2, maxHeight =
         <code>{here?.path}</code>
         {(["path", "value"] as const).map((what) => (
           <button key={what} type="button" className="moon-target" onClick={() => copy(what)}>
-            {copied === what ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copied === what ? "Copied" : what === "path" ? "Path" : "Value"}
+            {copied !== what ? <Copy aria-hidden /> : refused ? <X aria-hidden /> : <Check aria-hidden />}
+            {copied === what ? (refused ? "Refused" : "Copied") : what === "path" ? "Path" : "Value"}
             <span className="sr-only">{copied === what ? "" : ", copy it"}</span>
           </button>
         ))}

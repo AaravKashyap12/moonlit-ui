@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowBigUp, Check, Copy, Lock, LockOpen, Shuffle } from "lucide-react";
+import { ArrowBigUp, Check, Copy, Lock, LockOpen, Shuffle, X } from "lucide-react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { guessedIn, makePassword, unknownWord, worthOf, type Piece, type Worth } from "./password-worth";
@@ -52,7 +52,7 @@ export function PasswordField({ value: valueProp, defaultValue = "", onValueChan
   const [shown, setShown] = useState(defaultShown);
   const [caps, setCaps] = useState(false);
   const [made, setMade] = useState(0);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const caret = useRef<[number, number] | null>(null);
   const note = useId();
@@ -70,7 +70,7 @@ export function PasswordField({ value: valueProp, defaultValue = "", onValueChan
   }, [shown]);
   useEffect(() => {
     if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 1600);
+    const t = setTimeout(() => setCopied(null), 1600);
     return () => clearTimeout(t);
   }, [copied]);
 
@@ -110,8 +110,8 @@ export function PasswordField({ value: valueProp, defaultValue = "", onValueChan
             </span>
           )}
           {shown && value && (
-            <button type="button" className="moon-password-tool moon-target" aria-label={copied ? "Copied" : "Copy"} data-done={copied ? "" : undefined} onClick={() => navigator.clipboard?.writeText(value).then(() => setCopied(true), () => {})}>
-              {copied ? <Check strokeWidth={2.6} /> : <Copy />}
+            <button type="button" className="moon-password-tool moon-target" aria-label={copied === "yes" ? "Copied" : copied === "no" ? "Couldn’t copy. Select it and copy it by hand" : "Copy"} data-done={copied ?? undefined} onClick={() => Promise.resolve().then(() => navigator.clipboard.writeText(value)).then(() => setCopied("yes"), () => setCopied("no"))}>
+              {copied === "yes" ? <Check strokeWidth={2.6} /> : copied === "no" ? <X strokeWidth={2.6} /> : <Copy />}
             </button>
           )}
           <button
