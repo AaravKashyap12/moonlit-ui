@@ -79,7 +79,7 @@
       opacity var(--moon-tempo-leave) var(--moon-ease-quiet),
       transform 0s linear var(--moon-tempo-leave);
   }
-  .moon-index-trigger:dir(rtl) > [data-slot="moon-select-rule"] {
+  .moon-index-trigger:is([dir="rtl"], [dir="rtl"] *) > [data-slot="moon-select-rule"] {
     transform-origin: 100% 50%;
   }
   .moon-index-trigger:focus-visible > [data-slot="moon-select-rule"],

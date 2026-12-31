@@ -25,7 +25,7 @@
     visibility: hidden;
     translate: 101% 0;
   }
-  .moon-side:dir(rtl):is([data-starting-style], [data-ending-style], [data-closed]) {
+  .moon-side:is([dir="rtl"], [dir="rtl"] *):is([data-starting-style], [data-ending-style], [data-closed]) {
     translate: -101% 0;
   }
   .moon-side[hidden] {
@@ -121,7 +121,7 @@
     background-repeat: no-repeat;
     background-size: 16px;
   }
-  select.moon-side-input:dir(rtl) {
+  select.moon-side-input:is([dir="rtl"], [dir="rtl"] *) {
     background-position: left 11px center;
   }
   textarea.moon-side-input {
@@ -275,7 +275,7 @@
     visibility: hidden;
     translate: 104% 0;
   }
-  .moon-side-tab:dir(rtl):not([data-shown]) {
+  .moon-side-tab:is([dir="rtl"], [dir="rtl"] *):not([data-shown]) {
     translate: -104% 0;
   }
   .moon-side-tab svg {

@@ -126,7 +126,7 @@
     padding-inline: 26px 10px;
     background: linear-gradient(to right, transparent, var(--moon-swipe-ground, var(--card)) 22px);
   }
-  .moon-swipe-tools:dir(rtl) {
+  .moon-swipe-tools:is([dir="rtl"], [dir="rtl"] *) {
     background: linear-gradient(to left, transparent, var(--moon-swipe-ground, var(--card)) 22px);
   }
   @media (hover: hover) {

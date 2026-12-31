@@ -73,7 +73,7 @@
   .moon-time-figures[data-half] input {
     font-size: clamp(27px, 10.4cqw, 38px);
   }
-  .moon-time:dir(rtl) .moon-time-figures input {
+  .moon-time:is([dir="rtl"], [dir="rtl"] *) .moon-time-figures input {
     text-align: right;
   }
   .moon-time-figures[data-typing] input {

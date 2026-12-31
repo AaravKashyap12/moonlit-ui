@@ -120,7 +120,7 @@
     color: var(--moon-brand);
     stroke-width: 2.6;
   }
-  .moon-nest-in:dir(rtl) {
+  .moon-nest-in:is([dir="rtl"], [dir="rtl"] *) {
     scale: -1 1;
   }
 
@@ -147,7 +147,7 @@
       opacity var(--moon-tempo-open) linear,
       color var(--moon-tempo-hover) linear;
   }
-  .moon-nest-spine:dir(rtl) {
+  .moon-nest-spine:is([dir="rtl"], [dir="rtl"] *) {
     inset: 0 0 0 auto;
   }
   .moon-nest-level[data-past] > .moon-nest-spine {
@@ -169,7 +169,7 @@
     flex: none;
     rotate: 180deg;
   }
-  .moon-nest-spine:dir(rtl) svg {
+  .moon-nest-spine:is([dir="rtl"], [dir="rtl"] *) svg {
     rotate: 0deg;
   }
   .moon-nest-spine span {
