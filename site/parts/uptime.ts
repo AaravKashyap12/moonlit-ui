@@ -41,7 +41,7 @@ export const part: PartMeta = {
   motion: [
     ["Laid down", "left to right, 900 ms, rows 70 ms apart, once, when first seen"],
     ["Opening", "the day widens and its neighbours draw in together on a spring (k150 c24, about 600 ms); going to another day slides the opening along"],
-    ["Percentages", "roll to that day's figure and back"],
+    ["Percentages", "roll to that day’s figure and back"],
     ["The rule", "there in 90 ms, lets go over 440 ms"],
   ],
   rules: [

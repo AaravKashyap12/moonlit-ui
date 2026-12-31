@@ -32,6 +32,11 @@ const short = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFract
 /** A real minus before a figure. The hyphen a formatter writes is shorter than a plus, and is often not read aloud. */
 export const minus = (text: string) => text.replace(/-(?=\p{Sc}?\d)/gu, "−");
 export const compact = (v: number) => minus(short.format(v));
+/** Writes a figure as the reader's language does, with that minus. */
+export const writer = (locale: string | undefined, format: object) => {
+  const by = new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions);
+  return { format: (v: number) => minus(by.format(v)) };
+};
 
 /**
  * Round numbers that cover the data, in at most `rows` rows. Zero is always on the
@@ -102,27 +107,33 @@ export function useGlide(to: number[], { still = false, spring = SCALE }: { stil
 /**
  * The same for things with names. What was there travels to its new numbers, what is new starts from `born`,
  * and what has gone is gone. Sending it somewhere else on the way starts from where everything is.
+ * `thrown` says where some of them start this once, such as the hand that let go of one: a new function each time.
  */
-export function useGlideMap(to: Map<string, number[]>, { still = false, spring = SCALE, born }: { still?: boolean; spring?: Transition; born?: (to: number[], key: string) => number[] } = {}) {
+export function useGlideMap(to: Map<string, number[]>, { still = false, spring = SCALE, born, thrown }: { still?: boolean; spring?: Transition; born?: (to: number[], key: string) => number[]; thrown?: (to: number[], key: string) => number[] | undefined } = {}) {
   const [now, setNow] = useState(to);
   const at = useRef(to);
   const key = [...to].map(([k, v]) => `${k}:${v.map((n) => n.toFixed(3)).join()}`).join("|");
   const last = useRef(key);
   const birth = useRef(born);
   birth.current = born;
+  const caught = useRef(thrown);
   useLayoutEffect(() => {
     const put = (next: Map<string, number[]>) => {
       at.current = next;
       setNow(next);
     };
-    if (last.current === key && at.current.size === to.size && [...to].every(([k, v]) => at.current.get(k)?.every((n, i) => n === v[i]))) return;
+    const hand = thrown !== caught.current ? thrown : undefined;
+    caught.current = thrown;
+    if (!hand && last.current === key && at.current.size === to.size && [...to].every(([k, v]) => at.current.get(k)?.every((n, i) => n === v[i]))) return;
     last.current = key;
     if (still) return put(to);
-    const from = new Map([...to].map(([k, v]) => [k, at.current.get(k) ?? birth.current?.(v, k) ?? v]));
+    const from = new Map([...to].map(([k, v]) => [k, hand?.(v, k) ?? at.current.get(k) ?? birth.current?.(v, k) ?? v]));
+    // before anything is painted, or it would be seen for a moment where it came from
+    if (hand) put(from);
     const run = animate(0, 1, { ...spring, onUpdate: (t) => put(new Map([...to].map(([k, v]) => [k, v.map((n, i) => from.get(k)![i]! + (n - from.get(k)![i]!) * t)]))), onComplete: () => put(to) } as Transition);
     return () => run.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, still]);
+  }, [key, still, thrown]);
   return now;
 }
 

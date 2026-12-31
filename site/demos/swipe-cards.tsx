@@ -23,7 +23,7 @@ function Table() {
       <div className="rounded-[20px] bg-muted p-4 text-foreground shadow-[inset_0_0_0_1px_var(--border)]">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 px-1">
           <h2 className="text-[16px] font-[570] tracking-[-0.012em]">Photographs for the book</h2>
-          <span className="text-[13px] text-muted-foreground tabular-nums">{kept} of 4 pages</span>
+          <span className="text-[13px] text-muted-foreground tabular-nums">{kept > 4 ? `${kept - 4} more than 4 pages hold` : `${kept} of 4 pages`}</span>
         </div>
         <SwipeCards label="Photographs for the book" cards={[...snaps]} left="Leave out" right="Keep" onChange={(d) => setKept(d.right.length)} end={<span>That was the last one.<br />Press any of them to look again.</span>} className="h-[470px]">
           {(w) => <Print of={w} />}

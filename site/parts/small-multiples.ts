@@ -18,7 +18,7 @@ export const part: PartMeta = {
   checklist: [
     "Says what moved before it as well as after: that is where to look for the cause",
     "A line that went the other way is matched upside down, and says so",
-    "Steady climbs and a day's jitter are left out, so two things that only grow are not called alike",
+    "Steady climbs and a day’s jitter are left out, so two things that only grow are not called alike",
     "Two lines have to be high together and turn together. Tried on wandering lines with nothing to do with each other, it was fooled by at most one pair in five hundred over sixty dates",
     "Point at a day in one and it is read in all of them",
     "Each chart is a button that says its value and how it moved",

@@ -4,7 +4,7 @@ export const part: PartMeta = {
   id: "skeleton",
   name: "Skeleton",
   kind: "Component",
-  purpose: "Holds a region's exact layout while its content loads.",
+  purpose: "Holds a region’s exact layout while its content loads.",
   behaviour:
     "No shimmer: the placeholders deepen to their tone once, slowly, like a print developing, then hold still. When the content arrives it crossfades into the same place under a 2 px blur.",
   file: "registry/moonlit/skeleton.tsx",
@@ -16,7 +16,7 @@ export const part: PartMeta = {
   checklist: [
     "One slow develop, never a loop or a sweep; a quick load never flashes grey",
     "Placeholder and content share one grid cell, so nothing around them moves",
-    "SkeletonText lines are line boxes (1lh): set them in the content's type and they match its height",
+    "SkeletonText lines are line boxes (1lh): set them in the content’s type and they match its height",
     "aria-busy on the region while loading; optional polite “Loading …” status",
     "Placeholders are hidden from screen readers",
     "Going back to loading mid-swap reverses from where it is",
@@ -37,7 +37,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Mirror the loaded layout: same sizes, same line count, same type classes on SkeletonText.",
-    "Use a skeleton for content that takes more than a moment; for actions, use the button's loading state.",
+    "Use a skeleton for content that takes more than a moment; for actions, use the button’s loading state.",
     "Put aria-busy on the region (SkeletonSwap does) rather than on each placeholder.",
   ],
   usage: {

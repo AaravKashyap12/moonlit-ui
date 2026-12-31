@@ -104,7 +104,7 @@ function Notes() {
 const preflight = [
   ["ok", "Fonts embedded", "Inter, 4 styles"],
   ["ok", "Bleed", "3 mm on all edges"],
-  ["warn", "Image resolution", "Plate 3 at 220 ppi"],
+  ["warn", "Image resolution", "Plate 3, 220 ppi"],
   ["ok", "Colour", "1 spot ink, no RGB"],
 ] as const;
 

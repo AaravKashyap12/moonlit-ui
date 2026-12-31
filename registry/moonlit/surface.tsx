@@ -5,7 +5,7 @@ import type { Format } from "@number-flow/react";
 import { Box, ChartArea } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { clamp, compact, LANE, PlotReading, PlotTable, roundScale, thin, useGlide, useStill, useWidth } from "./plot";
+import { clamp, compact, LANE, PlotReading, PlotTable, roundScale, thin, useGlide, useStill, useWidth, writer } from "./plot";
 import "./moonlit.css";
 import "./surface.css";
 
@@ -128,7 +128,7 @@ export function Surface({
   const seen = useInView(figure, { once: true, amount: 0.35 });
   const [stage, w] = useWidth<HTMLDivElement>();
   const height = w ? Math.min(tallest, Math.max(190, Math.round(w * 0.8))) : tallest; // narrow, a tall frame would only hold air
-  const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
+  const written = useMemo(() => writer(locale, format), [locale, format]);
   const many = rows.length;
   const n = columns.length;
   const last = Math.max(0, many - 1);

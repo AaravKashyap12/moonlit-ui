@@ -35,7 +35,7 @@ export const part: PartMeta = {
     ["label", "string = “Copy”", "Accessible name; start it with the visible word"],
     ["duration", "number = 2200", "ms before it returns to rest"],
     ["onCopied, onError", "(text) => void · (error) => void", ""],
-    ["data-copy-surface", "attribute on an ancestor", "That bar or block's edge inks once on success"],
+    ["data-copy-surface", "attribute on an ancestor", "That bar or block’s edge inks once on success"],
   ],
   motion: [
     ["Words turn over", "each letter rolls up one line and the next takes its place · 760 ms · cubic-bezier(.42,0,.1,1) · 24 ms apart, at most 240 ms across the word"],

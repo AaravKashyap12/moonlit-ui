@@ -5,7 +5,7 @@ import { animate, useInView } from "motion/react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useKeepFocus } from "./keep-focus";
-import { clamp, compact, has, LANE, minus, PAD, PlotAxis, PlotGrid, PlotReading, PlotTable, PlotTicks, roundScale, thin, useGlide, useStill, useWidth } from "./plot";
+import { clamp, compact, has, LANE, PAD, PlotAxis, PlotGrid, PlotReading, PlotTable, PlotTicks, roundScale, thin, useGlide, useStill, useWidth, writer } from "./plot";
 import "./moonlit.css";
 import "./bar-chart.css";
 
@@ -122,10 +122,7 @@ export function BarChart({
   const [stage, w] = useWidth<HTMLDivElement>();
   const n = data.length;
   const last = Math.max(0, n - 1);
-  const written = useMemo(() => {
-    const by = new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions);
-    return { format: (v: number) => minus(by.format(v)) };
-  }, [locale, format]);
+  const written = useMemo(() => writer(locale, format), [locale, format]);
   const signs = (format as Intl.NumberFormatOptions).signDisplay !== undefined;
   const all = useMemo(() => data.flatMap((d) => series.map((s) => d.values[s.key]).filter(has)), [data, series]);
   const empty = !all.length;

@@ -48,14 +48,14 @@ export const part: PartMeta = {
   motion: [
     ["In the hand", "1:1; it comes up 2.5% with its shadow in 240 ms"],
     ["Making room", "420 ms, no bounce, from wherever each card is"],
-    ["Thrown", "keeps the hand's speed into a 500 ms spring, leans up to 5 degrees and lands straight"],
+    ["Thrown", "keeps the hand’s speed into a 500 ms spring, leans up to 5 degrees and lands straight"],
     ["Bounced", "meets the edge, the column gives 5 px, and it comes home"],
     ["Keyboard", "300 ms to each place"],
   ],
   rules: [
     "Three to five columns. More, and nobody sees the whole.",
     "Use a limit where work piles up; that is the column it is for.",
-    "Keep the title to what will be different when it's done.",
+    "Keep the title to what will be different when it’s done.",
   ],
   usage: {
     imports: `import { Kanban } from "@/components/moonlit/kanban";`,

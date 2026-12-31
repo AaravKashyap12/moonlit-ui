@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "A default action with its alternatives one press away.",
   behaviour:
-    "One pill parted by a hairline: each half presses on its own, both share one out-of-register plate, and the chevron's menu grows from it as wide as the pill.",
+    "One pill parted by a hairline: each half presses on its own, both share one out-of-register plate, and the chevron’s menu grows from it as wide as the pill.",
   file: "registry/moonlit/split-button.tsx",
   deps: ["@base-ui/react", "lucide-react"],
   states: [
@@ -14,10 +14,10 @@ export const part: PartMeta = {
     { id: "secondary", label: "Secondary" },
   ],
   checklist: [
-    "Two buttons with their own names: the action's label, and the chevron's (e.g. “More send options”)",
+    "Two buttons with their own names: the action’s label, and the chevron’s (e.g. “More send options”)",
     "Both halves are at least 40 × 40 px, 44 px on touch",
     "The alternatives are a real menu: arrow keys, type-ahead, Escape returns focus to the chevron",
-    "The menu lines up with the pill's end and is never narrower than the pill",
+    "The menu lines up with the pill’s end and is never narrower than the pill",
     "Each half can be disabled on its own",
   ],
   keys: [
@@ -30,7 +30,7 @@ export const part: PartMeta = {
   props: [
     ["variant", '"primary" | "secondary" on SplitButton', ""],
     ["size", '"md" | "lg" on SplitButton', "40 or 44 px tall"],
-    ["label", "string on SplitButtonMenu", "Required: the chevron's accessible name"],
+    ["label", "string on SplitButtonMenu", "Required: the chevron’s accessible name"],
     ["align · side · sideOffset", "on SplitButtonMenu", "Passed to the menu; align defaults to end"],
     ["children", "DropdownMenuItem rows in SplitButtonMenu", "The alternatives"],
   ],

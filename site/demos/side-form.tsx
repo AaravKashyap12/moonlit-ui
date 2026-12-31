@@ -63,7 +63,8 @@ function Shop({ state }: { state: string }) {
             container={screen}
             onSave={async (values) => {
               await new Promise((r) => setTimeout(r, 450));
-              setNames((n) => ({ ...n, [w.id]: { name: String(values.get("name")), price: String(values.get("price")) } }));
+              const price = parseFloat(String(values.get("price")).replace(/[^\d.]/g, ""));
+              setNames((n) => ({ ...n, [w.id]: { name: String(values.get("name")), price: Number.isFinite(price) ? price.toFixed(2) : n[w.id].price } }));
             }}
           >
             <SideField name="name" label="Name" defaultValue={w.name} />

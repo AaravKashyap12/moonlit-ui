@@ -12,7 +12,7 @@ export const part: PartMeta = {
   states: [
     { id: "storage", label: "Storage" },
     { id: "fits", label: "It fits" },
-    { id: "page", label: "A page's weight" },
+    { id: "page", label: "A page’s weight" },
   ],
   checklist: [
     "Nothing ever changes size: what stays and what goes always add up to the whole",

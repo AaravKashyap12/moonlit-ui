@@ -135,10 +135,12 @@ export function ThemeToggle({ variant = "button", className }: ThemeToggleProps)
         onClick={() => choose(next)}
         className={cn("moon-sky moon-target outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring", className)}
       >
-        <span aria-hidden className="moon-sky-cloud" />
-        <span aria-hidden className="moon-sky-stars" />
-        <span aria-hidden className="moon-sky-sun" />
-        <span aria-hidden className="moon-sky-moon"><i /><i /><i /></span>
+        <span aria-hidden className="moon-sky-view">
+          <span className="moon-sky-cloud" />
+          <span className="moon-sky-stars" />
+          <span className="moon-sky-sun" />
+          <span className="moon-sky-moon"><i /><i /><i /></span>
+        </span>
       </button>
     );
   return (

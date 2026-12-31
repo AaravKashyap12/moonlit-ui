@@ -240,6 +240,53 @@
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
+/* let go of, it comes down in the hand's colours and takes the day's as it lies down */
+.moon-events-event[data-landing] {
+  z-index: 5;
+  animation: moon-events-land 480ms var(--moon-ease-turn);
+}
+.moon-events-event[data-landing]::before {
+  animation: moon-events-mark 480ms var(--moon-ease-turn);
+}
+.moon-events-event[data-landing] > time {
+  overflow: clip;
+  animation: moon-events-hour 480ms var(--moon-ease-turn);
+}
+@keyframes moon-events-land {
+  from {
+    padding-inline: 9px;
+    border-radius: 7px;
+    background: var(--plot-live);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
+    font-weight: 520;
+  }
+  /* the words turn over while the ground is halfway, and quickly, so they can be read all the way down */
+  from,
+  26% {
+    color: var(--moon-brand-foreground);
+  }
+  40%,
+  to {
+    color: var(--foreground);
+  }
+}
+@keyframes moon-events-mark {
+  from {
+    width: 0;
+    margin-inline-end: -5px;
+    opacity: 0;
+  }
+}
+@keyframes moon-events-hour {
+  from {
+    max-width: 0;
+    margin-inline-end: -5px;
+    opacity: 0;
+  }
+  to {
+    max-width: 4em;
+  }
+}
 @media (hover: hover) {
   .moon-events-event:not([data-fixed], [data-missing]):hover {
     background: color-mix(in oklab, var(--plot-ink) 14%, var(--plot-surface));

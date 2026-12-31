@@ -106,6 +106,8 @@ export function PhoneField({ value, defaultValue = "", onValueChange, defaultCou
             items={list}
             value={country ?? null}
             disabled={disabled}
+            // “ind” and Enter is India: the first that fits is ready to be taken
+            autoHighlight
             itemToStringLabel={(c: Country) => names.of(c.iso)!}
             isItemEqualToValue={(a: Country, b: Country) => a.iso === b.iso}
             filter={(c: Country, q: string) => {

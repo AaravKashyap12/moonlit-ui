@@ -50,15 +50,21 @@ html.dark .moon-dayside-rays {
   width: 72px;
   height: 36px;
   flex: none;
-  overflow: hidden;
   border-radius: 99px;
-  background: linear-gradient(#a9cbf7, #dcebfd);
   cursor: pointer;
-  isolation: isolate;
   transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
 }
+/* what is seen through it is cut to its shape; the button is not, so that a finger has more to press than the eye sees */
+.moon-sky-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(#a9cbf7, #dcebfd);
+  isolation: isolate;
+}
 /* night lies over the day and comes up through it */
-.moon-sky::before {
+.moon-sky-view::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -67,7 +73,7 @@ html.dark .moon-dayside-rays {
   opacity: 0;
   transition: opacity var(--moon-sky-tempo) var(--moon-ease-quiet);
 }
-.moon-sky::after {
+.moon-sky-view::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -109,7 +115,7 @@ html.dark .moon-sky-moon {
   transform: none;
   transition-delay: 120ms;
 }
-html.dark .moon-sky::before {
+html.dark .moon-sky-view::before {
   opacity: 1;
 }
 /* her seas */
@@ -159,8 +165,8 @@ html.dark .moon-sky-stars {
 @media (prefers-reduced-motion: reduce) {
   .moon-dayside *,
   .moon-sky,
-  .moon-sky::before,
-  .moon-sky > * {
+  .moon-sky-view::before,
+  .moon-sky-view > * {
     transition-duration: 1ms !important;
     transition-delay: 0ms !important;
   }

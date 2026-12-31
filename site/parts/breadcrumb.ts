@@ -34,7 +34,7 @@ export const part: PartMeta = {
     ["siblings", "{ label, href }[] on an item", "The list that crumb is one of, itself included. The slash before it then opens that list"],
     ["BreadcrumbNeighbours", "crumb, linkRender?", "The slash and its list, for a trail of your own"],
     ["max", "number on BreadcrumbTrail", "Crumbs shown, “…” included. Default 4"],
-    ["linkRender", "(crumb) => ReactElement", "Your router's link, e.g. Next Link"],
+    ["linkRender", "(crumb) => ReactElement", "Your router’s link, e.g. Next Link"],
     ["render", "ReactElement on BreadcrumbLink", "When composing the parts by hand"],
     ["BreadcrumbList · Item · Link · Page · Separator · Menu", "", "The parts, for custom trails"],
   ],

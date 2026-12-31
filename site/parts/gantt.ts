@@ -19,7 +19,7 @@ export const part: PartMeta = {
     "Strong bars have nothing to spare: if one slips, the end slips. A pale bar turns strong when its room is gone",
     "Pull it back before letting go and everything it pushed comes back",
     "The agreed plan stays faintly behind, and one press returns to it",
-    "A task can't start before what it waits for has ended",
+    "A task can’t start before what it waits for has ended",
     "A line in plain words says what moved, and by how many days",
     "Every bar can be moved and stretched by keyboard, and says its dates and what it has to spare",
     "Narrow, the names go over the bars",

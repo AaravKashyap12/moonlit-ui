@@ -16,7 +16,7 @@ function Proof() {
       <div className="rounded-xl border-[0.5px] border-(--moon-border-strong) bg-card shadow-(--moon-highlight)">
         <div className="flex items-baseline justify-between gap-3 px-4 pt-4">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium">INV-2041, Northfield Studio</p>
+            <p className="text-sm font-medium text-balance">INV-2041, Northfield Studio</p>
           </div>
           <p className="tabular-nums text-[24px]/[28px] tracking-[-0.02em]">£4,800</p>
         </div>

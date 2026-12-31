@@ -186,7 +186,7 @@ function Ledger({ phone }: { phone: boolean }) {
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-foreground">{i.client}</span>
-                    <span className="block truncate text-[13px]/[18px] text-muted-foreground">
+                    <span className="line-clamp-2 text-[13px]/[18px] text-muted-foreground">
                       {i.id}, {i.job}
                     </span>
                   </span>

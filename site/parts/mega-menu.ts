@@ -34,6 +34,7 @@ export const part: PartMeta = {
   props: [
     ["MegaMenu", "label, start, end, defaultOpen", "The bar. start and end stay in sight at every width"],
     ["", "pageWidth = 860, menuLabel = \"Menu\"", "How wide the small pages are laid out; what the button says when it is narrow"],
+    ["", "boundary", "The element the panel stays inside, if that is smaller than the window"],
     ["MegaMenuItem", "label, children", "A heading and what is under it"],
     ["MegaMenuGroup", "label, children", "Links that belong together"],
     ["MegaMenuLink", "href, title, description", "A link in a panel. With children and no title, a link on the bar"],

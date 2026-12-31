@@ -170,7 +170,9 @@ export function Gantt({
 
   const mondays: number[] = [];
   for (let d = from; d < from + sheet; d++) if ((d + 4) % 7 === 1) mondays.push(d);
-  const weeks = thin(mondays, w - side, 62).filter((d) => x(d) < w - 24 && Math.abs(x(d) - x(finishNow)) > 58 && (!today || Math.abs(x(d) - x(dayOf(today))) > 42));
+  /** The tag with the last day stops at the edge, and the dates make way for where it is. */
+  const tag = Math.min(x(finishNow), w - 33);
+  const weeks = thin(mondays, w - side, 62).filter((d) => x(d) < w - 24 && Math.abs(x(d) - tag) > 58 && (!today || Math.abs(x(d) - x(dayOf(today))) > 42));
 
   /* ---- in words ---- */
   const late = Math.round(finish) - plannedFinish;
@@ -291,7 +293,7 @@ export function Gantt({
                 Today
               </span>
             )}
-            <span aria-hidden className="moon-gantt-flag" data-late={late > 0 || undefined} style={{ transform: `translateX(${Math.round(Math.min(x(finishNow), w - 1))}px) translateX(${x(finishNow) > w - 40 ? "-100%" : "-50%"})` }}>
+            <span aria-hidden className="moon-gantt-flag" data-late={late > 0 || undefined} style={{ transform: `translateX(calc(min(${Math.round(x(finishNow))}px, ${w - 1}px - 50%) - 50%))` }}>
               {say(Math.round(finishNow) - 1)}
               {late > 0 && ` +${late}`}
             </span>
@@ -343,7 +345,7 @@ export function Gantt({
                     {!done && t.days > 0 && <span aria-hidden className="moon-gantt-edge" {...hold(i, true)} />}
                   </div>
                   {(mine || moved) && by !== 0 && !done && (
-                    <span aria-hidden className="moon-gantt-by" data-late={(by > 0 && tied && late > 0) || undefined} style={{ transform: left + wide + (tight ? 26 : 56) > w ? `translate(${left - 6}px, ${top(i)}px) translateX(-100%)` : `translate(${left + wide + 7}px, ${top(i)}px)` }}>
+                    <span aria-hidden className="moon-gantt-by" data-late={(by > 0 && tied && late > 0) || undefined} style={{ transform: left + wide + (tight ? 26 : 56) > w ? `translate(calc(max(100%, ${Math.min(left, w) - 6}px) - 100%), ${top(i)}px)` : `translate(${left + wide + 7}px, ${top(i)}px)` }}>
                       {by > 0 ? "+" : "−"}
                       {tight ? Math.abs(by) : plural(Math.abs(by), "day")}
                     </span>

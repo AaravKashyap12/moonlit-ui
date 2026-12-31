@@ -15,11 +15,11 @@ export function InviteLink({ url }: { url: string }) {
 
 function InstallRow({ fail = false }: { fail?: boolean }) {
   return (
-    <div data-copy-surface className="flex h-11 w-full items-center gap-3 rounded-[10px] border bg-card pr-1.5 pl-3.5 shadow-(--moon-highlight)">
+    <div data-copy-surface className="flex min-h-11 w-full items-center gap-3 rounded-[10px] border bg-card py-1.5 pr-1.5 pl-3.5 shadow-(--moon-highlight)">
       <span aria-hidden className="font-mono text-[12.5px] text-(--moon-subtle-foreground) select-none">
         $
       </span>
-      <code className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-foreground">{install}</code>
+      <code className="min-w-0 flex-1 font-mono text-[12.5px]/[18px] text-foreground">{install}</code>
       <CopyButton
         variant="label"
         label="Copy install command"

@@ -574,12 +574,22 @@ export function Kanban<T extends KanbanCard>({
     list.toggleAttribute("data-above", list.scrollTop > 2);
     list.toggleAttribute("data-below", list.scrollHeight - list.scrollTop - list.clientHeight > 2);
   };
+  /** And the board itself, where it has more to one side. Right to left it counts down from nought. */
+  const markBoard = () => {
+    const board = scroller.current;
+    if (!board) return;
+    const gone = Math.abs(board.scrollLeft);
+    board.toggleAttribute("data-before", gone > 2);
+    board.toggleAttribute("data-after", board.scrollWidth - gone - board.clientWidth > 2);
+  };
   useLayoutEffect(() => {
     for (const list of lists.current.values()) mark(list);
+    markBoard();
   });
   useEffect(() => {
-    const watch = new ResizeObserver((all) => all.forEach((e) => mark(e.target as HTMLUListElement)));
+    const watch = new ResizeObserver((all) => all.forEach((e) => (e.target === scroller.current ? markBoard() : mark(e.target as HTMLUListElement))));
     for (const list of lists.current.values()) watch.observe(list);
+    if (scroller.current) watch.observe(scroller.current);
     return () => watch.disconnect();
   }, [columns]);
 
@@ -679,7 +689,7 @@ export function Kanban<T extends KanbanCard>({
   return (
     <section data-slot="moon-kanban" aria-label={label} className={cn("moon-kanban", className)} {...props}>
       <div ref={root} className="relative" data-carrying={held && held.via !== "air" ? held.via : undefined}>
-        <div ref={scroller} className="moon-kanban-board" style={{ "--tall": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as React.CSSProperties} onScroll={(e) => slid.set(e.currentTarget.scrollLeft)}>
+        <div ref={scroller} className="moon-kanban-board" style={{ "--tall": typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight } as React.CSSProperties} onScroll={(e) => (slid.set(e.currentTarget.scrollLeft), markBoard())}>
           {columns.map((column, c) => {
             const own = inColumn(column.id);
             const target = held?.to?.column === column.id;

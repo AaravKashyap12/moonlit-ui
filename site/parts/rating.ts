@@ -45,7 +45,7 @@ export const part: PartMeta = {
   ],
   rules: [
     "Show the number or a word beside the marks; stars alone are hard to read exactly.",
-    "Use RatingDisplay for averages; never use an input that the user can't change.",
+    "Use RatingDisplay for averages; never use an input that the user can’t change.",
     "Name the group with aria-label or aria-labelledby.",
   ],
   usage: {

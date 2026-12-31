@@ -40,7 +40,7 @@ export const part: PartMeta = {
     ["name", "string", "Submits the tags comma-separated"],
   ],
   motion: [
-    ["Condense", "label stays put (x from the field's text offset, scale 14/13 → 1) while the slip forms: scaleX 1.08 / scaleY 1.25 → 1, opacity 0 → 1 · spring (bounce .08, visual 420 ms)"],
+    ["Condense", "label stays put (x from the field’s text offset, scale 14/13 → 1) while the slip forms: scaleX 1.08 / scaleY 1.25 → 1, opacity 0 → 1 · spring (bounce .08, visual 420 ms)"],
     ["Caret moves on", "the field slides to its new place sooner than the slip settles · spring, visual 240 ms (layout, transform only)"],
     ["Remove", "opacity, scale .9, blur 2 px · 240 ms · cubic-bezier(.2,.8,.12,1); neighbours close the gap on a spring (bounce 0, visual 400 ms)"],
     ["Several at once", "stagger 30 ms, at most 6"],

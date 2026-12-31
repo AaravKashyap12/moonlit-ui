@@ -1,3 +1,4 @@
+import { phone } from "./finger";
 import { expect, open, test } from "./watch";
 
 const dark = "html.dark";
@@ -41,4 +42,18 @@ test("with reduced motion it simply changes", async ({ page }) => {
   await open(page, at + "sky");
   await page.locator("main .moon-sky").click();
   await expect(page.locator(dark)).toHaveCount(1, { timeout: 300 });
+});
+
+test("under a finger the sky keeps its edge round it, and there are 44 px to press", async ({ browser, browserName, baseURL }) => {
+  test.skip(browserName !== "chromium", "only Chromium can be given real touches");
+  const { page, close } = await phone(browser, baseURL, at + "sky");
+  const edge = await page.locator("main .moon-sky-view").evaluate((el) => {
+    const s = getComputedStyle(el, "::after");
+    return [s.width, s.height, s.transform];
+  });
+  expect(edge).toEqual(["72px", "36px", "none"]);
+  const sky = (await page.locator("main .moon-sky").boundingBox())!;
+  await page.touchscreen.tap(sky.x + sky.width / 2, sky.y - 3); // just over what is seen
+  await expect(page.locator(dark)).toHaveCount(1);
+  await close();
 });

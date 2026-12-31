@@ -20,7 +20,7 @@ export const part: PartMeta = {
     "Reduced motion: the sheet beneath shows without the lift",
   ],
   keys: [
-    ["Tab", "Focus the card's link; the sheet lifts"],
+    ["Tab", "Focus the card’s link; the sheet lifts"],
     ["Enter", "Open it"],
   ],
   props: [

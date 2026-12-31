@@ -137,7 +137,9 @@ export function MentionField({ people: given, value: valueProp, defaultValue = "
     if (q.length > 24 || q.includes("\n") || found.some((m) => m.at === at && caret >= m.end)) return null;
     const words = q.toLowerCase().split(" ").filter(Boolean);
     const fits = people.filter((p) => words.every((w) => `${p.name} ${p.detail ?? ""}`.toLowerCase().split(" ").some((n) => n.startsWith(w))));
-    return fits.length ? { at, q, fits: fits.slice(0, 6) } : null;
+    // @pr is Priya before it is Jun, who is in Printing
+    const named = (p: Mentionable) => (words.every((w) => p.name.toLowerCase().split(" ").some((n) => n.startsWith(w))) ? 0 : 1);
+    return fits.length ? { at, q, fits: fits.sort((a, b) => named(a) - named(b)).slice(0, 6) } : null;
   }, [caret, text, people, found, shut]);
   const chosen = open ? Math.min(pick, open.fits.length - 1) : 0;
   const key = open ? `${open.at}:${open.q}` : "";

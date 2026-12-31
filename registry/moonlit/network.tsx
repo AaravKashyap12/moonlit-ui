@@ -642,7 +642,7 @@ export function Network({ nodes, links, label, taken: takenProp, defaultTaken, o
               onPointerUp={() => {
                 const p = pull.current;
                 // a drag is for the pleasure of it, and lets go; only a press takes it away
-                if (p?.moved) window.setTimeout(() => (pull.current = null), 0);
+                if (p?.moved) window.setTimeout(() => pull.current === p && (pull.current = null), 0); // its own and no other: the next press can come first
                 else pull.current = null;
               }}
               onPointerCancel={() => (pull.current = null)}

@@ -30,7 +30,7 @@ test("typed, stepped, and never more than there are", async ({ page }) => {
   await page.getByRole("button", { name: "One more" }).click();
   await expect(n).toHaveValue("8");
   await expect(page.getByRole("button", { name: "One more" })).toBeDisabled();
-  await expect(page.getByRole("status")).toHaveText("That is all there are");
+  await expect(page.getByRole("status")).toHaveText("There are only 8");
   await n.fill("300");
   await n.press("Enter");
   await expect(n).toHaveValue("8");

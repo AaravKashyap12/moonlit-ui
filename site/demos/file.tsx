@@ -88,7 +88,7 @@ function Tile({ run }: { run: number }) {
       <div className="relative h-[34px] overflow-hidden">
         <div
           key={key}
-          className={cn("moon-file-card !h-[34px] text-[13px]/[18px]", key > 0 && "animate-[demo-file-tile-slip_var(--moon-duration-glide)_var(--moon-ease-glide)_both] motion-reduce:animate-[demo-fade_120ms_ease-out_both]")}
+          className={cn("moon-file-card !h-[34px] !min-h-0 !py-0 text-[13px]/[18px]", key > 0 && "animate-[demo-file-tile-slip_var(--moon-duration-glide)_var(--moon-ease-glide)_both] motion-reduce:animate-[demo-fade_120ms_ease-out_both]")}
         >
           <span className="min-w-0 flex-1 truncate text-foreground">{names[i]}</span>
           <span className="shrink-0 pr-2 text-muted-foreground tabular-nums">{sizes[i]}</span>

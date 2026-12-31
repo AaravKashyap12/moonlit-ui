@@ -291,7 +291,7 @@ export function LogViewer({
           <Search aria-hidden />
           <input type="search" placeholder="Find" aria-label="Find in the log" value={find} onChange={(e) => setFind(e.target.value)} />
         </label>
-        <div role="group" aria-label="Show" className="flex gap-1">
+        <div role="group" aria-label="Show" className="flex gap-1 empty:hidden">
           {LEVELS.filter((l) => counts[l.id]).map((l) => (
             <button key={l.id} type="button" className="moon-log-show moon-target" data-level={l.id} aria-pressed={!hidden.includes(l.id)} aria-label={`${counts[l.id]} ${counts[l.id] === 1 ? l.one : l.many}`} onClick={() => setHidden((h) => (h.includes(l.id) ? h.filter((x) => x !== l.id) : [...h, l.id]))}>
               <i aria-hidden />

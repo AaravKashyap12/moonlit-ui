@@ -36,7 +36,7 @@ export const part: PartMeta = {
     ["Rule on hover", "1 → 2 px (scale) and darker ink · 280 ms in, 440 ms out · cubic-bezier(.2,.8,.12,1)"],
     ["Rule held", "2 px and darker still from pointerdown · 100 ms · cubic-bezier(.23,1,.32,1)"],
     ["Panels", "follow the pointer 1:1; keys move them at once; nothing glides"],
-    ["Reduced motion", "the rule's ink fades in 100 ms; no other change"],
+    ["Reduced motion", "the rule’s ink fades in 100 ms; no other change"],
   ],
   rules: [
     "Panels and seams must be direct children of the group, in order.",

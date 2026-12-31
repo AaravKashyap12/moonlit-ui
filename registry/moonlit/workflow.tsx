@@ -454,7 +454,8 @@ export function Workflow({
                       const h = hand.current;
                       if (h?.kind === "step" && h.moved) place(s.id, Math.round((h.from[0] + (e.clientX - h.x) / v.k) / 4) * 4, Math.round((h.from[1] + (e.clientY - h.y) / v.k) / 4) * 4);
                       setDrag(null);
-                      window.setTimeout(() => (hand.current = null), 0);
+                      // its own and no other: on a busy machine the next press can come first
+                      window.setTimeout(() => hand.current === h && (hand.current = null), 0);
                     }}
                     onPointerCancel={() => {
                       hand.current = null;
@@ -507,7 +508,8 @@ export function Workflow({
                           if (to) join(to);
                           else setJoining(null);
                         }
-                        window.setTimeout(() => (hand.current = null), 0);
+                        // its own and no other: on a busy machine the next press can come first
+                        window.setTimeout(() => hand.current === h && (hand.current = null), 0);
                       }}
                       onPointerCancel={() => {
                         hand.current = null;

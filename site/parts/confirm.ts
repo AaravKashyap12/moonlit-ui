@@ -17,7 +17,7 @@ export const part: PartMeta = {
     "Cancel takes focus first; focus returns to the trigger",
     "Hold with pointer, Enter or Space; feedback starts on press, and letting go reverses from wherever the fill is",
     "Press twice instead of holding, for switch and screen-reader users",
-    "Hold instruction is the button's description; the label says what is happening",
+    "Hold instruction is the button’s description; the label says what is happening",
     "Button keeps one width through every label",
     "Waits for an async onConfirm; if it fails the slip stays open and says so",
     "Reduced motion: sheets appear in place, no falling and no lid",

@@ -428,7 +428,7 @@ function Across({ field, of, say, count }: { field: Field; of: number; say: (v: 
   const texts = values.map(([, x]) => String(x));
   if (texts.every(isDay)) {
     const [a, b] = texts.reduce(([p, q], x) => [x < p! ? x : p!, x > q! ? x : q!], [texts[0], texts[0]]);
-    return <><span className="moon-json-text">{a}</span> <span className="moon-json-note">to</span> <span className="moon-json-text">{b}</span>{part}</>;
+    return <><span className="moon-json-text whitespace-nowrap">{a}</span> <span className="moon-json-note">to</span> <span className="moon-json-text whitespace-nowrap">{b}</span>{part}</>;
   }
   return <><span className="moon-json-note">{seen.size === values.length ? "all different" : `${count(seen.size)} different`}, like</span> <Value v={values[0]![1]} />{part}</>;
 }

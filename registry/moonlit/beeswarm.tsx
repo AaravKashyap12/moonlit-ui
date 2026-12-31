@@ -4,7 +4,7 @@ import { useInView } from "motion/react";
 import type { Format } from "@number-flow/react";
 import { useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { clamp, compact, PlotAxis, PlotTable, roundScale, thin, useGlide, useGlideMap, useStill, useWidth } from "./plot";
+import { clamp, compact, PlotAxis, PlotTable, roundScale, thin, useGlide, useGlideMap, useStill, useWidth, writer } from "./plot";
 import "./moonlit.css";
 import "./beeswarm.css";
 
@@ -111,7 +111,7 @@ export function Beeswarm({
   const figure = useRef<HTMLElement>(null);
   const seen = useInView(figure, { once: true, amount: 0.3 });
   const [stage, w] = useWidth<HTMLDivElement>();
-  const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
+  const written = useMemo(() => writer(locale, format), [locale, format]);
   const n = points.length;
   const middleOf = (list: BeeswarmPoint[]) => {
     const v = list.map((p) => p.value).sort((a, b) => a - b);

@@ -46,9 +46,9 @@ export const part: PartMeta = {
     ["Following", "280 ms in, 440 ms out"],
   ],
   rules: [
-    "Three or four sources, and three or four ends. More, and it's a tangle.",
+    "Three or four sources, and three or four ends. More, and it’s a tangle.",
     "Order the places so that the thickest ribbons cross least.",
-    "It assumes each place passes on what it gets in the same shares. Say so if yours doesn't.",
+    "It assumes each place passes on what it gets in the same shares. Say so if yours doesn’t.",
   ],
   usage: {
     imports: `import { Flow } from "@/components/moonlit/flow";`,

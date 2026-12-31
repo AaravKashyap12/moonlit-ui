@@ -152,7 +152,9 @@ export function NumberStepper({
   const theirs = useRef(true);
   const over = useRef(false);
   const answer = sum === null ? undefined : workOut(sum);
-  const fits = (n: number) => Math.min(props.max ?? Infinity, Math.max(props.min ?? -Infinity, n));
+  // as fine as the field counts and no finer: nobody orders 39.6 copies
+  const places = Math.max(props.format?.maximumFractionDigits ?? (props.format?.style === "currency" ? 2 : 0), typeof props.step === "number" ? (String(props.step).split(".")[1] ?? "").length : 0);
+  const fits = (n: number) => Math.min(props.max ?? Infinity, Math.max(props.min ?? -Infinity, props.step === "any" ? n : Number(n.toFixed(places))));
   const shown = answer === undefined ? "" : fits(answer).toLocaleString(props.locale, props.format);
   // when it keeps its own value only Base UI re-renders, so say that something changed
   const [, changed] = useState(0);

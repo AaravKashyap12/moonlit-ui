@@ -88,7 +88,9 @@ const DEFAULT_FORMAT: Format = { maximumFractionDigits: 1 };
 const LANE = 30; // the margin above the plot that holds the label
 const TICKS = 40; // the column on the right that holds the scale; the label may use its top
 const PAD = 6; // room above the top gridline
-const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const short = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+/** A real minus before a figure. The hyphen a formatter writes is shorter than a plus, and is often not read aloud. */
+const minus = (text: string) => text.replace(/-(?=\p{Sc}?\d)/gu, "−");
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const clean = (v: number) => Number(v.toPrecision(12));
 const has = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
@@ -185,7 +187,7 @@ export function LineChart({
   height = 200,
   format = DEFAULT_FORMAT,
   locale = "en-US",
-  formatTick = (v) => compact.format(v),
+  formatTick = (v) => minus(short.format(v)),
   categoryLabel = "Date",
   brush = false,
   defaultRange,
@@ -209,7 +211,11 @@ export function LineChart({
   const last = Math.max(0, n - 1);
   const empty = n === 0;
   const primary = series[0];
-  const numberFormat = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
+  const written = useMemo(() => {
+    const by = new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions);
+    return (v: number) => minus(by.format(v));
+  }, [locale, format]);
+  const signs = (format as Intl.NumberFormatOptions).signDisplay !== undefined;
   const columns = useMemo(() => series.map((s) => data.map((d) => d.values[s.key])), [series, data]);
   const anyAt = useCallback((i: number) => columns.some((c) => has(c[i])), [columns]);
 
@@ -595,7 +601,7 @@ export function LineChart({
     return labelled.reverse().filter((_, r) => r % stride === 0).reverse();
   }, [data, i0, i1, w]);
 
-  const fmt = (v: number | null | undefined) => (has(v) ? numberFormat.format(v) : "no data");
+  const fmt = (v: number | null | undefined) => (has(v) ? written(v) : "no data");
   const valueText = reading ? `${reading.label}: ${series.map((sr) => `${sr.label} ${fmt(reading.values[sr.key])}`).join(", ")}` : "";
   const summary = empty
     ? `${label}. No data.`
@@ -771,7 +777,8 @@ export function LineChart({
                   <Swatch dashed={sr.dashed} lead={lead(sr)} />
                   {has(v) ? (
                     <NumberFlow
-                      value={v}
+                      value={signs ? v : Math.abs(v)}
+                      prefix={!signs && v < 0 ? "−" : undefined}
                       format={format}
                       locales={locale}
                       animated={roll}
@@ -866,7 +873,7 @@ export function LineChart({
       </div>
 
       <p className="sr-only">{summary}</p>
-      {!empty && <DataTable data={data} series={series} label={label} categoryLabel={categoryLabel} numberFormat={numberFormat} />}
+      {!empty && <DataTable data={data} series={series} label={label} categoryLabel={categoryLabel} written={written} />}
     </figure>
   );
 }
@@ -878,15 +885,15 @@ const DataTable = memo(function DataTable({
   series,
   label,
   categoryLabel,
-  numberFormat,
+  written,
 }: {
   data: LineChartDatum[];
   series: LineChartSeries[];
   label: string;
   categoryLabel: string;
-  numberFormat: Intl.NumberFormat;
+  written: (v: number) => string;
 }) {
-  const fmt = (v: number | null | undefined) => (has(v) ? numberFormat.format(v) : "no data");
+  const fmt = (v: number | null | undefined) => (has(v) ? written(v) : "no data");
   return (
     // Firefox keeps a table its own size when it is hidden, so the box around it is hidden instead
     <div className="sr-only">

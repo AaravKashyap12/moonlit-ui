@@ -14,7 +14,7 @@ export const part: PartMeta = {
   ],
   checklist: [
     "Undo in a polite toast puts the row back in its original place",
-    "Focus moves to the next row's bin, and back to the row on Undo",
+    "Focus moves to the next row’s bin, and back to the row on Undo",
     "Icon-only button carries an accessible name",
     "Works standalone as a labelled Delete button",
     "The bin is drawn above a collapsing row, so nothing is clipped",
@@ -22,7 +22,7 @@ export const part: PartMeta = {
     "44 px hit area on touch",
   ],
   keys: [
-    ["Tab", "Focus a row's bin; the lid lifts a little"],
+    ["Tab", "Focus a row’s bin; the lid lifts a little"],
     ["Enter / Space", "Move to the bin; focus goes to the next row"],
     ["F6", "Jump to the Undo notice"],
   ],
@@ -38,7 +38,7 @@ export const part: PartMeta = {
     ["Slip", "arcs in from 46 px away, 16 px above the rim, one 12° turn · 250 ms"],
     ["Lid", "opens 22° by 135 ms, shuts at 255 ms, 3.5° settle · 320 ms"],
     ["Row", "fades 220 ms; height to 0 from 150 ms over 450 ms · cubic-bezier(.65,0,.35,1)"],
-    ["Handoff", "the next row's bin rides up hidden and takes over in place · 470–600 ms"],
+    ["Handoff", "the next row’s bin rides up hidden and takes over in place · 470–600 ms"],
     ["Undo", "row re-opens on the glide spring · 700 ms, nearly there by 300; slip thrown back out 320 ms"],
     ["Hover", "lid lifts 7° · 360 ms, and settles shut in 440 ms · cubic-bezier(.2,.8,.12,1)"],
     ["Reduced motion", "row fades 120 ms, no flight"],

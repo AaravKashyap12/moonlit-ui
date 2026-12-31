@@ -221,6 +221,7 @@ export function SignaturePad({
   const [drawing, setDrawing] = useState(false);
   const [said, setSaid] = useState("");
 
+  const pad = useRef<HTMLDivElement>(null);
   const live = useRef<SVGPathElement>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const pen = useRef(createPen());
@@ -291,6 +292,8 @@ export function SignaturePad({
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
+    // the keyboard comes along, so that Cmd or Ctrl and Z take back what was just drawn
+    pad.current?.focus({ preventScroll: true });
     active.current = { id: e.pointerId, box: e.currentTarget.getBoundingClientRect() };
     sample(e.nativeEvent);
     paintLive();
@@ -354,6 +357,8 @@ export function SignaturePad({
       data-mode={mode}
       data-disabled={disabled || undefined}
       role="group"
+      ref={pad}
+      tabIndex={-1}
       aria-labelledby={labelId}
       aria-describedby={consequenceId}
       onKeyDown={(e) => {
@@ -363,7 +368,7 @@ export function SignaturePad({
           undo();
         }
       }}
-      className={cn("grid w-full gap-2", className)}
+      className={cn("grid w-full gap-2 outline-none", className)}
     >
       <span id={labelId} data-slot="moon-signature-label" className="text-sm font-medium text-foreground">
         {label}

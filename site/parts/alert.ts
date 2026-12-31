@@ -31,11 +31,11 @@ export const part: PartMeta = {
     ["action", "ReactNode", "The next thing to do, e.g. <Button size=\"sm\" variant=\"secondary\">"],
     ["urgent", "boolean", "role=\"alert\": announced at once. Use sparingly"],
     ["onDismiss", "() => void", "Shows a dismiss button; called after the alert has folded away"],
-    ["label · dismissLabel", "string", "The kind's word and the button's name, for other languages"],
+    ["label · dismissLabel", "string", "The kind’s word and the button’s name, for other languages"],
   ],
   motion: [
     ["Dismiss", "the message fades in 220 ms while height (and margins) → 0 on the glide spring · 560 ms, nearly closed by 200; focus moves on at once"],
-    ["Dismiss button", "Button's depth: the face sets 1 px deeper on pointerdown · 70 ms; back up 260 ms · cubic-bezier(.2,.8,.12,1)"],
+    ["Dismiss button", "Button’s depth: the face sets 1 px deeper on pointerdown · 70 ms; back up 260 ms · cubic-bezier(.2,.8,.12,1)"],
     ["Arrival", "none: alerts are persistent and are simply there"],
     ["Reduced motion", "dismiss is a 120 ms fade, then the space closes"],
   ],

@@ -15,7 +15,7 @@ export const part: PartMeta = {
     { id: "calendar", label: "Calendar" },
   ],
   checklist: [
-    "Type a date in words or in the locale's format, or open the calendar",
+    "Type a date in words or in the locale’s format, or open the calendar",
     "What the words were read as is always shown in full before it is chosen, and announced",
     "The calendar opens as you type without taking the keyboard, and never covers that line",
     "Unreadable text is kept and flagged, with a day that works; typing obeys the same limits as the calendar",
@@ -65,8 +65,8 @@ export const part: PartMeta = {
     "“Next Friday” means different days to different people. Here it is the one in next week; the line under the field says so, so keep it in view.",
     "Keep the typed field: some people find typing a date faster than paging to it.",
     "Pass a date-fns locale rather than formatting dates yourself.",
-    "Use disabledDays for days that can't be booked, and say why near the field.",
-    "A range picker closes itself once the end is chosen; don't add an OK button.",
+    "Use disabledDays for days that can’t be booked, and say why near the field.",
+    "A range picker closes itself once the end is chosen; don’t add an OK button.",
   ],
   usage: {
     imports: `import { DatePicker, DateRangePicker } from "@/components/moonlit/date-picker";`,

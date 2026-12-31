@@ -3,7 +3,6 @@
 import { Bell, ChevronsUpDown, GitPullRequest, Inbox, LayoutGrid, LifeBuoy, Plus, Search, Settings2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Sidebar, SidebarBody, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarLayout, SidebarPage, SidebarToggle } from "@/registry/moonlit/sidebar";
-import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/sidebar";
 
@@ -137,7 +136,7 @@ function Tile({ run }: { run: number }) {
     return () => clearTimeout(t);
   }, [run]);
   return (
-    <div className="h-[196px] w-[250px] overflow-clip">
+    <div className="h-[176px] w-[250px] overflow-clip rounded-[14px] shadow-(--moon-elevation-sheet)">
       <div className="h-[250px] w-[700px] origin-top-left">
         <SidebarLayout open={open} onOpenChange={setOpen} shortcut={null} className="h-full w-full bg-muted text-foreground">
           <Sidebar label="Main" defaultWidth={204}>
@@ -149,9 +148,6 @@ function Tile({ run }: { run: number }) {
                 <SidebarItem label="Inbox" icon={<Inbox />} count={3} />
                 <SidebarItem label="Releases" icon={<LayoutGrid />} active />
                 <SidebarItem label="Changes" icon={<GitPullRequest />} count={14} />
-              </SidebarGroup>
-              <SidebarGroup label="Recent" className={cn("!mt-1")}>
-                <SidebarItem label="Welcome email" icon={dot(pink)} />
               </SidebarGroup>
             </SidebarBody>
           </Sidebar>

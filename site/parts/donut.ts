@@ -49,7 +49,7 @@ export const part: PartMeta = {
   rules: [
     "Two to six parts. Put the rest together as everything else.",
     "Largest first, so the rows read as a ranking.",
-    "Only for parts of one whole. If they don't add up to something, use bars.",
+    "Only for parts of one whole. If they don’t add up to something, use bars.",
   ],
   usage: {
     imports: `import { Donut } from "@/components/moonlit/donut";`,

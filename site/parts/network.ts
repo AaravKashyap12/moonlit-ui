@@ -19,7 +19,7 @@ export const part: PartMeta = {
     "Point at one, or reach it with Tab, to see what would fall before you take it",
     "Take away as many as you like; each leaves its place marked, and a press puts it back",
     "Two ways round means nothing falls, and it says so",
-    "The layout is worked out, not left to chance: the same data always gives the same picture, and on a phone no thread runs behind somebody it isn't joined to",
+    "The layout is worked out, not left to chance: the same data always gives the same picture, and on a phone no thread runs behind somebody it isn’t joined to",
     "Take hold of one and its neighbours lean after it; let go and it swings home",
     "Every one is a button that says how many it holds up",
     "It stops completely once everything lies still",

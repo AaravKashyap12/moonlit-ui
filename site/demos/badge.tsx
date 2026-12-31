@@ -32,14 +32,14 @@ function Status() {
     <div className="mx-auto w-full max-w-[520px] rounded-[14px] bg-card text-card-foreground shadow-(--moon-elevation-sheet)">
       <div className="px-5 pt-5 pb-4">
         <div className="flex items-start justify-between gap-4">
-          <span className="min-w-0">
-            <span className="block truncate text-[19px]/[24px] font-medium tracking-[-0.01em]">Winter catalogue</span>
-            <span className="mt-1 block text-[13px]/[18px] text-muted-foreground tabular-nums">Northfield Studio, INV-2041</span>
-          </span>
+          <span className="min-w-0 truncate text-[19px]/[24px] font-medium tracking-[-0.01em]">Winter catalogue</span>
           <Badge phase={step.phase} tone={step.tone}>
             {step.word}
           </Badge>
         </div>
+        <span className="mt-1 block text-[13px]/[18px] text-muted-foreground tabular-nums">
+          Northfield Studio, <span className="whitespace-nowrap">INV-2041</span>
+        </span>
         <Button size="sm" variant="secondary" className="mt-4" onClick={() => setAt((at + 1) % STEPS.length)}>
           {step.next}
         </Button>

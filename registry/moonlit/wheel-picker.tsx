@@ -295,9 +295,19 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
     if (s.t > 0.5 || matchMedia("(prefers-reduced-motion: reduce)").matches) s.pos = s.to;
     go();
   }, [value, chosen, loop, n, go]);
+  /** What was asked for, while it can't be had. It comes back as soon as it can: 31 March, past June, is 31 August. */
+  const wished = useRef<string | null>(null);
   // the choice is no longer there to be made: 31 when the month becomes June
   useEffect(() => {
-    if (!options[chosen]?.disabled || m.current.held) return;
+    if (m.current.held) return;
+    if (!options[chosen]?.disabled) {
+      const again = wished.current === null ? -1 : options.findIndex((o) => o.value === wished.current && !o.disabled);
+      if (again < 0) return;
+      wished.current = null;
+      if (again !== chosen) turnTo(again, 170);
+      return;
+    }
+    wished.current ??= options[chosen].value;
     // back, never forward: the 31st of June is the 30th, not the 1st
     let to = chosen;
     while (to > 0 && options[to].disabled) to--;
@@ -332,6 +342,7 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
       const next = s.to + (e.deltaY * (e.deltaMode ? 20 : 1)) / 62;
       if (!loop && (next < -0.4 || next > n - 0.6)) return;
       e.preventDefault();
+      wished.current = null;
       turnTo(next, 60);
       clearTimeout(rest);
       rest = window.setTimeout(() => turnTo(nearest(m.current.to)), 110);
@@ -345,6 +356,7 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
 
   const pick = (i: number) => {
     const s = m.current;
+    wished.current = null;
     s.pos = s.to = s.shown = i;
     if (options[i].value !== said.current) {
       said.current = options[i].value;
@@ -408,6 +420,7 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
         const set = (i: number) => {
           e.preventDefault();
           if (options[mod(i, n)].disabled) return;
+          wished.current = null;
           if (flat) pick(mod(i, n));
           else turnTo(i);
         };
@@ -472,6 +485,7 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
           const s = m.current;
           rows.current = { y: e.clientY, pos: s.pos, at: e.timeStamp, trail: [[s.pos, performance.now()]], moved: Math.abs(s.to - s.pos) > 0.3, touch: e.pointerType === "touch" };
           Object.assign(s, { held: true, to: s.pos, turning: true });
+          wished.current = null;
           go();
         }}
         onPointerMove={(e) => {
