@@ -3,7 +3,7 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { BookOpen, FileText, Mail, Printer, Table2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { TaskQueue, type QueueTask } from "@/registry/moonlit/task-queue";
+import { TaskQueue, type QueueTask, type TaskQueueProps } from "@/registry/moonlit/task-queue";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/task-queue";
 
@@ -17,10 +17,10 @@ const TASKS: QueueTask[] = [
   { id: "paper", label: "Order paper for January", minutes: 6, icon: <Printer /> },
 ];
 
-function Queue({ start = TASKS, back: at = min(45) }: { start?: QueueTask[]; back?: number }) {
+function Queue({ start = TASKS, back: at = min(45), words }: { start?: QueueTask[]; back?: number } & Pick<TaskQueueProps, "words">) {
   const [tasks, setTasks] = useState(start);
   const [back, setBack] = useState<number | undefined>(at || undefined);
-  return <TaskQueue timeZone="UTC" now={NOW} tasks={tasks} back={back} onBackChange={setBack} onReorder={setTasks} onStop={(id) => setTasks((all) => all.filter((t) => t.id !== id))} />;
+  return <TaskQueue words={words} timeZone="UTC" now={NOW} tasks={tasks} back={back} onBackChange={setBack} onReorder={setTasks} onStop={(id) => setTasks((all) => all.filter((t) => t.id !== id))} />;
 }
 
 function State({ state }: { state: string }) {
@@ -41,15 +41,10 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <TaskQueue
-              timeZone="UTC"
-              now={NOW}
+          <div dir="rtl" lang="ar">
+            <Queue
               back={min(30)}
-              onBackChange={() => {}}
-              onReorder={() => {}}
-              onStop={() => {}}
-              tasks={[
+              start={[
                 { id: "a", label: "مراجعة حساب ديسمبر", minutes: 20, state: "working", progress: 0.5 },
                 { id: "b", label: "كتابة ثلاثة تذكيرات", minutes: 14 },
                 { id: "c", label: "قراءة قائمة الربيع", minutes: 30 },

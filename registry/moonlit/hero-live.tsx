@@ -24,6 +24,8 @@ import "./hero-live.css";
 export type HeroLiveProps = Omit<React.ComponentProps<"section">, "children" | "title"> & {
   /** The headline, a phrase to a step: “Write it up.”, “Check it.”, “Send it.” */
   words?: string[];
+  /** The level of the headline. h1, because it opens a page; lower inside another page. */
+  heading?: "h1" | "h2" | "h3";
   /** One line under it. */
   sub?: React.ReactNode;
   actions?: { label: string; href: string }[];
@@ -39,6 +41,7 @@ export type HeroLiveProps = Omit<React.ComponentProps<"section">, "children" | "
 /** A headline made of buttons, and the live app they work. */
 export function HeroLive({
   words = ["Write it up.", "Check it.", "Send it."],
+  heading: Heading = "h1",
   sub = "Fieldnotes turns what your team shipped this week into notes people read.",
   actions = [
     { label: "Start for free", href: "#" },
@@ -78,7 +81,7 @@ export function HeroLive({
   return (
     <section data-slot="moon-hero-live" className={cn("@container min-w-0 [overflow-wrap:anywhere] text-foreground", className)} {...props}>
       <div className="mx-auto max-w-[860px] px-1 text-center">
-        <h1 className="text-[clamp(38px,8.2cqw,74px)] leading-[1.06] font-[570] tracking-[-0.047em]">
+        <Heading className="text-[clamp(38px,8.2cqw,74px)] leading-[1.06] font-[570] tracking-[-0.047em]">
           {words.map((w, i) => (
             <span key={w}>
               {i > 0 && " "}
@@ -88,7 +91,7 @@ export function HeroLive({
               </button>
             </span>
           ))}
-        </h1>
+        </Heading>
         <p className="mx-auto mt-5 max-w-[34em] text-[17px]/[26px] tracking-[-0.012em] text-balance text-muted-foreground">{sub}</p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
           {actions.map((a, i) => (
@@ -163,17 +166,18 @@ function ReleaseApp({ step, go }: { step: number; go: (step: number) => void }) 
           <Badge size="sm" tone={step === 2 ? "success" : step === 1 ? "warning" : "neutral"} phase={[0.3, 0.65, 1][step]}>
             {["Draft", "Being checked", "Sent"][step]}
           </Badge>
-          <AvatarGroup size="xs" label="Written by" className="ms-auto" people={[{ name: "Ada Okafor", tint: "#2f5bff" }, { name: "Theo Lark", tint: "#12925a" }, { name: "Priya Nair", tint: "#e0407b" }]} />
+          <AvatarGroup size="xs" label="Written by" className="ms-auto" people={[{ name: "Ada Okafor", tint: "#2f5bff" }, { name: "Theo Lark", tint: "#12925a" }, { name: "Priya Nair", tint: "#b4472e" }]} />
         </div>
         <div className={cn("grid transition-[grid-template-rows,opacity] duration-(--moon-tempo-sheet) ease-(--moon-ease-quiet)", step === 2 ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0")}>
-          <p className="flex min-h-0 items-center gap-2 overflow-hidden text-[12.5px] text-muted-foreground">
+          <p className="flex min-h-0 items-center gap-2 overflow-hidden text-[12px] text-muted-foreground">
             <span className="flex items-center gap-2 pt-3.5">
               <Mail className="size-3.5" aria-hidden />
               To 2,310 people, from updates@fieldnotes.example
             </span>
           </p>
         </div>
-        <h2 className="mt-5 text-[21px]/[26px] font-[580] tracking-[-0.026em]">What’s new in 4.2</h2>
+        {/* the title of the letter in the app, not of anything on the page round it */}
+        <p className="mt-5 text-[21px]/[26px] font-[580] tracking-[-0.026em]">What’s new in 4.2</p>
         <ul className="mt-3.5 space-y-3">
           {lines.map((l, i) => (
             <li key={l.id} className="moon-arrive gap-4 text-[14px]/[21px] @[560px]:flex" style={{ animationDelay: `${i * 160}ms` }}>
@@ -215,7 +219,7 @@ function ReleaseApp({ step, go }: { step: number; go: (step: number) => void }) 
           </div>
         </div>
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <span className="text-[12.5px] text-(--moon-subtle-foreground) tabular-nums">{lines.length} of 14 changes</span>
+          <span className="text-[12px] text-(--moon-subtle-foreground) tabular-nums">{lines.length} of 14 changes</span>
           {step === 2 ? (
             <Button variant="secondary" size="sm" register={false} className={GROW} onClick={() => go(0)}>
               <Undo2 className="size-3.5!" />
@@ -234,7 +238,7 @@ function ReleaseApp({ step, go }: { step: number; go: (step: number) => void }) 
           <p className="font-[560]">Before it goes</p>
           <ul className="mt-2.5 space-y-2">
             {CHECKS.map((c, i) => (
-              <li key={c} className={cn("flex gap-2.5 text-[12.5px]/[18px] transition-colors duration-(--moon-tempo-swap)", step ? "text-foreground" : "text-(--moon-subtle-foreground)")} style={{ transitionDelay: step === 1 ? `${500 + i * 420}ms` : "0ms" }}>
+              <li key={c} className={cn("flex gap-2.5 text-[13px]/[18px] transition-colors duration-(--moon-tempo-swap)", step ? "text-foreground" : "text-(--moon-subtle-foreground)")} style={{ transitionDelay: step === 1 ? `${500 + i * 420}ms` : "0ms" }}>
                 <span className={cn("mt-px grid size-4 shrink-0 place-items-center rounded-full transition-colors duration-(--moon-tempo-swap)", step ? "bg-(--moon-success-soft) text-(--moon-success)" : "text-transparent shadow-[inset_0_0_0_1.5px_var(--moon-border-strong)]")} style={{ transitionDelay: "inherit" }}>
                   <Check className="size-2.5" strokeWidth={3} aria-hidden />
                 </span>
@@ -245,7 +249,7 @@ function ReleaseApp({ step, go }: { step: number; go: (step: number) => void }) 
         </div>
         <div className="moon-panel flex min-h-[168px] px-3.5 pt-3 pb-4">
           {/* how the last one did, until this one has gone out and can speak for itself */}
-          <Stat label={step === 2 ? "4.2, opened within a day" : "4.1, opened within a day"} value={step === 2 ? 0.614 : 0.532} format={{ style: "percent", minimumFractionDigits: 1 }} change={step === 2 ? 0.082 : 0.031} period={step === 2 ? "on 4.1" : "on 4.0"} data={step === 2 ? [8, 13, 11, 19, 17, 26, 24, 33, 38, 36, 47, 52] : [20, 24, 23, 29, 28, 31, 30, 34, 33, 37, 36, 38]} className="flex-1 [&_.moon-stat-spark]:mt-auto [&_.moon-stat-spark]:h-[42%] [&_.moon-stat-spark]:min-h-14 [&_.moon-stat-label]:text-[12.5px] [&_.moon-stat-spark]:text-(--moon-brand-text) [&_.moon-stat-spark-dot]:bg-(--moon-brand) [&_.moon-stat-spark-line]:stroke-[1.8px] [&_.moon-stat-spark-line]:[stroke-opacity:1] [&_.moon-stat-value]:mt-0.5 [&_.moon-stat-value]:text-[24px] [&_.moon-stat-value]:leading-[30px] [&_.moon-stat-value]:font-[580]" />
+          <Stat label={step === 2 ? "4.2, opened within a day" : "4.1, opened within a day"} value={step === 2 ? 0.614 : 0.532} format={{ style: "percent", minimumFractionDigits: 1 }} change={step === 2 ? 0.082 : 0.031} period={step === 2 ? "on 4.1" : "on 4.0"} data={step === 2 ? [8, 13, 11, 19, 17, 26, 24, 33, 38, 36, 47, 52] : [20, 24, 23, 29, 28, 31, 30, 34, 33, 37, 36, 38]} className="flex-1 [&_.moon-stat-spark]:mt-auto [&_.moon-stat-spark]:h-[42%] [&_.moon-stat-spark]:min-h-14 [&_.moon-stat-label]:text-[12px] [&_.moon-stat-spark]:text-(--moon-brand-text) [&_.moon-stat-spark-dot]:bg-(--moon-brand) [&_.moon-stat-spark-line]:stroke-[1.8px] [&_.moon-stat-spark-line]:[stroke-opacity:1] [&_.moon-stat-value]:mt-0.5 [&_.moon-stat-value]:text-[24px] [&_.moon-stat-value]:leading-[30px] [&_.moon-stat-value]:font-[580]" />
         </div>
       </div>
     </div>

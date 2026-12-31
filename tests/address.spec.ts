@@ -37,3 +37,16 @@ test("a postcode that is short is shown what one looks like", async ({ page }) =
   await expect(page.getByRole("textbox", { name: "Postcode" })).toHaveValue("BS1 4DJ");
   await expect(page.getByRole("status")).toHaveText("Ready to post");
 });
+test("a whole address pasted on one line of the envelope is read all the same", async ({ page }) => {
+  await open(page, "/preview/address?state=empty");
+  await page.getByRole("textbox", { name: "Who it is for" }).evaluate((el) => {
+    const data = new DataTransfer();
+    data.setData("text/plain", "Ada Okafor\n14 Hill Street\nBristol\nBS1 4DJ");
+    const paste = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, "clipboardData", { value: data }); // Firefox gives a made-up paste an empty clipboard
+    el.dispatchEvent(paste);
+  });
+  await expect(page.getByRole("status")).toHaveText("Ready to post");
+  await expect(page.getByRole("textbox", { name: "Postcode" })).toHaveValue("BS1 4DJ");
+  await expect(page.getByRole("textbox", { name: "Who it is for" })).toHaveValue("Ada Okafor");
+});

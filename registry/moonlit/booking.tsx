@@ -24,6 +24,9 @@ import "./booking.css";
  * be back, and the ones that won’t do step aside.
  */
 
+/** 09:30 where the day has twenty-four hours, and 9:30 am where it has twice twelve. */
+const hourIn = (locale?: string) => (new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hourCycle?.startsWith("h2") ? "2-digit" : "numeric");
+
 export type BookingTime = {
   /** Such as “10:30”. */
   time: string;
@@ -73,8 +76,8 @@ export function Booking({ title = "An eye test", place = "The Eye Room, 4 Sample
 
   const [start, end] = [hours[0] * 60, hours[1] * 60];
   const x = (m: number) => Math.max(0, Math.min(1, (m - start) / (end - start)));
-  const clock = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
-  const at = (m: number) => clock.format(new Date(2000, 0, 1, 0, Math.round(m))).replace(/^0(?=\d)/, "");
+  const clock = new Intl.DateTimeFormat(locale, { hour: hourIn(locale), minute: "2-digit" });
+  const at = (m: number) => clock.format(new Date(2000, 0, 1, 0, Math.round(m)));
   const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" });
 
@@ -139,8 +142,8 @@ export function Booking({ title = "An eye test", place = "The Eye Room, 4 Sample
         </div>
 
         <div className="moon-panel flex min-w-0 flex-col overflow-x-clip px-3 pt-4 pb-3 @[560px]:px-5 @[560px]:pt-5 @[560px]:pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5 px-1">
-            <h3 className="text-[16px]/[22px] font-[570] tracking-[-0.016em]">{long.format(date)}</h3>
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5 px-1.5">
+            <h3 className="text-[15px]/[22px] font-[570] tracking-[-0.016em]">{long.format(date)}</h3>
             <div className="flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1.5">
               <span aria-hidden className="min-w-0 text-muted-foreground">
                 Minutes to get there
@@ -195,7 +198,7 @@ export function Booking({ title = "An eye test", place = "The Eye Room, 4 Sample
                     data-no={ok ? undefined : ""}
                     className="moon-booking-row min-h-[50px] grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-[6px] py-1.5 @[560px]:h-9 @[560px]:min-h-0 @[560px]:grid-cols-[46px_minmax(0,1fr)_58px] @[560px]:py-0"
                   >
-                    <span className={cn("text-[13.5px] font-[570] tabular-nums", !ok && "text-(--moon-subtle-foreground)")}>
+                    <span className={cn("text-[13px] font-[570] tabular-nums", !ok && "text-(--moon-subtle-foreground)")}>
                       {at(t.begin)}
                       <span className="sr-only">{`. Leave at ${at(t.leave)}.${t.late ? ` Usually ${t.late} minutes late.` : ""}${ok ? "" : t.home > free[1] ? " You’d be back too late." : " You’d have to leave too early."} `}</span>
                     </span>
@@ -205,7 +208,7 @@ export function Booking({ title = "An eye test", place = "The Eye Room, 4 Sample
                       <span className="moon-booking-late" style={{ "--a": x(t.begin), "--b": x(t.called) } as React.CSSProperties} />
                       <span className="moon-booking-there" style={{ "--a": x(t.called), "--b": x(t.over) } as React.CSSProperties} />
                     </span>
-                    <span className="text-end text-[12.5px] text-muted-foreground tabular-nums">
+                    <span className="text-end text-[12px] text-muted-foreground tabular-nums">
                       <span className="@[560px]:sr-only">Home </span>
                       {at(t.home)}
                     </span>
@@ -220,8 +223,8 @@ export function Booking({ title = "An eye test", place = "The Eye Room, 4 Sample
             </div>
           </div>
 
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-5 gap-y-2 px-1 pt-3">
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px]/[18px] text-muted-foreground">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-5 gap-y-2 px-1.5 pt-3">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[12px]/[18px] text-muted-foreground">
               {[
                 ["moon-booking-way !static !m-0 w-4 before:hidden", "On your way"],
                 ["moon-booking-late !static !m-0 !h-2.5 w-2.5 rounded-[3px]", `How late they usually run, from ${lateNote}`],

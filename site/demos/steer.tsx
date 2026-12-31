@@ -69,6 +69,25 @@ function Work({ start = STEPS, said = [], still, text }: { start?: SteerStep[]; 
 }
 
 const SAID: SteerNote = { id: "said", text: "Don’t send anything. I’d like to read them first.", after: "write" };
+/** The words are said and taken back here; the work itself stands still. */
+function Arabic() {
+  const [notes, setNotes] = useState<SteerNote[]>([{ id: "n", text: "لا ترسل شيئًا قبل أن أقرأه.", after: "c" }]);
+  const n = useRef(0);
+  return (
+    <Steer
+      onSay={(text, after) => setNotes((all) => [...all, { id: `${++n.current}`, text, after }])}
+      onTakeBack={(id) => setNotes((all) => all.filter((x) => x.id !== id))}
+      steps={[
+        { id: "a", label: "قرأ 12 فاتورة", state: "done" },
+        { id: "b", label: "يقارنها بحساب البنك", state: "working" },
+        { id: "c", label: "يكتب إلى المتأخرين", state: "next" },
+      ]}
+      notes={notes}
+      words={{ title: "يعمل الآن", placeholder: "قل شيئًا وهو يعمل", after: (l) => `يقرأ هذا بعد «${l}»`, waiting: "لم يُقرأ بعد", back: "اسحبه" }}
+    />
+  );
+}
+
 function State({ state }: { state: string }) {
   switch (state) {
     case "waiting":
@@ -104,18 +123,8 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <Steer
-              onSay={() => {}}
-              onTakeBack={() => {}}
-              steps={[
-                { id: "a", label: "قرأ 12 فاتورة", state: "done" },
-                { id: "b", label: "يقارنها بحساب البنك", state: "working" },
-                { id: "c", label: "يكتب إلى المتأخرين", state: "next" },
-              ]}
-              notes={[{ id: "n", text: "لا ترسل شيئًا قبل أن أقرأه.", after: "c" }]}
-              words={{ title: "يعمل الآن", placeholder: "قل شيئًا وهو يعمل", after: (l) => `يقرأ هذا بعد «${l}»`, waiting: "لم يُقرأ بعد", back: "اسحبه" }}
-            />
+          <div dir="rtl" lang="ar">
+            <Arabic />
           </div>
         </DirectionProvider>
       );

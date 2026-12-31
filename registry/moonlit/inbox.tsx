@@ -289,11 +289,11 @@ export function Inbox({ letters = SAMPLE, owner = { name: "Ada Okafor", email: "
               >
                 {fresh && <span className={cn("absolute start-[9px] top-[17px] size-1.5 rounded-full bg-(--moon-brand)", on && "@[720px]:hidden")} />}
                 <span className={cn("truncate text-[13px]/[18px]", fresh ? "font-[620]" : "font-[530]")}>{l.from}</span>
-                <span className="justify-self-end text-[11.5px]/[18px] text-(--moon-subtle-foreground) tabular-nums">{of(l).until ?? l.at}</span>
-                <span className="col-span-2 truncate text-[12.5px]/[18px]">{l.subject}</span>
-                <span className="truncate text-[12.5px]/[18px] text-(--moon-subtle-foreground)">{of(l).sent && place === "sent" ? of(l).sent?.split("\n").slice(1).join(" ") : l.body.slice(1).join(" ")}</span>
+                <span className="justify-self-end text-[12px]/[18px] text-(--moon-subtle-foreground) tabular-nums">{of(l).until ?? l.at}</span>
+                <span className="col-span-2 truncate text-[13px]/[18px]">{l.subject}</span>
+                <span className="truncate text-[13px]/[18px] text-(--moon-subtle-foreground)">{of(l).sent && place === "sent" ? of(l).sent?.split("\n").slice(1).join(" ") : l.body.slice(1).join(" ")}</span>
                 {n > 0 && (
-                  <span className={cn("flex items-center gap-1.5 text-[11.5px]/[18px] font-[540] tabular-nums", left(l) ? "text-(--moon-brand-text)" : "text-(--moon-success)")}>
+                  <span className={cn("flex items-center gap-1.5 text-[12px]/[18px] font-[540] tabular-nums", left(l) ? "text-(--moon-brand-text)" : "text-(--moon-success)")}>
                     <Moon phase={(n - left(l)) / n} className="size-[11px]" />
                     {left(l) ? `${left(l)} to answer` : of(l).sent ? "Answered" : "Ready"}
                   </span>
@@ -312,7 +312,7 @@ export function Inbox({ letters = SAMPLE, owner = { name: "Ada Okafor", email: "
   return (
     <section ref={root} data-slot="moon-inbox" aria-label="Inbox" className={cn("moon-tray @container relative flex h-[760px] min-w-0 gap-[5px] overflow-clip text-[13px]/[19px] tracking-[-0.006em] text-foreground", className)} {...props}>
       {/* the side column */}
-      <nav aria-label="Places" className="hidden w-[196px] shrink-0 flex-col p-1.5 text-[12.5px]/[18px] font-[480] @[1040px]:flex">
+      <nav aria-label="Places" className="hidden w-[196px] shrink-0 flex-col p-1.5 text-[13px]/[18px] font-[480] @[1040px]:flex">
         <p className="flex h-8 items-center px-2 font-[600]">{title}</p>
         <Button variant="secondary" size="sm" className="mt-1.5 w-full" onClick={() => setWriting(true)}>
           <PenLine className="size-3.5!" />
@@ -375,10 +375,10 @@ export function Inbox({ letters = SAMPLE, owner = { name: "Ada Okafor", email: "
         {place === "inbox" ? (
           <Tabs value={only} onValueChange={(v) => setOnly(v as typeof only)} className="min-h-0 flex-1 gap-1.5">
             <TabsList aria-label="Which letters" className="mx-3 shrink-0 bg-(--moon-tray)">
-              <TabsTab value="all" className="h-6 gap-1.5 px-2.5 text-[12.5px]">
+              <TabsTab value="all" className="h-6 gap-1.5 px-2.5 text-[13px]">
                 All <span className="opacity-60 tabular-nums">{here.length}</span>
               </TabsTab>
-              <TabsTab value="asked" className="h-6 gap-1.5 px-2.5 text-[12.5px]">
+              <TabsTab value="asked" className="h-6 gap-1.5 px-2.5 text-[13px]">
                 To answer <span className="opacity-60 tabular-nums">{asked.length}</span>
               </TabsTab>
             </TabsList>
@@ -391,9 +391,9 @@ export function Inbox({ letters = SAMPLE, owner = { name: "Ada Okafor", email: "
         )}
         <div role="status" className="shrink-0">
           {undo && (
-            <div className="moon-arrive flex h-10 items-center gap-2 border-t ps-3.5 pe-1.5 text-[12.5px] text-muted-foreground">
+            <div className="moon-arrive flex h-10 items-center gap-2 border-t ps-3.5 pe-1.5 text-[13px] text-muted-foreground">
               {undo.text}
-              <Button variant="ghost" size="sm" className="ms-auto h-7 text-[12.5px]" onClick={undo.back}>
+              <Button variant="ghost" size="sm" className="ms-auto h-7 text-[13px]" onClick={undo.back}>
                 <Undo2 className="size-3.5!" />
                 Undo
               </Button>
@@ -539,7 +539,7 @@ function Reading({ uid, letter, state, place, owner, look, onLook, onPatch, onBa
           {!!letter.files?.length && (
             <ul className="mt-5 flex flex-wrap gap-2">
               {letter.files.map((f) => (
-                <li key={f.name} className="flex h-8 items-center gap-2 rounded-[9px] px-2.5 text-[12.5px] shadow-[0_0_0_1px_var(--border)]">
+                <li key={f.name} className="flex h-8 items-center gap-2 rounded-[9px] px-2.5 text-[13px] shadow-[0_0_0_1px_var(--border)]">
                   <FileText className="size-3.5 text-muted-foreground" aria-hidden />
                   {f.name}
                   <span className="text-(--moon-subtle-foreground) tabular-nums">{f.size}</span>
@@ -571,7 +571,7 @@ function Reading({ uid, letter, state, place, owner, look, onLook, onPatch, onBa
               <div data-reply className="moon-tray m-px">
                 {asks.length > 0 && (
                   <div className="px-2.5 pt-2 pb-2.5">
-                    <div className="flex items-center gap-2 text-[12.5px]/[18px]">
+                    <div className="flex items-center gap-2 text-[13px]/[18px]">
                       <p className="font-[560]">
                         {first(letter.from)} asks {asks.length === 1 ? "one thing" : `${asks.length} things`}
                       </p>
@@ -593,7 +593,7 @@ function Reading({ uid, letter, state, place, owner, look, onLook, onPatch, onBa
                             onBlur={() => onLook(null)}
                             className="flex flex-col gap-x-4 gap-y-1.5 border-t border-dashed py-2 first:border-t-0 last:pb-0 @[620px]:flex-row @[620px]:items-center"
                           >
-                            <p className="flex min-w-0 flex-1 gap-2 text-[12.5px]/[18px]">
+                            <p className="flex min-w-0 flex-1 gap-2 text-[13px]/[18px]">
                               <span className={cn("mt-px grid size-4 shrink-0 place-items-center rounded-full text-[10px]/none font-[600] tabular-nums", chosen ? "bg-(--moon-success-soft) text-(--moon-success)" : "bg-(--moon-brand-soft) text-(--moon-brand-text)")}>
                                 {chosen ? <Tick /> : i + 1}
                               </span>
@@ -601,7 +601,7 @@ function Reading({ uid, letter, state, place, owner, look, onLook, onPatch, onBa
                             </p>
                             <div role="group" aria-label={ask.quote} className="flex shrink-0 flex-wrap gap-1.5 ps-6 @[620px]:ps-0">
                               {ask.answers.map(({ label }) => (
-                                <Button key={label} type="button" size="sm" register={false} variant={chosen === label ? "primary" : "secondary"} aria-pressed={chosen === label} className="h-7 text-[12.5px] pointer-coarse:h-9 [&>span]:px-2.5" onClick={() => answer(ask, label)}>
+                                <Button key={label} type="button" size="sm" register={false} variant={chosen === label ? "primary" : "secondary"} aria-pressed={chosen === label} className="h-7 text-[13px] pointer-coarse:h-9 [&>span]:px-2.5" onClick={() => answer(ask, label)}>
                                   {label}
                                 </Button>
                               ))}
@@ -720,7 +720,7 @@ const SAMPLE: InboxLetter[] = [
     id: "interview",
     from: "Priya Nair",
     email: "priya@fieldnotes.example",
-    tint: "#7a5af5",
+    tint: "#b4472e",
     subject: "Monday’s interview",
     at: "09:15",
     body: ["Hi Ada,", "Jonah is coming in on Monday for the support role. Could you take the last half hour, from 3 to 3.30?", "He asked about working from Leeds two days a week. Can I tell him that’s fine?", "Priya"],

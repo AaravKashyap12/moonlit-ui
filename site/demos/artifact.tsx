@@ -1,8 +1,10 @@
 "use client";
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
+import { FileText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { ArtifactPane, mergeDraft, type DraftBlock } from "@/registry/moonlit/artifact-pane";
+import { ArtifactPane, mergeDraft, type ArtifactPaneProps, type DraftBlock } from "@/registry/moonlit/artifact-pane";
+import { Button } from "@/registry/moonlit/button";
 import { wait } from "./agent";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/artifact";
@@ -13,42 +15,54 @@ const VERSIONS: DraftBlock[][] = [
     { id: "title", text: "# The spring list, and one invoice" },
     { id: "thanks", text: "Thank you for the proofs. They look very good, and the cover is better than any of us expected." },
     { id: "invoice", text: "Invoice 2039, for £4,800, was due on 9 December. Could you tell me when we might expect it?" },
-    { id: "next", text: "We can start printing on Monday 5 January, and have the first copies with you by the Friday." },
+    { id: "next", text: "We can start printing on Monday 4 January, and have the first copies with you by the Friday." },
   ],
   [
     { id: "title", text: "# The spring list, and one invoice" },
     { id: "thanks", text: "Thank you for the proofs. Everyone here has stopped to look at the cover, and we’re proud to be printing it." },
     { id: "invoice", text: "Invoice 2039, for £4,800, seems to have slipped past us both. Would you mind looking into it this week?" },
-    { id: "next", text: "We’d love to start on Monday 5 January, and have the first copies with you by the Friday." },
+    { id: "next", text: "We’d love to start on Monday 4 January, and have the first copies with you by the Friday." },
   ],
   [
     { id: "title", text: "# Before we print the spring list" },
     { id: "thanks", text: "The proofs are fine." },
     { id: "invoice", text: "Invoice 2039, for £4,800, is three weeks late. We need it paid before we go to press." },
-    { id: "next", text: "If it arrives by Friday, we can start on Monday 5 January." },
+    { id: "next", text: "If it arrives by Friday, we can start on Monday 4 January." },
   ],
 ];
 const MINE = "Invoice 2039 is still open, Ines, and I’d rather ring than write about it. Is Thursday any good?";
 const withMine: DraftBlock[] = VERSIONS[0]!.map((b) => (b.id === "invoice" ? { ...b, text: MINE, was: b.text, yours: true } : b));
 
-function Letter({ start, held }: { start: DraftBlock[]; held?: boolean }) {
+type LetterProps = { start: DraftBlock[]; held?: boolean; title?: string; versions?: DraftBlock[][]; open?: string } & Pick<ArtifactPaneProps, "words">;
+function Letter({ start, held, title = "Letter to Halden Press", versions = VERSIONS, open = "Open the letter", words }: LetterProps) {
   const [blocks, setBlocks] = useState(start);
+  const [shut, setShut] = useState(false);
   const [busy, setBusy] = useState(!!held);
   const turn = useRef(0);
   const now = useRef(blocks);
   now.current = blocks;
+  if (shut)
+    return (
+      <div className="flex min-h-[200px] items-center justify-center">
+        <Button autoFocus variant="secondary" onClick={() => setShut(false)}>
+          <FileText aria-hidden />
+          {open}
+        </Button>
+      </div>
+    );
   return (
     <ArtifactPane
-      title="Letter to Halden Press"
+      title={title}
+      words={words}
       blocks={blocks}
       onChange={setBlocks}
       busy={busy}
-      onClose={() => {}}
+      onClose={() => setShut(true)}
       onAsk={async () => {
         setBusy(true);
         await wait(1100);
-        turn.current = (turn.current % 2) + 1;
-        setBlocks(mergeDraft(now.current, VERSIONS[turn.current]!));
+        turn.current = (turn.current % (versions.length - 1)) + 1;
+        setBlocks(mergeDraft(now.current, versions[turn.current]!));
         setBusy(false);
       }}
     />
@@ -76,17 +90,24 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <ArtifactPane
+          <div dir="rtl" lang="ar">
+            <Letter
               title="رسالة إلى دار هالدن"
-              onChange={() => {}}
-              onAsk={() => {}}
-              blocks={[
+              open="افتح الرسالة"
+              versions={[
+                [],
+                [
+                  { id: "a", text: "# قائمة الربيع" },
+                  { id: "b", text: "البروفات ممتازة، ونحن فخورون بطباعة الغلاف." },
+                  { id: "c", text: "هل يمكنك مراجعة الفاتورة 2039 هذا الأسبوع؟" },
+                ],
+              ]}
+              start={[
                 { id: "a", text: "# قائمة الربيع" },
                 { id: "b", text: "شكرًا على البروفات، الغلاف جميل جدًا." },
                 { id: "c", text: "الفاتورة 2039 ما زالت مفتوحة، هل أتصل بك يوم الخميس؟", yours: true, offer: "هل يمكنك مراجعة الفاتورة 2039 هذا الأسبوع؟" },
               ]}
-              words={{ yours: "لك", mine: () => "فقرة واحدة لك", offer: "كان سيكتب", take: "خذها", keep: "أبقِ كلماتي", ask: "اطلب تغييرًا", count: (n) => `${n} كلمة` }}
+              words={{ hint: "اضغط فقرة لتكتب فيها", yours: "لك", mine: () => "فقرة واحدة لك", offer: "كان سيكتب", take: "خذها", keep: "أبقِ كلماتي", ask: "اطلب تغييرًا", count: (n) => `${n} كلمة` }}
             />
           </div>
         </DirectionProvider>

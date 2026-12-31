@@ -2,7 +2,7 @@
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useRef, useState } from "react";
-import { ResearchPlan, type ResearchQuestion } from "@/registry/moonlit/research-plan";
+import { ResearchPlan, type ResearchPlanProps, type ResearchQuestion } from "@/registry/moonlit/research-plan";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/research";
 
@@ -15,11 +15,15 @@ const FOUND: Record<string, Partial<ResearchQuestion>> = {
   price: { agree: 17, against: 2, finding: "Up by about a fifth. Most of it came in the first half of 2025, and it has been level since October." },
   who: { agree: 9, against: 0, finding: "Four mills deliver to Leeds within two days. Two of them will send a single pallet." },
   next: { agree: 0, against: 0, finding: "Two forecasts say yes and three say no, and none of them shows its working." },
+  a: { agree: 14, against: 3 },
+  b: { agree: 5, against: 0 },
+  c: { agree: 0, against: 0 },
+  d: { agree: 7, against: 1 },
 };
 const finished = QUESTIONS.map((q) => ({ ...q, ...FOUND[q.id] }));
 
-function Plan({ start = "plan" }: { start?: "plan" | "running" }) {
-  const [questions, setQuestions] = useState(QUESTIONS);
+function Plan({ start = "plan", list = QUESTIONS, ...props }: { start?: "plan" | "running"; list?: ResearchQuestion[] } & Pick<ResearchPlanProps, "words">) {
+  const [questions, setQuestions] = useState(list);
   const [state, setState] = useState<"plan" | "running" | "done">(start);
   const timer = useRef(0);
   useEffect(() => {
@@ -43,32 +47,32 @@ function Plan({ start = "plan" }: { start?: "plan" | "running" }) {
   useEffect(() => {
     if (state === "running" && questions.every((q) => q.agree !== undefined)) setState("done");
   }, [state, questions]);
-  return <ResearchPlan questions={questions} state={state} onChange={setQuestions} onStart={() => setState("running")} />;
+  return <ResearchPlan questions={questions} state={state} onChange={setQuestions} onStart={() => setState("running")} {...props} />;
 }
 
-function State({ state }: { state: string }) {
-  const [long, setLong] = useState<ResearchQuestion[]>([
+const LONG: ResearchQuestion[] = [
     { id: "a", text: "What did each of the forty-one mills on the river Wharfe make between 1780 and 1914, who owned them, and which of their buildings can still be visited?", minutes: 14 },
     { id: "b", text: "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch?", minutes: 1 },
     { id: "c", text: "Why?", minutes: 1 },
     { id: "d", text: "And after that?", minutes: 6 },
-  ]);
-  const [arabic, setArabic] = useState<ResearchQuestion[]>([
+];
+const ARABIC: ResearchQuestion[] = [
     { id: "a", text: "كم أصبح سعر الورق منذ 2024؟", minutes: 5 },
     { id: "b", text: "من يورّده في يوركشاير؟", minutes: 3 },
-  ]);
+];
+function State({ state }: { state: string }) {
   switch (state) {
     case "running":
       return <Plan start="running" />;
     case "done":
       return <ResearchPlan questions={finished} state="done" />;
     case "long":
-      return <ResearchPlan questions={long} onChange={setLong} onStart={() => {}} />;
+      return <Plan list={LONG} />;
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <ResearchPlan questions={arabic} onChange={setArabic} onStart={() => {}} words={{ title: "ما الذي سيبحث عنه", time: (n) => `${n} د`, sources: (n) => `نحو ${n} مصدرًا`, start: (n) => `ابحث، ${n} د`, add: "أضف سؤالًا" }} />
+          <div dir="rtl" lang="ar">
+            <Plan list={ARABIC} words={{ title: "ما الذي سيبحث عنه", time: (n) => `${n} د`, sources: (n) => `نحو ${n} مصدرًا`, start: (n) => `ابحث، ${n} د`, add: "أضف سؤالًا" }} />
           </div>
         </DirectionProvider>
       );

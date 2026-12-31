@@ -1,8 +1,5 @@
 import { expect, open, test } from "./watch";
 
-/** Whether there is a graphics card to draw with. Without one these are plain, on purpose. */
-const card = (page: import("@playwright/test").Page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
-
 const yellow = (page: import("@playwright/test").Page) =>
   page.locator(".moon-woodblock-view canvas").evaluate((c: HTMLCanvasElement) => {
     const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
@@ -11,13 +8,18 @@ const yellow = (page: import("@playwright/test").Page) =>
     return n / (d.length / 4);
   });
 
-/** A machine with no graphics card shows the photograph instead, and no inks. */
-const canPrint = (page: import("@playwright/test").Page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+/**
+ * A machine with no graphics card shows the photograph instead, with nothing to press. So it is asked for before the
+ * page is opened: `open` waits for something to press, and there it would wait for ever.
+ */
+const canPrint = async (page: import("@playwright/test").Page) => {
+  await page.goto("/preview/woodblock?state=bare");
+  return page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+};
 
 test("an ink lifts by itself, once, and any can be lifted and put back", async ({ page }) => {
+  test.skip(!(await canPrint(page)), "without a graphics card the photograph stays a photograph");
   await open(page, "/preview/woodblock");
-  test.skip(!(await canPrint(page)), "no graphics card");
-  test.skip(!(await card(page)), "without one the photograph stays a photograph");
   const inks = page.getByRole("radio");
   await expect(inks).toHaveCount(6);
   await expect.poll(() => yellow(page), { timeout: 12000 }).toBeGreaterThan(0.05);
@@ -33,11 +35,24 @@ test("an ink lifts by itself, once, and any can be lifted and put back", async (
   await expect.poll(() => yellow(page)).toBeGreaterThan(0.05);
 });
 
+test("without a graphics card it is the photograph, and nothing to press that does nothing", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return /webgl/.test(kind) ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+  await page.goto("/preview/woodblock");
+  const photograph = page.getByRole("img", { name: /Four lemons/ });
+  await expect(photograph).toHaveCSS("opacity", "1");
+  await expect(page.locator("main").getByRole("button")).toHaveCount(0);
+});
+
 test("other inks, and the photograph is still there", async ({ page }) => {
+  const able = await canPrint(page);
   await open(page, "/preview/woodblock?state=inks");
   await expect(page.getByRole("img", { name: /Four lemons/ })).toBeAttached();
-  test.skip(!(await canPrint(page)), "no graphics card");
-  if (!(await card(page))) return;
+  test.skip(!able, "no graphics card");
   await expect(page.getByRole("radio").first()).toHaveAccessibleName("Ink 1, #fdf0f0");
   await page.getByRole("button", { name: "Lime" }).click();
   await expect(page.getByRole("radio").nth(1)).toHaveAccessibleName("Ink 2, #a9d943");

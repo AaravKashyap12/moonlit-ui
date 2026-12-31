@@ -20,6 +20,9 @@ import "./clock.css";
  * screen, and moves between seconds only for the tick itself. Without WebGL it is drawn as plain hands.
  */
 
+/** 09:30 where the day has twenty-four hours, and 9:30 am where it has twice twelve. */
+const hourIn = (locale?: string) => (new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hourCycle?.startsWith("h2") ? "2-digit" : "numeric");
+
 export type ClockProps = Omit<React.ComponentProps<"figure">, "children"> & {
   /** "Asia/Tokyo". The reader's own when left out. */
   timeZone?: string;
@@ -112,7 +115,7 @@ export function Clock({ timeZone, label, at, seconds = true, figures = true, day
   const face = useRef<HTMLDivElement>(null);
   const [dawn, dark] = daylight;
   const wall = useMemo(() => new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone }), [timeZone]);
-  const say = useMemo(() => new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone }), [locale, timeZone]);
+  const say = useMemo(() => new Intl.DateTimeFormat(locale, { hour: hourIn(locale), minute: "2-digit", timeZone }), [locale, timeZone]);
   const fixed = at === undefined ? undefined : +new Date(at);
 
   useIsoLayout(() => {

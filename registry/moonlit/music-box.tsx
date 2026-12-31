@@ -3,6 +3,7 @@
 import { Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { pressAhead } from "./press-ahead";
 import "./moonlit.css";
 import "./music-box.css";
 
@@ -155,14 +156,28 @@ class Comb {
     const n = Math.floor(rate * Math.min(3.2, ring * 5));
     b = ctx.createBuffer(1, n, rate);
     const d = b.getChannelData(0);
-    const w = (Math.PI * 2 * f) / rate;
-    for (let i = 0; i < n; i++) {
-      const t = i / rate;
-      let v = Math.sin(w * i) * Math.exp(-t / ring) + 0.18 * Math.sin(w * 2.003 * i) * Math.exp(-t / (ring * 0.4));
-      if (f * 6.27 < rate / 2.2) v += 0.2 * Math.sin(w * 6.27 * i) * Math.exp(-t / 0.045);
-      if (t < 0.012) v += (Math.random() * 2 - 1) * 0.11 * (1 - t / 0.012);
-      d[i] = v * Math.min(1, t / 0.0016) * Math.min(1, (n - i) / 600);
-    }
+    // A wave dying away, each step worked out from the two before it. A sine and a power for every one of a hundred
+    // thousand steps would hold the page up as the first note is plucked.
+    const wave = (hertz: number, loud: number, fall: number) => {
+      const w = (Math.PI * 2 * hertz) / rate;
+      const less = Math.exp(-1 / (fall * rate));
+      const [a, c] = [2 * less * Math.cos(w), less * less];
+      let was = (-loud * Math.sin(w)) / less;
+      let now = 0;
+      for (let i = 0; i < n; i++) {
+        d[i] += now;
+        const next = a * now - c * was;
+        was = now;
+        now = next;
+      }
+    };
+    wave(f, 1, ring);
+    wave(f * 2.003, 0.18, ring * 0.4);
+    if (f * 6.27 < rate / 2.2) wave(f * 6.27, 0.2, 0.045);
+    const [click, start, end] = [Math.floor(rate * 0.012), Math.ceil(rate * 0.0016), 600];
+    for (let i = 0; i < click; i++) d[i] += (Math.random() * 2 - 1) * 0.11 * (1 - i / click);
+    for (let i = 0; i < start; i++) d[i] *= i / start;
+    for (let i = n - end; i < n; i++) d[i] *= (n - i) / end;
     this.notes.set(row, b);
     return b;
   }
@@ -727,7 +742,7 @@ export function MusicBox({
               <input id={`${id}w`} dir="auto" value={words} maxLength={maxLength} spellCheck={false} autoComplete="off" onChange={(e) => write(e.target.value)} onKeyDown={(e) => e.key === "Enter" && setMotor(true)} />
             </div>
           )}
-          <button type="button" className="moon-music-play" onClick={() => setMotor(!playing)}>
+          <button type="button" className="moon-music-play" onPointerDown={pressAhead(wake)} onClick={() => setMotor(!playing)}>
             {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
             {playing ? "Stop" : "Play"}
           </button>

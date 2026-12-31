@@ -70,4 +70,12 @@ test("stopped, it keeps what was written", async ({ page }) => {
   await expect(page.getByText("Stopped", { exact: true }).first()).toBeVisible({ timeout: 9000 });
 });
 
+test("stopped, it can be carried on to the end", async ({ page }) => {
+  await open(page, "/preview/code-stream?state=stopped");
+  await expect(page.getByText("chargeAll")).toHaveCount(0);
+  await page.getByRole("button", { name: "Carry on" }).click();
+  await expect(page.getByRole("button", { name: "Carry on" })).toHaveCount(0);
+  await expect(page.getByText("7 added, 5 removed, in 2 places", { exact: true })).toBeAttached({ timeout: 15000 });
+});
+
 sound("code-stream", ["done", "new", "stopped", "same", "long"]);

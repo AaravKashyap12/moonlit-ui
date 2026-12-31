@@ -2,6 +2,7 @@
 @layer components {
   .moon-fitted {
     position: relative;
+    contain: layout; /* what is placed by measuring is a moment late when the width changes: that is nobody else's business */
     width: 100%;
     margin: 0;
     font-size: clamp(32px, 11cqi, 120px);

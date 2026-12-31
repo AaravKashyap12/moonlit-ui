@@ -20,10 +20,17 @@
     .moon-features-row {
       min-height: 41px;
       column-gap: 10px;
-      grid-template-columns: minmax(0, 1fr) 0fr 92px;
+      grid-template-columns: minmax(0, 1fr) 0fr 104px;
     }
     [data-draw] > .moon-features-row {
       grid-template-columns: minmax(0, 1.2fr) 1fr 84px;
+    }
+  }
+  /* a small phone: the names stay whole, and the bars are shorter */
+  @container (width < 340px) {
+    [data-draw] > .moon-features-row {
+      column-gap: 8px;
+      grid-template-columns: minmax(0, 1fr) 0.36fr 78px;
     }
   }
   /* two ways of writing one thing, in the same place */

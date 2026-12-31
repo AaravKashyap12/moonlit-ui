@@ -155,7 +155,7 @@ export function SearchResults({ items = LAMPS, defaultQuery = "brass reading lam
                   onBlur={() => setLook(null)}
                   onClick={() => press(w)}
                 >
-                  <span className={cn("text-[14.5px]/[20px] font-[560] tracking-[-0.012em]", gone && "text-(--moon-subtle-foreground)")}>{w.text}</span>
+                  <span className={cn("text-[15px]/[20px] font-[560] tracking-[-0.012em]", gone && "text-(--moon-subtle-foreground)")}>{w.text}</span>
                   <span className={cn("text-[12px]/[16px] tabular-nums", worst.includes(w) ? "text-(--moon-brand-text)" : "text-muted-foreground")}>{gone ? "Put it back" : more === found.length ? (found.length ? "Changes nothing" : worst.includes(w) ? `${bring} without ${worst.length === 2 ? "both" : "these"}` : "None without it") : `${more} without it`}</span>
                 </button>
               );
@@ -175,13 +175,19 @@ export function SearchResults({ items = LAMPS, defaultQuery = "brass reading lam
             </>
           ) : (
             <>
-              <span className="font-[570]">Nothing has all of those.</span> {ghosts.length > 0 && <span className="text-muted-foreground">Without {named(looking)} there {ghosts.length === 1 ? "is 1" : `are ${ghosts.length}`}.</span>}
+              <span className="font-[570]">{bring ? "Nothing has all of those." : `Nothing here says ${named(on)}.`}</span> {ghosts.length > 0 && <span className="text-muted-foreground">Without {named(looking)} there {ghosts.length === 1 ? "is 1" : `are ${ghosts.length}`}.</span>}
             </>
           )}
         </p>
         {!found.length && worst.length > 0 && (
           <Button size="sm" register={false} className="h-auto min-h-8 max-w-full shrink [&>span]:py-1" onClick={() => setOff((o) => [...o, ...worst.map((w) => w.key)])}>
             Take out {named(worst, both)}
+          </Button>
+        )}
+        {/* no word to blame, because none of them is known here: the way on is to see what there is */}
+        {!found.length && !worst.length && words.length > 0 && (
+          <Button size="sm" variant="secondary" register={false} className="h-auto min-h-8 max-w-full shrink [&>span]:py-1" onClick={() => setOff(words.map((w) => w.key))}>
+            See all {items.length} {noun[1]}
           </Button>
         )}
       </div>
@@ -198,19 +204,19 @@ export function SearchResults({ items = LAMPS, defaultQuery = "brass reading lam
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, transition: { duration: 0.14 } }}
                 transition={{ duration: 0.46, ease: [0.2, 0.8, 0.12, 1] }}
-                className="moon-search-item moon-panel relative flex gap-3.5 p-2.5"
+                className="moon-search-item moon-panel relative flex gap-3.5 p-[5px] pe-2.5"
                 data-ghost={ghost ? "" : undefined}
               >
                 {i.picture && (
-                  <span aria-hidden className="grid size-[76px] shrink-0 place-items-center overflow-hidden rounded-[9px] bg-(--moon-well)">
+                  <span aria-hidden className="grid min-h-[86px] w-[86px] shrink-0 place-items-center self-stretch overflow-hidden rounded-[8px] bg-(--moon-well)">
                     {i.picture}
                   </span>
                 )}
-                <span className="min-w-0 flex-1 py-0.5">
+                <span className="min-w-0 flex-1 py-[7px]">
                   <a href={i.href ?? "#"} className="block text-[14px]/[19px] font-[560] tracking-[-0.012em] outline-none after:absolute after:inset-0 after:rounded-[13px] hover:underline hover:underline-offset-4 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring">
                     {marked(i.title)}
                   </a>
-                  {i.text && <span className="mt-0.5 line-clamp-2 text-[12.5px]/[17px] text-muted-foreground">{marked(i.text)}</span>}
+                  {i.text && <span className="mt-0.5 line-clamp-2 text-[13px]/[18px] text-muted-foreground">{marked(i.text)}</span>}
                   <span className="mt-1 flex items-center gap-2">
                     {i.price !== undefined && <span className="shrink-0 font-[540] whitespace-nowrap tabular-nums">{money.format(i.price)}</span>}
                     {ghost && <span className="truncate text-[12px] text-(--moon-brand-text)">if not {named(looking)}</span>}
@@ -232,7 +238,8 @@ function Lamp({ kind, shade, stem = "black" }: { kind: Kind; shade: keyof typeof
   const [a, b] = [INK[shade], INK[stem]];
   const line = { stroke: "rgb(12 13 16 / 0.28)", strokeWidth: 0.7 };
   return (
-    <svg viewBox="0 0 64 64" className="size-full">
+    // a black lamp needs something pale behind it, in the dark as well
+    <svg viewBox="0 0 64 64" className="size-full dark:bg-[#d3d7df]">
       {kind !== "candle" && <ellipse cx={kind === "desk" ? 44 : kind === "clip" ? 40 : 32} cy={kind === "hanging" ? 60 : 57} rx="19" ry="3" fill="rgb(12 13 16 / 0.09)" />}
       {kind === "desk" && (<><path d="M22 56V46L15 30L34 16" fill="none" stroke={b} strokeWidth="2.6" strokeLinejoin="round" /><rect x="13" y="54" width="18" height="3.4" rx="1.7" fill={b} /><path d="M32.3 34L49.7 24L61 57H31Z" fill="#ffd75e" opacity=".28" /><path d="M36.5 12L28.5 16.6L32.3 34L49.7 24Z" fill={a} {...line} strokeLinejoin="round" /></>)}
       {kind === "clip" && (<><path d="M14 40H28M14 45H28" stroke={b} strokeWidth="3" strokeLinecap="round" /><path d="M24 40C22 26 28 20 36 20" fill="none" stroke={b} strokeWidth="2.4" /><path d="M34 12C44 12 50 19 50 29H33Z" fill={a} {...line} /><path d="M33 29H50L58 57H28Z" fill="#ffd75e" opacity=".28" /></>)}

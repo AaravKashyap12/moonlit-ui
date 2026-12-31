@@ -3,6 +3,7 @@
 import { Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { pressAhead } from "./press-ahead";
 import "./moonlit.css";
 import "./ensemble.css";
 
@@ -241,10 +242,10 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
     s.raf = requestAnimationFrame(frame);
   }, [paint, seconds]);
 
+  const open = useCallback(() => (m.current.band ??= new Band(parts.length, volume)), [parts.length, volume]);
   const start = useCallback(async () => {
     const s = m.current;
-    s.band ??= new Band(parts.length, volume);
-    const band = s.band;
+    const band = open();
     if (band.ctx.state === "suspended") void band.ctx.resume();
     parts.forEach((_, i) => band.hear(i, !s.alone.size || s.alone.has(i)));
     setFailed(false);
@@ -263,7 +264,7 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
     setPlaying(true);
     calls.current.onPlayingChange?.(true);
     run();
-  }, [parts, volume, run]);
+  }, [parts, open, run]);
   const stop = useCallback(() => {
     const s = m.current;
     s.band?.stop();
@@ -329,6 +330,14 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
     s.band = null;
   }, []);
 
+  /** Let go of, or taken away by the browser: either way it plays on, if it was playing. */
+  const letGo = (e: React.PointerEvent) => {
+    const s = m.current;
+    if (s.drag !== e.pointerId) return;
+    s.drag = null;
+    if (s.resume) s.band?.play(s.at);
+    run();
+  };
   const spot = (e: React.PointerEvent) => {
     const b = stage.current!.getBoundingClientRect();
     return ((e.clientX - b.left) / b.width) * seconds;
@@ -337,7 +346,7 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
   return (
     <section data-slot="moon-ensemble" aria-label={title} className={cn("moon-ensemble", className)} {...props}>
       <header className="moon-ensemble-head">
-        <button type="button" className="moon-ensemble-play" aria-label={playing ? "Pause" : "Play"} aria-busy={loading || undefined} onClick={() => (playing ? stop() : void start())}>
+        <button type="button" className="moon-ensemble-play" aria-label={playing ? "Pause" : "Play"} aria-busy={loading || undefined} onPointerDown={pressAhead(open)} onClick={() => (playing ? stop() : void start())}>
           {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
         </button>
         <div className="moon-ensemble-title">
@@ -380,14 +389,8 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
             setTime(Math.floor(m.current.at));
             run();
           }}
-          onPointerUp={(e) => {
-            const s = m.current;
-            if (s.drag !== e.pointerId) return;
-            s.drag = null;
-            if (s.resume) s.band?.play(s.at);
-            run();
-          }}
-          onPointerCancel={() => { m.current.drag = null; }}
+          onPointerUp={letGo}
+          onPointerCancel={letGo}
           onKeyDown={(e) => {
             const by = { ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2, PageUp: 10, PageDown: -10 }[e.key];
             if (by) seek(m.current.at + by);

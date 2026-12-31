@@ -31,6 +31,21 @@ test("a wrong date is struck out, and only the sums that rested on it are worked
   await expect(main.getByText("Their last payment was on 14 August.")).toBeVisible();
 });
 
+test("taken back after the sums were done again, they are flagged once more", async ({ page }) => {
+  await open(page, "/preview/correction");
+  const main = page.locator("main");
+  await page.locator(word(DATE[0])).click();
+  await expect(main.getByLabel("Instead of “19”")).toBeFocused();
+  await page.keyboard.type("9");
+  await page.keyboard.press("Enter");
+  await main.getByRole("button", { name: "Work it out again" }).click();
+  await expect(main.getByText("That makes it 21 days late today.")).toBeVisible({ timeout: 4000 });
+  await main.getByRole("button", { name: /^9\. Put/ }).click();
+  await expect(main.getByText("2 sentences rested on that")).toBeVisible();
+  await main.getByRole("button", { name: "Work it out again" }).click();
+  await expect(main.getByText("That makes it 11 days late today.")).toBeVisible({ timeout: 4000 });
+});
+
 test("put back by pressing it; by keyboard; and left alone with Escape", async ({ page }) => {
   await open(page, "/preview/correction?state=alone");
   const main = page.locator("main");

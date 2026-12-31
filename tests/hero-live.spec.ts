@@ -22,3 +22,12 @@ test("it plays through once, and stops when it is touched", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Check it.", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Play it through" })).toBeVisible();
 });
+test("its headline is as high as it is told to be", async ({ page }) => {
+  // the page it is shown on has a title of its own
+  await open(page, "/preview/hero-live");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
+  await open(page, "/preview/not-found");
+  await expect(page.getByRole("heading", { level: 2, name: "This is as far as it goes" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(0);
+});

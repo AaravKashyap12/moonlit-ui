@@ -148,7 +148,7 @@ export function Questions({ questions = SAMPLE, title = "Asked, and answered", o
         </div>
 
         {/* on a narrow screen the answer stands over the list, and stays there as the list goes by */}
-        <div className="sticky top-0 z-10 order-2 -mx-1 border-b bg-background px-1 pt-1 pb-3 [--tallest:150px] @[860px]:static @[860px]:order-none @[860px]:mx-0 @[860px]:border-b-0 @[860px]:px-0 @[860px]:pt-0 @[860px]:pb-0 @[860px]:flex @[860px]:flex-col @[860px]:justify-between @[860px]:[--tallest:290px]">
+        <div className="sticky top-0 z-10 order-2 -mx-1 border-b bg-(--moon-questions-ground,var(--background)) px-1 pt-1 pb-3 [--tallest:150px] @[860px]:static @[860px]:order-none @[860px]:mx-0 @[860px]:bg-transparent @[860px]:border-b-0 @[860px]:px-0 @[860px]:pt-0 @[860px]:pb-0 @[860px]:flex @[860px]:flex-col @[860px]:justify-between @[860px]:[--tallest:290px]">
           <div className="relative">
             <Word key={last.n} still={last.n === 0}>
               {now.word}

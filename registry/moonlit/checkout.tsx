@@ -234,25 +234,25 @@ export function Checkout({
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-3 border-b border-border/70 py-3">
                 {i.picture && (
-                  <span aria-hidden className="size-[58px] shrink-0 overflow-hidden rounded-[9px] bg-(--moon-well)">
+                  <span aria-hidden className="size-[58px] shrink-0 overflow-hidden rounded-[9px] bg-(--moon-well) @max-[340px]:size-11">
                     {i.picture}
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13.5px]/[19px] font-[560]">{i.name}</span>
-                  {i.detail && <span className="block text-[12.5px]/[17px] text-muted-foreground">{i.detail}</span>}
+                  <span className="block text-[14px]/[19px] font-[560]">{i.name}</span>
+                  {i.detail && <span className="block text-[13px]/[18px] text-muted-foreground">{i.detail}</span>}
                   {paid ? (
-                    <span className="mt-1 block text-[12.5px]/[17px] text-muted-foreground">{i.quantity} × {money.format(i.price)}</span>
+                    <span className="mt-1 block text-[13px]/[18px] text-muted-foreground">{i.quantity} × {money.format(i.price)}</span>
                   ) : (
                     <span className="mt-1.5 flex items-center gap-1">
-                      <NumberStepper aria-label={`How many: ${i.name}`} inputClassName="w-11" min={1} max={i.max ?? 20} value={i.quantity} onValueChange={(n) => change(items.map((x) => (x.id === i.id ? { ...x, quantity: n ?? 1 } : x)))} />
+                      <NumberStepper aria-label={`How many: ${i.name}`} inputClassName="w-11 @max-[340px]:w-8" min={1} max={i.max ?? 20} value={i.quantity} onValueChange={(n) => change(items.map((x) => (x.id === i.id ? { ...x, quantity: n ?? 1 } : x)))} />
                       <Button type="button" variant="ghost" size="icon-sm" register={false} aria-label={`Take out ${i.name}`} onClick={() => change(items.filter((x) => x.id !== i.id))}>
                         <X />
                       </Button>
                     </span>
                   )}
                 </span>
-                <span className="self-start pt-0.5 text-[13.5px]/[19px] font-[540] tabular-nums">{money.format(i.price * i.quantity)}</span>
+                <span className="self-start pt-0.5 text-[14px]/[19px] font-[540] tabular-nums">{money.format(i.price * i.quantity)}</span>
               </li>
             ))}
             {!items.length && <li className="py-6 text-muted-foreground">There’s nothing in here now, and nothing to pay.</li>}
@@ -265,7 +265,7 @@ export function Checkout({
             <dt className="mt-1.5 self-center text-[14px] font-[570]">
               In all <span className="font-[450] text-muted-foreground">with tax</span>
             </dt>
-            <dd className="mt-1.5 text-end text-[22px]/[28px] font-[580] tracking-[-0.03em]">
+            <dd className="mt-1.5 text-end text-[21px]/[28px] font-[580] tracking-[-0.03em]">
               <NumberFlow value={items.length ? total : 0} locales={locale} format={{ style: "currency", currency }} />
             </dd>
           </dl>
@@ -277,11 +277,11 @@ export function Checkout({
             <RadioGroup aria-label="How should it come?" value={way} onValueChange={(v) => setWay(v as string)} className="mt-3.5 grid-cols-[minmax(0,1fr)] gap-2 @[600px]:auto-cols-fr @[600px]:grid-flow-col @[600px]:grid-cols-none">
               {delivery.map((w) => (
                 <RadioCard key={w.id} value={w.id} className="h-full gap-2.5 px-3 py-2.5">
-                  <span className="flex flex-wrap justify-between gap-x-2 text-[13.5px]/[20px] font-[560]">
+                  <span className="flex flex-wrap justify-between gap-x-2 text-[14px]/[20px] font-[560]">
                     {w.label}
                     <span className="tabular-nums">{pounds(w.price)}</span>
                   </span>
-                  {w.detail && <span className="text-[12.5px]/[17px] text-muted-foreground">{w.detail}</span>}
+                  {w.detail && <span className="text-[13px]/[18px] text-muted-foreground">{w.detail}</span>}
                 </RadioCard>
               ))}
             </RadioGroup>
@@ -323,9 +323,9 @@ export function Checkout({
               <li key={s.kind} className="grid grid-cols-[10px_minmax(0,1fr)] gap-x-2.5 @[720px]:block @[720px]:pe-6">
                 <span aria-hidden className="mt-[5px] size-2.5 rounded-[3px] @[720px]:hidden" style={s.kind === "posted" ? { boxShadow: `inset 0 0 0 1.5px ${s.mark}` } : { background: s.mark }} />
                 <span className="block">
-                  <span className="block text-[12.5px]/[18px] text-muted-foreground">{s.when}</span>
+                  <span className="block text-[13px]/[18px] text-muted-foreground">{s.when}</span>
                   <span className="block text-[14px]/[20px] font-[570] tracking-[-0.012em] text-pretty">{s.title}</span>
-                  <span className="mt-0.5 block text-[12.5px]/[18px] text-pretty text-muted-foreground">{s.text}</span>
+                  <span className="mt-0.5 block text-[13px]/[18px] text-pretty text-muted-foreground">{s.text}</span>
                 </span>
               </li>
             ))}

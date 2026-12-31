@@ -2,13 +2,43 @@ import { expect, open, test } from "./watch";
 
 const place = (page: import("@playwright/test").Page) => page.getByRole("slider", { name: "Position" });
 
+/**
+ * GitHub's Linux machines have no sound device, and in some browsers there the clock a sound goes by stands still or
+ * limps, so the piece never gets anywhere. The part's own clock is asked, and only there, so that anywhere else an
+ * ensemble that doesn't play is a fault.
+ */
+const silent = async (page: import("@playwright/test").Page) => {
+  if (process.platform !== "linux") return false;
+  return page.evaluate(async () => {
+    const own = (window as unknown as { sounds: AudioContext[] }).sounds.at(-1);
+    if (!own) return true;
+    const from = own.currentTime;
+    await new Promise((r) => setTimeout(r, 1500));
+    return own.currentTime - from < 1.2;
+  });
+};
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => {
+    const sounds: AudioContext[] = [];
+    const Real = window.AudioContext;
+    window.AudioContext = class extends Real {
+      constructor(options?: AudioContextOptions) {
+        super(options);
+        sounds.push(this);
+      }
+    };
+    Object.assign(window, { sounds });
+  }),
+);
+
 test("it plays, one part can be heard alone, and it stops where it is", async ({ page }) => {
   await open(page, "/preview/ensemble");
   await place(page).focus();
   await page.keyboard.press("PageUp");
   await expect(place(page)).toHaveAttribute("aria-valuetext", "0:10 of 0:21");
   await page.getByRole("button", { name: "Play" }).click();
-  await expect(place(page)).toHaveAttribute("aria-valuetext", /^0:1[1-9] of 0:21$/, { timeout: 15000 });
+  // the one thing here that needs a sound device: everything after it is true without one
+  if (!(await silent(page))) await expect(place(page)).toHaveAttribute("aria-valuetext", /^0:1[1-9] of 0:21$/, { timeout: 15000 });
   const bass = page.getByRole("button", { name: "Bass" });
   await bass.click();
   await expect(bass).toHaveAttribute("aria-pressed", "true");
@@ -27,4 +57,20 @@ test("dragged along the lines", async ({ page }) => {
   await page.mouse.move(b.x + b.width * 0.5, b.y + 30, { steps: 5 });
   await page.mouse.up();
   await expect(place(page)).toHaveAttribute("aria-valuetext", "0:10 of 0:21");
+});
+test("a drag the browser takes away doesn’t stop the music", async ({ page }) => {
+  await open(page, "/preview/ensemble");
+  await page.getByRole("button", { name: "Play" }).click();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible({ timeout: 15000 });
+  test.skip(await silent(page), "no sound card");
+  await place(page).evaluate((el) => {
+    const b = el.getBoundingClientRect();
+    el.setPointerCapture = () => {};
+    const tell = (kind: string) => el.dispatchEvent(new PointerEvent(kind, { pointerId: 7, bubbles: true, button: 0, clientX: b.left + 40, clientY: b.top + 20 }));
+    tell("pointerdown");
+    tell("pointercancel");
+  });
+  const at = () => place(page).getAttribute("aria-valuenow").then(Number);
+  const from = await at();
+  await expect.poll(at, { timeout: 8000 }).toBeGreaterThan(from);
 });

@@ -96,10 +96,10 @@
     display: grid;
     height: 22px;
     place-items: center;
-    border-radius: 7px;
+    border-radius: 6px;
     background: var(--foreground);
     color: var(--background);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 560;
     font-variant-numeric: tabular-nums;
   }

@@ -152,8 +152,8 @@
   .moon-voice-status {
     flex: 1;
     min-width: 0;
-    font-size: 12.5px;
-    line-height: 17px;
+    font-size: 13px;
+    line-height: 18px;
     color: var(--muted-foreground);
   }
   .moon-voice-status[data-unsure] {

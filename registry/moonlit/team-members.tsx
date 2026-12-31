@@ -119,11 +119,11 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
         return (
           <button key={r.id} type="button" className="moon-plan-room min-h-[126px] @[560px]:min-h-[148px]" data-way={way} aria-pressed={r.id === room} onClick={() => setRoom(room === r.id ? null : r.id)}>
             <span aria-hidden className="moon-plan-window" />
-            <span className={cn("max-w-full truncate rounded-[4px] text-[13px]/[18px] font-[570]", way === "shut" && "bg-card px-1 -mx-1")}>{r.name}</span>
-            <span className={cn("max-w-full truncate rounded-[4px] text-[12px]/[17px]", way === "open" ? "text-(--moon-brand-text)" : "text-muted-foreground", way === "shut" && "bg-card px-1 -mx-1")}>
+            <span className={cn("max-w-full truncate rounded-[4px] text-[13px]/[18px] font-[570] @max-[340px]:text-[12px]", way === "shut" && "bg-card px-1 -mx-1")}>{r.name}</span>
+            <span className={cn("max-w-full truncate rounded-[4px] text-[12px]/[17px] @max-[380px]:text-[11px]/[14px] @max-[380px]:whitespace-normal", way === "open" ? "text-(--moon-brand-text)" : "text-muted-foreground", way === "shut" && "bg-card px-1 -mx-1")}>
               {theRoom ? `${keys.length} ${keys.length === 1 ? "key" : "keys"}` : SAYS[way]}
             </span>
-            <span className={cn("hidden max-w-[calc(100%-40px)] text-[11.5px]/[15px] text-pretty text-muted-foreground @[560px]:block", which === "top" ? "mt-1" : "order-first mb-1", way === "shut" && "invisible")}>{r.note}</span>
+            <span className={cn("hidden max-w-[calc(100%-40px)] text-[12px]/[16px] text-pretty text-muted-foreground @[560px]:block", which === "top" ? "mt-1" : "order-first mb-1", way === "shut" && "invisible")}>{r.note}</span>
             <svg viewBox="0 0 34 34" className="moon-plan-door" aria-hidden>
               <path className="moon-plan-gap" d="M0 35.5H34" stroke="var(--card)" strokeWidth="3.4" />
               <path className="moon-plan-sweep" pathLength={100} d="M34 35.5A34 34 0 0 0 1 1.5" />
@@ -182,11 +182,11 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
 
         {/* the people */}
         <div className="moon-panel flex flex-col px-3.5 pt-3 pb-1.5 @[900px]:px-4 @[900px]:pt-4">
-          <div className="flex items-center gap-3">
-            <h2 className="min-w-0 truncate text-[14px]/[20px] font-[580]">
-              {name} <span className="font-[450] text-muted-foreground tabular-nums">{members.length} people</span>
+          <div className="flex items-center gap-3 @max-[380px]:flex-wrap @max-[380px]:gap-y-2">
+            <h2 className="min-w-0 truncate @max-[380px]:basis-full text-[14px]/[20px] font-[580]">
+              {name} <span className="font-[450] text-muted-foreground tabular-nums">{members.length} {members.length === 1 ? "person" : "people"}</span>
             </h2>
-            <InputGroup className="ms-auto h-8 w-[168px]! shrink-0 text-[13px] @max-[420px]:w-[132px]!">
+            <InputGroup className="ms-auto h-8 w-[168px]! shrink-0 text-[13px] @max-[420px]:w-[132px]! @max-[380px]:w-full!">
               <InputAddon className="ps-2.5">
                 <Search className="size-3.5" aria-hidden />
               </InputAddon>
@@ -229,8 +229,8 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
               const mine = m.id === you;
               const has = !theRoom || wayIn(roleOf(m.role), theRoom.id) !== "shut";
               return (
-                <li key={m.id} className={cn("relative flex items-center gap-2.5 rounded-[10px] px-2 py-[7px] transition-[background-color,opacity] duration-(--moon-tempo-hover)", m.id === who && !theRoom && !inviting ? "bg-(--moon-well)" : "hover:bg-foreground/[0.028]", !has && "opacity-35")}>
-                  <button type="button" aria-pressed={m.id === who && !theRoom} onClick={() => choose(m.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-start outline-none after:absolute after:inset-0 after:rounded-[10px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring">
+                <li key={m.id} className={cn("relative flex items-center gap-2.5 rounded-[10px] px-2 py-[7px] @max-[380px]:flex-wrap @max-[380px]:gap-y-1.5 transition-[background-color,opacity] duration-(--moon-tempo-hover)", m.id === who && !theRoom && !inviting ? "bg-(--moon-well)" : "hover:bg-foreground/[0.028]", !has && "opacity-35")}>
+                  <button type="button" aria-pressed={m.id === who && !theRoom} onClick={() => choose(m.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-start @max-[380px]:basis-[calc(100%-100px)] outline-none after:absolute after:inset-0 after:rounded-[10px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring">
                     <Avatar name={m.name} tint={m.tint} size="sm" aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
@@ -242,7 +242,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
                           </Badge>
                         )}
                       </span>
-                      <span className="block truncate text-[12px]/[17px] text-muted-foreground">{m.email}</span>
+                      <span className="block truncate text-[12px]/[17px] text-muted-foreground @max-[340px]:text-[11px]">{m.email}</span>
                     </span>
                   </button>
                   {mine ? (
@@ -260,7 +260,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
                         onRoleChange?.(m, role);
                       }}
                     >
-                      <SelectTrigger aria-label={`Role of ${m.name}`} className="relative h-8 w-[126px] min-w-0 text-[13px] @max-[420px]:w-[104px]" />
+                      <SelectTrigger aria-label={`Role of ${m.name}`} className="relative h-8 w-[126px] min-w-0 text-[13px] @max-[420px]:w-[104px] @max-[380px]:order-last @max-[380px]:ms-[42px] @max-[380px]:w-[calc(100%-42px)]" />
                       <SelectContent>
                         {roles.map((r) => (
                           <SelectItem key={r.id} value={r.id} description={r.note}>
@@ -271,7 +271,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
                     </Select>
                   )}
                   <DropdownMenu>
-                    <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`More about ${m.name}`} className={cn("relative text-muted-foreground", mine && "invisible")} />}>
+                    <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`More about ${m.name}`} className={cn("relative text-muted-foreground", mine && "invisible @max-[380px]:hidden")} />}>
                       <MoreHorizontal />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -319,6 +319,6 @@ const PEOPLE: TeamMember[] = [
   { id: "mei", name: "Mei Tanaka", email: "mei@smallhours.example", role: "manager", tint: "#0f8a8a" },
   { id: "theo", name: "Theo Lark", email: "theo@smallhours.example", role: "packer", tint: "#12925a" },
   { id: "hana", name: "Hana Ito", email: "hana@smallhours.example", role: "packer", tint: "#a86400" },
-  { id: "priya", name: "Priya Nair", email: "priya@smallhours.example", role: "books", tint: "#7a5af5" },
+  { id: "priya", name: "Priya Nair", email: "priya@smallhours.example", role: "books", tint: "#b4472e" },
   { id: "sol", name: "Sol Reyes", email: "sol@smallhours.example", role: "packer", tint: "#c2410c", asked: true },
 ];

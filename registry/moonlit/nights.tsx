@@ -141,7 +141,7 @@ export function Nights({ nights = AUTUMN, need = 7, early = 23, season = "this a
         </Told>
 
         <div className="mt-4 grid grid-cols-[42px_minmax(0,1fr)]">
-          <div aria-hidden className="relative text-[11.5px] text-(--moon-subtle-foreground) tabular-nums">
+          <div aria-hidden className="relative text-[12px] text-(--moon-subtle-foreground) tabular-nums">
             {Array.from({ length: Math.floor((hi - Math.ceil(lo)) / 2) + 1 }, (_, i) => Math.ceil(lo) + (Math.ceil(lo) % 2) + i * 2)
               .filter((h) => h < hi)
               .map((h) => (
@@ -236,7 +236,7 @@ export function Nights({ nights = AUTUMN, need = 7, early = 23, season = "this a
               </span>
             )}
           </div>
-          <div aria-hidden className="relative col-start-2 mt-2 h-4 text-[11.5px]/[16px] text-(--moon-subtle-foreground)">
+          <div aria-hidden className="relative col-start-2 mt-2 h-4 text-[12px]/[16px] text-(--moon-subtle-foreground)">
             {all.map((n, i) => (i === 0 || n.day.getMonth() !== all[i - 1].day.getMonth()) && i < all.length - 6 && (
               <span key={n.evening} className="absolute" style={{ left: `${(i / all.length) * 100}%` }}>
                 {n.day.toLocaleDateString(locale, { month: "long" })}

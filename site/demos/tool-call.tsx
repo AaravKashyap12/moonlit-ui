@@ -78,7 +78,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <ToolCall name="search_payments" icon={<CreditCard />} say="بحث في {table} عن {reference}" input={{ table: "المدفوعات", reference: "INV-2039", limit: 20 }} output={[]} result="لا توجد دفعة" ms={420} defaultOpen words={{ more: (n) => `${n} إعداد آخر`, out: "النتيجة" }} />
           </div>
         </DirectionProvider>
@@ -95,13 +95,13 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-/** Tile: the values go from the sentence to their places in the call, and come back. */
+/** Tile: the call folds away under its sentence, and the values go from the one to their places in the other. */
 function Tile({ run }: { run: number }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   useEffect(() => {
     if (!run) return;
-    setOpen(true);
-    const t = window.setTimeout(() => setOpen(false), 2300);
+    setOpen(false);
+    const t = window.setTimeout(() => setOpen(true), 1000);
     return () => clearTimeout(t);
   }, [run]);
   return (

@@ -48,7 +48,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Correction onCorrect={() => {}} onRewrite={() => wait(900)} sentences={[{ text: "تستحق الفاتورة في 19 ديسمبر." }, { text: "أي أنها متأخرة 11 يومًا.", rests: [0] }]} words={{ hint: "اشطب ما هو خطأ", right: "ما الصحيح؟", save: "صحّح", cancel: "اتركه", keep: "تذكّر هذا", instead: (w) => `بدلًا من «${w}»` }} />
           </div>
         </DirectionProvider>

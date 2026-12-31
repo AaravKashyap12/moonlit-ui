@@ -125,6 +125,10 @@
       box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet),
       scale var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
+  /* on dark paper a tint has to go further to be told from the next */
+  .dark :is(.moon-seats-seat, .moon-seats-swatch) {
+    --tint: 66%;
+  }
   :is(.moon-seats-seat, .moon-seats-swatch)[data-band="1"] {
     --tint: 22%;
   }
@@ -135,6 +139,12 @@
     --tint: 0%;
   }
   /* somebody is sitting there */
+  .dark :is(.moon-seats-seat, .moon-seats-swatch)[data-band="1"] {
+    --tint: 38%;
+  }
+  .dark :is(.moon-seats-seat, .moon-seats-swatch):is([data-band="2"], [data-band="3"]) {
+    --tint: 14%;
+  }
   :is(.moon-seats-seat, .moon-seats-swatch)[data-gone] {
     border-radius: 50%;
     scale: 0.56;
@@ -145,7 +155,7 @@
   .moon-seats-seat[data-look] {
     scale: 1.14;
     background: color-mix(in oklab, var(--seat-live) 62%, var(--card));
-    box-shadow: inset 0 0 0 1.5px var(--seat-live);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--seat-live) 86%, var(--foreground));
     transition-duration: 90ms;
   }
   .moon-seats-seat[aria-pressed="true"] {

@@ -6,7 +6,7 @@ import type { Demo } from "./types";
 import { part } from "@/site/parts/hero-live";
 
 function Proof({ state }: { state: string }) {
-  return <HeroLive key={state} play={state !== "still"} className="mx-auto max-w-[1160px]" />;
+  return <HeroLive key={state} play={state !== "still"} heading="h2" className="mx-auto max-w-[1160px]" />;
 }
 
 const WORDS = ["Write.", "Check.", "Send."];

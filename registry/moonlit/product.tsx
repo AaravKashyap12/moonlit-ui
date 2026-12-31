@@ -129,7 +129,7 @@ export function Product({ name = "The Saturday bag", text = "Waxed canvas and br
               </Slider.Control>
             </Slider.Root>
           </div>
-          <div className="mx-[14px] mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[12.5px]/[18px] text-muted-foreground tabular-nums">
+          <div className="mx-[14px] mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px]/[18px] text-muted-foreground tabular-nums">
             <span className="flex items-center gap-1.5">
               <span aria-hidden className="h-0.5 w-4 rounded-full bg-(--moon-brand)" /> This one, {whole.format(ours(age))} so far
             </span>

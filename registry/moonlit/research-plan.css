@@ -100,7 +100,7 @@
     position: absolute;
     inset-block-start: 7px;
     inset-inline-start: 10px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     color: color-mix(in oklab, var(--moon-brand) 55%, var(--foreground));
     font-variant-numeric: tabular-nums;
@@ -172,7 +172,7 @@
   }
   .moon-research-number {
     width: 12px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--moon-brand-text);
     font-variant-numeric: tabular-nums;
@@ -219,7 +219,7 @@
   }
   .moon-research-cost {
     flex-shrink: 0;
-    font-size: 12.5px;
+    font-size: 13px;
     text-align: end;
     font-variant-numeric: tabular-nums;
   }
@@ -244,7 +244,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    font-size: 12.5px;
+    font-size: 13px;
     font-variant-numeric: tabular-nums;
     white-space: pre-wrap;
   }
@@ -287,7 +287,7 @@
   .moon-research-foot > span {
     flex: 1;
     min-width: 0;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--muted-foreground);
   }
   @media (pointer: coarse) {

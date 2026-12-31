@@ -2,7 +2,7 @@
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
-import { Memory, type MemoryFact } from "@/registry/moonlit/memory";
+import { Memory, type MemoryFact, type MemoryProps } from "@/registry/moonlit/memory";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/memory";
 
@@ -15,12 +15,13 @@ const FACTS: MemoryFact[] = [
   { id: "calendar", text: "Your calendar is {empty from Friday to Sunday}.", from: { quote: "You can look at my calendar.", when: "20 November" } },
 ];
 
-function You({ start = FACTS, held }: { start?: MemoryFact[]; held?: string }) {
+function You({ start = FACTS, held, words }: { start?: MemoryFact[]; held?: string } & Pick<MemoryProps, "words">) {
   const [facts, setFacts] = useState(start);
   return (
     <Memory
       facts={facts}
       defaultHeld={held}
+      words={words}
       onForget={(ids) => setFacts((all) => all.filter((f) => !ids.includes(f.id)))}
       onConfirm={(id) => setFacts((all) => all.map((f) => (f.id === id ? { ...f, guess: false, because: undefined, from: { quote: "That’s right.", when: "just now" } } : f)))}
       onChange={(id, words) => setFacts((all) => all.map((f) => (f.id === id ? { ...f, text: f.text.replace(/\{.*\}/, `{${words}}`), guess: false, because: undefined, from: { quote: words, when: "just now" } } : f)))}
@@ -49,11 +50,10 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <Memory
-              defaultHeld="a"
-              onForget={() => {}}
-              facts={[
+          <div dir="rtl" lang="ar">
+            <You
+              held="a"
+              start={[
                 { id: "a", text: "تدير {مطبعة صغيرة في ليدز}.", from: { quote: "لدي مطبعة صغيرة في ليدز.", when: "4 نوفمبر" } },
                 { id: "b", text: "وربما {تبدأ العمل باكرًا}.", guess: true, because: ["a"] },
               ]}

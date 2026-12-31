@@ -26,6 +26,7 @@ export const part: PartMeta = {
     ["path", "string", "The address that was asked for. Defaults to the one in the browser"],
     ["pages", "{ href, title, note?, also? }[]", "The pages you have. A site map is enough. also: other words people know a page by"],
     ["title", "ReactNode", ""],
+    ["heading", "h1 · h2 · h3 = h1", "The level of the title. h1, because it is a page of its own"],
     ["home", "{ label, href }", "The main link"],
     ["Pier", "lamps, lit, boat?, moon?", "The picture by itself, from the same install"],
   ],

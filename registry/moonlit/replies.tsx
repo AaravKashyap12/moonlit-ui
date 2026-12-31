@@ -252,7 +252,7 @@ export function Replies({ replies = SAMPLE_REPLIES, looks: chosen = [9, 13, 17],
                   <Avatar name={r.from} src={r.picture} size="sm" />
                   <span className={cn("min-w-0 flex-1 transition-colors duration-300", did && "text-muted-foreground")}>
                     <span className="font-[530]">{r.from}</span>
-                    <span className="block text-[12.5px]/[17px] text-muted-foreground">
+                    <span className="block text-[13px]/[18px] text-muted-foreground">
                       {r.about ? `${r.about.charAt(0).toUpperCase()}${r.about.slice(1)}` : "A message"}, {ago((now.getTime() - r.came.getTime()) / HOUR)}
                     </span>
                   </span>

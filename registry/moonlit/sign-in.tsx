@@ -149,7 +149,7 @@ export function SignIn({ name = "Fieldnotes", mark, ways = WAYS, lastWay, defaul
       <div className="grid grid-cols-[minmax(0,1fr)] gap-[5px] @[800px]:min-h-[640px] @[800px]:grid-cols-[minmax(360px,0.82fr)_minmax(0,1fr)]">
         <div className="relative h-[190px] overflow-clip rounded-[13px] @[800px]:order-2 @[800px]:h-auto">
           <Night time={time} sorry={!!wrong && step !== "email"} duration={step === "in" ? 1900 : 900} className="absolute inset-0" />
-          <span className={cn("absolute start-3 bottom-3 rounded-full bg-[#070d1f] px-2.5 py-1 text-[11.5px]/[16px] font-[520] text-[#ecf1ff] transition-opacity duration-(--moon-tempo-swap)", !tonight && "opacity-0")}>{step === "in" ? "Morning" : `Tonight: ${tonight.toLowerCase()}`}</span>
+          <span className={cn("absolute start-3 bottom-3 rounded-full bg-[#070d1f] px-2.5 py-1 text-[12px]/[16px] font-[520] text-[#ecf1ff] transition-opacity duration-(--moon-tempo-swap)", !tonight && "opacity-0")}>{step === "in" ? "Morning" : `Tonight: ${tonight.toLowerCase()}`}</span>
         </div>
 
         <div className="moon-panel flex flex-col px-5 pt-5 pb-5 @[480px]:px-8 @[800px]:px-10 @[800px]:pt-7">
@@ -300,7 +300,7 @@ export function SignIn({ name = "Fieldnotes", mark, ways = WAYS, lastWay, defaul
             )}
           </div>
 
-          <p className={cn("mx-auto w-full max-w-[360px] text-[12.5px] text-muted-foreground transition-opacity duration-(--moon-tempo-swap)", step === "in" && "pointer-events-none opacity-0")}>
+          <p className={cn("mx-auto w-full max-w-[360px] text-[13px] text-muted-foreground transition-opacity duration-(--moon-tempo-swap)", step === "in" && "pointer-events-none opacity-0")}>
             New here?{" "}
             <a href={signUpHref} tabIndex={step === "in" ? -1 : undefined} className="rounded-sm font-[540] text-foreground underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               Create an account

@@ -29,7 +29,7 @@
   .moon-better-cell {
     padding-block: 4px 12px;
     padding-inline: 12px 4px;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 19px;
     color: var(--muted-foreground);
     text-wrap: pretty;

@@ -83,6 +83,10 @@
     gap: 6px;
     padding-block: 0;
   }
+  /* a quarter of an hour is barely as tall as its words: it takes the gap as well */
+  .moon-week-event[data-short="least"] {
+    padding-block: 0.5px;
+  }
   .moon-week-event[data-loose] > button {
     cursor: grab;
     background: var(--card);

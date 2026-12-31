@@ -4,6 +4,7 @@
   .moon-stream {
     --stream-brand: var(--moon-brand);
     --stream-quiet: var(--muted-foreground);
+    container-type: inline-size;
     width: 100%;
     overflow: clip;
     border-radius: 14px;
@@ -36,13 +37,20 @@
     display: flex;
     flex: 1 0 auto;
     gap: 10px;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .moon-stream-tally {
     flex-shrink: 0;
+  }
+  /* the button says as much, and the name of the file needs the room */
+  @container (width < 340px) {
+    .moon-stream-status:has(~ .moon-stream-on) > :last-child {
+      position: absolute;
+      clip-path: inset(50%);
+    }
   }
   .moon-stream-tally b {
     font-weight: 500;
@@ -98,7 +106,7 @@
     overscroll-behavior: contain;
     scrollbar-width: none;
     font-family: var(--moon-font-mono);
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 21px;
     tab-size: 2;
     text-align: left;
@@ -235,7 +243,7 @@
   }
   .moon-stream-fold .moon-stream-number {
     font-family: var(--moon-font-mono);
-    font-size: 12.5px;
+    font-size: 13px;
     color: inherit;
   }
   .moon-stream-fold[data-now] {

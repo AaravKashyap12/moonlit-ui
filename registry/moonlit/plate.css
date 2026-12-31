@@ -104,10 +104,12 @@
     .moon-plate-names > li[data-side="left"] { left: 0; text-align: right; }
     .moon-plate-names > li[data-side="right"] { right: 0; }
     .moon-plate-names :is(button, .moon-plate-name) { display: block; padding: 0; text-align: inherit; }
+    /* the note begins right under the name: the ring keeps to the sides */
+    .moon-plate-names button { outline-offset: 0; }
     .moon-plate-names > li[data-side="left"] { inset-inline: auto; left: auto; right: calc(100% - clamp(134px, 23%, 192px)); }
     .moon-plate-names > li[data-side="right"] { right: auto; left: calc(100% - clamp(134px, 23%, 192px)); }
     .moon-plate-number { display: none; }
-    .moon-plate-names p { padding: 1px 0 0; font-size: 13px; line-height: 18px; text-wrap: pretty; }
+    .moon-plate-names p { padding: 3px 0 0; font-size: 13px; line-height: 18px; text-wrap: pretty; }
   }
   .moon-plate-lines path {
     fill: none;

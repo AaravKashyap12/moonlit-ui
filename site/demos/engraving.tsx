@@ -9,11 +9,11 @@ const ridge = (v: View, layer: number) => {
 };
 
 /** A small engraved landscape, all of it lines: the sky is ruled, and the lines swell near the moon. */
-export function Engraving({ of: v }: { of: View }) {
+export function Engraving({ of: v, wide }: { of: View; /** In a frame that cuts its top and its bottom off: the moon keeps clear of the edge. */ wide?: boolean }) {
   const deep = mixed([11, 20, 46], [206, 220, 246], v.light);
   const pale = mixed([214, 222, 244], [255, 255, 255], v.light);
   const ink = mixed([5, 10, 26], [34, 52, 110], v.light);
-  const [cx, cy, r] = [30 + v.x * 140, 24 + v.y * 66, 12 + v.size * 24];
+  const [cx, cy, r] = wide ? [30 + v.x * 140, 66 + v.y * 34, 9 + v.size * 15] : [30 + v.x * 140, 24 + v.y * 66, 12 + v.size * 24];
   const sky = Array.from({ length: 44 }, (_, i) => {
     const y = 2 + i * 3.7;
     const thick = (x: number) => 0.25 + 1.15 * Math.exp(-(((x - cx) / (r * 2.6)) ** 2 + ((y - cy) / (r * 1.9)) ** 2));

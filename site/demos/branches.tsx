@@ -71,7 +71,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Chat
               turns={[
                 { id: "a", text: "ما الفواتير المتأخرة هذا الشهر؟", answer: "ثلاث فواتير." },

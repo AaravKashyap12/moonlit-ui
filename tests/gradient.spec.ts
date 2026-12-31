@@ -49,3 +49,10 @@ test("the CSS paints what is drawn", async ({ page }) => {
   // corner to corner on a 430 by 270 box: the line runs down to the right
   expect(css).toMatch(/^linear-gradient\(120deg in oklab, #15264b [\d.]+%, #b86b7b [\d.]+%, #f8deb4 [\d.]+%\)$/);
 });
+test("it says it has copied only when it has", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("no")) } }));
+  await open(page, "/preview/gradient?state=poster");
+  await page.getByRole("button", { name: "Copy CSS" }).click();
+  await expect(page.getByRole("button", { name: "Couldn’t copy" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copied" })).toHaveCount(0);
+});

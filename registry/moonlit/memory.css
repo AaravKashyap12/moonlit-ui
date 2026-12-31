@@ -157,7 +157,7 @@
     animation: moon-memory-come var(--moon-tempo-swap) var(--moon-ease-quiet);
   }
   .moon-memory-label {
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--muted-foreground);
   }
   .moon-memory-from blockquote {

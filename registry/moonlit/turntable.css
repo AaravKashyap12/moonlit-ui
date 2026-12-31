@@ -10,6 +10,7 @@
     --moon-steel-c: #8d929d;
     --moon-steel-d: #6b707b;
     --moon-deck-ink: #16181d;
+    contain: layout; /* what is placed by measuring is a moment late when the width changes: that is nobody else's business */
     width: 100%;
     max-width: 560px;
     margin-inline: auto;
@@ -416,7 +417,7 @@
     min-height: 36px;
     padding: 0 10px;
     border-radius: 11px;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 20px;
     text-align: start;
     color: var(--foreground);
@@ -449,7 +450,7 @@
     white-space: nowrap;
   }
   .moon-turntable-long {
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--moon-subtle-foreground);
     font-variant-numeric: tabular-nums;
   }

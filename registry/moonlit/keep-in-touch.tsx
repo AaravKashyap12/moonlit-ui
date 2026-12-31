@@ -92,7 +92,7 @@ export function KeepInTouch({ people = SAMPLE_FRIENDS, now = new Date(2027, 0, 5
           <span className="block">{second}</span>
         </Told>
 
-        <div aria-hidden className="mt-4 hidden grid-cols-[184px_minmax(0,1fr)_172px] text-[11.5px]/[16px] text-(--moon-subtle-foreground) @[620px]:grid">
+        <div aria-hidden className="mt-4 hidden grid-cols-[184px_minmax(0,1fr)_172px] text-[12px]/[16px] text-(--moon-subtle-foreground) @[620px]:grid">
           <span className="relative col-start-2 h-4">
             {months.map((d, i) => i % 3 === 0 && (
               <span key={i} className="absolute" style={{ left: `${((d.getTime() - from) / (365 * DAY)) * 100}%` }}>
@@ -116,7 +116,7 @@ export function KeepInTouch({ people = SAMPLE_FRIENDS, now = new Date(2027, 0, 5
                 </span>
                 <Thread f={f} from={from} now={now.getTime()} done={done} locale={locale} />
                 <span className="flex items-center justify-end gap-2.5 @[620px]:ps-1">
-                  <span className="text-end text-[12.5px]/[17px] tabular-nums @[620px]:whitespace-nowrap">
+                  <span className="text-end text-[13px]/[18px] tabular-nums @[620px]:whitespace-nowrap">
                     <span className={cn("block font-[560]", f.quiet && !done && "text-(--moon-warning)")}>{done ? "Today" : f.since < 1 ? "Today" : lasting(f.since)}</span>
                     <span className="block text-[12px]/[16px] text-muted-foreground">usually {lasting(f.usual)}</span>
                   </span>

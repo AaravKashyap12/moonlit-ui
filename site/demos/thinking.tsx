@@ -49,7 +49,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Thinking text={ARABIC} ms={6_000} defaultOpen turn={/^لحظة/} words={{ done: (s, n) => `فكّر ${s} ث، وغيّر رأيه ${n}` }} />
           </div>
         </DirectionProvider>

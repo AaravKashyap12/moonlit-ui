@@ -224,13 +224,13 @@ export function OrderTracking({ promises: given, parcel = "A notebook and two pe
             return (
               <li key={p.said.getTime()} className={cn("relative @[640px]:grid @[640px]:grid-cols-[262px_minmax(0,1fr)]", !known.has(p.said.getTime()) && "moon-track-row")} style={{ "--a": pc(a), "--b": pc(b), "--c": pc(c), "--d": pc(d) } as React.CSSProperties}>
                 <div className="relative z-[1] pt-3 pb-1.5 @[640px]:pe-5 @[640px]:pt-5 @[640px]:pb-0">
-                  <p className="text-[12.5px]/[17px] text-muted-foreground">
+                  <p className="text-[13px]/[18px] text-muted-foreground">
                     {p.when}, <time dateTime={p.said.toISOString()}>{near(p.said) === "Today" ? time.format(p.said) : `${weekday.format(p.said)} ${time.format(p.said)}`}</time>
                   </p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[14px]/[20px] font-[560] tracking-[-0.012em] tabular-nums @[640px]:min-h-[28px]">
                     {words(p)}
                     {(is === "kept" || is === "missed") && (
-                      <span className={cn("inline-flex items-center gap-1 text-[12.5px] font-[540]", is === "kept" ? "text-(--moon-success)" : "text-(--moon-warning)")}>
+                      <span className={cn("inline-flex items-center gap-1 text-[13px] font-[540]", is === "kept" ? "text-(--moon-success)" : "text-(--moon-warning)")}>
                         {is === "kept" ? <Check className="size-3.5" strokeWidth={2.6} aria-hidden /> : <X className="size-3.5" strokeWidth={2.6} aria-hidden />}
                         {is === "kept" ? "Kept" : "Not kept"}
                       </span>

@@ -187,7 +187,7 @@ export function ShopWeek({ days = SAMPLE_WEEK, least = 6, onHoursChange, currenc
             );
           })}
           <div aria-hidden className="grid grid-cols-[minmax(0,1fr)_58px] gap-x-3 @[560px]:grid-cols-[92px_minmax(0,1fr)_62px]">
-            <div className="relative mt-2 h-4 text-[11.5px]/[16px] text-(--moon-subtle-foreground) tabular-nums @[560px]:col-start-2">
+            <div className="relative mt-2 h-4 text-[12px]/[16px] text-(--moon-subtle-foreground) tabular-nums @[560px]:col-start-2">
               {Array.from({ length: hi - lo + 1 }, (_, i) => lo + i)
                 .filter((h) => h % 3 === 0 && h < hi)
                 .map((h) => (

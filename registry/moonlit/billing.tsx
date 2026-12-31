@@ -145,7 +145,7 @@ export function Billing({ months = YEAR, plans = PLANS, measures = MEASURES, pla
         <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-5 @[820px]:grid-cols-[minmax(0,1fr)_268px]">
           <div className="min-w-0">
             <div className="flex">
-              <div aria-hidden className="relative h-[216px] w-10 shrink-0 text-[11.5px]/[14px] text-(--moon-subtle-foreground) tabular-nums">
+              <div aria-hidden className="relative h-[216px] w-10 shrink-0 text-[12px]/[16px] text-(--moon-subtle-foreground) tabular-nums">
                 {rules.map((r) => (
                   <span key={r} className="absolute start-0 translate-y-1/2" style={{ bottom: `${(r / top) * 100}%` }}>
                     {whole.format(r)}
@@ -177,7 +177,7 @@ export function Billing({ months = YEAR, plans = PLANS, measures = MEASURES, pla
                     );
                   })}
                   <span aria-hidden className="moon-bill-cap" style={{ "--y": (cap ?? kept) / top, opacity: cap === null ? 0 : 1 } as React.CSSProperties}>
-                    <span className="absolute start-1 bottom-0.5 rounded-[4px] bg-card/85 px-1 text-[11.5px]/[16px] font-[560] text-(--moon-destructive-text) tabular-nums">{whole.format(cap ?? kept)} at most</span>
+                    <span className="absolute start-1 bottom-0.5 rounded-[4px] bg-card/85 px-1 text-[12px]/[16px] font-[560] text-(--moon-destructive-text) tabular-nums">{whole.format(cap ?? kept)} at most</span>
                   </span>
                 </div>
                 <div aria-hidden className="pointer-events-none relative mt-1.5 grid text-center text-[12px]/[16px] text-(--moon-subtle-foreground)" style={{ gridTemplateColumns: `repeat(${months.length}, minmax(0, 1fr))` }}>
@@ -190,7 +190,7 @@ export function Billing({ months = YEAR, plans = PLANS, measures = MEASURES, pla
                 </div>
               </div>
             </div>
-            <ul className="mt-3 flex min-h-[18px] flex-wrap gap-x-4 gap-y-1 text-[12.5px]/[18px] text-muted-foreground @[560px]:ps-10">
+            <ul className="mt-3 flex min-h-[18px] flex-wrap gap-x-4 gap-y-1 text-[13px]/[18px] text-muted-foreground @[560px]:ps-10">
               {(same
                 ? [["var(--foreground)", `What you paid on ${paidOn.name}`]]
                 : [
@@ -215,11 +215,11 @@ export function Billing({ months = YEAR, plans = PLANS, measures = MEASURES, pla
                 const d = gap(p);
                 return (
                   <RadioCard key={p.id} value={p.id} className="gap-2.5 px-3 py-2.5">
-                    <span className="flex flex-wrap items-baseline justify-between gap-x-2 text-[13.5px]/[20px] font-[560]">
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-2 text-[14px]/[20px] font-[560]">
                       {p.name}
                       <span className="tabular-nums">{amount(year(p))}</span>
                     </span>
-                    <span className="flex flex-wrap items-baseline justify-between gap-x-2 text-[12.5px]/[18px] text-muted-foreground">
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-2 text-[13px]/[18px] text-muted-foreground">
                       {p.note}
                       {p === paidOn ? <span>What you paid</span> : <span className={cn("font-[540] tabular-nums", d < 0 ? "text-(--moon-success)" : "text-(--moon-warning)")}>{`${amount(Math.abs(d))} ${d < 0 ? "less" : "more"}`}</span>}
                     </span>

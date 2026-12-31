@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "./button";
+import { unhurried, type Work } from "./unhurried";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./peel.css";
@@ -166,7 +167,7 @@ function through(pts: Pt[], gap: number): Pt[] {
  * parallel lines that ride up over the form, and swell where it turns from
  * the light. Seen close it is only lines.
  */
-function engrave(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: number, h: number, inks: Inks) {
+function* engrave(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: number, h: number, inks: Inks): Work<void> {
   // a small seal is cut more plainly: thicker string, higher relief, no twist, fewer folds
   const fine = h < 90;
   const rho = clamp(Math.min(h * (fine ? 0.107 : 0.093), w / 15.5), 3.6, 15);
@@ -189,7 +190,7 @@ function engrave(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: numbe
     [5.5, 1.8],
     [5.8, 0],
   ];
-  const cord = (flip: 1 | -1, level: (x: number) => number) => {
+  function* cord(flip: 1 | -1, level: (x: number) => number): Work<void> {
     const loop: Pt[] = [...right, ...right.slice(0, -1).reverse().map(([x, y]): Pt => [x, -y])];
     const line = through(loop.map(([x, y]): Pt => [flip * x * rho + w / 2, y * rho + h / 2]), rho * 0.16);
     let run = 0;
@@ -219,16 +220,17 @@ function engrave(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: numbe
           const at = j * nx + k;
           if (v > height[at]) height[at] = v;
         }
+      if (i % 12 === 11) yield;
     }
-  };
+  }
   const near = (x: number, c: number) => Math.exp(-((x - c) ** 2) / 2.6);
   // over, under, over: a reef knot, both ends of each cord leaving on the same side of the other's loop
-  cord(1, (x) => 0.1 + 1.15 * near(x, 0));
-  cord(-1, (x) => 0.1 + 1.15 * Math.max(smooth(1.4, 4.9, x), near(x, -5.8)));
+  yield* cord(1, (x) => 0.1 + 1.15 * near(x, 0));
+  yield* cord(-1, (x) => 0.1 + 1.15 * Math.max(smooth(1.4, 4.9, x), near(x, -5.8)));
 
   // the parcel itself: wrapping paper swelling either side of the string, and gathered in folds round the knot
   const cords = height.slice();
-  for (let j = 0; j < ny; j++)
+  for (let j = 0; j < ny; j++) {
     for (let i = 0; i < nx; i++) {
       const X = (i * step - w / 2) / rho;
       const Y = (j * step - h / 2) / rho;
@@ -241,6 +243,8 @@ function engrave(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: numbe
       const o = j * nx + i;
       if (g > height[o]) height[o] = g;
     }
+    if (j % 8 === 7) yield;
+  }
 
   // ease the cliffs where one cord drops to another, so a ruled line can follow them
   for (let pass = 0; pass < 2; pass++) {
@@ -250,6 +254,7 @@ function engrave(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: numbe
         const o = j * nx + i;
         height[o] = (from[o] * 4 + from[o - 1] + from[o + 1] + from[o - nx] + from[o + nx]) / 8;
       }
+    yield;
   }
 
   const at = (x: number, y: number) => {
@@ -309,6 +314,7 @@ function engrave(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: numbe
     for (let i = cols; i >= 0; i--) ctx.lineTo(i * dx, line[i] + half[i]);
     ctx.fill();
     above = line;
+    yield;
   }
   ctx.restore();
 }
@@ -340,7 +346,7 @@ type Words = { maker: string; hint: string; sans: string; serif: string };
 const isStrip = (w: number, h: number) => h < 104 || w / h > 2.7;
 
 /** Prints both faces of the seal at `scale` pixels per CSS pixel. */
-function print(w: number, h: number, scale: number, inks: Inks, words: Words): Art {
+function* print(w: number, h: number, scale: number, inks: Inks, words: Words): Work<Art> {
   const face = () => {
     const c = document.createElement("canvas");
     c.width = Math.ceil(w * scale);
@@ -397,7 +403,7 @@ function print(w: number, h: number, scale: number, inks: Inks, words: Words): A
     const room = w - 2 * m - hintW - makerW > h * 1.9;
     const leftW = room ? makerW : 0;
     const rightW = room || w - 2 * m - hintW > h * 1.4 ? hintW : 0;
-    engrave(ctx, m + 2 + leftW, m + 2, w - 2 * m - 4 - leftW - rightW, h - 2 * m - 4, inks);
+    yield* engrave(ctx, m + 2 + leftW, m + 2, w - 2 * m - 4 - leftW - rightW, h - 2 * m - 4, inks);
     rule(m, m, w - 2 * m, h - 2 * m, 0.9);
     ctx.lineWidth = 0.7;
     ctx.beginPath();
@@ -423,7 +429,7 @@ function print(w: number, h: number, scale: number, inks: Inks, words: Words): A
     // a label: the picture above, two lines of type on bare paper below
     const m = clamp(Math.min(w, h) * 0.055, 7, 11);
     const foot = clamp(h * 0.15, 21, 28);
-    engrave(ctx, m + 2.5, m + 2.5, w - 2 * m - 5, h - 2 * m - foot - 5, inks);
+    yield* engrave(ctx, m + 2.5, m + 2.5, w - 2 * m - 5, h - 2 * m - foot - 5, inks);
     rule(m, m, w - 2 * m, h - 2 * m - foot, 0.9);
     const base = h - m - foot * 0.2;
     const small = clamp(foot * 0.41, 9.5, 11.5);
@@ -440,9 +446,13 @@ function print(w: number, h: number, scale: number, inks: Inks, words: Words): A
       arrow(w - m - 6, base - large * 0.26, 8.5);
     }
   }
+  yield;
   speckle(ctx, inks.stock, 0.3, 11, 3.2, 1 / scale); // ink missing the tooth
+  yield;
   speckle(ctx, inks.stock, 0.13, 5, 1.2, 1.6); // and lying unevenly
+  yield;
   speckle(ctx, inks.ink, 0.045, 23, 2, 1 / scale); // fibre
+  yield;
 
   const [back, btx] = face();
   btx.fillStyle = inks.stock;
@@ -476,8 +486,11 @@ function print(w: number, h: number, scale: number, inks: Inks, words: Words): A
   }
   btx.stroke();
   btx.restore();
+  yield;
   speckle(btx, inks.ink, 0.05, 31, 2.4, 1 / scale);
+  yield;
   speckle(btx, inks.stock, 0.25, 7, 1.4, 2);
+  yield;
   return { front, back };
 }
 
@@ -1029,6 +1042,7 @@ class Seal {
   }
 
   grab(x: number, y: number) {
+    if (!this.w) return; // there is no paper to hold yet
     const p = this.pose;
     const rolled = this.open || (p.flap < 0.5 && p.len > this.full * 0.3);
     if (rolled) this.grip = { kind: "roll", from: this.along(x, y) + p.len, px: x, py: y };
@@ -1106,7 +1120,8 @@ class Seal {
     const changed = this.open !== open;
     this.open = open;
     if (open) this.creased = true;
-    if (this.grip) return;
+    // not printed yet: it is put where it belongs as soon as it is
+    if (this.grip || !this.w) return;
     if (this.reduced || !this.visible || document.hidden || this.flat) {
       this.settle();
       if (changed && this.visible) this.canvas.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "ease-out" });
@@ -1245,20 +1260,20 @@ class Seal {
 
   /* -- drawing -- */
 
-  /** Measure, read the inks and print the plates again. */
-  prepare(words: { maker: string; hint: string }) {
+  /** Counts the printings, so that one overtaken by the next is given up. */
+  private printing = 0;
+  /** Measure, read the inks and print the plates again, a little at a time. False if it was overtaken. */
+  async prepare(words: { maker: string; hint: string }) {
     const w = this.root.clientWidth;
     const h = this.root.clientHeight;
-    if (!w || !h) return;
-    const first = !this.w;
-    this.w = w;
-    this.h = h;
+    if (!w || !h) return false;
+    const turn = ++this.printing;
     const css = getComputedStyle(this.canvas);
     const v = (n: string) => css.getPropertyValue(n).trim();
     const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
     const ink = rgb(probe, v("--peel-ink"));
     const stock = rgb(probe, v("--peel-stock"));
-    this.inks = {
+    const inks = {
       stock: v("--peel-stock"),
       ink: v("--peel-ink"),
       gum: v("--peel-gum"),
@@ -1269,11 +1284,18 @@ class Seal {
       pale: ink[1] > stock[1],
       rgb: { ink, edge: rgb(probe, v("--peel-edge")), shade: rgb(probe, v("--peel-shade")) },
     };
-    this.art = print(w, h, this.scale, this.inks, { ...words, sans: v("--peel-sans"), serif: v("--peel-serif") });
+    const art = await unhurried(print(w, h, this.scale, inks, { ...words, sans: v("--peel-sans"), serif: v("--peel-serif") }), () => turn === this.printing);
+    if (!art) return false;
+    const first = !this.w;
+    this.w = w;
+    this.h = h;
+    this.inks = inks;
+    this.art = art;
     this.free();
     if (!this.raf) {
       if (first || !this.grip) this.settle();
     }
+    return true;
   }
 
   private get scale() {
@@ -1370,6 +1392,7 @@ class Seal {
   }
 
   dispose() {
+    this.printing++;
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.free();
@@ -1474,11 +1497,13 @@ export function Peel({
       // far off the screen there is nothing to print for: it waits until it comes within a scroll of the window
       due = !close(root.current!);
       if (due) return;
-      s.prepare({ maker, hint });
-      const p = s.pose;
-      setHinge(s.strip ? (p.sx > 0 ? "left" : "right") : p.sy > 0 ? "top" : "bottom");
-      root.current!.dataset.ready = "";
-      root.current!.toggleAttribute("data-flat", s.flat);
+      void s.prepare({ maker, hint }).then((done) => {
+        if (!done || gone) return;
+        const p = s.pose;
+        setHinge(s.strip ? (p.sx > 0 ? "left" : "right") : p.sy > 0 ? "top" : "bottom");
+        root.current!.dataset.ready = "";
+        root.current!.toggleAttribute("data-flat", s.flat);
+      });
     };
     again();
     const css = getComputedStyle(face);

@@ -23,8 +23,10 @@ function Basket() {
       <ul className="rounded-[15px] bg-card px-4 shadow-(--moon-elevation-sheet)">
         {shop.map((p, i) => (
           <li key={p.name} className="flex items-center gap-3 border-b py-2.5 last:border-b-0">
-            <span className="min-w-0 flex-1 truncate text-[14px] font-[520]">{p.name}</span>
-            <span className="text-[13px] text-muted-foreground tabular-nums">£{p.price.toFixed(2)}</span>
+            <span className="flex min-w-0 flex-1 items-center justify-between gap-3 max-[360px]:flex-col max-[360px]:items-start max-[360px]:gap-0">
+              <span className="text-[14px] font-[520]">{p.name}</span>
+              <span className="text-[13px] text-muted-foreground tabular-nums">£{p.price.toFixed(2)}</span>
+            </span>
             <span className="flex items-center rounded-[10px] shadow-[inset_0_0_0_1px_var(--border)]">
               <button type="button" aria-label={`One less ${p.name}`} disabled={!many[i]} onClick={() => put(i, -1)} className="grid size-8 cursor-pointer place-items-center rounded-[10px] disabled:opacity-30 pointer-coarse:size-11"><Minus className="size-3.5" aria-hidden /></button>
               <span className="w-5 text-center text-[13px] font-[540] tabular-nums">{many[i]}</span>
@@ -71,11 +73,35 @@ function Proof({ state }: { state: string }) {
   return state === "raised" ? <Raised /> : state === "live" ? <Live /> : <Basket />;
 }
 
-/** Tile: something is added, and the sum is done. */
+const MORE = 57.75;
+/** Tile: what is to be added stands under the figures, and then the sum is done. */
 function Tile({ run }: { run: number }) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!run) return;
+    setBusy(true);
+    const t = setTimeout(() => setBusy(false), 2500);
+    return () => clearTimeout(t);
+  }, [run]);
+  const value = 148.5 + run * MORE;
+  const [figures, under] = [value, MORE].map((n) => n.toLocaleString("en-GB", pounds).slice(1));
+  const from = figures.length - under.length;
   return (
-    <div inert>
-      <RunningTotal value={148.5 + run * 57.75} format={pounds} locale="en-GB" className="text-[46px] font-[600] tracking-[-0.04em]" />
+    <div inert className="relative text-[50px] font-[600] tracking-[-0.04em]">
+      <RunningTotal value={value} format={pounds} locale="en-GB" />
+      {/* the same working, waiting: each figure under its own */}
+      <span aria-hidden data-working className="moon-total invisible absolute inset-0 transition-opacity duration-300 *:[animation:none] [&_*]:[animation:none]" style={{ opacity: busy ? 0 : 1, transitionDuration: busy ? "0ms" : undefined }}>
+        <span className="moon-total-row">
+          <span className="moon-total-place"><span>£</span></span>
+          {[...figures].map((c, i) => (
+            <span key={i} className="moon-total-place">
+              <span>{c}</span>
+              {i >= from && <span className="moon-total-under visible">{i === from && <i>+</i>}{under[i - from]}</span>}
+            </span>
+          ))}
+          <svg className="moon-total-rule visible" viewBox="0 0 100 4" preserveAspectRatio="none"><path d="M99.4 1.8 C70 1.2 34 2.6 .6 2" /></svg>
+        </span>
+      </span>
     </div>
   );
 }

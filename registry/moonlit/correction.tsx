@@ -72,6 +72,8 @@ export function Correction({ sentences, onCorrect, onRewrite, words: wordsProp, 
   const [busy, setBusy] = useState(false);
   // sentences that have been written again no longer rest on what was wrong
   const [settled, setSettled] = useState<number[]>([]);
+  // a correction taken back after they were: they rest on it all over again
+  const [taken, setTaken] = useState<number[]>([]);
   const field = useRef<HTMLInputElement>(null);
   const area = useRef<HTMLDivElement>(null);
   const redo = useRef<HTMLButtonElement>(null);
@@ -101,7 +103,7 @@ export function Correction({ sentences, onCorrect, onRewrite, words: wordsProp, 
     },
   });
   const marks = range ?? struck;
-  const rest = restingOn(sentences, made.map((m) => m.sentence)).filter((i) => !settled.includes(i) && !made.some((m) => m.sentence === i));
+  const rest = restingOn(sentences, [...made.map((m) => m.sentence), ...taken]).filter((i) => !settled.includes(i) && !made.some((m) => m.sentence === i));
   const leave = () => {
     setStruck(null);
     area.current?.focus({ preventScroll: true });
@@ -116,11 +118,18 @@ export function Correction({ sentences, onCorrect, onRewrite, words: wordsProp, 
     // on to the next thing there is to do, if there is one
     requestAnimationFrame(() => (redo.current ?? area.current)?.focus({ preventScroll: true }));
   };
+  const putBack = (m: Made) => {
+    setMade((all) => all.filter((x) => x !== m));
+    if (!settled.length) return;
+    setTaken((all) => [...all, m.sentence]);
+    setSettled([]);
+  };
   const again = async () => {
     setBusy(true);
     try {
       await onRewrite?.(rest, made.map(({ range: _, ...c }) => c));
       setSettled((s) => [...s, ...rest]);
+      setTaken([]);
     } finally {
       setBusy(false);
     }
@@ -138,7 +147,7 @@ export function Correction({ sentences, onCorrect, onRewrite, words: wordsProp, 
                 if (m)
                   return w.i !== m.range[0] ? null : (
                     <Fragment key={w.i}>
-                      <button type="button" className="moon-correct-made" data-caret={(caret !== null && inside(m.range, caret)) || undefined} aria-label={words.back(m.right, m.wrong)} title={m.wrong} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMade((all) => all.filter((x) => x !== m))}>
+                      <button type="button" className="moon-correct-made" data-caret={(caret !== null && inside(m.range, caret)) || undefined} aria-label={words.back(m.right, m.wrong)} title={m.wrong} onPointerDown={(e) => e.stopPropagation()} onClick={() => putBack(m)}>
                         <del aria-hidden>{m.wrong}</del> <ins>{m.right}</ins>
                       </button>
                       {stopOf(m.range)}

@@ -121,8 +121,8 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
     setName("");
   };
 
-  const first = left.length ? `of your ${keys.length} keys ${left.length === 1 ? "hasn’t" : "haven’t"} been used for months.` : spare.length ? "that nobody uses, now." : "that nobody uses.";
-  const second = left.length ? "Each of them can still do everything it ever could." : spare.length ? `We’ll keep the ${spare.length === 1 ? "one" : (NUMBERS[spare.length] ?? spare.length).toString().toLowerCase()} you switched off for ${keep} days, in case.` : `All ${keys.length} of your keys are in use.`;
+  const first = !keys.length ? "keys. Nothing gets in but you." : left.length ? `of your ${keys.length} keys ${left.length === 1 ? "hasn’t" : "haven’t"} been used for months.` : spare.length ? "that nobody uses, now." : "that nobody uses.";
+  const second = !keys.length ? "A key lets one program in without you." : left.length ? "Each of them can still do everything it ever could." : spare.length ? `We’ll keep the ${spare.length === 1 ? "one" : (NUMBERS[spare.length] ?? spare.length).toString().toLowerCase()} you switched off for ${keep} days, in case.` : `All ${keys.length} of your keys are in use.`;
 
   return (
     <section data-slot="moon-api-keys" aria-label="API keys" className={cn("moon-tray @container min-w-0 [overflow-wrap:anywhere] text-[13px]/[19px] tracking-[-0.006em] text-foreground", className)} {...props}>
@@ -202,7 +202,7 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
                     <span className={cn("text-[14px]/[20px] font-[560] transition-colors duration-300", is !== undefined && "text-muted-foreground")}>{k.name}</span>
                     <span className="font-mono text-[12px] text-muted-foreground">…{k.ends}</span>
                   </p>
-                  <p className="text-[12.5px]/[18px] text-pretty text-muted-foreground tabular-nums">
+                  <p className="text-[13px]/[18px] text-pretty text-muted-foreground tabular-nums">
                     {is === "off"
                       ? `Off. Gone for good on ${day.format(now.getTime() + keep * 864e5)}`
                       : typeof is === "number"

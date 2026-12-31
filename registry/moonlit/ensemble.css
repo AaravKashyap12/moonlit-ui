@@ -58,7 +58,7 @@
     white-space: nowrap;
   }
   .moon-ensemble-title p:first-child {
-    font-size: 14.5px;
+    font-size: 15px;
     line-height: 20px;
     font-weight: 560;
     color: var(--foreground);
@@ -97,8 +97,8 @@
   .moon-ensemble-names span {
     padding: 5px 10px;
     border-radius: 9px;
-    font-size: 13.5px;
-    line-height: 18px;
+    font-size: 14px;
+    line-height: 19px;
     font-weight: 540;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -50,6 +50,15 @@ const AFTER = {
 };
 const NUMBERS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 
+/** How one begins, in whole words: up to the last pause that fits, or else the last word worth ending on. */
+const opening = (text: string, most: number) => {
+  if (text.length <= most) return text;
+  const ends = [...text.matchAll(/[\s,.;:?!]+/g)].map((m) => m.index).filter((i) => i <= most);
+  const pause = ends.filter((i) => text[i] !== " ").at(-1) ?? 0;
+  if (pause > most * 0.45) return `${text.slice(0, pause)}…`;
+  return `${text.slice(0, ends.at(-1) ?? most).replace(/(\s+\S{1,3})+$/, "")}…`;
+};
+
 /** Everything people have said, or as much of it as there is, starting with the worst. */
 export function Quotes({ quotes = SAMPLE, title = "The worst first", total, all, add = { label: "Say what you think", href: "#" }, since, className, ...props }: QuotesProps) {
   const [at, setAt] = useState(0);
@@ -153,14 +162,14 @@ export function Quotes({ quotes = SAMPLE, title = "The worst first", total, all,
           </Slider.Track>
           {/* how each one begins, while there is room for it */}
           {list.length < 9 && (
-            <div aria-hidden className="relative hidden h-[38px] text-[12.5px]/[17px] @[760px]:block">
+            <div aria-hidden className="relative hidden h-[38px] text-[13px]/[18px] @[760px]:block">
               {list.map((q, i) => (
                 <span
                   key={q.id ?? q.text}
                   className={cn("absolute top-0 line-clamp-2 px-1 text-pretty transition-colors duration-300", i === at ? "text-foreground" : "text-(--moon-subtle-foreground)", i === 0 ? "-ms-[22px] ps-0" : i === list.length - 1 ? "-translate-x-full rtl:translate-x-full ms-[22px] pe-0 text-end" : "-translate-x-1/2 rtl:translate-x-1/2 text-center")}
                   style={{ insetInlineStart: `${(i / (list.length - 1)) * 100}%`, width: `${(i === 0 || i === list.length - 1 ? 66 : 86) / (list.length - 1)}%` }}
                 >
-                  {q.text}
+                  {opening(q.text, Math.round((i === 0 || i === list.length - 1 ? 132 : 163) / (list.length - 1)))}
                 </span>
               ))}
             </div>

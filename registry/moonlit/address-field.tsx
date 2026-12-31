@@ -58,6 +58,11 @@ export function AddressField({ value: valueProp, defaultValue, onValueChange, ho
     const left = wanting(next);
     onValueChange?.(next, { missing: left, ready: !left.length, printed: writeAddress(next, home, names.of(next.country)) });
   };
+  const readIt = (t: string) => {
+    setText(t);
+    const read = readAddress(t, fixed ? a.country : home);
+    change(fixed ? { ...read, country: a.country } : read);
+  };
   const nameOf = (p: AddressPart) => (p === "postcode" ? (land.called ?? "Postcode") : p === "region" ? (land.region ?? "Region") : asked[p]);
   const short = !!a.postcode && missing.includes("postcode");
 
@@ -100,6 +105,14 @@ export function AddressField({ value: valueProp, defaultValue, onValueChange, ho
                         disabled={disabled}
                         value={a[part]}
                         onChange={(e) => change({ ...a, [part]: e.target.value })}
+                        // a whole address pasted on one line of the envelope is read as if it were put in the box
+                        onPaste={(e) => {
+                          const t = e.clipboardData.getData("text/plain").trim();
+                          const read = readAddress(t, fixed ? a.country : home);
+                          if (!read.street || !(read.town || read.postcode)) return;
+                          e.preventDefault();
+                          readIt(t);
+                        }}
                         onBlur={() => part === "postcode" && a.postcode && land.neat && land.neat(a.postcode) !== a.postcode && change({ ...a, postcode: land.neat(a.postcode) })}
                       />
                     </label>
@@ -119,12 +132,7 @@ export function AddressField({ value: valueProp, defaultValue, onValueChange, ho
           placeholder="Type or paste the whole address"
           disabled={disabled}
           value={text}
-          onChange={(e) => {
-            const t = e.target.value;
-            setText(t);
-            const read = readAddress(t, fixed ? a.country : home);
-            change(fixed ? { ...read, country: a.country } : read);
-          }}
+          onChange={(e) => readIt(e.target.value)}
         />
         <div className="moon-address-row">
           <p id={`${id}-says`} role="status">
