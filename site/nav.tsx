@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { Heart, Search } from "lucide-react";
+import { Heart, Search, Star } from "lucide-react";
 import { ThemeToggle } from "@/registry/moonlit/theme-toggle";
 import { Mark } from "@/site/logo";
 import { openCommandMenu } from "@/site/command-menu";
@@ -62,18 +62,16 @@ export function Nav({ current }: { current?: Current }) {
     const look = () => {
       const now = !!edge && edge.getBoundingClientRect().bottom < 118;
       if (now !== night) el.classList.toggle("dark", (night = now));
-      if (!waits) {
-        const y = Math.max(0, scrollY);
-        if (y !== was && y > was !== down) [down, turn] = [y > was, was];
-        was = y;
-        const on = y < 96 || (down ? out && y - turn < 28 : out || turn - y > 36);
-        if (on === out) return;
-        el.toggleAttribute("data-away", !(out = on));
-        page.style.setProperty("--nav-room", out ? "64px" : "0px");
-        return;
-      }
-      const on = scrollY > innerHeight * (out ? 0.16 : 0.3);
-      if (on !== out) el.toggleAttribute("data-away", !(out = on));
+      const y = Math.max(0, scrollY);
+      if (y !== was && y > was !== down) [down, turn] = [y > was, was];
+      was = y;
+      // the home page opens without it, and it comes out once the first screen is behind the reader
+      const start = waits ? innerHeight * (out ? 0.16 : 0.3) : 0;
+      const kept = y < (waits ? innerHeight * 0.3 + 420 : 96);
+      const on = y >= start && (kept || (down ? out && y - turn < 28 : out || turn - y > 36));
+      if (on === out) return;
+      el.toggleAttribute("data-away", !(out = on));
+      if (!waits) page.style.setProperty("--nav-room", out ? "64px" : "0px");
     };
     look();
     const onScroll = () => {
@@ -126,8 +124,11 @@ export function Nav({ current }: { current?: Current }) {
           <kbd aria-hidden>{mod}</kbd>
         </button>
         {SOURCE_URL && (
-          <a href={SOURCE_URL} aria-label="Source on GitHub" className="nav-icon max-[359px]:hidden">
+          // the repository, and what one can do there for a library that costs nothing. A phone has room for the mark only
+          <a href={SOURCE_URL} aria-label={`Star ${LIBRARY_NAME} on GitHub`} className="nav-star max-[359px]:hidden">
             <GitHubMark className="size-[17px]" />
+            <span className="max-sm:hidden">Star</span>
+            <Star aria-hidden className="max-sm:hidden" />
           </a>
         )}
         {SPONSOR_URL && (
