@@ -5,7 +5,7 @@ import type { Format } from "@number-flow/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useKeepFocus } from "./keep-focus";
-import { clamp, compact, minus, PlotAxis, PlotTable, roundScale, useGlide, useStill, useWidth } from "./plot";
+import { clamp, compact, PlotAxis, PlotTable, roundScale, useGlide, useStill, useWidth, writer } from "./plot";
 import "./moonlit.css";
 import "./waterfall.css";
 
@@ -92,10 +92,7 @@ export function Waterfall({
   const keep = useKeepFocus<HTMLElement>(undefined, figure);
   const seen = useInView(figure, { once: true, amount: 0.25 });
   const [stage, w] = useWidth<HTMLDivElement>();
-  const written = useMemo(() => {
-    const by = new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions);
-    return { format: (v: number) => minus(by.format(v)) };
-  }, [locale, format]);
+  const written = useMemo(() => writer(locale, format), [locale, format]);
   const [ownGoal, setOwnGoal] = useState<number | null>(defaultGoal);
   const goal = goalProp !== undefined ? goalProp : ownGoal;
   const [ownTried, setOwnTried] = useState<Record<string, number>>({});

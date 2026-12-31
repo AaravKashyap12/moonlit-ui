@@ -30,7 +30,8 @@ const TURN = [0.5, 0, 0.12, 1] as const;
 const ROLL = { duration: 700, easing: "cubic-bezier(0.2, 0.8, 0.12, 1)" };
 const FADE = { duration: 360, easing: "cubic-bezier(0.2, 0.8, 0.12, 1)" };
 
-const CHANGE_FORMAT: Format = { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1, signDisplay: "exceptZero" };
+/** The sign is written beside it: a hyphen is too short to be a minus. */
+const CHANGE_FORMAT: Format = { style: "percent", maximumFractionDigits: 1, minimumFractionDigits: 1 };
 
 export type SparklineProps = Omit<ComponentProps<"div">, "children"> & {
   data: number[];
@@ -147,7 +148,9 @@ export type StatProps = Omit<ComponentProps<"div">, "children"> & {
  */
 export function Stat({ label, value, format, locale, change, period, data, invert, live, animated = true, className, ...props }: StatProps) {
   const reduced = useReducedMotion() ?? false;
-  const trend = change == null || change === 0 ? "flat" : change > 0 ? "up" : "down";
+  /** A change too small to be written is none. */
+  const tenths = Math.round((change ?? 0) * 1000);
+  const trend = tenths === 0 ? "flat" : tenths > 0 ? "up" : "down";
   const tone = trend === "flat" ? "neutral" : (trend === "up") !== !!invert ? "positive" : "negative";
 
   const summary = useMemo(() => {
@@ -175,7 +178,8 @@ export function Stat({ label, value, format, locale, change, period, data, inver
               </svg>
             </span>
             <NumberFlow
-              value={change}
+              value={Math.abs(change)}
+              prefix={trend === "flat" ? "" : trend === "up" ? "+" : "−"}
               format={CHANGE_FORMAT}
               locales={locale}
               animated={animated && !reduced}

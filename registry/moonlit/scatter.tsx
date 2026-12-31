@@ -4,7 +4,7 @@ import { animate, useInView } from "motion/react";
 import type { Format } from "@number-flow/react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { clamp, compact, LANE, PAD, PlotAxis, PlotGrid, PlotReading, PlotTable, PlotTicks, roundScale, useGlide, useStill, useWidth } from "./plot";
+import { clamp, compact, LANE, PAD, PlotAxis, PlotGrid, PlotReading, PlotTable, PlotTicks, roundScale, useGlide, useStill, useWidth, writer } from "./plot";
 import "./moonlit.css";
 import "./scatter.css";
 
@@ -62,8 +62,8 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
   const seen = useInView(figure, { once: true, amount: 0.3 });
   const [stage, w] = useWidth<HTMLDivElement>();
   const n = points.length;
-  const sayX = useMemo(() => new Intl.NumberFormat(locale, (ax.format ?? DEFAULT_FORMAT) as Intl.NumberFormatOptions), [locale, ax.format]);
-  const sayY = useMemo(() => new Intl.NumberFormat(locale, (ay.format ?? DEFAULT_FORMAT) as Intl.NumberFormatOptions), [locale, ay.format]);
+  const sayX = useMemo(() => writer(locale, ax.format ?? DEFAULT_FORMAT), [locale, ax.format]);
+  const sayY = useMemo(() => writer(locale, ay.format ?? DEFAULT_FORMAT), [locale, ay.format]);
 
   const scale = useMemo(() => {
     const round = (v: number[]) => {

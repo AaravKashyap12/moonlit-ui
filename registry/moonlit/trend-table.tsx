@@ -4,7 +4,7 @@ import type { Format } from "@number-flow/react";
 import { ArrowDown } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { clamp, has, useGlideMap, useStill, useWidth } from "./plot";
+import { clamp, has, minus, useGlideMap, useStill, useWidth, writer } from "./plot";
 import "./moonlit.css";
 import "./trend-table.css";
 
@@ -65,7 +65,7 @@ export function TrendTable({ rows, dates, label, rowLabel = "Name", since: since
   const still = useStill();
   const n = dates.length;
   const last = Math.max(0, n - 1);
-  const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
+  const written = useMemo(() => writer(locale, format), [locale, format]);
   const percent = useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0, signDisplay: "exceptZero" }), [locale]);
   const [own, setOwn] = useState(defaultSince ?? Math.max(0, last - Math.round(n / 3)));
   const since = clamp(Math.round(sinceProp ?? own), 0, Math.max(0, last - 1));
@@ -214,7 +214,7 @@ export function TrendTable({ rows, dates, label, rowLabel = "Name", since: since
                   {has(now) ? written.format(now) : "none"}
                 </div>
                 <div role="cell" className="moon-trend-change" data-good={good}>
-                  {change === null ? "none" : percent.format(change).replace("-", "−")}
+                  {change === null ? "none" : minus(percent.format(change))}
                 </div>
               </div>
             );

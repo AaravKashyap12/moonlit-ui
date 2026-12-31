@@ -32,6 +32,11 @@ const short = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFract
 /** A real minus before a figure. The hyphen a formatter writes is shorter than a plus, and is often not read aloud. */
 export const minus = (text: string) => text.replace(/-(?=\p{Sc}?\d)/gu, "−");
 export const compact = (v: number) => minus(short.format(v));
+/** Writes a figure as the reader's language does, with that minus. */
+export const writer = (locale: string | undefined, format: object) => {
+  const by = new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions);
+  return { format: (v: number) => minus(by.format(v)) };
+};
 
 /**
  * Round numbers that cover the data, in at most `rows` rows. Zero is always on the

@@ -4,7 +4,7 @@ import type { Format } from "@number-flow/react";
 import { FlipHorizontal2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { clamp, compact, has, useGlideMap, useStill, useWidth } from "./plot";
+import { clamp, compact, has, minus, useGlideMap, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./small-multiples.css";
 
@@ -240,7 +240,7 @@ export function SmallMultiples({ series, dates, label, unit = "day", against: ag
   const says = useMemo(() => new Map(series.map((s) => [s.id, new Intl.NumberFormat(locale, (s.format ?? DEFAULT_FORMAT) as Intl.NumberFormatOptions)])), [series, locale]);
   const lastAt = (s: SmallMultiple) => s.values.findLastIndex(has);
   const latest = (s: SmallMultiple) => s.values[lastAt(s)];
-  const say = (s: SmallMultiple, v: number | null | undefined) => (has(v) ? (Math.abs(v) >= 1e5 && !s.format ? compact(v) : says.get(s.id)!.format(v)) : "none");
+  const say = (s: SmallMultiple, v: number | null | undefined) => (has(v) ? (Math.abs(v) >= 1e5 && !s.format ? compact(v) : minus(says.get(s.id)!.format(v))) : "none");
   const pointed = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     const box = e.currentTarget.getBoundingClientRect();
