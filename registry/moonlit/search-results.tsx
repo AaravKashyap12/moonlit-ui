@@ -175,13 +175,19 @@ export function SearchResults({ items = LAMPS, defaultQuery = "brass reading lam
             </>
           ) : (
             <>
-              <span className="font-[570]">Nothing has all of those.</span> {ghosts.length > 0 && <span className="text-muted-foreground">Without {named(looking)} there {ghosts.length === 1 ? "is 1" : `are ${ghosts.length}`}.</span>}
+              <span className="font-[570]">{bring ? "Nothing has all of those." : `Nothing here says ${named(on)}.`}</span> {ghosts.length > 0 && <span className="text-muted-foreground">Without {named(looking)} there {ghosts.length === 1 ? "is 1" : `are ${ghosts.length}`}.</span>}
             </>
           )}
         </p>
         {!found.length && worst.length > 0 && (
           <Button size="sm" register={false} className="h-auto min-h-8 max-w-full shrink [&>span]:py-1" onClick={() => setOff((o) => [...o, ...worst.map((w) => w.key)])}>
             Take out {named(worst, both)}
+          </Button>
+        )}
+        {/* no word to blame, because none of them is known here: the way on is to see what there is */}
+        {!found.length && !worst.length && words.length > 0 && (
+          <Button size="sm" variant="secondary" register={false} className="h-auto min-h-8 max-w-full shrink [&>span]:py-1" onClick={() => setOff(words.map((w) => w.key))}>
+            See all {items.length} {noun[1]}
           </Button>
         )}
       </div>

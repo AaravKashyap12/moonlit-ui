@@ -81,6 +81,7 @@
     background: var(--primary);
     box-shadow: var(--moon-highlight);
   }
+  .moon-loop-foot .moon-loop-play:hover { background: color-mix(in oklab, var(--primary) 88%, var(--background)); }
   @media (pointer: coarse) {
     .moon-loop-foot button { height: 44px; min-width: 44px; }
   }
