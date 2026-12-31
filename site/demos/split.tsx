@@ -42,7 +42,7 @@ function Tile({ run }: { run: number }) {
     };
   }, [run]);
   return (
-    <div className="w-[340px] [&_.moon-split-foot]:hidden [&_ul]:hidden" style={{ zoom: 0.77 }}>
+    <div className="w-[340px] [&_.moon-split-foot]:hidden [&_.moon-split-top_[role=radiogroup]]:hidden [&_ul]:hidden" style={{ zoom: 0.77 }}>
       <SplitField people={three} total={theirs} value={v} />
     </div>
   );

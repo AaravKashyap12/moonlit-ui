@@ -66,7 +66,7 @@ function Tile({ run }: { run: number }) {
     let last = 0;
     const step = (now: number) => {
       const k = Math.min(1, (now - t0) / 1700);
-      const at = 470 * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
+      const at = 505 * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
       el.dispatchEvent(new WheelEvent("wheel", { deltaX: at - last, deltaY: (at - last) * 0.25, bubbles: false, cancelable: true }));
       last = at;
       if (k < 1) frame = requestAnimationFrame(step);
@@ -78,9 +78,9 @@ function Tile({ run }: { run: number }) {
   return (
     <div ref={box} className="-mx-14 -my-10 h-[266px] w-[349px] scale-[0.75] overflow-clip rounded-[20px] shadow-[0_0_0_1.3px_var(--border)]">
       <Canvas key={round} label="Plan" controls={false} defaultView={{ x: 170, y: 110, zoom: 1 }} className="h-full">
-        <CanvasItem id="cover" label="Cover" x={50} y={20}><Night w={230} /></CanvasItem>
+        <CanvasItem id="cover" label="Cover" x={82} y={34}><Night w={176} /></CanvasItem>
         <CanvasItem id="pages" label="Pages" x={-420} y={60}><Note tone="#ffe07d">Pages</Note></CanvasItem>
-        <CanvasItem id="money" label="What it costs" x={650} y={170}><Note tone="#bcd9f7">Paper, ink, thread, post</Note></CanvasItem>
+        <CanvasItem id="money" label="Costs" x={650} y={190}><Note tone="#bcd9f7">Paper, ink, thread, post</Note></CanvasItem>
         <CanvasItem id="dates" label="Dates" x={120} y={760}><Note tone="#ffe07d">Dates</Note></CanvasItem>
       </Canvas>
     </div>

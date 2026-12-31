@@ -1,8 +1,9 @@
 "use client";
 
-import { Gift, Mail, Package, Phone, Plane, Truck, UserCheck } from "lucide-react";
+import { Gift, Mail, Package, Phone, Plane, Split, Truck, UserCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Workflow, type WorkflowField, type WorkflowLink, type WorkflowStep } from "@/registry/moonlit/workflow";
+import { cn } from "@/lib/utils";
 import { part } from "@/site/parts/workflow";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
@@ -61,15 +62,6 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const small: WorkflowStep[] = [
-  { id: "gift", label: "Over £60?", kind: "choice", test: { field: "total", is: "over", value: 60 } },
-  { id: "free", label: "Free, with a card", kind: "end", icon: <Gift /> },
-  { id: "post", label: "By post, £3.50", kind: "end", icon: <Truck /> },
-];
-const smallLinks: WorkflowLink[] = [
-  { from: "gift", to: "free", when: "yes" },
-  { from: "gift", to: "post", when: "no" },
-];
 /** Tile: one question and two ways on. The order changes, and it goes the other way. */
 function Tile({ run }: { run: number }) {
   const [total, setTotal] = useState(80);
@@ -78,14 +70,29 @@ function Tile({ run }: { run: number }) {
     const t = [window.setTimeout(() => setTotal(30), 250), window.setTimeout(() => setTotal(80), 2300)];
     return () => (t.forEach(clearTimeout), setTotal(80));
   }, [run]);
+  const yes = total > 60;
+  const slow = "transition-[box-shadow,background-color,color,stroke] duration-(--moon-tempo-sheet) ease-(--moon-ease-quiet) motion-reduce:transition-none";
+  const card = "absolute flex h-10 items-center gap-2 rounded-[11px] bg-card px-3 text-[13px] font-medium [&_svg]:size-4 " + slow;
+  const lit = "shadow-[0_0_0_1.5px_var(--moon-brand)]";
+  const dull = "text-muted-foreground shadow-[0_0_0_1px_var(--border),var(--moon-elevation-control)]";
+  /** From the question to each end. The one that is taken lies on top. */
+  const ways = [["M96 104V118Q96 128 86 128H70Q60 128 60 138V150", yes], ["M156 104V118Q156 128 166 128H182Q192 128 192 138V150", !yes]] as const;
   return (
-    <div className="grid w-[260px] justify-items-center">
-      <p className="flex h-8 items-center gap-2 rounded-full bg-card px-3.5 text-[13px] text-muted-foreground shadow-(--moon-elevation-sheet)">
+    <div className="relative h-[190px] w-[252px] text-foreground">
+      <svg viewBox="0 0 252 190" fill="none" aria-hidden className="absolute inset-0">
+        <path d="M126 36V64" className="stroke-(--moon-brand)" strokeWidth="1.500" />
+        {[...ways].sort((a, b) => Number(a[1]) - Number(b[1])).map(([d, on]) => <path key={d} d={d} className={cn(slow, on ? "stroke-(--moon-brand)" : "stroke-(--moon-border-strong)")} strokeWidth="1.500" />)}
+        {/* the order itself, on its way */}
+        <circle key={total} r="3.500" className="fill-(--moon-brand) motion-reduce:hidden"><animateMotion dur="0.9s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines="0.42 0 0.1 1" path={`M126 40V64${(yes ? ways[0] : ways[1])[0].replace("M", "L")}`} /></circle>
+      </svg>
+      <p className="absolute top-0 left-1/2 flex h-9 -translate-x-1/2 items-center gap-1.5 rounded-full bg-card px-4 text-[13px] whitespace-nowrap text-muted-foreground shadow-(--moon-elevation-sheet)">
         An order of <span className="font-semibold text-foreground tabular-nums">£{total}</span>
       </p>
-      <div className="w-full [&_.moon-workflow-body]:block! [&_.moon-workflow-canvas]:rounded-none! [&_.moon-workflow-canvas]:bg-transparent! [&_.moon-workflow-canvas]:shadow-none! [&_.moon-workflow-tools]:hidden! [&_.moon-workflow-try]:hidden!">
-        <Workflow label="An order" fields={[fields[0]!]} steps={small} links={smallLinks} sample={{ total }} height={158} />
-      </div>
+      <p className={cn(card, lit, "top-16 left-1/2 -translate-x-1/2 whitespace-nowrap")}><Split aria-hidden className="rotate-180 text-(--moon-brand)" /> Over £60?</p>
+      <span className={cn("absolute top-[108px] left-[70px] text-[12px]", yes ? "font-medium text-(--moon-brand-text)" : "text-muted-foreground")}>Yes</span>
+      <span className={cn("absolute top-[108px] right-[70px] text-[12px]", yes ? "text-muted-foreground" : "font-medium text-(--moon-brand-text)")}>No</span>
+      <p className={cn(card, "top-[150px] left-0 w-[120px]", yes ? lit : dull)}><Gift aria-hidden className={yes ? "text-(--moon-brand)" : undefined} /> Post free</p>
+      <p className={cn(card, "top-[150px] right-0 w-[120px]", yes ? dull : lit)}><Truck aria-hidden className={yes ? undefined : "text-(--moon-brand)"} /> £3.50</p>
     </div>
   );
 }

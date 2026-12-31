@@ -47,7 +47,7 @@ function Feed({ none, pulled }: { none?: boolean; pulled?: boolean }) {
       <div className="h-[540px] rounded-[38px] bg-[#0c0d10] p-[7px] shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1.5px_rgb(255_255_255/0.14)] dark:bg-black dark:shadow-[0_0_0_1px_rgb(255_255_255/0.2)]">
         <div className="flex h-full flex-col overflow-clip rounded-[31px] bg-card text-foreground">
           <h2 className="border-b px-5 pb-3 pt-6 text-[20px]/[26px] font-[580] tracking-[-0.022em]">The coast road</h2>
-          <PullToRefresh check={check} onRefresh={refresh} words={["new word", "new words"]} unread={pulled ? 3 : 0} aria-label="The coast road" role="region" className="min-h-0 flex-1">
+          <PullToRefresh check={check} onRefresh={refresh} words={["new note", "new notes"]} unread={pulled ? 3 : 0} aria-label="The coast road" role="region" className="min-h-0 flex-1">
             <ul>{list.map((w) => <Row key={w.id} of={w} />)}</ul>
           </PullToRefresh>
         </div>
@@ -92,7 +92,7 @@ function Tile({ run }: { run: number }) {
       </div>
       {/* what is waiting is counted before it is let go */}
       <div className={cn(slow, "absolute inset-x-0 top-0 grid h-16 place-items-center", at !== "held" && "-translate-y-6 opacity-0")}>
-        <span className="flex items-center gap-2 text-[13px] font-medium"><span className="grid size-6 place-items-center rounded-full bg-(--moon-brand) text-[12px] font-semibold text-(--moon-brand-foreground) tabular-nums">3</span>new words</span>
+        <span className="flex items-center gap-2 text-[13px] font-medium"><span className="grid size-6 place-items-center rounded-full bg-(--moon-brand) text-[12px] font-semibold text-(--moon-brand-foreground) tabular-nums">3</span>new notes</span>
       </div>
     </div>
   );

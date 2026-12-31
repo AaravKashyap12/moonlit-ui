@@ -111,7 +111,7 @@ function Tile({ run }: { run: number }) {
   // a day in the middle of the month, with days all round it
   const day = addDays(month, 13 + (n % 3) * 3);
   return (
-    <div inert className="pointer-events-none select-none">
+    <div inert className="pointer-events-none select-none" style={{ zoom: 1.2 }}>
       <Calendar size="sm" mode="single" month={month} selected={inked ? day : undefined} pencil={inked ? undefined : day} />
     </div>
   );

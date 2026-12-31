@@ -51,7 +51,8 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const REST = 0.7;
+/** Two facts are out and the door stands just before the third. */
+const REST = 0.655;
 /** Tile: the door stands open on two facts. It shuts, slides all the way, and comes back to there. */
 function Tile({ run }: { run: number }) {
   const box = useRef<HTMLDivElement>(null);

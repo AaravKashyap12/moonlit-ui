@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EventCalendar, type CalendarAway, type CalendarEvent, type CalendarPerson } from "@/registry/moonlit/event-calendar";
+import { cn } from "@/lib/utils";
 import { part } from "@/site/parts/event-calendar";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
@@ -42,25 +43,33 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-/** Two weeks of the month, for the preview. */
-const near: CalendarEvent[] = [
-  { id: "review", title: "Print review", start: "2027-01-12", who: ["amira", "priya"] },
-  { id: "fair", title: "Paper fair", start: "2027-01-14", end: "2027-01-15" },
-];
-/** Tile: Tuesday has somebody missing. The review goes to a day that suits, and back. */
+/** Tile: a week and the next. On Tuesday somebody is missing; the review goes to a day that suits everybody, and back. */
 function Tile({ run }: { run: number }) {
-  const [now, setNow] = useState(near);
+  const [moved, setMoved] = useState(false);
   useEffect(() => {
     if (!run) return;
-    const put = (start: string) => setNow(near.map((e) => (e.id === "review" ? { ...e, start } : e)));
-    const t = [window.setTimeout(() => put("2027-01-18"), 350), window.setTimeout(() => put("2027-01-12"), 2500)];
-    return () => (t.forEach(clearTimeout), setNow(near));
+    const t = [window.setTimeout(() => setMoved(true), 400), window.setTimeout(() => setMoved(false), 2600)];
+    return () => (t.forEach(clearTimeout), setMoved(false));
   }, [run]);
+  const bar = "absolute flex h-[22px] items-center gap-1.5 truncate rounded-[6px] px-1.5 text-[11.5px] font-medium whitespace-nowrap";
   return (
-    <div className="h-[182px] w-[256px] overflow-clip rounded-[14px] bg-card shadow-(--moon-elevation-sheet)">
-      {/* the second and third week of January, and the names of the days */}
-      <div className="w-[366px] origin-top-left scale-[0.7] [&_.moon-events-bar]:hidden! [&_.moon-events-foot]:hidden! [&_section]:-mt-px">
-        <EventCalendar label="January" people={people} away={away} events={now} month="2027-01" today="2027-01-05" />
+    <div className="w-[256px] overflow-clip rounded-[14px] bg-card text-foreground shadow-(--moon-elevation-sheet)">
+      <p className="px-3.5 pt-2.5 pb-2 text-[13.5px]/[18px] font-semibold">January 2027</p>
+      <div className="relative grid h-[148px] grid-cols-4 grid-rows-2">
+        {[["Mon", 11], ["Tue", 12], ["Wed", 13], ["Thu", 14], ["", 18], ["", 19], ["", 20], ["", 21]].map(([day, n], i) => (
+          <span key={n} className={cn("border-t px-2 pt-1.5 text-[12px]/[16px] font-medium tabular-nums", i % 4 && "border-s")}>
+            {day && <span className="me-1 font-normal text-muted-foreground">{day}</span>}{n}
+          </span>
+        ))}
+        <span className={cn(bar, "top-[34px] left-[131px] w-[122px] bg-foreground/[0.07]")}>Paper fair</span>
+        <span
+          className={cn(bar, "top-[34px] left-[67px] w-[60px] transition-[translate,width,background-color] duration-[720ms] ease-(--moon-ease-quiet) motion-reduce:transition-none", moved ? "bg-(--moon-brand) text-(--moon-brand-foreground)" : "bg-(--moon-warning-soft) text-(--moon-warning)")}
+          style={{ translate: moved ? "-64px 74px" : "0 0" }}
+        >
+          Review
+        </span>
+        <span className={cn("absolute top-[58px] left-[68px] text-[11px]/[14px] text-(--moon-warning) transition-opacity duration-500", moved && "opacity-0")}>Priya away</span>
+        <span className={cn("absolute top-[132px] left-1 text-[11px]/[14px] text-muted-foreground transition-opacity duration-500", !moved && "opacity-0")}>All there</span>
       </div>
     </div>
   );

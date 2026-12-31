@@ -95,7 +95,7 @@ function Tile({ run }: { run: number }) {
     <div className={cn("w-[238px] rounded-[13px] border bg-card shadow-(--moon-elevation-sheet) transition-[border-color] duration-(--moon-tempo-turn) ease-(--moon-ease-quiet)", done && "border-foreground/55")}>
       <div className="flex h-[58px] items-center justify-between border-b pr-2.5 pl-4">
         <span className="font-mono text-[12px] text-muted-foreground">invite.tsx</span>
-        <span className="inline-flex h-10 items-center gap-2 rounded-[10px] pr-3.5 pl-3 text-[15px]/[20px] font-medium text-foreground shadow-[inset_0_0_0_1px_var(--moon-border-strong)]">
+        <span className="inline-flex h-10 items-center gap-2 rounded-[10px] pr-2 pl-3 text-[15px]/[20px] font-medium text-foreground shadow-[inset_0_0_0_1px_var(--moon-border-strong)]">
           <CopyMark state={state} className="size-[19px]" />
           <Turn to="Copied" turned={done}>
             Copy

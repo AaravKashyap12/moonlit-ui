@@ -39,7 +39,7 @@ function Proof({ state }: { state: string }) {
 const tileFaqs: [q: string, a: string][] = [
   ["Reminders", "On day 3, and again on day 10."],
   ["Part payments", "Each is logged on the invoice."],
-  ["Voiding", "Stamped Void. The number is kept."],
+  ["Voiding", "Stamped Void, number kept."],
 ];
 
 /** Tile: the first sheet is open. It folds shut, and the next one opens under it. */

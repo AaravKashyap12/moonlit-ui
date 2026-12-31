@@ -49,8 +49,8 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const before = "Spring catalogue";
-const after = "Spring catalogue, proof 4";
+const before = "Spring list";
+const after = "Spring list, 2027";
 
 /** Tile: the title takes its writing rule, the words are added, and the save lands with a tick. */
 function Tile({ run }: { run: number }) {
