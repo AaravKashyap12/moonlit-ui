@@ -4,7 +4,7 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { BookOpen, FileText, MessageSquare, ScrollText, Table2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
-import { ContextMeter, fitContext, type ContextPiece } from "@/registry/moonlit/context-meter";
+import { ContextMeter, fitContext, type ContextMeterProps, type ContextPiece } from "@/registry/moonlit/context-meter";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/context";
 
@@ -51,11 +51,17 @@ function Desk({ start = START, open = true }: { start?: ContextPiece[]; open?: b
   );
 }
 
+/** The meter by itself: what is pinned stays pinned. */
+function Meter({ pieces: start, ...props }: ContextMeterProps) {
+  const [pieces, setPieces] = useState(start);
+  return <ContextMeter {...props} pieces={pieces} onKeep={(id, kept) => setPieces((all) => all.map((p) => (p.id === id ? { ...p, kept } : p)))} />;
+}
+
 const FULL = [...START, { id: "emails", label: "Every email since June", tokens: 58_000, icon: <MessageSquare /> }];
 function State({ state }: { state: string }) {
   switch (state) {
     case "closed":
-      return <ContextMeter pieces={START} limit={LIMIT} onKeep={() => {}} />;
+      return <Meter pieces={START} limit={LIMIT} />;
     case "gone":
       return <Desk start={FULL.map((p) => (p.id === "contract" ? { ...p, kept: true } : p))} />;
     case "over":
@@ -65,12 +71,11 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <ContextMeter
+          <div dir="rtl" lang="ar">
+            <Meter
               limit={LIMIT}
               coming={40_000}
               defaultOpen
-              onKeep={() => {}}
               pieces={[
                 { id: "a", label: "التعليمات", tokens: 5_000, fixed: true },
                 { id: "b", label: "الأسئلة الأولى", tokens: 30_000 },

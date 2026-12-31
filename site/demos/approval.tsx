@@ -175,7 +175,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Approval
               title="هل أرسل هذه الرسالة؟"
               from="المحاسب، عبر البريد"

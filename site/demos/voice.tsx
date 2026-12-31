@@ -138,7 +138,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Voice state="done" words={"اسأل دار هالدن متى ستدفع الفاتورة".split(" ").map((w, i) => word(w, i === 2 ? 0.4 : 0.9))} onAgain={() => {}} onSend={() => {}} labels={{ send: "أرسل", unsure: () => "كلمة غير واضحة. اضغط عليها لتقولها مرة أخرى" }} />
           </div>
         </DirectionProvider>

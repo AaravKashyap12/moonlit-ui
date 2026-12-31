@@ -109,7 +109,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Picking ask="ماذا بعد؟" items={[{ id: "a", label: "أقصر", steps: ["أقصر قليلًا", "نصف الطول", "جملة واحدة"] }, { id: "b", label: "أضف رقم الهاتف", icon: <Phone /> }]} />
           </div>
         </DirectionProvider>

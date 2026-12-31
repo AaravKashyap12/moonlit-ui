@@ -48,7 +48,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Rewind
               timeZone="UTC"
               agents={[{ id: "files", name: "الملفات", icon: <Folder /> }, { id: "letters", name: "الرسائل", icon: <PenLine /> }]}
