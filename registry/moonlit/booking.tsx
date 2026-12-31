@@ -24,6 +24,9 @@ import "./booking.css";
  * be back, and the ones that won’t do step aside.
  */
 
+/** 09:30 where the day has twenty-four hours, and 9:30 am where it has twice twelve. */
+const hourIn = (locale?: string) => (new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hourCycle?.startsWith("h2") ? "2-digit" : "numeric");
+
 export type BookingTime = {
   /** Such as “10:30”. */
   time: string;
@@ -73,8 +76,8 @@ export function Booking({ title = "An eye test", place = "The Eye Room, 4 Sample
 
   const [start, end] = [hours[0] * 60, hours[1] * 60];
   const x = (m: number) => Math.max(0, Math.min(1, (m - start) / (end - start)));
-  const clock = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit" });
-  const at = (m: number) => clock.format(new Date(2000, 0, 1, 0, Math.round(m))).replace(/^0(?=\d)/, "");
+  const clock = new Intl.DateTimeFormat(locale, { hour: hourIn(locale), minute: "2-digit" });
+  const at = (m: number) => clock.format(new Date(2000, 0, 1, 0, Math.round(m)));
   const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "long" });
 
