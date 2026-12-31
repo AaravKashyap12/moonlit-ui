@@ -62,6 +62,7 @@ export function HomeEnergy({ week = WEEK, always = SAMPLE_FLOOR, price = 0.26, f
   const all = floor.reduce((n, a) => n + a.watts, 0);
   const now = floor.reduce((n, a) => n + (off.includes(a.id) ? 0 : a.watts), 0);
   const spare = floor.filter((a) => !a.must);
+  const tallest = Math.max(...week);
   const whichever = week.reduce((n, w) => n + w, 0) / week.length;
 
   /* from the bottom up: what has to be on, and then the rest, the hungriest last */
@@ -162,6 +163,11 @@ export function HomeEnergy({ week = WEEK, always = SAMPLE_FLOOR, price = 0.26, f
             <span key={a.id} ref={(el) => void (layers.current[i] = el)} aria-hidden className="moon-power-layer" data-must={a.must ? "" : undefined} data-lit={lit === a.id ? "" : undefined} />
           ))}
           <span aria-hidden className="moon-power-was" style={{ "--low": all / ceiling, opacity: some ? 1 : 0 } as React.CSSProperties} />
+          {tallest > ceiling * 1.05 && (
+            <span aria-hidden className="moon-power-top">
+              The tallest go on, to {watts.format(tallest)} watts
+            </span>
+          )}
           {near !== null && <span aria-hidden className="moon-power-at" style={{ "--x": (near + 0.5) / week.length } as React.CSSProperties} />}
           {say && near !== null && (
             <span aria-hidden className="moon-say moon-power-say" style={{ "--x": near / week.length } as React.CSSProperties}>

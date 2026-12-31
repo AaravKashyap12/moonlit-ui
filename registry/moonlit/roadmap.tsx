@@ -153,7 +153,7 @@ export function Roadmap({ items = SAMPLE_PLAN, now = new Date(2026, 11, 31), gra
           </Slider.Root>
           <div aria-hidden className="moon-road-axis">
             {months.map((t, i) => (
-              <span key={t} className={cn(i % 3 && "hidden", i % 3 === 0 && i % 6 && "@max-[480px]:hidden")} style={{ left: `${x(t) * 100}%`, opacity: Math.abs(x(t) - x(at)) < 0.09 ? 0 : 1 }}>
+              <span key={t} className={cn(i % 3 && "hidden", i % 3 === 0 && i % 6 && "@max-[480px]:hidden")} style={{ left: `${x(t) * 100}%`, translate: x(t) > 0.96 ? "-100% 0" : undefined, opacity: Math.abs(x(t) - x(at)) < 0.09 ? 0 : 1 }}>
                 {new Date(t).toLocaleDateString(locale, { month: "short" })}
               </span>
             ))}
@@ -166,7 +166,10 @@ export function Roadmap({ items = SAMPLE_PLAN, now = new Date(2026, 11, 31), gra
               [<span key="o" className="block size-3.5 rounded-full shadow-[inset_0_0_0_2px_var(--moon-brand)]" />, "Coming"],
               [<span key="s" className="flex items-center"><span className="size-2 rounded-full shadow-[inset_0_0_0_1.75px_var(--moon-amber)]" /><span className="h-1 w-4 rounded-full bg-(--moon-amber)" /></span>, "First promised, and how far it went"],
             ] as const
-          ).map(([m, t]) => (
+          )
+            // nothing to explain if no date was ever moved
+            .slice(0, items.some((i) => i.promises.length > 1) ? 3 : 2)
+            .map(([m, t]) => (
             <span key={t} className="flex items-center gap-1.5">
               <span aria-hidden>{m}</span> {t}
             </span>
@@ -193,7 +196,7 @@ export const SAMPLE_PLAN: RoadmapItem[] = [
   { id: "3", what: "Sums in tables", promises: [{ said: on(2026, 1, 8), for: on(2026, 5, 11) }, { said: on(2026, 4, 28), for: on(2026, 8, 3) }, { said: on(2026, 7, 20), for: on(2026, 11, 2) }, { said: on(2026, 10, 26), for: on(2027, 2, 15) }], why: "We began again twice" },
   { id: "4", what: "Take it all with you", promises: [{ said: on(2026, 1, 8), for: on(2026, 6, 8) }], done: on(2026, 5, 27) },
   { id: "5", what: "A dark page", promises: [{ said: on(2026, 2, 20), for: on(2026, 4, 6) }], done: on(2026, 4, 9) },
-  { id: "6", what: "Drawing with a finger", promises: [{ said: on(2026, 1, 8), for: on(2026, 7, 13) }], dropped: on(2026, 6, 30), why: "Forty people tried it, and three came back" },
+  { id: "6", what: "Drawing with a finger", promises: [{ said: on(2026, 1, 8), for: on(2026, 7, 13) }], dropped: on(2026, 6, 30), why: "Forty tried it, three came back" },
   { id: "7", what: "All of it on a telephone", promises: [{ said: on(2026, 3, 12), for: on(2026, 9, 7) }, { said: on(2026, 8, 24), for: on(2026, 10, 19) }], done: on(2026, 10, 30), why: "The keyboard" },
   { id: "8", what: "Somebody to ask at night", promises: [{ said: on(2026, 6, 4), for: on(2026, 11, 16) }], done: on(2026, 11, 20) },
   { id: "9", what: "Share one note with anybody", promises: [{ said: on(2026, 7, 20), for: on(2026, 12, 7) }, { said: on(2026, 12, 3), for: on(2027, 1, 25) }] },

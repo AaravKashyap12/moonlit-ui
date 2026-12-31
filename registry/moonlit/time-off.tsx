@@ -203,7 +203,7 @@ export function TimeOff({ people = SAMPLE_TEAM, from = new Date(2026, 3, 1), unt
             <span className="absolute -translate-x-1/2 font-[560] text-foreground" style={{ left: `calc((100% - 68px) * ${(today - start) / DAY / 7 / weeks})` }}>
               Today
             </span>
-            <span className={cn("absolute transition-opacity duration-500", !lost && "opacity-0")} style={{ left: "calc(100% - 56px)" }}>
+            <span className={cn("absolute end-0 whitespace-nowrap transition-opacity duration-500", !lost && "opacity-0")}>
               Not booked
             </span>
           </div>

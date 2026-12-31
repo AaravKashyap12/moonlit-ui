@@ -58,7 +58,8 @@
     position: absolute;
     bottom: 0;
     left: 50%;
-    translate: calc(-50% + var(--nudge, 0px)) 0;
+    /* at either end it stands beside its line, and never away from it */
+    translate: calc(-50% + clamp(-50%, var(--nudge, 0px), 50%)) 0;
     padding: 3px 11px 4px;
     border-radius: 99px;
     background: var(--foreground);
