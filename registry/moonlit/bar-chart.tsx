@@ -326,7 +326,8 @@ export function BarChart({
   if (measuring) count.current = { over, from, level };
   const counting = count.current;
   const tight = w < 330;
-  const roomy = band >= 34 && series.length === 1;
+  // "−£7.4k" is 37 px wide: with less than that to a bar, two of them would meet
+  const roomy = band >= 40 && series.length === 1;
   const say = (v: number | null | undefined) => (has(v) ? written.format(v) : "no data");
   const told = (i: number) =>
     data[i]
@@ -451,7 +452,8 @@ export function BarChart({
                   const gap = spot ? spot.v - from : 0;
                   if (!spot || !arrived || Math.abs(gap) < 1e-9) return null;
                   return (
-                    <text key={d.key} x={spot.x + spot.w / 2} y={gap > 0 ? y(spot.v) - 6 : y(spot.v) + 14} data-over={gap > 0 || undefined}>
+                    // over the bar, or for one that falls short, over the line: nothing else stands there
+                    <text key={d.key} x={spot.x + spot.w / 2} y={Math.min(y(spot.v), lineY) - 6} data-over={gap > 0 || undefined}>
                       {signed(gap, formatTick)}
                     </text>
                   );
