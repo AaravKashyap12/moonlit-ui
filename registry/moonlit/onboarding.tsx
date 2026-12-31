@@ -313,14 +313,14 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
                 className="min-h-[300px] w-full flex-1 resize-none rounded-[13px] bg-transparent px-4 pt-3.5 pb-2 font-mono text-[13px]/[23px] outline-none placeholder:text-(--moon-subtle-foreground) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:text-[16px]"
               />
             )}
-            <div className="flex min-h-[52px] items-center gap-2 px-2.5">
+            <div className="flex min-h-[52px] flex-wrap items-center gap-x-2 px-2.5 @max-[400px]:gap-x-0.5 @max-[400px]:px-1.5">
               {resting ? (
                 <>
-                  <Button register={false} className="h-auto min-h-9 min-w-0 shrink [&>span]:py-1.5" onClick={() => (setResting(false), window.innerWidth < 820 && place.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }))}>
+                  <Button register={false} className="h-auto min-h-9 max-w-full min-w-0 shrink @max-[400px]:px-3 [&>span]:py-1.5" onClick={() => (setResting(false), window.innerWidth < 820 && place.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }))}>
                     Sort the rest
                     <ArrowRight className="rtl:-scale-x-100" />
                   </Button>
-                  <Button variant="ghost" className="h-auto min-h-9 min-w-0 shrink text-muted-foreground [&>span]:py-1.5" onClick={() => again(true)}>
+                  <Button variant="ghost" className="h-auto min-h-9 max-w-full min-w-0 shrink text-muted-foreground @max-[400px]:px-2.5 [&>span]:py-1.5" onClick={() => again(true)}>
                     Paste your own
                   </Button>
                 </>

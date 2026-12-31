@@ -182,11 +182,11 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
 
         {/* the people */}
         <div className="moon-panel flex flex-col px-3.5 pt-3 pb-1.5 @[900px]:px-4 @[900px]:pt-4">
-          <div className="flex items-center gap-3">
-            <h2 className="min-w-0 truncate text-[14px]/[20px] font-[580]">
+          <div className="flex items-center gap-3 @max-[380px]:flex-wrap @max-[380px]:gap-y-2">
+            <h2 className="min-w-0 truncate @max-[380px]:basis-full text-[14px]/[20px] font-[580]">
               {name} <span className="font-[450] text-muted-foreground tabular-nums">{members.length} {members.length === 1 ? "person" : "people"}</span>
             </h2>
-            <InputGroup className="ms-auto h-8 w-[168px]! shrink-0 text-[13px] @max-[420px]:w-[132px]!">
+            <InputGroup className="ms-auto h-8 w-[168px]! shrink-0 text-[13px] @max-[420px]:w-[132px]! @max-[380px]:w-full!">
               <InputAddon className="ps-2.5">
                 <Search className="size-3.5" aria-hidden />
               </InputAddon>
@@ -229,8 +229,8 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
               const mine = m.id === you;
               const has = !theRoom || wayIn(roleOf(m.role), theRoom.id) !== "shut";
               return (
-                <li key={m.id} className={cn("relative flex items-center gap-2.5 rounded-[10px] px-2 py-[7px] transition-[background-color,opacity] duration-(--moon-tempo-hover)", m.id === who && !theRoom && !inviting ? "bg-(--moon-well)" : "hover:bg-foreground/[0.028]", !has && "opacity-35")}>
-                  <button type="button" aria-pressed={m.id === who && !theRoom} onClick={() => choose(m.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-start outline-none after:absolute after:inset-0 after:rounded-[10px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring">
+                <li key={m.id} className={cn("relative flex items-center gap-2.5 rounded-[10px] px-2 py-[7px] @max-[380px]:flex-wrap @max-[380px]:gap-y-1.5 transition-[background-color,opacity] duration-(--moon-tempo-hover)", m.id === who && !theRoom && !inviting ? "bg-(--moon-well)" : "hover:bg-foreground/[0.028]", !has && "opacity-35")}>
+                  <button type="button" aria-pressed={m.id === who && !theRoom} onClick={() => choose(m.id)} className="flex min-w-0 flex-1 items-center gap-2.5 text-start @max-[380px]:basis-[calc(100%-100px)] outline-none after:absolute after:inset-0 after:rounded-[10px] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring">
                     <Avatar name={m.name} tint={m.tint} size="sm" aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
@@ -260,7 +260,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
                         onRoleChange?.(m, role);
                       }}
                     >
-                      <SelectTrigger aria-label={`Role of ${m.name}`} className="relative h-8 w-[126px] min-w-0 text-[13px] @max-[420px]:w-[104px]" />
+                      <SelectTrigger aria-label={`Role of ${m.name}`} className="relative h-8 w-[126px] min-w-0 text-[13px] @max-[420px]:w-[104px] @max-[380px]:order-last @max-[380px]:ms-[42px] @max-[380px]:w-[calc(100%-42px)]" />
                       <SelectContent>
                         {roles.map((r) => (
                           <SelectItem key={r.id} value={r.id} description={r.note}>

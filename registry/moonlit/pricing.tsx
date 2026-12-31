@@ -148,9 +148,9 @@ export function Pricing({
       <div className="moon-tray mt-9">
         <div className="moon-panel px-3 pt-3.5 pb-3 @[560px]:px-5">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14px] font-[540] whitespace-nowrap">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14px] font-[540] whitespace-nowrap @max-[340px]:gap-x-1.5 @max-[340px]:text-[13px]">
               {ask}
-              <NumberStepper aria-label={`How many ${unit[1]}`} value={n} min={min} max={max} onValueChange={(v) => v !== null && set(v)} sums={false} inputClassName="w-10" />
+              <NumberStepper aria-label={`How many ${unit[1]}`} value={n} min={min} max={max} onValueChange={(v) => v !== null && set(v)} sums={false} inputClassName="w-10 @max-[340px]:w-7" />
               {n === 1 ? unit[0] : unit[1]}
             </div>
             {plans.some((p) => p.yearly) && (
