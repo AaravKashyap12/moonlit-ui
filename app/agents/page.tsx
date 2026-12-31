@@ -5,10 +5,15 @@ import { HomeFooter } from "@/site/home/footer";
 import { AgentsMdLine, CopyAgentsMd, HandoffDesk } from "@/site/handoff";
 import { partById } from "@/site/catalogue";
 import { agentPrompt, landsIn } from "@/site/prompt";
+import { pageMeta } from "@/site/seo";
 import { AGENT_RULES } from "@/site/agents-doc";
 import { LIBRARY_NAME, REGISTRY_LIVE, SITE_URL } from "@/site/config";
 
-export const metadata: Metadata = { title: `For agents · ${LIBRARY_NAME}` };
+export const metadata: Metadata = pageMeta({
+  title: "React components your coding agent can install",
+  description: "Give Claude Code, Codex, Cursor or any agent the list of every part, or the prompt for one: the install command, the props and the rules to keep.",
+  path: "/agents",
+});
 
 const hair = "shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.12)]";
 

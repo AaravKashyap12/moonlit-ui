@@ -50,6 +50,12 @@ for (const f of [...walk("site"), ...walk("app")]) {
   const t = fs.readFileSync(f, "utf8");
   if (/^\s*["']use client["']/.test(t) && /^import (?!type)[^;]*from "@\/site\/(catalogue|parts)";/m.test(t)) problems.push(`${f}: brings the documentation of every part into the browser. Use site/light`);
 }
+// a group and a part share the addresses under /components, so none may be called the same (site/seo.tsx has each group's words)
+const index = fs.readFileSync("site/parts/index.ts", "utf8"), seo = fs.readFileSync("site/seo.tsx", "utf8");
+for (const [, g] of index.matchAll(/\{ id: "([\w-]+)", title: "/g)) {
+  if (fs.existsSync(`site/parts/${g}.ts`)) problems.push(`"${g}" is a group and a part: one of them needs another name`);
+  if (!new RegExp(`^  "?${g}"?: \\{ title: "`, "m").test(seo)) problems.push(`site/seo.tsx: the group "${g}" has no title and sentence`);
+}
 const list = [...new Set(problems)].sort();
 console.log(list.length ? list.join("\n") : `${Object.keys(files).length} files stand on their own`);
 process.exitCode = list.length ? 1 : 0;

@@ -22,13 +22,13 @@ type Departure = { id: string; top: number };
 /**
  * The catalogue: find a part by task. Search and one filter row sit above the
  * entries; a grid of live tiles or a compact name list below. The state lives
- * in the URL (?q=&group=&view=) so a filtered view can be shared and Back works;
+ * in the URL (/components/charts, or ?q=&group=&view=) so a filtered view can be shared and Back works;
  * the server reads it too, so the first frame already has the right layout.
  * Filtering is instant: people do it many times in a row. Changing the
  * question keeps the answer in sight: the first match lands just under the
  * controls, never under them or below the fold.
  */
-export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
+export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /** A sentence for each group. */ says: Record<string, string> }) {
   const [q, setQ] = useState(initial.q);
   const [group, setGroup] = useState(initial.group);
   const [view, setView] = useState<View>(initial.view);
@@ -44,12 +44,13 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
       first.current = false;
       return;
     }
+    // a group by itself has an address of its own, and is a page one can be sent to
+    if (!q && view === "grid") return history.replaceState(history.state, "", group === "all" ? "/components" : `/components/${group}`);
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     if (group !== "all") p.set("group", group);
     if (view !== "grid") p.set("view", view);
-    const s = p.toString();
-    history.replaceState(history.state, "", s ? `?${s}` : location.pathname);
+    history.replaceState(history.state, "", `/components?${p}`);
   }, [q, group, view]);
 
   // "/" belongs to this search on this page. The listener runs in the capture
@@ -213,10 +214,11 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
     <section ref={section} aria-labelledby="catalogue-title" className="mx-auto w-full max-w-[1320px] px-6 pt-16 pb-32 sm:px-10 sm:pt-20">
       <header className="flex flex-col gap-3">
         <h1 id="catalogue-title" className="text-[40px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[48px]">
-          Components
+          {groupTitle ?? "Components"}
         </h1>
-        <p className="max-w-[520px] text-[15px] leading-[24px] text-pretty text-muted-foreground">
-          Every part is live. Find one by name or by what it does, try it, then copy it into your app.
+        {/* two lines, whichever group it is, so nothing under it moves */}
+        <p className="min-h-[48px] max-w-[520px] text-[15px] leading-[24px] text-pretty text-muted-foreground">
+          {says[group] ?? "Every part is live. Find one by name or by what it does, try it, then copy it into your app."}
         </p>
       </header>
 
@@ -265,7 +267,7 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
         </label>
 
         {/* a phone has no room for the groups on the row: once they are out of sight they are a menu of the phone's own */}
-        <label className={cn(!pinned && "hidden", "relative flex h-11 max-w-[42%] shrink-0 items-center rounded-full bg-card text-[14px] shadow-[inset_0_0_0_0.5px_var(--border-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--foreground)] md:hidden")}>
+        <label className={cn("relative flex h-11 max-w-[42%] shrink-0 items-center rounded-full bg-card text-[14px] shadow-[inset_0_0_0_0.5px_var(--border-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--foreground)] md:hidden", !pinned && "hidden")}>
           <span className="sr-only">Group</span>
           <select value={group} onChange={(e) => ask(() => setGroup(e.target.value))} className="h-full w-full appearance-none truncate rounded-full bg-transparent pr-8 pl-4 text-[14px] outline-none pointer-coarse:text-[16px]">
             <option value="all">All</option>

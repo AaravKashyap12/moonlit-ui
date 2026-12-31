@@ -52,7 +52,8 @@ test("a group chosen far down the page is shown from its start, clear of everyth
     const under = (await page.locator("[data-pinned]").boundingBox())!;
     return (await title.boundingBox())!.y - under.y - under.height;
   }).toBeGreaterThan(4);
-  await expect(page).toHaveURL(/group=charts/);
+  // a group has an address of its own, to be sent to
+  await expect(page).toHaveURL(/\/components\/charts$/);
 });
 
 test("no preview is empty, and none runs out of its frame", async ({ page }) => {

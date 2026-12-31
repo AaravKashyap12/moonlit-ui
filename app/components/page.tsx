@@ -2,12 +2,21 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/site/shell";
 import { CatalogueBrowser, type CatalogueState } from "@/site/catalogue-browser";
 import { HomeFooter } from "@/site/home/footer";
-import { LIBRARY_NAME } from "@/site/config";
 import { partGroups } from "@/site/parts";
+import { GROUPS, pageMeta } from "@/site/seo";
 
-export const metadata: Metadata = { title: `Components · ${LIBRARY_NAME}` };
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+
+/** However it is filtered, it is one page to a search engine; a group chosen by itself has a page of its own. */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }): Promise<Metadata> {
+  const group = one((await searchParams).group);
+  return pageMeta({
+    title: "React components for shadcn and Tailwind",
+    description: "Every part is live: try it on the page, then copy it into your project. Inputs, charts, tables, menus, AI chat and whole screens, free and open source.",
+    path: group && GROUPS[group] ? `/components/${group}` : "/components",
+  });
+}
 
 /**
  * The catalogue's query, group and view come from the URL here, on the server,
@@ -26,7 +35,7 @@ export default async function Components({ searchParams }: { searchParams: Promi
     <>
       <SiteHeader current="components" />
       <main>
-        <CatalogueBrowser initial={initial} />
+        <CatalogueBrowser initial={initial} says={Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, g.say]))} />
       </main>
       <HomeFooter />
     </>
