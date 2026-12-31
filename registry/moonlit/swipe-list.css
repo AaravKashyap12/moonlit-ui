@@ -1,6 +1,6 @@
 /* swipe list: rows that go aside, alone or together, and what lies under them. */
 @layer components {
-  .moon-swipe {
+  .moon-swipe-list {
     margin: 0;
     overflow: clip;
     padding: 0;
@@ -130,7 +130,7 @@
     background: linear-gradient(to left, transparent, var(--moon-swipe-ground, var(--card)) 22px);
   }
   @media (hover: hover) {
-    .moon-swipe:not([data-pulling]) .moon-swipe-face:hover .moon-swipe-tools {
+    .moon-swipe-list:not([data-pulling]) .moon-swipe-face:hover .moon-swipe-tools {
       display: flex;
     }
   }

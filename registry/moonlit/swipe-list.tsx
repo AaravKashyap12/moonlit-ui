@@ -318,7 +318,7 @@ export function SwipeList({ label, start, end, undoFor = 5200, className, childr
   const said = put ? `${(put.side === "start" ? start : end)?.done} ${put.ids.length}. Undo is available.` : gathered.length > 1 ? `${gathered.length} gathered` : "";
   return (
     <HubContext value={hub}>
-      <ul ref={list} aria-label={label} data-slot="moon-swipe" data-pulling={side ?? undefined} className={cn("moon-swipe", className)} onKeyDown={key} {...props}>
+      <ul ref={list} aria-label={label} data-slot="moon-swipe-list" data-pulling={side ?? undefined} className={cn("moon-swipe-list", className)} onKeyDown={key} {...props}>
         {children}
       </ul>
       <span role="status" className="sr-only">

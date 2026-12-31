@@ -17,7 +17,15 @@ npx playwright install   # once
 npm test           # every part in Chromium, Firefox and WebKit
 ```
 
-Before you open a pull request, run the last four and try the part with a keyboard, on a phone-sized window, in dark and with reduced motion on.
+For a change to one part, its own test in one browser is enough; GitHub runs the rest when you open the pull request:
+
+```sh
+npm run check && npm run build && npx playwright test tests/password.spec.ts --project=chromium
+```
+
+Then try the part with a keyboard, on a phone-sized window, in dark and with reduced motion on.
+
+New here? Issues marked [good first issue](https://github.com/AaravKashyap12/moonlit-ui/labels/good%20first%20issue) are small, and say where to look.
 
 ## Where things are
 

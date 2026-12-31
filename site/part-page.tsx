@@ -10,7 +10,7 @@ import { Code } from "@/site/code";
 import { demoList, demos, groups } from "@/site/demos";
 import { agentPrompt, installCommand, FOLDER } from "@/site/prompt";
 import type { PartFile } from "@/site/registry";
-import { REGISTRY_LIVE } from "@/site/config";
+import { REGISTRY_LIVE, SOURCE_URL, tellUs } from "@/site/config";
 import { InstallChip, RegistryPending } from "@/site/install";
 import type { Part } from "@/site/catalogue";
 import { useTheme } from "@/registry/moonlit/use-theme";
@@ -502,8 +502,9 @@ function Installation({ part, files, pm, setPm }: { part: Part; files: PartFile[
 export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
     <div className={cn("overflow-x-auto rounded-[14px]", hair)}>
-      <table className="w-full border-collapse text-left text-[14px] leading-5">
-        <thead>
+      {/* on a phone each row is a small block, its name over what is said of it: three columns there are three slivers */}
+      <table className="w-full border-collapse text-left text-[14px] leading-5 max-sm:block">
+        <thead className="max-sm:sr-only">
           <tr className="border-b-[0.5px] border-foreground/12">
             {head.map((h) => (
               <th key={h} scope="col" className="px-4 py-2.5 text-[12.5px] font-medium text-muted-foreground">
@@ -512,15 +513,15 @@ export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-sm:block">
           {rows.map((r, i) => (
-            <tr key={i} className="border-b-[0.5px] border-foreground/8 align-top last:border-0">
+            <tr key={i} className="border-b-[0.5px] border-foreground/8 align-top last:border-0 max-sm:flex max-sm:flex-col max-sm:gap-1 max-sm:px-4 max-sm:py-3">
               {r.map((c, j) => (
                 <td
                   key={j}
                   className={cn(
-                    "px-4 py-3 leading-5",
-                    j === 0 ? "font-mono text-[12.5px] text-foreground max-sm:min-w-[132px] sm:whitespace-nowrap" : j === 1 && head.length > 2 ? "font-mono text-[12px] text-muted-foreground" : "text-muted-foreground",
+                    "px-4 py-3 leading-5 max-sm:p-0 max-sm:[overflow-wrap:anywhere]",
+                    j === 0 ? "font-mono text-[12.5px] text-foreground sm:whitespace-nowrap" : j === 1 && head.length > 2 ? "font-mono text-[12px] text-muted-foreground" : "text-muted-foreground",
                   )}
                 >
                   {c}
@@ -729,7 +730,7 @@ export function usePm() {
 
 /* ---------- the page ---------- */
 
-export function PartPage({ part, files }: { part: Part; files: PartFile[] }) {
+export function PartPage({ part, files, called }: { part: Part; files: PartFile[]; /** What else it is known as. */ called?: string }) {
   const id = part.id;
   const demo = demos[id];
   const i = demoList.indexOf(demo);
@@ -808,6 +809,7 @@ export function PartPage({ part, files }: { part: Part; files: PartFile[] }) {
             {part.name}
           </h1>
           <p className="mt-1.5 max-w-[600px] text-[16px] leading-[25px] text-muted-foreground text-pretty sm:mt-2">{part.purpose}</p>
+          {called && <p className="mt-1 text-[13.5px] leading-[21px] text-(--subtle-foreground)">Also called: {called}</p>}
         </header>
 
 
@@ -884,7 +886,20 @@ export function PartPage({ part, files }: { part: Part; files: PartFile[] }) {
           </>
         )}
 
-        <nav aria-label="Next and previous" className="mt-16 grid grid-cols-2 gap-3 border-t-[0.5px] border-foreground/12 pt-6">
+        {SOURCE_URL && (
+          <p className="mt-16 flex flex-wrap gap-x-6 gap-y-1 text-[14px] leading-[22px] text-muted-foreground">
+            {[
+              ["See its code on GitHub", `${SOURCE_URL}/blob/main/${part.file}`],
+              ["Something wrong with it?", tellUs(`${part.name}: `, `What happened, and what I expected:\n\n\nBrowser and device:\n`)],
+            ].map(([say, href]) => (
+              <a key={say} href={href} className={cn("rounded-[4px] py-1 underline decoration-foreground/30 underline-offset-[3px] quiet hover:text-foreground hover:decoration-foreground", focus)}>
+                {say}
+              </a>
+            ))}
+          </p>
+        )}
+
+        <nav aria-label="Next and previous" className="mt-6 grid grid-cols-2 gap-3 border-t-[0.5px] border-foreground/12 pt-6">
           {prev ? (
             <a href={`/components/${prev.part.id}`} className={cn("flex flex-col gap-1 rounded-[14px] p-3 quiet hover:bg-foreground/[0.03]", focus)}>
               <span className="flex items-center gap-1 text-[12.5px] text-muted-foreground">

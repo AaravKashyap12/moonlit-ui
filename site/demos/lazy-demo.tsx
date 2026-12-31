@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { LightPart } from "@/site/light";
 import type { PartMeta } from "@/site/parts/types";
+import { sheet } from "@/site/moon";
 import type { Demo } from "./types";
 
 /*
@@ -29,6 +30,23 @@ export const WhenIdle = createContext(false);
 let queue: Promise<unknown> = Promise.resolve();
 const quiet = () => (queue = queue.then(() => new Promise((r) => ("requestIdleCallback" in window ? requestIdleCallback(r, { timeout: 2500 }) : setTimeout(r, 200)))));
 
+/** The parts whose styles the page has brought itself, in one sheet. Any other brings its own. */
+export const Dressed = createContext<ReadonlySet<string> | null>(null);
+/** On the page with all of the parts, which has only the first group's at first: the rest of the styles, asked for once. */
+let everything: Promise<void> | null = null;
+export const dressAll = () =>
+  (everything ??= new Promise((ok) => {
+    const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href: sheet("all") });
+    link.onload = link.onerror = () => ok();
+    document.head.append(link);
+  }));
+export const Catalogue = createContext(false);
+/** What a part has to have on before it is seen. */
+function Styles({ id }: { id: string }) {
+  const dressed = useContext(Dressed), catalogue = useContext(Catalogue);
+  return dressed?.has(id) || catalogue ? null : <link rel="stylesheet" href={sheet(id)} precedence="moon" />;
+}
+
 /** Parts that come near together are put in one at a time, with a breath for the browser after each: a dozen in one go is a page that hangs. */
 let line: Promise<unknown> = Promise.resolve();
 const inTurn = (put: () => void) =>
@@ -46,12 +64,15 @@ function useDemo(id: string, load: () => Promise<{ demo: Demo }>) {
   const [demo, setDemo] = useState<Demo | null>(() => server?.[id] ?? (hydrating ? null : (loaded.get(id) ?? null)));
   const host = useRef<HTMLDivElement>(null);
   const whenIdle = useContext(WhenIdle);
+  // in the catalogue a part measures itself only once it is dressed
+  const catalogue = useContext(Catalogue), dressed = useContext(Dressed);
+  const undressed = catalogue && !dressed?.has(id);
 
   useEffect(() => {
     if (demo) return;
     let here = true;
     const wake = () =>
-      void load().then((m) => {
+      void Promise.all([load(), undressed && dressAll()]).then(([m]) => {
         loaded.set(id, m.demo);
         // one that was asked for by name is wanted now; the rest wait their turn
         if (!still) here && setDemo(m.demo);
@@ -77,7 +98,7 @@ function useDemo(id: string, load: () => Promise<{ demo: Demo }>) {
       here = false;
       io.disconnect();
     };
-  }, [demo, id, load, still, whenIdle]);
+  }, [demo, id, load, still, whenIdle, undressed]);
 
   return { demo, host, still };
 }
@@ -92,22 +113,32 @@ export function lazyDemo(part: Pick<LightPart, "id">, load: () => Promise<{ demo
     part: part as unknown as PartMeta,
     Proof: function Proof(props) {
       const { demo, host } = useDemo(part.id, load);
-      return demo ? (
-        <div key="live" className="contents">
-          <demo.Proof {...props} />
-        </div>
-      ) : (
-        <Still host={host} />
+      return (
+        <>
+          <Styles id={part.id} />
+          {demo ? (
+            <div key="live" className="contents">
+              <demo.Proof {...props} />
+            </div>
+          ) : (
+            <Still host={host} />
+          )}
+        </>
       );
     },
     Tile: function Tile(props) {
       const { demo, host } = useDemo(part.id, load);
-      return demo ? (
-        <div key="live" className="contents">
-          <demo.Tile {...props} />
-        </div>
-      ) : (
-        <Still host={host} />
+      return (
+        <>
+          <Styles id={part.id} />
+          {demo ? (
+            <div key="live" className="contents">
+              <demo.Tile {...props} />
+            </div>
+          ) : (
+            <Still host={host} />
+          )}
+        </>
       );
     },
   };

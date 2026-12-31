@@ -19,8 +19,9 @@
     "build": "next build",
     "start": "next start -p 4340",
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p tsconfig.parts.json",
-    "check:parts": "node tools/light.mjs --check && node tools/check-parts.mjs",
-    "check": "npm run typecheck && npm run check:parts",
+    "check:parts": "node tools/light.mjs --check && node tools/frame.mjs --check && node tools/check-parts.mjs",
+    "check:strangers": "npx -y -p typescript@5.9.3 tsc --noEmit -p tsconfig.parts.json",
+    "check": "npm run typecheck && npm run check:strangers && npm run check:parts",
     "test": "playwright test"
   },
   "dependencies": {
@@ -38,6 +39,7 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
+    "lightningcss": "1.33.0",
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.64.1",
     "@tailwindcss/postcss": "4.3.5",

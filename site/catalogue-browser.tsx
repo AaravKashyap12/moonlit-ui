@@ -1,11 +1,15 @@
 "use client";
 
-import { SEARCH_WORDS } from "@/site/search-words";
+import { lightById } from "@/site/light";
+import { finds, wordsOf } from "@/site/search";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, LayoutGrid, List, Search, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { demoList, groups, newParts } from "@/site/demos";
+import { Catalogue, dressAll, Dressed } from "@/site/demos/lazy-demo";
+import { ISSUES_URL, tellUs } from "@/site/config";
+import { sheet } from "@/site/moon";
 import type { Demo } from "@/site/demos/types";
 import { tileFit } from "@/site/tile-fit";
 
@@ -22,13 +26,13 @@ type Departure = { id: string; top: number };
 /**
  * The catalogue: find a part by task. Search and one filter row sit above the
  * entries; a grid of live tiles or a compact name list below. The state lives
- * in the URL (?q=&group=&view=) so a filtered view can be shared and Back works;
+ * in the URL (/components/charts, or ?q=&group=&view=) so a filtered view can be shared and Back works;
  * the server reads it too, so the first frame already has the right layout.
  * Filtering is instant: people do it many times in a row. Changing the
  * question keeps the answer in sight: the first match lands just under the
  * controls, never under them or below the fold.
  */
-export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
+export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /** A sentence for each group. */ says: Record<string, string> }) {
   const [q, setQ] = useState(initial.q);
   const [group, setGroup] = useState(initial.group);
   const [view, setView] = useState<View>(initial.view);
@@ -44,12 +48,13 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
       first.current = false;
       return;
     }
+    // a group by itself has an address of its own, and is a page one can be sent to
+    if (!q && view === "grid") return history.replaceState(history.state, "", group === "all" ? "/components" : `/components/${group}`);
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     if (group !== "all") p.set("group", group);
     if (view !== "grid") p.set("view", view);
-    const s = p.toString();
-    history.replaceState(history.state, "", s ? `?${s}` : location.pathname);
+    history.replaceState(history.state, "", `/components?${p}`);
   }, [q, group, view]);
 
   // "/" belongs to this search on this page. The listener runs in the capture
@@ -163,8 +168,7 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
   const needle = q.trim().toLowerCase();
   const matching = useMemo(() => {
     const match = (d: Demo) =>
-      !needle ||
-      [d.part.name, d.part.id, d.part.purpose, SEARCH_WORDS[d.part.id] ?? ""].some((s) => s.toLowerCase().includes(needle));
+      !needle || finds(wordsOf(lightById[d.part.id]), needle);
     return groups.map((g) => ({ ...g, demos: g.demos.filter(match) }));
   }, [needle]);
   const sections = matching.filter((g) => (group === "all" || g.id === group) && g.demos.length > 0);
@@ -199,6 +203,21 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
     return () => window.clearTimeout(t);
   }, [count]);
 
+  // the first group comes with its styles; the rest of them follow once the page is there, and their previews with them
+  const start = groups.find((g) => g.id === initial.group) ?? groups[0];
+  const [early] = useState(() => new Set(start.demos.map((d) => d.part.id)));
+  const [dressed, setDressed] = useState(false);
+  useEffect(() => {
+    let here = true;
+    const go = () => void dressAll().then(() => here && setDressed(true));
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      here = false;
+      window.removeEventListener("load", go);
+    };
+  }, []);
+
   const showing = count === demoList.length ? `${count} components` : `${count} of ${demoList.length}`;
   const chips = (where: string) => (
     <>
@@ -210,13 +229,21 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
   );
 
   return (
+    <Catalogue value>
+    <Dressed value={early}>
+    <link rel="stylesheet" href={sheet(`group-${start.id}`)} precedence="moon" />
+    <noscript>
+      <link rel="stylesheet" href={sheet("all")} />
+      <style>{"[data-tile]{opacity:1!important}"}</style>
+    </noscript>
     <section ref={section} aria-labelledby="catalogue-title" className="mx-auto w-full max-w-[1320px] px-6 pt-16 pb-32 sm:px-10 sm:pt-20">
       <header className="flex flex-col gap-3">
         <h1 id="catalogue-title" className="text-[40px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[48px]">
-          Components
+          {groupTitle ?? "Components"}
         </h1>
-        <p className="max-w-[520px] text-[15px] leading-[24px] text-pretty text-muted-foreground">
-          Every part is live. Find one by name or by what it does, try it, then copy it into your app.
+        {/* two lines, whichever group it is, so nothing under it moves */}
+        <p className="min-h-[48px] max-w-[520px] text-[15px] leading-[24px] text-pretty text-muted-foreground">
+          {says[group] ?? "Every part is live. Find one by name or by what it does, try it, then copy it into your app."}
         </p>
       </header>
 
@@ -265,7 +292,7 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
         </label>
 
         {/* a phone has no room for the groups on the row: once they are out of sight they are a menu of the phone's own */}
-        <label className={cn(!pinned && "hidden", "relative flex h-11 max-w-[42%] shrink-0 items-center rounded-full bg-card text-[14px] shadow-[inset_0_0_0_0.5px_var(--border-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--foreground)] md:hidden")}>
+        <label className={cn("relative flex h-11 max-w-[42%] shrink-0 items-center rounded-full bg-card text-[14px] shadow-[inset_0_0_0_0.5px_var(--border-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--foreground)] md:hidden", !pinned && "hidden")}>
           <span className="sr-only">Group</span>
           <select value={group} onChange={(e) => ask(() => setGroup(e.target.value))} className="h-full w-full appearance-none truncate rounded-full bg-transparent pr-8 pl-4 text-[14px] outline-none pointer-coarse:text-[16px]">
             <option value="all">All</option>
@@ -309,7 +336,18 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
             {needle ? <>Nothing matches “{q.trim()}”</> : "Nothing here"}
             {groupTitle && <> in {groupTitle}</>}.
           </p>
-          <p className="text-[14px] text-muted-foreground">Try what the part does, like “date”, “upload” or “menu”.</p>
+          <p className="text-[14px] text-muted-foreground">
+            Try what the part does, like “date”, “upload” or “menu”.
+            {needle && ISSUES_URL && (
+              <>
+                {" "}Or{" "}
+                <a href={tellUs(`Missing: ${q.trim()}`, `I looked for “${q.trim()}” and found nothing. I wanted to:\n\n`)} className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
+                  tell us what you were looking for
+                </a>
+                .
+              </>
+            )}
+          </p>
           <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2">
             {groupTitle && needle && (
               <button type="button" onClick={() => (ask(() => setGroup("all")), input.current?.focus())} className={"text-[14px] font-medium underline decoration-foreground/30 underline-offset-4 outline-none hover:decoration-foreground focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"}>
@@ -336,7 +374,7 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
                   {s.demos.map((d) => (
                     // what is far off the screen is neither styled nor laid out until it is near
                     <li key={d.part.id} className="[contain-intrinsic-size:auto_332px] [content-visibility:auto]">
-                      <TileCard demo={d} onOpen={(el) => remember(d.part.id, el)} />
+                      <TileCard demo={d} seen={dressed || early.has(d.part.id)} onOpen={(el) => remember(d.part.id, el)} />
                     </li>
                   ))}
                 </ul>
@@ -368,11 +406,13 @@ export function CatalogueBrowser({ initial }: { initial: CatalogueState }) {
         </div>
       )}
     </section>
+    </Dressed>
+    </Catalogue>
   );
 }
 
 /** One live tile. Pointing at it plays the part's moment once; the whole card opens the part. */
-function TileCard({ demo, onOpen }: { demo: Demo; onOpen: (el: HTMLElement) => void }) {
+function TileCard({ demo, seen, onOpen }: { demo: Demo; /** It has its styles. */ seen: boolean; onOpen: (el: HTMLElement) => void }) {
   const [run, setRun] = useState(0);
   const { Tile, part } = demo;
   return (
@@ -388,7 +428,7 @@ function TileCard({ demo, onOpen }: { demo: Demo; onOpen: (el: HTMLElement) => v
       {/* one frame for all of them: 20 px of air above and below, 18 at the sides, and nothing larger than what is left */}
       <div aria-hidden inert className="pointer-events-none relative h-[240px] overflow-hidden">
         <div className="dot-ground absolute inset-0 opacity-50 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-        <div data-tile className="absolute inset-x-[18px] inset-y-5 grid grid-cols-[100%] grid-rows-[100%] place-items-center" style={tileFit[part.id] ? { scale: tileFit[part.id] } : undefined}>
+        <div data-tile className={cn("absolute inset-x-[18px] inset-y-5 grid grid-cols-[100%] grid-rows-[100%] place-items-center transition-opacity duration-(--tempo-swap)", !seen && "opacity-0")} style={tileFit[part.id] ? { scale: tileFit[part.id] } : undefined}>
           <Tile run={run} />
         </div>
       </div>
