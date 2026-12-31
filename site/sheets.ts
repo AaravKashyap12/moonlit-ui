@@ -41,7 +41,7 @@ const inOrder = (files: Set<string>) => order().filter((f) => files.has(f));
 
 /** An example is not the frame: it brings its own. */
 const example = (f: string) => f.startsWith("site/demos/") && !/\/(lazy-demo|index|types)\.tsx?$/.test(f);
-const FRAME = ["app/layout.tsx", "app/not-found.tsx", "app/error.tsx", ...["", "[id]/"].map((d) => `app/components/${d}page.tsx`), ...["agents", "about", "sponsor", "installation", "theming", "preview/[id]"].map((d) => `app/${d}/page.tsx`)];
+const FRAME = ["app/layout.tsx", "app/not-found.tsx", "app/error.tsx", ...["", "[id]/"].map((d) => `app/components/${d}page.tsx`), ...["agents", "about", "sponsor", "installation", "theming", "preview/[id]", "preview/[id]/[state]"].map((d) => `app/${d}/page.tsx`)];
 
 export const frame = () => inOrder(reach(FRAME, example));
 const beside = (files: Set<string>) => {

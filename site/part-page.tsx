@@ -203,7 +203,7 @@ function MeasuredFrame({ part, state, width, stock }: { part: Part; state: strin
             ref={frame}
             onLoad={ink}
             title={`${part.name} at ${px} CSS px`}
-            src={`/preview/${part.id}?state=${encodeURIComponent(state)}`}
+            src={`/preview/${part.id}/${encodeURIComponent(state)}`}
             style={{ width: avail > 0 ? px : "100%", height, transform: scale < 1 ? `scale(${scale})` : undefined, transformOrigin: "0 0" }}
             className={cn("block border-0 bg-card transition-opacity duration-(--tempo-swap) ease-(--ease-quiet) motion-reduce:transition-none", h ? "opacity-100" : "opacity-0")}
           />

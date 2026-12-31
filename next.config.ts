@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   redirects: async () => [{ source: "/:path*", has: [{ type: "host", value: "moonlit-ui.vercel.app" }], destination: "https://moonlit-ui.me/:path*", permanent: true }],
   rewrites: async () => ({ beforeFiles: [
     { source: "/components/:id.md", destination: "/part-doc/:id" },
+    { source: "/preview/:id", has: [{ type: "query" as const, key: "state", value: "(?<state>[\\w-]+)" }], destination: "/preview/:id/:state" },
     // the catalogue is made ahead of time, unless its address has a question in it
     ...["q", "group", "view"].map((key) => ({ source: "/components", has: [{ type: "query" as const, key }], destination: "/found" })),
   ], afterFiles: [], fallback: [] }),
