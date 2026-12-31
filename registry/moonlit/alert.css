@@ -80,12 +80,15 @@
     text-underline-offset: 3px;
   }
 
-  /* the next action, beside the message and level with the title */
+  /* the next action, beside the message and level with the title: a small button is 8 px taller than a line of it */
   .moon-alert-actions {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding-top: 18px;
+    margin-top: -4px;
+  }
+  .moon-alert:has(.moon-alert-label) .moon-alert-actions {
+    margin-top: 15px;
   }
   .moon-alert-dismiss {
     color: var(--muted-foreground);
@@ -106,7 +109,7 @@
       grid-column: 2;
       grid-row: 2;
       justify-self: start;
-      margin-inline-start: 16px;
+      margin-inline-start: 14px;
     }
     .moon-alert-actions > .moon-alert-dismiss {
       grid-column: 3;

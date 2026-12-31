@@ -73,6 +73,8 @@ export function TabStrip({ label, tabs, value: valueProp, defaultValue, onValueC
   const move = useRef({ at: 0, goal: 0, speed: 0, frame: 0, last: 0, wide: MOST, room: 0, held: null as { id: string; x: number } | null, slip: new Map<string, number>(), was: new Map<string, number>(), order: "" });
   const list = useRef(tabs);
   list.current = tabs;
+  const open = useRef(value);
+  open.current = value;
   const hint = useId();
   /** The name beside an edge in the pile. */
   const [flag, setFlag] = useState<{ id: string; x: number } | null>(null);
@@ -99,10 +101,12 @@ export function TabStrip({ label, tabs, value: valueProp, defaultValue, onValueC
       const x = m.held?.id === t.id ? clamp(m.held.x, 0, Math.max(0, room - wide)) : place + (m.slip.get(t.id) ?? 0);
       el.style.width = `${wide}px`;
       el.style.transform = `translateX(${((rtl ? -1 : 1) * x).toFixed(2)}px)`;
-      // the one in the middle lies on top; towards each end they go under
-      el.style.zIndex = String(m.held?.id === t.id ? 999 : 200 - Math.round(Math.abs(i - middle) * 2));
       const under = Math.abs(place - free);
+      // the one in the middle lies on top, and towards each end they go under; but the one that is open is never half covered
+      el.style.zIndex = String(m.held?.id === t.id ? 999 : t.id === open.current && under < wide * 0.9 ? 400 : 200 - Math.round(Math.abs(i - middle) * 2));
       el.dataset.piled = under > wide * 0.45 ? (free < place ? "before" : "after") : "";
+      // with its start under a neighbour a name can't be read, and the end of a word is no name
+      el.toggleAttribute("data-half", free > place && under > 24);
       m.was.set(t.id, x);
     });
     if (plus.current) plus.current.style.transform = `translateX(${(rtl ? -1 : 1) * Math.min(n * wide, room)}px)`;

@@ -47,7 +47,7 @@ function Invoice() {
         </div>
 
         {/* the terms on the left, blank paper kept on the right for the stamp, so it never lands on a word */}
-        <div className="mt-5 grid min-h-[136px] grid-cols-[minmax(0,1fr)_216px] gap-4">
+        <div className="mt-5 grid min-h-[136px] grid-cols-[minmax(0,1fr)_216px] gap-4 max-[380px]:min-h-[176px] max-[380px]:grid-cols-1 max-[380px]:content-between">
           <p className="text-xs leading-4 text-pretty text-(--moon-subtle-foreground)">
             {paid ? "Paid in full, with thanks." : "Payable within 14 days to Northfield Studio Ltd. Thank you."}
           </p>
@@ -85,7 +85,7 @@ function Inks() {
   const [run, setRun] = useState(0);
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-5">
-      <div className="grid w-full grid-cols-2 place-items-center gap-x-4 gap-y-8 rounded-[10px] bg-card px-6 py-9 shadow-(--moon-elevation-sheet) sm:grid-cols-3">
+      <div className="grid w-full grid-cols-2 place-items-center gap-x-4 gap-y-8 rounded-[10px] bg-card px-6 py-9 shadow-(--moon-elevation-sheet) max-[380px]:px-3 max-[380px]:[&>*]:[zoom:0.84] sm:grid-cols-3">
         {INKS.map((s, i) => (
           <Stamp key={`${s.word}-${run}`} ink={s.ink} date={s.date} around="Ferrow and Company" rotate={s.rotate} appear={run > 0} delay={i * 130}>
             {s.word}
@@ -111,7 +111,7 @@ function Sizes() {
   const [run, setRun] = useState(0);
   return (
     <div className="mx-auto flex w-full max-w-[460px] flex-col items-center gap-8">
-      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6">
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-6">
         <Stamp key={`lg-${run}`} size="lg" date="24 Dec 2026" around={["Ferrow and Company", "Mill Lane"]} appear={run > 0}>
           Paid
         </Stamp>
@@ -158,28 +158,25 @@ function Proof({ state }: { state: string }) {
   return <Invoice />;
 }
 
-/** Tile: a corner of an invoice; PAID lands on it. */
+/** Tile: a small invoice, with the foot of the sheet left bare. PAID lands on it. */
 function Tile({ run }: { run: number }) {
   return (
-    <div className="relative h-[155px] w-[220px] overflow-hidden rounded-[8px] bg-card px-4 pt-3 shadow-[0_0_0_0.5px_var(--moon-border-strong),var(--moon-elevation-control)]">
+    <div className="relative h-[192px] w-[226px] overflow-hidden rounded-[10px] bg-card px-4 pt-3.5 shadow-[0_0_0_0.5px_var(--moon-border-strong),var(--moon-elevation-control)]">
       <div className="flex items-baseline justify-between">
-        <span className="text-[11px] font-medium tracking-[-0.01em]">Northfield Studio</span>
-        <span className="text-[10px] text-(--moon-subtle-foreground) tabular-nums">INV-2041</span>
+        <span className="text-[13px]/[18px] font-medium tracking-[-0.01em]">Northfield Studio</span>
+        <span className="text-[11.5px] text-muted-foreground tabular-nums">INV-2041</span>
       </div>
-      <dl className="mt-2.5 grid grid-cols-[1fr_auto] gap-y-1 text-[9.5px] leading-[13px]">
-        {LINES.map(([item, amount]) => (
+      <dl className="mt-2 grid grid-cols-[1fr_auto] gap-y-0.5 border-t-[0.5px] border-(--moon-border-strong) pt-2 text-[11.5px] leading-[16px]">
+        {LINES.slice(0, 2).map(([item, amount]) => (
           <div key={item} className="contents">
-            <dt className="truncate text-muted-foreground">{item}</dt>
+            <dt className="truncate text-muted-foreground">{item.split(",")[0]}</dt>
             <dd className="text-right tabular-nums">{amount}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-2 flex items-baseline justify-between border-t-[0.5px] border-(--moon-border-strong) pt-1.5">
-        <span className="text-[9.5px] text-muted-foreground">Total</span>
-        <span className="text-[11px] font-medium tabular-nums">£4,800.00</span>
-      </div>
-      {/* struck across the foot of the sheet, and half off it */}
-      <Stamp key={run} size="sm" date="24 Dec 2026" appear={run > 0} className="absolute right-[-14px] bottom-[-30px]">
+      <p className="mt-4 text-[11.5px]/[16px] text-muted-foreground">Total</p>
+      <p className="text-[15px]/[20px] font-medium tabular-nums">£3,840.00</p>
+      <Stamp key={run} size="sm" date="24 Dec 2026" around="Ferrow and Company" appear={run > 0} className="absolute right-[10px] bottom-[2px]">
         Paid
       </Stamp>
     </div>

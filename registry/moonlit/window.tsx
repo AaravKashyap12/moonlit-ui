@@ -3,6 +3,7 @@
 import { Maximize2, Minimize2, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./window.css";
 
@@ -73,9 +74,11 @@ export function WindowRoom({ className, children, ...props }: React.ComponentPro
     setSays(words);
   }, []);
   const room = useMemo(() => ({ el, all, split, mark, top, raise, draw }), [mark, top, raise, draw]);
+  // a window that is shut hands the keyboard to the one now in front
+  const keep = useKeepFocus<HTMLDivElement>((r) => r.querySelector<HTMLElement>("[data-front] .moon-window-title"), el);
   return (
     <RoomContext value={room}>
-      <div ref={el} data-slot="moon-room" className={cn("moon-room", className)} {...props}>
+      <div ref={keep} data-slot="moon-room" className={cn("moon-room", className)} {...props}>
         {children}
         <Edges />
         <div ref={ghost} aria-hidden className="moon-room-landing">

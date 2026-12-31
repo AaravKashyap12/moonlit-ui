@@ -12,11 +12,11 @@ test("a bar uses up its spare time, then pushes the rest and the end", async ({ 
   await page.mouse.move(x, y);
   await page.mouse.down();
   await page.mouse.move(x + day * 5, y, { steps: 6 });
-  await expect(page.locator(".moon-gantt-foot p")).toHaveText(/The end doesn't move/);
+  await expect(page.locator(".moon-gantt-foot p")).toHaveText(/The end doesn’t move/);
   await page.mouse.move(x + day * 10.1, y, { steps: 6 });
   await expect(page.locator(".moon-gantt-foot p")).toHaveText(/Open the doors moves 2 days, to 19 Jan/);
   await page.mouse.move(x + day * 3, y, { steps: 6 }); // back again: what it pushed comes back
-  await expect(page.locator(".moon-gantt-foot p")).toHaveText(/The end doesn't move/);
+  await expect(page.locator(".moon-gantt-foot p")).toHaveText(/The end doesn’t move/);
   await page.mouse.move(x + day * 10.1, y, { steps: 6 });
   await page.mouse.up();
   await expect(end).toHaveAttribute("aria-valuetext", /^19 Jan/);

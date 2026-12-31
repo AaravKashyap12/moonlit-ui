@@ -67,7 +67,7 @@ function Proof() {
       <div className="mb-3 flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-sm font-medium text-foreground">Activity</span>
-          <span className="truncate text-[13px]/[18px] text-muted-foreground">INV-2041, Northfield Studio</span>
+          <span className="truncate text-[13px]/[18px] text-muted-foreground">INV-2041</span>
         </div>
         <Button size="sm" variant="secondary" onClick={add}>
           {done ? <RotateCcw /> : <Plus />}

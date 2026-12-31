@@ -80,7 +80,7 @@ function Proof() {
           Sending to the printer
         </p>
         <p className="text-[13px]/[18px] text-muted-foreground tabular-nums">
-          {done} of {files.length} uploaded
+          {done} of {files.length}<span className="max-[360px]:hidden"> uploaded</span>
         </p>
       </div>
       <UploadQueue className="mt-2" items={files} onRetry={retry} onCancel={cancel} aria-labelledby="upload-title" />
@@ -98,7 +98,7 @@ function Proof() {
 
 const TILE: UploadItem[] = [
   { id: "t1", name: "cover-final.tif", size: 92_400_000, progress: 1, status: "done" },
-  { id: "t2", name: "plates-cmyk.pdf", size: 21_200_000, progress: 1, status: "done" },
+  { id: "t2", name: "plates-cmyk.pdf", size: 21_200_000, progress: 0.58, status: "uploading" },
 ];
 const TILE_STEPS = [
   [0.18, 0.06],
@@ -110,7 +110,7 @@ const TILE_STEPS = [
   [1, 1],
 ];
 
-/** Tile: two files fill along their rules, then each settles with a drawn tick. */
+/** Tile: one is there and one is on its way. Both fill along their rules again, and each settles with a drawn tick. */
 function Tile({ run }: { run: number }) {
   const [items, setItems] = useState(TILE);
   useEffect(() => {
@@ -122,10 +122,11 @@ function Tile({ run }: { run: number }) {
       }));
     set(0, 0);
     const timers = TILE_STEPS.map(([a, b], k) => window.setTimeout(() => set(a!, b!), 200 + k * 320));
+    timers.push(window.setTimeout(() => setItems(TILE), 4600));
     return () => timers.forEach(clearTimeout);
   }, [run]);
   return (
-    <div className="w-[230px]">
+    <div className="w-[242px] rounded-[14px] bg-card px-4 py-2.5 shadow-(--moon-elevation-sheet)">
       <UploadQueue items={items} aria-label="Uploads" />
     </div>
   );

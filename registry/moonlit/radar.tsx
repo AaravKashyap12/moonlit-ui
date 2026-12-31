@@ -57,7 +57,15 @@ const DEFAULT_FORMAT: Format = { maximumFractionDigits: 1 };
 const TURN = { type: "spring", stiffness: 160, damping: 23 } as const;
 const ROW = 42;
 /** The worst there is stands a little out from the middle, so no shape falls in on itself. */
+/** About how wide some small words are: near enough to find them room, without asking the page. */
+const longOf = (text: string, size = 12) => [...text].reduce((s, c) => s + (/[ijltfr.,' ]/.test(c) ? 0.31 : /[mwMW%]/.test(c) ? 0.88 : 0.6), 0) * size;
 const CORE = 0.16;
+
+/** As much of what it lacks as its line has room for, whole, and how much more there is. */
+function inShort(all: string[], room: number) {
+  const say = (n: number) => all.slice(0, n).join(", ") + (all.length > n ? `, +${all.length - n}` : "");
+  return all.length > 1 && say(2).length <= room ? say(2) : say(1);
+}
 
 /** Draw what you want by pulling the corners, and see what comes closest to it. */
 export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishChange, defaultIgnored, locale = "en-GB", show = 5, hideList, className, ...props }: RadarProps) {
@@ -156,14 +164,25 @@ export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishC
 
   /* ---- drawing ---- */
   const tight = w < 520;
-  const plot = tight || hideList ? w : Math.min(w - 210, 380);
+  const plot = tight || hideList || !items.length ? w : Math.min(w - 210, 380);
   const labelRoom = tight ? 58 : 78;
-  const R = clamp(plot / 2 - labelRoom, 46, 124);
-  const [cx, cy] = [plot / 2, R + 40];
+  const angle = (k: number) => -Math.PI / 2 + (k / Math.max(1, n)) * Math.PI * 2;
+  const put = (k: number, v: number, brief: boolean) => {
+    const text = says[k]!.format(v);
+    if (brief && axes[k]!.want === "at least") return `≥ ${text}`;
+    if (brief && axes[k]!.want === "at most") return `≤ ${text}`;
+    return axes[k]!.want === "at least" ? `${text} or more` : axes[k]!.want === "at most" ? `${text} or less` : `about ${text}`;
+  };
+  // it is as large, and stands where, its words leave it room on both sides; by the longest they can be, so it never moves under the hand
+  const wide = axes.map((a, k) => Math.max(longOf(a.label, 12.7), longOf(put(k, ends[k]!.min, tight)), longOf(put(k, ends[k]!.max, tight))));
+  const reach = (way: 1 | -1, r: number) => Math.max(0, ...wide.map((words, k) => (Math.cos(angle(k)) * way < 0.2 ? 0 : Math.cos(angle(k)) * way * (r + 12) + words)));
+  let R = clamp(plot / 2 - labelRoom, 46, 124);
+  while (R > 46 && reach(-1, R) + reach(1, R) > plot) R--;
+  const cx = plot / 2 + (reach(-1, R) - reach(1, R)) / 2;
+  const cy = R + 40;
   // it stands on its lowest corner, which with an odd number is not as low as the highest is high
   const lowest = Math.max(0, ...axes.map((_, k) => Math.sin(-Math.PI / 2 + (k / Math.max(1, n)) * Math.PI * 2)));
   const high = Math.ceil(cy + R * lowest + (n % 2 ? 34 : 50));
-  const angle = (k: number) => -Math.PI / 2 + (k / Math.max(1, n)) * Math.PI * 2;
   const spot = (k: number, t: number) => [cx + Math.cos(angle(k)) * R * (CORE + (1 - CORE) * t), cy + Math.sin(angle(k)) * R * (CORE + (1 - CORE) * t)] as const;
   const shape = (ts: number[]) => {
     const p = ts.flatMap((t, k) => (counts[k] ? [spot(k, t)] : []));
@@ -178,12 +197,7 @@ export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishC
     const t = ((e.clientX - box.left - cx) * Math.cos(angle(k)) + (e.clientY - box.top - cy) * Math.sin(angle(k))) / R - grab.current;
     change(k, back(k, (t - CORE) / (1 - CORE)));
   };
-  const said = (k: number, brief = false) => {
-    const v = says[k]!.format(asked[k]!);
-    if (brief && axes[k]!.want === "at least") return `≥ ${v}`;
-    if (brief && axes[k]!.want === "at most") return `≤ ${v}`;
-    return axes[k]!.want === "at least" ? `${v} or more` : axes[k]!.want === "at most" ? `${v} or less` : `about ${v}`;
-  };
+  const said = (k: number, brief = false) => put(k, asked[k]!, brief);
   const table = useMemo(() => items.map((i) => [i.label, ...axes.map((a, k) => (typeof i.values[a.key] === "number" ? says[k]!.format(i.values[a.key]!) : ""))]), [items, axes, says]);
 
   return (
@@ -286,7 +300,7 @@ export function Radar({ axes, items, label, wish: wishProp, defaultWish, onWishC
                   <button type="button" aria-pressed={best === o} onClick={() => setPicked(o.item.id === picked ? null : o.item.id)} tabIndex={i < show ? 0 : -1}>
                     <b>{o.item.label}</b>
                     {m.length ? (
-                      <span>{m.length > 2 ? `${m.slice(0, 2).join(", ")}, +${m.length - 2}` : m.join(", ")}</span>
+                      <span>{inShort(m, tight ? 38 : 30)}</span>
                     ) : (
                       <span data-all="">
                         <Check aria-hidden /> Has it all

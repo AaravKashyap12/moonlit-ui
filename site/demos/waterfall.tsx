@@ -20,7 +20,7 @@ const people: WaterfallStep[] = [
   { key: "joined", label: "Joined", value: 640 },
   { key: "back", label: "Came back", value: 120 },
   { key: "left", label: "Left", value: -410 },
-  { key: "lapsed", label: "Cards that ran out and were never replaced", value: -170 },
+  { key: "lapsed", label: "Cards that ran out", value: -170 },
 ];
 
 function Proof({ state }: { state: string }) {
@@ -32,7 +32,7 @@ function Proof({ state }: { state: string }) {
     );
   return (
     <Tray title="What was left at the end of the year" note="The studio, 2026">
-      <Waterfall label="How the studio's year added up" steps={year} endLabel="Left over" format={pounds} formatTick={tick} defaultGoal={state === "goal" ? 6000 : null} />
+      <Waterfall label="How the studio’s year added up" steps={year} endLabel="Left over" format={pounds} formatTick={tick} defaultGoal={state === "goal" ? 6000 : null} />
     </Tray>
   );
 }

@@ -22,15 +22,15 @@ const weekFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short
 const weekly: LineChartDatum[] = (() => {
   const r = noise(7);
   const out: LineChartDatum[] = [];
-  let now = 18200;
-  let then = 15800;
+  let now = 14600;
+  let then = 13900;
   for (let i = 0; i < 16; i++) {
     const date = Date.UTC(2026, 8, 7 + i * 7);
-    now += (r() - 0.38) * 2600;
-    then += (r() - 0.45) * 2000;
+    now += (r() - 0.3) * 4200;
+    then += (r() - 0.44) * 2400;
     out.push({
       key: String(date),
-      label: `Week of ${weekFmt.format(date)}`,
+      label: weekFmt.format(date),
       axisLabel: i % 2 === 0 ? weekFmt.format(date) : undefined,
       values: { now: i === 7 ? null : Math.round(now), then: Math.round(then) },
     });
@@ -69,7 +69,7 @@ function Compare() {
           <span className="text-[13px]/[18px] text-muted-foreground">Weekly, autumn 2026</span>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <span className="text-[13px]/[18px] text-muted-foreground">16 weeks</span>
+          <span className="text-[13px]/[18px] text-muted-foreground">15 of 16 weeks</span>
           <span className="tabular-nums text-sm font-medium text-foreground">{new Intl.NumberFormat("en-GB", pounds).format(total)}</span>
         </div>
       </div>
@@ -82,7 +82,7 @@ function Compare() {
           { key: "then", label: "2025", dashed: true },
         ]}
         format={pounds}
-        formatTick={(v) => `£${v / 1000}k`}
+        formatTick={(v) => (v ? `£${v / 1000}k` : "£0")}
       />
       <p className="mt-3 text-[13px]/[18px] text-muted-foreground">The week of 26 Oct is missing: that billing export failed.</p>
     </div>
@@ -114,27 +114,27 @@ function Proof({ state }: { state: string }) {
   return state === "brush" ? <Brush /> : <Compare />;
 }
 
-const tileData = weekly.slice(4, 14).map((d) => ({ ...d, label: weekFmt.format(Number(d.key)) }));
-const tileStops = [6, 2, 8, null];
+/** Ten weeks for the preview, with some life in them. */
+const tileData = weekly.slice(4, 14).map((d, i) => ({ ...d, values: { now: [9800, 12400, 11200, 15300, 13900, 18600, 17100, 22300, 20400, 25900][i] } }));
 
-/** Tile: the rule snaps to the next point and the value rolls in the margin; the last press lets go. */
+/** Tile: a card with its figure. The rule goes to one week after another and the value rolls; then it lets go. */
 function Tile({ run }: { run: number }) {
   const [i, setI] = useState<number | null>(null);
   useEffect(() => {
-    if (run) setI(tileStops[(run - 1) % tileStops.length]);
+    if (!run) return;
+    const t = [5, 2, 8, null].map((n, k) => window.setTimeout(() => setI(n), 150 + k * 850));
+    return () => (t.forEach(clearTimeout), setI(null));
   }, [run]);
   return (
-    <div className="w-[230px]">
+    <div className="w-[256px] rounded-[15px] bg-card px-4 pt-3 pb-1.5 shadow-(--moon-elevation-sheet)">
+      <p className="text-[13.5px]/[18px] font-medium">Revenue</p>
       <LineChart
         label="Weekly revenue"
         data={tileData}
-        series={[
-          { key: "now", label: "2026" },
-          { key: "then", label: "2025", dashed: true },
-        ]}
+        series={[{ key: "now", label: "2026" }]}
         format={pounds}
-        formatTick={(v) => `${v / 1000}k`}
-        height={74}
+        formatTick={(v) => (v ? `£${v / 1000}k` : "£0")}
+        height={96}
         active={i}
         className="[&_[data-slot=moon-line-chart-legend]]:hidden"
       />

@@ -79,12 +79,12 @@ function Proof({ state }: { state: string }) {
 }
 
 const WORDS = [
-  { typed: "Orr", rest: "ery Press", rows: ["Orrery Press"] },
-  { typed: "Mar", rest: "low Type Foundry", rows: ["Marlow Type Foundry"] },
-  { typed: "Ki", rest: "ln Studio", rows: ["Kiln Studio"] },
+  { typed: "Mar", rest: "low Type", rows: [["Marlow Type", "Leeds"], ["Marsh Lane", "Bath"], ["Martin & Co.", "York"]] },
+  { typed: "Or", rest: "rery Press", rows: [["Orrery Press", "Leeds"], ["Orchard Books", "Hull"], ["Orla Bindery", "Cork"]] },
+  { typed: "Ki", rest: "ln Studio", rows: [["Kiln Studio", "Bath"], ["Kirk Paper", "York"], ["Kite & Moon", "Hull"]] },
 ];
 
-/** Tile: the pencilled end of the word is inked, and the next word is begun. */
+/** Tile: three letters are typed, the list under them is down to what they could be, and the pencilled end of the first is inked. */
 function Tile({ run }: { run: number }) {
   const [at, setAt] = useState(0);
   const [inked, setInked] = useState(false);
@@ -99,9 +99,9 @@ function Tile({ run }: { run: number }) {
   }, [run]);
   const word = WORDS[at];
   return (
-    <div className="h-[92px] w-[216px]">
-      <div className="moon-combo-field h-9">
-        <span key={at} className="flex-1 pl-3 text-sm whitespace-pre">
+    <div className="w-[232px]">
+      <div className="moon-combo-field h-10">
+        <span key={at} className="flex-1 pl-3 text-[14.5px] whitespace-pre">
           {word.typed}
           <Pencil on={!inked}>{word.rest}</Pencil>
         </span>
@@ -111,12 +111,15 @@ function Tile({ run }: { run: number }) {
         <span aria-hidden data-slot="moon-combobox-rule" style={{ transform: "scaleX(1)", opacity: 1 }} />
       </div>
       <div className={cn("moon-combo-card mt-1.5 min-w-0 transition-opacity duration-(--moon-tempo-close)", inked && "opacity-0")}>
-        {word.rows.map((label) => (
-          <div key={label} className="moon-combo-row min-h-[38px]" data-highlighted="">
-            <span aria-hidden className="moon-combo-marker" data-shown="" style={{ transform: "translateY(11px) scaleY(16)" }} />
-            <span className="col-start-2 truncate text-[13px]">
-              <span className="text-foreground">{word.typed}</span>
-              <span className="text-muted-foreground">{word.rest}</span>
+        {word.rows.map(([label, town], i) => (
+          <div key={label} className="moon-combo-row min-h-[36px]" data-highlighted={i ? undefined : ""}>
+            {!i && <span aria-hidden className="moon-combo-marker" data-shown="" style={{ transform: "translateY(10px) scaleY(16)" }} />}
+            <span className="col-start-2 flex min-w-0 items-baseline justify-between gap-2 pr-2 text-[13px]">
+              <span className="truncate">
+                <span className="text-foreground">{word.typed}</span>
+                <span className="text-muted-foreground">{label.slice(word.typed.length)}</span>
+              </span>
+              <span className="text-[12px] text-muted-foreground">{town}</span>
             </span>
           </div>
         ))}

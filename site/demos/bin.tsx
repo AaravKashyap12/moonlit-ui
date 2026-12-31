@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download } from "lucide-react";
+import { Pin } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { restoreFromBin, tossIntoBin, TrashButton, useBin } from "@/registry/moonlit/trash-button";
 import { useToast } from "@/registry/moonlit/toast";
@@ -85,6 +85,7 @@ function FileList() {
 function Standalone() {
   const toast = useToast();
   const [deleted, setDeleted] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const restore = useRef<HTMLElement>(null);
   const trash = useRef<HTMLElement>(null);
   const moved = useRef(false);
@@ -131,8 +132,8 @@ function Standalone() {
             >
               Delete
             </TrashButton>
-            <Button variant="secondary" size="sm">
-              <Download /> Download
+            <Button variant="secondary" size="sm" aria-pressed={pinned} onClick={() => setPinned((p) => !p)}>
+              <Pin className={pinned ? "fill-current" : undefined} /> {pinned ? "Pinned" : "Pin"}
             </Button>
           </div>
         </>

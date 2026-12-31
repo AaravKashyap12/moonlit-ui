@@ -30,7 +30,7 @@ test("a changed row stays where it is until it is sorted again, and can be put b
   const field = page.getByRole("textbox", { name: "Total, row 3" });
   await field.fill("lots");
   await field.press("Enter");
-  await expect(page.getByRole("alert").filter({ hasText: "number" })).toHaveText("That isn't a number.");
+  await expect(page.getByRole("alert").filter({ hasText: "number" })).toHaveText("That isn’t a number.");
   await field.fill("12.5");
   await field.press("Enter");
   await expect(cell(page, 2, 4)).toContainText("£12.50");

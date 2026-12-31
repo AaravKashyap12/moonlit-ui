@@ -51,7 +51,8 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const REST = 0.66;
+/** Two facts are out and the door stands just before the third. */
+const REST = 0.655;
 /** Tile: the door stands open on two facts. It shuts, slides all the way, and comes back to there. */
 function Tile({ run }: { run: number }) {
   const box = useRef<HTMLDivElement>(null);
@@ -76,7 +77,7 @@ function Tile({ run }: { run: number }) {
     };
   }, [run]);
   return (
-    <div ref={box} className="w-[356px]" style={{ zoom: 0.74 }}>
+    <div ref={box} className="w-[356px] [&_.moon-swipe-words]:opacity-[calc(1-var(--at)*1.7)]" style={{ zoom: 0.74 }}>
       <SwipeConfirm facts={pay} onConfirm={() => {}}>
         Slide to pay £1,250
       </SwipeConfirm>

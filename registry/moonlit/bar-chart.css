@@ -54,6 +54,11 @@
 }
 
 .moon-bar-chart-gaps text {
+  /* a gridline stops short of the words */
+  stroke: var(--plot-surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
   fill: var(--muted-foreground);
   font-size: 10.5px;
   font-weight: 500;

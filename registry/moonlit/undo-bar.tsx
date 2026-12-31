@@ -3,6 +3,7 @@
 import { Eye, Undo2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./undo-bar.css";
 
@@ -39,6 +40,8 @@ export function UndoBar({ label, step, ...rest }: UndoBarProps) {
 }
 
 function Bar({ label, onUndo, onDone, onPeek, seconds = 8, hotkey = true, className, ...props }: Omit<UndoBarProps, "step" | "label"> & { label: string }) {
+  // it goes as soon as it has been answered: whoever answered by key goes back to where they were
+  const keep = useKeepFocus<HTMLDivElement>();
   const [peek, setPeek] = useState(false);
   const [over, setOver] = useState(false);
   const [left, setLeft] = useState(seconds);
@@ -100,6 +103,7 @@ function Bar({ label, onUndo, onDone, onPeek, seconds = 8, hotkey = true, classN
 
   return (
     <div
+      ref={keep}
       role="group"
       aria-label={label}
       data-slot="moon-undo"

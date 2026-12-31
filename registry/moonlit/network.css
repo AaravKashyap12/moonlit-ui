@@ -16,8 +16,11 @@
 .moon-network-thread {
   fill: none;
   stroke: color-mix(in oklab, var(--plot-ink) 24%, var(--plot-surface));
+  /* heavier where it holds something up all by itself; see `load` */
   stroke-width: 1.25;
-  transition: stroke var(--moon-tempo-leave) var(--moon-ease-quiet);
+  transition:
+    stroke var(--moon-tempo-leave) var(--moon-ease-quiet),
+    stroke-width var(--moon-tempo-leave) var(--moon-ease-quiet);
 }
 .moon-network-thread[data-lit] {
   stroke: var(--plot-live);

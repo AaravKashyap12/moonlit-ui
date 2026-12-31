@@ -174,7 +174,7 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
     ? ""
     : over === null
       ? top
-        ? `If ${one} is worth ${worth(weight)} to you, it's ${points[winner(weight)]!.label}.`
+        ? `If ${one} is worth ${worth(weight)} to you, it’s ${points[winner(weight)]!.label}.`
         : ""
       : rival
         ? `${points[over]!.label} is never the one. ${better(points[over]!, rival)}.`
@@ -358,7 +358,7 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(weight * 100)}
-            aria-valuetext={`If ${one} is worth ${worth(weight)} to you, it's ${points[winner(weight)]!.label}.`}
+            aria-valuetext={`If ${one} is worth ${worth(weight)} to you, it’s ${points[winner(weight)]!.label}.`}
             onKeyDown={onBarKey}
             onPointerDown={(e) => {
               if (e.button !== 0) return;
@@ -373,11 +373,21 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
             onPointerUp={() => setDragging(false)}
             onPointerCancel={() => setDragging(false)}
           >
-            {zones.map((z) => (
-              <i key={`${z.i}-${z.from}`} aria-hidden data-on={z.i === best || undefined} data-over={over === z.i || undefined} style={{ flexGrow: z.to - z.from }}>
-                {(z.to - z.from) * w > points[z.i]!.label.length * 6.8 + 12 && <span>{points[z.i]!.label}</span>}
-              </i>
-            ))}
+            {zones.map((z) => {
+              const wide = points[z.i]!.label.length * 6.8;
+              const [a, b, hand] = [z.from * w, z.to * w, now * w];
+              if (b - a <= wide + 12) return <i key={`${z.i}-${z.from}`} aria-hidden data-on={z.i === best || undefined} data-over={over === z.i || undefined} style={{ flexGrow: z.to - z.from }} />;
+              // the name steps aside for the handle, to whichever side has the room
+              const under = hand > a && hand < b && Math.abs(hand - (a + b) / 2) < wide / 2 + 9;
+              const [l, r] = !under ? [a, b] : hand - a > b - hand ? [a, hand - 5] : [hand + 5, b];
+              return (
+                <i key={`${z.i}-${z.from}`} aria-hidden data-on={z.i === best || undefined} data-over={over === z.i || undefined} style={{ flexGrow: z.to - z.from }}>
+                  <span data-under={(under && r - l < wide + 4) || undefined} style={{ translate: `${((l + r - a - b) / 2).toFixed(1)}px 0` }}>
+                    {points[z.i]!.label}
+                  </span>
+                </i>
+              );
+            })}
             <b aria-hidden style={{ left: `${now * 100}%` }} />
           </div>
           <p className="moon-scatter-words">{words}</p>

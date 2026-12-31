@@ -27,7 +27,7 @@ function Plain() {
   return (
     <div className="mx-auto w-full max-w-[420px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet)">
       <p className="text-base font-medium tracking-[-0.01em] text-foreground">Share this proof</p>
-      <div className="mt-4 flex flex-col gap-1.5">
+      <div className="mt-5 flex flex-col gap-1.5">
         <span id="tags-people" className="text-sm font-medium text-foreground">
           Reviewers
         </span>

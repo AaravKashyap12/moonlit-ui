@@ -4,6 +4,7 @@ import NumberFlow from "@number-flow/react";
 import { useInView } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { clamp, LANE, PlotReading, PlotTable, thin, useGlide, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./uptime.css";
@@ -89,6 +90,7 @@ export function Uptime({
 }: UptimeProps) {
   const still = useStill();
   const figure = useRef<HTMLElement>(null);
+  const holds = useKeepFocus<HTMLElement>(undefined, figure);
   const seen = useInView(figure, { once: true, amount: 0.3 });
   const [stage, w] = useWidth<HTMLDivElement>();
   const last = end ?? new Date().toISOString().slice(0, 10);
@@ -230,7 +232,7 @@ export function Uptime({
   );
 
   return (
-    <figure ref={figure} data-slot="moon-uptime" data-seen={seen || undefined} className={cn("moon-plot moon-uptime m-0 grid min-w-0", className)} aria-label={label} {...props}>
+    <figure ref={holds} data-slot="moon-uptime" data-seen={seen || undefined} className={cn("moon-plot moon-uptime m-0 grid min-w-0", className)} aria-label={label} {...props}>
       <div
         ref={stage}
         className="moon-plot-stage moon-uptime-stage"

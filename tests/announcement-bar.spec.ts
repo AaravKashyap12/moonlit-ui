@@ -42,7 +42,8 @@ test("with little time to go, the words find room elsewhere", async ({ page }) =
   await expect(bar(page).locator(".moon-announce-gap")).toHaveText("1 h 10 min left");
   const clock = page.getByRole("slider", { name: /^Move the clock/ });
   const line = bar(page).locator(".moon-announce-line");
-  const set = async (minutes: number) => clock.fill(String(new Date(2026, 5, 18, 18).getTime() + minutes * 60_000));
+  // the ruler starts at six and goes by five minutes
+  const set = async (minutes: number) => clock.fill(String(minutes / 5));
   await page.waitForTimeout(50);
   await set(225);
   await expect(line).toContainText("in 15 min, for 3 h");

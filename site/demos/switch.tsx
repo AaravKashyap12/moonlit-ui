@@ -18,7 +18,7 @@ function Settings() {
       <p className="text-base font-medium tracking-[-0.01em] text-foreground">Collections</p>
       <div className="mt-2">
         {settings.map(([id, label, hint, on]) => (
-          <label key={id} className="flex items-start justify-between gap-6 border-t border-border py-3.5 first:border-t-0">
+          <label key={id} className="flex items-start justify-between gap-6 border-t border-border py-3.5 first:border-t-0 last:pb-0">
             <span className="flex flex-col">
               <span className="text-sm text-foreground">{label}</span>
               <span className="text-[13px]/[18px] text-muted-foreground">{hint}</span>

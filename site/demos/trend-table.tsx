@@ -27,7 +27,7 @@ const shop: TrendRow[] = [
 const site: TrendRow[] = [
   { id: "home", label: "Home page", values: line(2, 1400, 1300, 1180, 1220, 1100, 940), better: "less" },
   { id: "search", label: "Search", values: line(5, 380, 420, 610, 700, 520, 460), better: "less" },
-  { id: "pay", label: "Paying, with everything the bank has to say about it", values: line(3, 2100, 2050, 2200, 2400, 2700, 2650), better: "less" },
+  { id: "pay", label: "Paying, bank included", values: line(3, 2100, 2050, 2200, 2400, 2700, 2650), better: "less" },
 ];
 
 function Proof({ state }: { state: string }) {

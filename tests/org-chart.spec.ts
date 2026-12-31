@@ -17,7 +17,7 @@ test("somebody can be found by name", async ({ page }) => {
   await box.click();
   await box.fill("hana");
   await page.getByRole("option", { name: /Hana Ito/ }).click();
-  await expect(page.locator(".moon-org-bar p")).toHaveText("Hana Ito's manager and yours are teammates. Ines and Kit both report to Ada.");
+  await expect(page.locator(".moon-org-bar p")).toHaveText("Hana Ito’s manager and yours are teammates. Ines and Kit both report to Ada.");
   await expect(page.getByRole("button", { name: /^Hana Ito/ })).toHaveAttribute("aria-current", "true");
 });
 

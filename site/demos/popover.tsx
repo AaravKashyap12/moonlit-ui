@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { Button } from "@/registry/moonlit/button";
 import { Field, FieldLabel } from "@/registry/moonlit/field";
@@ -214,17 +215,19 @@ function Proof({ state }: { state: string }) {
 
 /* ---- Tile: the strip moves under an open panel; the panel stops at the edge and its arrow slides to keep aim ---- */
 
-const TILE_W = 260;
-const PANEL_W = 150;
-const FRAME_W = 34;
-const GAP = 4;
-const ACTIVE = 7;
+const TILE_W = 252;
+const PANEL_W = 164;
+const FRAME_W = 52;
+const GAP = 5;
+const ACTIVE = 4;
 /** Strip offsets: the open frame near the middle, then carried toward the right edge. */
-const OFFSETS = [-153, -61];
+const OFFSETS = [-126, -52];
 
+/** Tile: the strip moves under an open panel; the panel stops at the edge of the sheet, and its arrow goes on pointing at the frame. */
 function Tile({ run }: { run: number }) {
   const reduced = useReducedMotion() ?? false;
   const offset = useMotionValue(OFFSETS[0]!);
+  const [picked, setPicked] = useState(false);
   useEffect(() => {
     if (!run) return;
     const to = OFFSETS[run % OFFSETS.length]!;
@@ -233,33 +236,38 @@ function Tile({ run }: { run: number }) {
       return;
     }
     const c = animate(offset, to, { type: "spring", visualDuration: 0.7, bounce: 0 });
-    return () => c.stop();
+    const t = window.setTimeout(() => setPicked((p) => !p), 1150);
+    return () => {
+      c.stop();
+      window.clearTimeout(t);
+    };
   }, [run, reduced, offset]);
   // centre of the open frame, in tile coordinates
   const fx = useTransform(offset, (o) => o + ACTIVE * (FRAME_W + GAP) + FRAME_W / 2);
-  const panelX = useTransform(fx, (x) => Math.round(Math.min(TILE_W - 8 - PANEL_W, Math.max(8, x - PANEL_W / 2))));
+  const panelX = useTransform(fx, (x) => Math.round(Math.min(TILE_W - 10 - PANEL_W, Math.max(10, x - PANEL_W / 2))));
   const arrowX = useTransform([fx, panelX] as const, ([x, p]: number[]) => Math.round(Math.min(PANEL_W - 14 - 20, Math.max(14, x! - p! - 10))));
   return (
-    <div className="relative h-[132px] w-[260px] overflow-hidden">
-      <motion.div className="absolute top-0 left-0 flex gap-1" style={{ x: offset }}>
-        {Array.from({ length: 12 }, (_, i) => (
-          <span
-            key={i}
-            className={cn("relative h-[28px] shrink-0 rounded-[3px] shadow-[inset_0_0_0_1px_var(--border)]", i === ACTIVE && "shadow-[inset_0_0_0_1.5px_var(--foreground)]")}
-            style={{ width: FRAME_W, backgroundImage: `url(${frames[i]!.src})`, backgroundSize: "cover" }}
-          />
+    <div className="relative h-[192px] w-[252px] overflow-clip rounded-[15px] bg-card shadow-(--moon-elevation-sheet)">
+      <motion.div className="absolute top-3.5 left-0 flex gap-[5px]" style={{ x: offset }}>
+        {Array.from({ length: 9 }, (_, i) => (
+          <span key={i} className="relative h-[42px] shrink-0 rounded-[5px] bg-cover" style={{ width: FRAME_W, backgroundImage: `url(${frames[i]!.src})` }}>
+            <span className={cn("absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_1px_var(--border)]", i === ACTIVE && "shadow-[0_0_0_2px_var(--card),0_0_0_3.5px_var(--foreground)]")} />
+          </span>
         ))}
       </motion.div>
-      <motion.div className="moon-popover-popup absolute top-[40px] left-0 p-3" style={{ x: panelX, width: PANEL_W }}>
+      <motion.div className="moon-popover-popup absolute top-[72px] left-0 p-3" style={{ x: panelX, width: PANEL_W }}>
         <motion.span className="moon-popover-arrow absolute left-0" data-side="bottom" style={{ x: arrowX }}>
           <svg width="20" height="10" viewBox="0 0 20 10" aria-hidden>
             <path className="moon-popover-arrow-fill" d="M0 9.5C4.6 9.5 7.2 1.5 10 1.5S15.4 9.5 20 9.5V10H0Z" />
             <path className="moon-popover-arrow-rule" d="M0 9.5C4.6 9.5 7.2 1.5 10 1.5S15.4 9.5 20 9.5" />
           </svg>
         </motion.span>
-        <p className="text-[13px]/[18px] font-medium text-foreground">Frame 8</p>
-        <p className="text-xs text-muted-foreground tabular-nums">1/60 s at f/5.6</p>
-        <span className="mt-2 block h-6 rounded-[7px] bg-primary" />
+        <p className="text-[13.5px]/[18px] font-medium text-foreground">Frame 5</p>
+        <p className="text-[12px]/[17px] text-muted-foreground tabular-nums">1/250 s at f/4</p>
+        <span className={cn("mt-2.5 flex h-[30px] items-center justify-center gap-1.5 rounded-[8px] text-[12.5px] font-medium transition-colors duration-(--moon-tempo-mark)", picked ? "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--moon-border-strong)]" : "bg-primary text-primary-foreground")}>
+          {picked && <Check className="size-3.5" strokeWidth={2.4} />}
+          {picked ? "Marked" : "Mark as select"}
+        </span>
       </motion.div>
     </div>
   );

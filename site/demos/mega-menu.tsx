@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MegaMenu, MegaMenuGroup, MegaMenuItem, MegaMenuLink } from "@/registry/moonlit/mega-menu";
 import type { Demo } from "./types";
 import { BoardPage, GuidePage, KeysPage, NotesPage, PeoplePage, ReadersPage, ReleasesPage, StatusPage } from "./pages";
@@ -19,11 +19,13 @@ const Mark = () => (
 );
 
 function Site({ open }: { open?: string }) {
+  const [page, setPage] = useState<HTMLDivElement | null>(null);
   return (
     <div className="mx-auto h-[500px] w-full max-w-[880px] rounded-[18px] bg-muted p-1.5 text-foreground shadow-[inset_0_0_0_1px_var(--border)]">
-      <div className="relative flex h-full flex-col rounded-[13px] bg-card shadow-(--moon-elevation-sheet)">
+      <div ref={setPage} className="relative flex h-full flex-col rounded-[13px] bg-card shadow-(--moon-elevation-sheet)">
         <MegaMenu
           label="Main"
+          boundary={page}
           defaultOpen={open}
           start={<Mark />}
           end={<a href="#start" onClick={stay} className="inline-flex h-9 items-center rounded-[10px] bg-foreground px-3.5 text-[13.5px] font-medium text-background outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">Start<span className="max-sm:hidden">&nbsp;writing</span></a>}

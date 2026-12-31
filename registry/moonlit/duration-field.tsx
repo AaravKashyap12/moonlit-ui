@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./duration-field.css";
 
@@ -105,8 +106,10 @@ export function DurationField({ value: valueProp, defaultValue = 45, onValueChan
     set(Math.max(5, Math.round((clamp(k, 0, 1) * frozen.current) / 5) * 5));
   };
 
+  // an offer that is taken is no longer there
+  const keep = useKeepFocus<HTMLDivElement>((el) => el.querySelector("input"));
   return (
-    <div role="group" aria-label={label} data-slot="moon-duration" data-disabled={disabled ? "" : undefined} className={cn("moon-duration", className)}>
+    <div ref={keep} role="group" aria-label={label} data-slot="moon-duration" data-disabled={disabled ? "" : undefined} className={cn("moon-duration", className)}>
       <div className="moon-duration-panel">
         <div className="moon-duration-top">
           <input
@@ -177,11 +180,11 @@ export function DurationField({ value: valueProp, defaultValue = 45, onValueChan
             "No other times to go by yet"
           ) : done === past.length ? (
             <>
-              <Check aria-hidden /> <b>All {past.length}</b> of the last ones were done in that
+              <Check aria-hidden /> <b>All {past.length}</b> of the last ones were done in that time
             </>
           ) : (
             <>
-              <b>{done ? `${done} of the last ${past.length}` : `None of the last ${past.length}`}</b> {done === 1 ? "was" : done ? "were" : "was"} done in that
+              <b>{done ? `${done} of the last ${past.length}` : `None of the last ${past.length}`}</b> {done > 1 ? "were" : "was"} done in that time
             </>
           )}
         </p>

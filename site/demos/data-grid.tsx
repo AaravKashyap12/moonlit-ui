@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { DataGrid, type DataGridColumn } from "@/registry/moonlit/data-grid";
 import { part } from "@/site/parts/data-grid";
 import { Tray } from "./data-tray";
@@ -12,6 +12,7 @@ const last = "Abbot Barlow Costa Dunn Ellery Frost Goss Hale Ito Jessop Kerr Lin
 const things = ["Calendar", "Notebook", "Postcards", "Poster", "Print, framed", "Print, small", "Stickers", "Tote bag"];
 const states = ["Paid", "Packed", "Sent", "Returned"];
 
+const never = () => () => {};
 /** The same orders every time: many small ones, and a few very large. */
 function make(n: number): Order[] {
   let seed = 7;
@@ -29,11 +30,13 @@ const columns: DataGridColumn<Order>[] = [
   { key: "what", header: "Bought", type: "choice", options: things, editable: true },
   { key: "day", header: "Ordered", type: "date", editable: true },
   { key: "state", header: "State", type: "choice", options: states, editable: true },
-  { key: "total", header: "Total", type: "number", format: pounds, editable: true, check: (v) => (typeof v === "number" && v < 0 ? "It can't be less than nothing." : undefined) },
+  { key: "total", header: "Total", type: "number", format: pounds, editable: true, check: (v) => (typeof v === "number" && v < 0 ? "It can’t be less than nothing." : undefined) },
 ];
 
 function Proof({ state }: { state: string }) {
   const rows = useMemo(() => make(state === "few" ? 6 : 10000), [state]);
+  // rows are taller for a finger, and all six are to be seen
+  const finger = useSyncExternalStore(never, () => matchMedia("(pointer: coarse)").matches, () => false);
   if (state === "empty")
     return (
       <Tray title="Orders" note="A new shop" wide>
@@ -48,7 +51,7 @@ function Proof({ state }: { state: string }) {
         columns={columns}
         rows={rows}
         rowKey={(r) => r.id}
-        height={state === "few" ? 260 : 460}
+        height={state === "few" ? (finger ? 299 : 260) : 460}
         defaultSort={state === "few" ? null : state === "days" ? { key: "day", desc: true } : { key: "total", desc: true }}
         defaultSelected={state === "chosen" ? rows.filter((r) => r.total > 900 || r.id === "20411").map((r) => r.id) : undefined}
       />

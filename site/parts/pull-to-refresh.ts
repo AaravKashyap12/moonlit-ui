@@ -16,7 +16,7 @@ export const part: PartMeta = {
   ],
   checklist: [
     "Asks how many before it fetches them, so a pull for nothing costs nothing",
-    "Says what letting go will do: “Let go for 3 new words”",
+    "Says what letting go will do: “Let go for 3 new notes”",
     "The line stands between the new and what had been read, and stays while you scroll",
     "Pulls with a mouse as well as a finger, and only from the very top",
     "Without pulling: Tab into the list, and there is a button",

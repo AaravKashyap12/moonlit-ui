@@ -17,7 +17,7 @@ function TermsSelect({ placeholder, defaultValue }: { placeholder?: string; defa
     <Select items={terms} defaultValue={defaultValue}>
       <SelectTrigger placeholder={placeholder} />
       <SelectContent>
-        <SelectItem value="0" description="Paid the day it's sent">
+        <SelectItem value="0" description="Paid the day it’s sent">
           Due on receipt
         </SelectItem>
         <SelectItem value="14" description="Most common for studios">
@@ -153,7 +153,7 @@ function Order() {
 function Proof({ state }: { state: string }) {
   if (state === "placeholder")
     return (
-      <div className="mx-auto grid w-full max-w-[520px] gap-6 sm:grid-cols-2">
+      <div className="mx-auto grid w-full max-w-[560px] gap-6 rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet) sm:grid-cols-2">
         <Field>
           <FieldLabel>Payment terms</FieldLabel>
           <TermsSelect placeholder="Choose terms" />

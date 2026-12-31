@@ -85,3 +85,14 @@ test("a long column scrolls by itself, and then the page goes on", async ({ page
   await page.keyboard.press("Space");
   await expect.poll(() => names(page, "Doing")).toContain("Show what changed since Monday");
 });
+
+test("a card is moved from its own menu, as on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, "/preview/kanban?state=release");
+  await page.getByRole("button", { name: "Move Export keeps the last row" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toContainText("Move to");
+  await menu.getByRole("menuitem", { name: /In review/ }).click();
+  await expect.poll(() => names(page, "In review")).toContain("Export keeps the last row");
+  await expect.poll(() => names(page, "Next")).toHaveLength(2);
+});

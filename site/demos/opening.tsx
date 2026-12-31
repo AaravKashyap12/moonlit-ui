@@ -38,8 +38,8 @@ function Tile({ run }: { run: number }) {
     };
   }, [run]);
   return (
-    <div className="w-[430px]" style={{ zoom: 0.47 }}>
-      <OpeningHours name="The Paper Shop" value={v} />
+    <div className="w-[364px] [&_.moon-opening-foot]:hidden [&_.moon-opening-week]:hidden [&_ul]:self-center" style={{ zoom: 0.72 }}>
+      <OpeningHours name="The Paper Shop" value={v} className="[&_.moon-opening-top]:grid-cols-[176px_1fr]! [&_.moon-opening-top_li]:block! [&_.moon-opening-top_li_span]:text-start!" />
     </div>
   );
 }

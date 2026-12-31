@@ -48,7 +48,7 @@ function Estimate() {
     field.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true, cancelable: true }));
     requestAnimationFrame(() => typeInto(card.current?.querySelector(".moon-stepper-sum > input") ?? null, "400+10%", 260, undefined, 4));
   }, 800);
-  const row = "flex items-center justify-between gap-4 border-t py-3";
+  const row = "flex items-center justify-between gap-4 border-t py-3 max-[370px]:gap-2";
   return (
     <div
       ref={card}
@@ -67,8 +67,8 @@ function Estimate() {
         <NumberStepper aria-label="Copies" value={copies} onValueChange={setCopies} min={1} max={20000} step={50} locale="en-GB" />
       </div>
       <div className={row}>
-        <span className="text-sm">Sheets in each</span>
-        <NumberStepper aria-label="Sheets in each" value={sheets} onValueChange={setSheets} min={1} max={96} locale="en-GB" />
+        <span className="text-sm">Sheets</span>
+        <NumberStepper aria-label="Sheets" value={sheets} onValueChange={setSheets} min={1} max={96} locale="en-GB" />
       </div>
       <div className={row}>
         <span className="text-sm">Pence a sheet</span>

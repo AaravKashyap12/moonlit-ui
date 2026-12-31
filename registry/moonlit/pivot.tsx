@@ -3,6 +3,7 @@
 import type { Format } from "@number-flow/react";
 import { useId, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { useGlide, useGlideMap, useStill, useWidth } from "./plot";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "./select";
 import "./moonlit.css";
@@ -125,6 +126,7 @@ export function Pivot({
 }: PivotProps) {
   const uid = useId();
   const still = useStill();
+  const holds = useKeepFocus<HTMLDivElement>();
   const [frame, w] = useWidth<HTMLDivElement>();
   const [down, setDown] = useState(defaultDown ?? fields[0]?.key ?? "");
   const [across, setAcross] = useState<string | null>(defaultAcross);
@@ -230,15 +232,15 @@ export function Pivot({
   const tight = w < 480;
   // on a phone the figures are rounded, so that the dot beside them has room; the sentence has them in full
   const brief = useMemo(() => (tight && rated && !measure.format ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }) : written), [tight, rated, measure.format, locale, written]);
-  const side = tight ? 70 : 128;
-  const last = tight ? 58 : 104;
-  const column = p.columns.length ? Math.max(tight ? 52 : 72, (w - side - last) / p.columns.length) : 0;
+  const side = tight ? 66 : 128;
+  const last = tight ? 56 : 104;
+  const column = p.columns.length ? Math.max(tight ? 48 : 72, (w - side - last) / p.columns.length) : 0;
   const template = `${side}px ${p.columns.length ? `repeat(${p.columns.length}, ${column}px)` : "minmax(0,1fr)"} ${last}px`;
   const wide = p.columns.length ? side + column * p.columns.length + last : w;
   const items = (skip: string | null, none: boolean) => ({ ...(none ? { [NONE]: "Nothing" } : {}), ...Object.fromEntries(fields.filter((f) => f.key !== skip).map((f) => [f.key, f.label])) });
 
   return (
-    <div data-slot="moon-pivot" className={cn("moon-plot moon-pivot min-w-0", className)} {...props}>
+    <div ref={holds} data-slot="moon-pivot" className={cn("moon-plot moon-pivot min-w-0", className)} {...props}>
       {!hideFields && records.length > 0 && (
         <div className="moon-pivot-fields">
           {([["down", down, across, false], ["across", across ?? NONE, down, true]] as const).map(([which, value, skip, none]) => {

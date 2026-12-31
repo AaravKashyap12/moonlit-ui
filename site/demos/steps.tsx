@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Steps } from "@/registry/moonlit/steps";
 import { Button } from "@/registry/moonlit/button";
+import { useKeepFocus } from "@/registry/moonlit/keep-focus";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/steps";
 
@@ -36,8 +37,9 @@ function Panel({ k, children }: { k: string; children: React.ReactNode }) {
 function Job() {
   const [at, setAt] = useState(1);
   const done = at >= job.length;
+  const keep = useKeepFocus<HTMLDivElement>(); // at the first step there is no going back: the keyboard goes on to what is there
   return (
-    <div className="mx-auto w-full max-w-[600px] rounded-[16px] bg-card p-6 shadow-(--moon-elevation-sheet) sm:p-8">
+    <div ref={keep} className="mx-auto w-full max-w-[600px] rounded-[16px] bg-card p-6 shadow-(--moon-elevation-sheet) sm:p-8">
       <Steps steps={job} current={at} onStepSelect={setAt} label="Print job" completeLabel="Job is on press" />
       <div className="mt-8 border-t pt-5">
         <Panel k={done ? "done" : job[at].id}>
@@ -75,8 +77,9 @@ const setup = [
 
 function Vertical() {
   const [at, setAt] = useState(2);
+  const keep = useKeepFocus<HTMLDivElement>(); // at the first step there is no going back: the keyboard goes on to what is there
   return (
-    <div className="mx-auto flex w-full max-w-[420px] flex-col gap-6 rounded-[16px] bg-card p-6 shadow-(--moon-elevation-sheet)">
+    <div ref={keep} className="mx-auto flex w-full max-w-[420px] flex-col gap-6 rounded-[16px] bg-card p-6 shadow-(--moon-elevation-sheet)">
       <div>
         <p className="text-[17px] leading-6 font-semibold tracking-[-0.012em]">Get the studio ready</p>
       </div>

@@ -129,7 +129,7 @@
   }
 }
 .moon-many-plot {
-  clip-path: inset(-4px -2px);
+  clip-path: inset(-4px -5px);
 }
 .moon-many-day {
   stroke: color-mix(in oklab, var(--plot-ink) 30%, transparent);
@@ -142,6 +142,9 @@
 }
 .moon-many-one[data-is="lead"] .moon-many-dot {
   fill: var(--plot-live);
+}
+.moon-many-one[data-is="not"] .moon-many-dot {
+  fill: color-mix(in oklab, var(--plot-ink) 40%, var(--plot-surface));
 }
 .moon-many {
   container-type: inline-size;

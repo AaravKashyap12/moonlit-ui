@@ -2,6 +2,7 @@
 
 import { Archive } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Checkbox } from "@/registry/moonlit/checkbox";
 import { UndoBar, useUndo } from "@/registry/moonlit/undo-bar";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
@@ -34,7 +35,8 @@ function Box({ start, small, box }: { start?: boolean; small?: boolean; box?: Re
     <div ref={box} className={cn("relative overflow-clip bg-card text-foreground shadow-(--moon-elevation-float)", small ? "h-[300px] w-[384px] rounded-[20px]" : "h-[480px] rounded-[18px]")}>
       <div className="flex h-[52px] items-center gap-3 border-b px-4">
         <h2 className="text-[15px] font-[570]">Letters</h2>
-        <button type="button" disabled={!picked.some((id) => mail.now.includes(id))} onClick={away} data-away className="ms-auto flex h-9 items-center gap-2 rounded-[10px] px-3 text-[13.5px] font-[540] outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40 pointer-coarse:h-11"><Archive aria-hidden className="size-4" />Put away</button>
+        {/* not switched off, only said to be: the keyboard stays on it when the last of them has gone */}
+        <button type="button" aria-disabled={!picked.some((id) => mail.now.includes(id))} onClick={() => picked.some((id) => mail.now.includes(id)) && away()} data-away className="ms-auto flex h-9 items-center gap-2 rounded-[10px] px-3 text-[13.5px] font-[540] outline-none not-aria-disabled:hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-disabled:cursor-default aria-disabled:opacity-40 pointer-coarse:h-11"><Archive aria-hidden className="size-4" />Put away</button>
       </div>
       <ul>
         {list.map((l) => {
@@ -43,8 +45,8 @@ function Box({ start, small, box }: { start?: boolean; small?: boolean; box?: Re
           const back = mail.peeking && !mail.now.includes(l.id);
           return (
             <li key={l.id} inert={!here} className={cn("grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows,opacity] duration-[420ms] ease-(--moon-ease-quiet) motion-reduce:transition-none", here ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0")}>
-              <label className={cn("flex min-h-0 items-center gap-3 overflow-clip border-b px-4 text-[13.5px]/[18px]", back ? "bg-(--moon-brand)/[0.09]" : mail.peeking ? "opacity-40" : "has-checked:bg-foreground/[0.03]")}>
-                <input type="checkbox" checked={picked.includes(l.id)} onChange={() => setPicked((p) => (p.includes(l.id) ? p.filter((x) => x !== l.id) : [...p, l.id]))} aria-label={l.who} className="size-4 accent-(--moon-brand)" />
+              <label className={cn("flex min-h-0 items-center gap-3 overflow-clip border-b px-4 text-[13.5px]/[18px]", back ? "bg-(--moon-brand)/[0.09]" : mail.peeking ? "opacity-40" : "has-data-checked:bg-foreground/[0.03]")}>
+                <Checkbox checked={picked.includes(l.id)} onCheckedChange={(on) => setPicked((p) => (on ? [...p, l.id] : p.filter((x) => x !== l.id)))} aria-label={l.who} />
                 <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-semibold text-white" style={{ background: l.tone }}>{l.who[0]}</span>
                 <span className="min-w-0 flex-1 py-[9px]"><span className="block truncate font-[550]">{l.who}</span><span className="block truncate text-muted-foreground">{l.what}</span></span>
                 <span className="text-[12.5px] text-muted-foreground tabular-nums">{l.when}</span>
@@ -67,25 +69,22 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-/** Tile: three go, Before is held, and they are there again for as long as that. */
+/** Tile: three have just been put away and the bar is there. Before is held, and for as long as that they are back. */
 function Tile({ run }: { run: number }) {
   const box = useRef<HTMLDivElement>(null);
-  const [round, setRound] = useState(0);
   useEffect(() => {
     if (!run) return;
-    setRound(run);
     const find = (sel: string) => box.current?.querySelector<HTMLElement>(sel);
     const send = (type: string, to: EventTarget | null | undefined) => to?.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerType: "mouse" }));
     const t = [
-      window.setTimeout(() => find("[data-away]")?.click(), 350),
-      window.setTimeout(() => send("pointerdown", find(".moon-undo-before")), 1500),
-      window.setTimeout(() => send("pointerup", window), 2800),
+      window.setTimeout(() => send("pointerdown", find(".moon-undo-before")), 350),
+      window.setTimeout(() => send("pointerup", window), 2200),
     ];
     return () => (t.forEach(clearTimeout), void send("pointerup", window));
   }, [run]);
   return (
-    <div onClick={(e) => e.preventDefault()} className="-mx-14 -my-11 scale-[0.69]">
-      <Box key={round} small box={box} />
+    <div onClick={(e) => e.preventDefault()} className="-mx-[57px] -my-[42px] scale-[0.7]">
+      <Box small start box={box} />
     </div>
   );
 }

@@ -36,6 +36,7 @@ export const part: PartMeta = {
     ["numerals", "boolean = true", "Numbers under the major ticks"],
     ["format, locale", "Intl.NumberFormatOptions", "For the printed value"],
     ["unit", "string", "Printed after the value, e.g. pt"],
+    ["print", "(value) => string", "Writes the value in words of its own, such as a time of day: over the ruler, under its marks and to a screen reader"],
   ],
   motion: [
     ["Value", "none: pointer and keys move the thumb at once"],

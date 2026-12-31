@@ -13,13 +13,13 @@ const pull = async (page: Page, by: number) => {
 test("it counts while you pull, fetches, and marks where you had read to", async ({ page }) => {
   await open(page, "/preview/pull-to-refresh?state=some");
   await pull(page, 200);
-  await expect(page.locator(".moon-pull-says")).toHaveText("Let go for 3 new words");
+  await expect(page.locator(".moon-pull-says")).toHaveText("Let go for 3 new notes");
   await expect(page.locator(".moon-pull-rows > span")).toHaveCount(3);
   await page.mouse.up();
   await expect(page.getByText("The moon is still up, over the pier.")).toBeVisible();
   const line = page.getByText("You had read to here");
   await expect(line).toBeVisible();
-  await expect(page.getByText("3 new words").first()).toBeAttached();
+  await expect(page.getByText("3 new notes").first()).toBeAttached();
   const [a, l, b] = await Promise.all([page.getByText("Dark blue is on. It wants an hour.").boundingBox(), line.boundingBox(), page.getByText("The slip is wet. Go round by the steps.").boundingBox()]);
   expect(l!.y).toBeGreaterThan(a!.y);
   expect(l!.y).toBeLessThan(b!.y);

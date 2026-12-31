@@ -8,10 +8,10 @@ import { part } from "@/site/parts/carousel";
 
 const goods = [
   { id: "lantern", name: "Paper lantern", size: "40 cm", price: "£64.00" },
+  { id: "blanket", name: "Star blanket", size: "130 × 180 cm", price: "£185.00" },
   { id: "jug", name: "Jug", size: "1.2 litres", price: "£48.00" },
   { id: "bowl", name: "Mixing bowl", size: "28 cm", price: "£72.00" },
   { id: "candle", name: "Candlestick", size: "Turned ash", price: "£38.00" },
-  { id: "blanket", name: "Star blanket", size: "130 × 180 cm", price: "£185.00" },
 ];
 
 /** One thing from the winter catalogue: its engraving, in the ink that suits the theme, over its name and price. */

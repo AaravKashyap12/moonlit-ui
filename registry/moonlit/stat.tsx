@@ -2,7 +2,7 @@
 
 import NumberFlow, { NumberFlowGroup, type Format } from "@number-flow/react";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
@@ -19,7 +19,7 @@ import "./stat.css";
  * series reshapes the line in place.
  *
  * The visual parts are hidden from assistive technology. A single sentence
- * ("Revenue: £48,210, up 12.4% vs last month") stands in for them, and with
+ * ("Revenue: £48,210, up 12.4% on last month") stands in for them, and with
  * `live` it is announced politely when it changes.
  */
 
@@ -42,6 +42,7 @@ export type SparklineProps = Omit<ComponentProps<"div">, "children"> & {
  */
 export function Sparkline({ data, className, ...props }: SparklineProps) {
   const ref = useRef<HTMLDivElement>(null);
+  const uid = `sp${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const reduced = useReducedMotion() ?? false;
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -54,16 +55,18 @@ export function Sparkline({ data, className, ...props }: SparklineProps) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const { d, end } = useMemo(() => {
+  const { d, under, end } = useMemo(() => {
     const w = size?.w ?? 100;
     const h = size?.h ?? 32;
     const pad = 3; // room for the stroke and the end dot
-    if (data.length < 2) return { d: `M0 ${h / 2}L${w} ${h / 2}`, end: { x: w, y: h / 2 } };
+    if (data.length < 2) return { d: `M0 ${h / 2}L${w} ${h / 2}`, under: "", end: { x: w, y: h / 2 } };
     const min = Math.min(...data);
     const max = Math.max(...data);
     const span = max - min || 1;
     const pts = data.map((v, i) => ({ x: 0.5 + (i / (data.length - 1)) * (w - pad - 0.5), y: pad + (1 - (v - min) / span) * (h - pad * 2) }));
-    return { d: pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(""), end: pts[pts.length - 1]! };
+    const line = pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join("");
+    const end = pts[pts.length - 1]!;
+    return { d: line, under: `${line}L${end.x.toFixed(2)} ${h}L0.5 ${h}Z`, end };
   }, [data, size]);
   const drawn = (seen || reduced) && !!size;
   // a resize re-lays the line at once; only a change of data moves it
@@ -77,6 +80,20 @@ export function Sparkline({ data, className, ...props }: SparklineProps) {
     <div ref={ref} aria-hidden data-slot="moon-sparkline" className={cn("moon-stat-spark", className)} {...props}>
       {size && (
         <svg width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`} className="absolute inset-0 overflow-visible">
+          <defs>
+            <linearGradient id={uid} gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={0} y2={size.h}>
+              <stop className="moon-stat-spark-ground" offset={0} />
+              <stop className="moon-stat-spark-ground" offset={1} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          {under && (
+            <motion.path
+              fill={`url(#${uid})`}
+              initial={reduced ? false : { opacity: 0, d: under }}
+              animate={{ opacity: drawn ? 1 : 0, d: under }}
+              transition={{ opacity: { duration: 0.7, ease: QUIET, delay: drawn && !reduced ? 0.5 : 0 }, d: reshape }}
+            />
+          )}
           <motion.path
             className="moon-stat-spark-line"
             initial={reduced ? false : { pathLength: 0, d }}
@@ -112,7 +129,7 @@ export type StatProps = Omit<ComponentProps<"div">, "children"> & {
   locale?: string;
   /** Change as a fraction: 0.124 is +12.4%. Leave out to hide the change line. */
   change?: number;
-  /** What the change compares against, such as "vs last month". */
+  /** What it changed from, as it is read after the figure: "on last month". */
   period?: string;
   /** Recent values for the sparkline, oldest first. */
   data?: number[];

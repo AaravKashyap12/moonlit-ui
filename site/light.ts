@@ -220,9 +220,9 @@ const rows: [id: string, title: string, parts: Row[]][] = [
   ["data", "Data display", [
     ["table","Data table","Sorts, selects and adds up a collection of records.","select","data table"],
     ["filters","Filter bar","Narrows a list or table with search and a few filters, and shows what is applied.","invoices","filter bar"],
-    ["chart","Line chart","Shows change over a period, read point by point, in one ink.","compare","line chart"],
+    ["chart","Line chart","Shows change over a period, read point by point.","compare","line chart"],
     ["stat","Stat","Shows a headline number with its change and its recent shape.","row","stat card"],
-    ["heatmap","Activity heatmap","Shows a year of daily activity at a glance, in one ink.","year","contribution heatmap"],
+    ["heatmap","Activity heatmap","Shows a year of daily activity at a glance.","year","contribution heatmap"],
     ["timeline","Activity timeline","Shows what happened to a record, and what is due next, in order.","invoice","activity timeline"],
     ["compare","Image comparison","Checks an edit, a retouch or a proof against the original.","restoration","image comparison slider"],
     ["avatar","Avatar","Represents a person, their presence, and who else is here.","group","avatar group"],

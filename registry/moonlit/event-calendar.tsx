@@ -354,14 +354,16 @@ export function EventCalendar({
       ? said.text
       : wrong
         ? `${wrong.e.title} on ${words.day.format(num(wrong.e.start) * MS)} has somebody missing: ${reasons(wrong.no)}.`
-        : "Pick up an event to see which days would suit.";
+        : events.length
+          ? "Pick up an event to see which days would suit."
+          : "Nothing planned yet.";
 
   const dayNames = Array.from({ length: 7 }, (_, i) => words.week.format((first + i) * MS));
   const inMonth = events.filter((e) => num(e.start) <= to && spanOf(e)[1] >= from).sort((a, b) => num(a.start) - num(b.start));
   const describe = (e: CalendarEvent) => {
     const [a, b] = spanOf(e);
     const no = against(e, a);
-    return `, ${words.whole.format(a * MS)}${b > a ? ` to ${words.whole.format(b * MS)}` : ""}${e.time ? `, ${e.time}` : ""}${e.who?.length ? `, with ${list(e.who.map(nameOf))}` : ""}${no.length && !e.fixed ? `. Somebody is missing: ${reasons(no)}` : ""}${e.fixed ? ". It can't be moved" : ""}`;
+    return `, ${words.whole.format(a * MS)}${b > a ? ` to ${words.whole.format(b * MS)}` : ""}${e.time ? `, ${e.time}` : ""}${e.who?.length ? `, with ${list(e.who.map(nameOf))}` : ""}${no.length && !e.fixed ? `. Somebody is missing: ${reasons(no)}` : ""}${e.fixed ? ". It can’t be moved" : ""}`;
   };
   const span = held ? spanOf(held)[1] - spanOf(held)[0] : 0;
 
@@ -431,7 +433,7 @@ export function EventCalendar({
               )}
               <span className="sr-only">
                 {words.whole.format(d * MS)}
-                {could ? (no.length ? `: ${reasons(no)}` : ": suits everybody") : held ? ": can't be chosen" : ""}
+                {could ? (no.length ? `: ${reasons(no)}` : ": suits everybody") : held ? ": can’t be chosen" : ""}
               </span>
             </button>
           );
@@ -517,7 +519,7 @@ export function EventCalendar({
               </button>
             </li>
           ))}
-          {!inMonth.length && <li className="moon-events-none">Nothing this month</li>}
+          {!inMonth.length && events.length > 0 && <li className="moon-events-none">Nothing this month</li>}
         </ul>
       )}
     </section>

@@ -63,7 +63,7 @@ function Proof({ state }: { state: string }) {
       </Tray>
     );
   return (
-    <Tray title="A year of the studio's money" note="In on the left, out on the right" wide>
+    <Tray title="A year of the studio’s money" note="In on the left, out on the right" wide>
       <Flow label="Studio money, in and out" nodes={nodes} links={links} format={pounds} defaultLevels={state === "less" ? { grant: 0 } : undefined} height={320} />
     </Tray>
   );

@@ -18,7 +18,7 @@ const STEPS: { word: string; phase: number; tone?: BadgeProps["tone"]; next: str
 
 /** What is on the press this week: every kind of moon, doing its job. */
 const JOBS: { what: string; who: string; badge: React.ReactNode }[] = [
-  { what: "Letterhead, 2,000 sheets", who: "Orrery Press", badge: <Badge appearance="plain" busy>Printing</Badge> },
+  { what: "Letterhead, 2,000", who: "Orrery Press", badge: <Badge appearance="plain" busy>Printing</Badge> },
   { what: "Specimen booklet", who: "Marlow Type Foundry", badge: <Badge appearance="plain" mark="hold" tone="warning">On hold</Badge> },
   { what: "Menu cards", who: "Okra Kitchen", badge: <Badge appearance="plain" mark="late" tone="destructive">Overdue</Badge> },
   { what: "Site boards", who: "Quay Architects", badge: <Badge appearance="plain" mark="void" className="text-muted-foreground">Cancelled</Badge> },

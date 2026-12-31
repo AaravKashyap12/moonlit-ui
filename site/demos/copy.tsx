@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { CopyButton, CopyMark, Turn, type CopyState } from "@/registry/moonlit/copy-button";
+import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/copy";
 
@@ -9,7 +10,7 @@ const install = "npx create-next-app@latest winter-shop";
 const snippet = `import { CopyButton } from "./copy-button";
 
 export function InviteLink({ url }: { url: string }) {
-  return <CopyButton value={url} label="Copy invite link" />;
+  return <CopyButton value={url} label="Copy link" />;
 }`;
 
 function InstallRow({ fail = false }: { fail?: boolean }) {
@@ -39,8 +40,8 @@ function CodeBlock() {
         <span className="font-mono text-[11.5px] text-(--moon-subtle-foreground)">invite-link.tsx</span>
         <CopyButton value={snippet} label="Copy code" />
       </figcaption>
-      <pre className="overflow-x-auto px-3.5 py-3 font-mono text-[12px] leading-5 text-muted-foreground">
-        <code>{snippet}</code>
+      <pre tabIndex={0} role="region" aria-label="invite-link.tsx" className="overflow-x-auto rounded-b-[10px] py-3 font-mono text-[12px] leading-5 text-muted-foreground outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+        <code className="block w-max px-3.5">{snippet}</code>
       </pre>
     </figure>
   );
@@ -79,24 +80,35 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-/** Tile: one copy, the sheet slides off and the tick draws, then it returns. */
+/** Tile: a piece of code and its button. One copy: the sheet slides off, a tick is drawn, the word turns over and the edge takes ink. */
 function Tile({ run }: { run: number }) {
   const [state, setState] = useState<CopyState>("idle");
   useEffect(() => {
     if (!run) return;
-    setState("copied");
-    const t = setTimeout(() => setState("idle"), 2200);
-    return () => clearTimeout(t);
+    const a = setTimeout(() => setState("copied"), 220);
+    const b = setTimeout(() => setState("idle"), 2700);
+    return () => [a, b].forEach(clearTimeout);
   }, [run]);
+  const done = state === "copied";
+  const line = "h-[5px] rounded-full bg-foreground/[0.13]";
   return (
-    <div className="flex w-[236px] items-center gap-2 rounded-[10px] border bg-card py-1 pr-1 pl-3 shadow-(--moon-highlight)">
-      <code className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-muted-foreground">shadcn add copy</code>
-      <span className="inline-flex h-8 items-center gap-1.5 rounded-[8px] pr-2.5 pl-2 text-[13px]/[18px] font-medium text-foreground shadow-[inset_0_0_0_1px_var(--moon-border-strong)]">
-        <CopyMark state={state} />
-        <Turn to="Copied" turned={state === "copied"}>
-          Copy
-        </Turn>
-      </span>
+    <div className={cn("w-[238px] rounded-[13px] border bg-card shadow-(--moon-elevation-sheet) transition-[border-color] duration-(--moon-tempo-turn) ease-(--moon-ease-quiet)", done && "border-foreground/55")}>
+      <div className="flex h-[58px] items-center justify-between border-b pr-2.5 pl-4">
+        <span className="font-mono text-[12px] text-muted-foreground">invite.tsx</span>
+        <span className="inline-flex h-10 items-center gap-2 rounded-[10px] pr-2 pl-3 text-[15px]/[20px] font-medium text-foreground shadow-[inset_0_0_0_1px_var(--moon-border-strong)]">
+          <CopyMark state={state} className="size-[19px]" />
+          <Turn to="Copied" turned={done}>
+            Copy
+          </Turn>
+        </span>
+      </div>
+      <div className="grid gap-[9px] px-4 py-[17px]">
+        {[[34, 62], [22, 88, 30], [22, 54], [16]].map((words, i) => (
+          <span key={i} className="flex gap-1.5" style={{ paddingInlineStart: [0, 14, 14, 0][i] }}>
+            {words.map((w, j) => <span key={j} className={cn(line, j === 0 && "bg-(--moon-brand)/55")} style={{ width: w }} />)}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

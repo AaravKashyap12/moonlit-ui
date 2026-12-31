@@ -4,6 +4,7 @@ import { animate, useInView } from "motion/react";
 import type { Format } from "@number-flow/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { clamp, compact, PlotAxis, PlotTable, roundScale, useGlide, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./waterfall.css";
@@ -88,6 +89,7 @@ export function Waterfall({
 }: WaterfallProps) {
   const still = useStill();
   const figure = useRef<HTMLElement>(null);
+  const keep = useKeepFocus<HTMLElement>(undefined, figure);
   const seen = useInView(figure, { once: true, amount: 0.25 });
   const [stage, w] = useWidth<HTMLDivElement>();
   const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
@@ -223,7 +225,7 @@ export function Waterfall({
   const signed = (v: number) => (v > 0 ? `+${written.format(v)}` : written.format(v).replace("-", "−"));
 
   return (
-    <figure ref={figure} data-slot="moon-waterfall" data-seen={seen || undefined} className={cn("moon-plot moon-waterfall m-0 min-w-0", className)} aria-label={label} {...props}>
+    <figure ref={keep} data-slot="moon-waterfall" data-seen={seen || undefined} className={cn("moon-plot moon-waterfall m-0 min-w-0", className)} aria-label={label} {...props}>
       <div ref={stage} dir="ltr" className="moon-waterfall-stage" style={{ height }}>
         {w > 0 && (
           <svg className="absolute inset-0 block" width={w} height={height} aria-hidden focusable="false">
@@ -267,7 +269,7 @@ export function Waterfall({
               return (
                 <span key={s.key} aria-hidden className="moon-waterfall-value" data-cannot={(wanting && !need.can) || undefined} style={{ top: FLAG + (i + first) * ROW, height: ROW }}>
                   <span data-tried={tried[s.key] !== undefined || undefined}>{signed(values[i]!)}</span>
-                  {wanting && <b>{need.can ? signed(round(need.need)) : "not alone"}</b>}
+                  {wanting && <b>{need.can ? signed(round(need.need)) : "not enough"}</b>}
                 </span>
               );
             })}

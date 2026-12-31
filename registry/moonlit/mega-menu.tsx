@@ -40,10 +40,12 @@ export type MegaMenuProps = Omit<React.ComponentProps<"nav">, "defaultValue"> & 
   end?: React.ReactNode;
   /** How wide the small pages are laid out before they are made small, in px. */
   pageWidth?: number;
+  /** What the panel stays inside. Without it, the window. */
+  boundary?: Element | null;
 };
 
 /** A bar of headings and links. Put MegaMenuItem and MegaMenuLink inside. */
-export function MegaMenu({ label, defaultOpen, menuLabel = "Menu", start, end, pageWidth = 860, className, children, ...props }: MegaMenuProps) {
+export function MegaMenu({ label, defaultOpen, menuLabel = "Menu", start, end, pageWidth = 860, boundary, className, children, ...props }: MegaMenuProps) {
   const root = useRef<HTMLElement>(null);
   const [narrow, setNarrow] = useState(false);
   const [open, setOpen] = useState(false);
@@ -101,7 +103,7 @@ export function MegaMenu({ label, defaultOpen, menuLabel = "Menu", start, end, p
               <NavigationMenu.Root defaultValue={defaultOpen ?? null} delay={60} closeDelay={160} render={<div />}>
                 <NavigationMenu.List className="moon-mega-list">{children}</NavigationMenu.List>
                 <NavigationMenu.Portal>
-                  <NavigationMenu.Positioner side="bottom" align="start" sideOffset={13} alignOffset={-10} collisionPadding={12} className="moon-mega-positioner">
+                  <NavigationMenu.Positioner side="bottom" align="start" sideOffset={13} alignOffset={-10} collisionBoundary={boundary ?? undefined} collisionPadding={12} className="moon-mega-positioner">
                     <NavigationMenu.Popup data-slot="moon-mega-popup" className="moon-mega-popup">
                       <NavigationMenu.Viewport className="moon-mega-viewport" />
                     </NavigationMenu.Popup>

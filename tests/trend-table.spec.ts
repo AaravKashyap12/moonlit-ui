@@ -5,7 +5,7 @@ const order = (page: import("@playwright/test").Page) => page.locator(".moon-tre
 test("another day puts somebody else on top, and it says so", async ({ page }) => {
   await open(page, "/preview/trend-table?state=shop");
   const words = page.locator(".moon-trend-words");
-  await expect(words).toHaveText(/^Since 14 Sept?, Calendars is up most\. Count from .+, and it's .+\.$/);
+  await expect(words).toHaveText(/^Since 14 Sept?, Calendars is up most\. Count from .+, and it’s .+\.$/);
   expect((await order(page))[0]).toBe("Calendars");
   const day = page.getByRole("slider", { name: "Count from" });
   const box = (await day.boundingBox())!;

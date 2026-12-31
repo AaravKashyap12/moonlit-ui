@@ -49,7 +49,7 @@ function Table({ side }: { side: boolean }) {
             key={k}
             title={kinds[k].title}
             icon={kinds[k].icon}
-            defaultPlace={{ letter: { x: 34, y: 34, width: 330, height: 226 }, night: { x: 470, y: 58, width: 300, height: 236 }, tides: { x: 236, y: 226, width: 296, height: 214 } }[k]}
+            defaultPlace={{ letter: { x: 34, y: 34, width: 330, height: 226 }, night: { x: 470, y: 92, width: 300, height: 236 }, tides: { x: 236, y: 226, width: 296, height: 214 } }[k]}
             defaultZone={side ? ({ letter: "left", night: "top-right", tides: "bottom-right" } as const)[k] : undefined}
             onClose={() => setOpen((o) => o.filter((x) => x !== k))}
           >
@@ -99,8 +99,8 @@ function Tile({ run }: { run: number }) {
     return () => (cancelAnimationFrame(frame), t.forEach(clearTimeout), void send("pointercancel", 0, 0));
   }, [run]);
   return (
-    <div ref={box} className="h-full w-full text-foreground">
-      <WindowRoom key={round} className="h-full w-full bg-muted">
+    <div ref={box} className="h-full w-full overflow-clip rounded-[15px] text-foreground shadow-[inset_0_0_0_1px_var(--border)]">
+      <WindowRoom key={round} className="h-full w-full rounded-[15px] bg-muted">
         <Window title="Tides today" icon={<Waves aria-hidden />} defaultPlace={{ x: 8, y: 60, width: 206, height: 150 }}><Tides /></Window>
         <Window title="Moonrise" icon={<Picture aria-hidden />} defaultPlace={{ x: 62, y: 14, width: 200, height: 138 }}><Night /></Window>
       </WindowRoom>

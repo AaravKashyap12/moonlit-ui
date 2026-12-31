@@ -109,7 +109,7 @@ function Tile({ run }: { run: number }) {
     return () => clearTimeout(t);
   }, [run]);
   return (
-    <div className="flex w-[220px] flex-col gap-3">
+    <div className="flex w-[218px] flex-col gap-3 rounded-[14px] bg-card px-5 py-[18px] shadow-(--moon-elevation-sheet)">
       <CheckboxItem checked={on} tabIndex={-1}>
         Attach the PDF
       </CheckboxItem>

@@ -139,6 +139,12 @@
       border-radius: 2px;
     }
   }
+  /* on a small phone the words take the place of the buttons that have nothing to go to */
+  @media (max-width: 380px) {
+    .moon-find-bar:has(.moon-find-many[data-none]) button:disabled {
+      display: none;
+    }
+  }
   @media (pointer: coarse) {
     .moon-find-bar input {
       font-size: 16px;

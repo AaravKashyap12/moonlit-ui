@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { weekdayName } from "./day-sums";
 import "./moonlit.css";
@@ -109,6 +109,19 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
   const snap = (m: number, by = 15) => Math.round(m / by) * by;
   const pct = (m: number) => `${(((Math.min(hi, Math.max(lo, m)) - lo) / (hi - lo)) * 100).toFixed(3)}%`;
 
+  const sign = signFor(value, locale);
+  // a week that says more is painted smaller: the sign stays as large as it is, and the week under it where it is
+  const words = useRef<HTMLDListElement>(null);
+  const says = sign.map((l) => l.days + l.says).join();
+  useLayoutEffect(() => {
+    const el = words.current;
+    if (!el) return;
+    for (let size = 12.5; size >= 8; size -= 0.5) {
+      el.style.fontSize = `${size}px`;
+      el.style.lineHeight = `${(size * 1.44).toFixed(1)}px`;
+      if (el.offsetHeight <= 92) break;
+    }
+  }, [says]);
   const people = visitors.map((v) => {
     const days = couldCome(value, v);
     const sum = days.reduce((a, b) => a + b, 0);
@@ -148,8 +161,8 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
             </svg>
             <div className="moon-opening-sign">
               <b>{name}</b>
-              <dl>
-                {signFor(value, locale).map((l) => (
+              <dl ref={words}>
+                {sign.map((l) => (
                   <div key={l.days} data-closed={l.says === "Closed" ? "" : undefined}>
                     <dt>{l.days}</dt>
                     <dd>{l.says}</dd>
@@ -250,7 +263,8 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
                         }}
                       />
                     ))}
-                    <em aria-hidden>{b - a >= 150 ? `${clock(a)} to ${clock(b)}` : ""}</em>
+                    {/* only where the whole of it fits between the two ends */}
+                    <em aria-hidden>{`${clock(a)} to ${clock(b)}`}</em>
                   </span>
                 ))}
               </div>

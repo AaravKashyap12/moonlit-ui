@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EventCalendar, type CalendarAway, type CalendarEvent, type CalendarPerson } from "@/registry/moonlit/event-calendar";
+import { cn } from "@/lib/utils";
 import { part } from "@/site/parts/event-calendar";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
@@ -14,7 +15,7 @@ const people: CalendarPerson[] = [
 ];
 const away: CalendarAway[] = [
   { who: "priya", from: "2027-01-11", to: "2027-01-13" },
-  { who: "tom", from: "2027-01-21", to: "2027-01-22", why: "is at his sister's wedding" },
+  { who: "tom", from: "2027-01-21", to: "2027-01-22", why: "is at his sister’s wedding" },
   { who: "kit", from: "2027-01-25" },
 ];
 const events: CalendarEvent[] = [
@@ -37,22 +38,38 @@ function Proof({ state }: { state: string }) {
     );
   return (
     <Tray title="The studio" note="Four people, and what they are doing" wide>
-      <EventCalendar label="The studio's month" people={people} away={away} defaultEvents={state === "settled" ? events.map((e) => (e.id === "review" ? { ...e, start: "2027-01-18" } : e)) : events} today="2027-01-05" closed={[0]} />
+      <EventCalendar label="The studio’s month" people={people} away={away} defaultEvents={state === "settled" ? events.map((e) => (e.id === "review" ? { ...e, start: "2027-01-18" } : e)) : events} today="2027-01-05" closed={[0]} />
     </Tray>
   );
 }
 
-const moved = events.map((e) => (e.id === "review" ? { ...e, start: "2027-01-18" } : e));
-/** Tile: the one with somebody missing goes to a day that suits, and back. */
+/** Tile: a week and the next. On Tuesday somebody is missing; the review goes to a day that suits everybody, and back. */
 function Tile({ run }: { run: number }) {
-  const [now, setNow] = useState(events);
+  const [moved, setMoved] = useState(false);
   useEffect(() => {
-    if (run) setNow(run % 2 ? moved : events);
+    if (!run) return;
+    const t = [window.setTimeout(() => setMoved(true), 400), window.setTimeout(() => setMoved(false), 2600)];
+    return () => (t.forEach(clearTimeout), setMoved(false));
   }, [run]);
+  const bar = "absolute flex h-[22px] items-center gap-1.5 truncate rounded-[6px] px-1.5 text-[11.5px] font-medium whitespace-nowrap";
   return (
-    <div className="relative h-[196px] w-[272px]">
-      <div className="absolute top-0 left-0 w-[630px] origin-top-left scale-[0.432] [&_.moon-events-foot]:hidden!">
-        <EventCalendar label="January" people={people} away={away} events={now} month="2027-01" today="2027-01-05" />
+    <div className="w-[256px] overflow-clip rounded-[14px] bg-card text-foreground shadow-(--moon-elevation-sheet)">
+      <p className="px-3.5 pt-2.5 pb-2 text-[13.5px]/[18px] font-semibold">January 2027</p>
+      <div className="relative grid h-[148px] grid-cols-4 grid-rows-2">
+        {[["Mon", 11], ["Tue", 12], ["Wed", 13], ["Thu", 14], ["", 18], ["", 19], ["", 20], ["", 21]].map(([day, n], i) => (
+          <span key={n} className={cn("border-t px-2 pt-1.5 text-[12px]/[16px] font-medium tabular-nums", i % 4 && "border-s")}>
+            {day && <span className="me-1 font-normal text-muted-foreground">{day}</span>}{n}
+          </span>
+        ))}
+        <span className={cn(bar, "top-[34px] left-[131px] w-[122px] bg-foreground/[0.07]")}>Paper fair</span>
+        <span
+          className={cn(bar, "top-[34px] left-[67px] w-[60px] transition-[translate,width,background-color] duration-[720ms] ease-(--moon-ease-quiet) motion-reduce:transition-none", moved ? "bg-(--moon-brand) text-(--moon-brand-foreground)" : "bg-(--moon-warning-soft) text-(--moon-warning)")}
+          style={{ translate: moved ? "-64px 74px" : "0 0" }}
+        >
+          Review
+        </span>
+        <span className={cn("absolute top-[58px] left-[68px] text-[11px]/[14px] text-(--moon-warning) transition-opacity duration-500", moved && "opacity-0")}>Priya away</span>
+        <span className={cn("absolute top-[132px] left-1 text-[11px]/[14px] text-muted-foreground transition-opacity duration-500", !moved && "opacity-0")}>All there</span>
       </div>
     </div>
   );

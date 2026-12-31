@@ -7,7 +7,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { cn } from "@/lib/utils";
 import { Avatar } from "./avatar";
 import { Moon } from "./badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "./dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "./dropdown-menu";
 import "./moonlit.css";
 import "./kanban.css";
 
@@ -734,17 +734,20 @@ export function Kanban<T extends KanbanCard>({
                       <Ellipsis aria-hidden />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-52">
-                      <DropdownMenuLabel>Move to</DropdownMenuLabel>
-                      {columns.map((to, i) => {
-                        const room = !isFull(to.id, card.id);
-                        return (
-                          <DropdownMenuItem key={to.id} disabled={to.id === card.column || !room} onClick={() => send(card.id, { column: to.id, index: 0 }, true)}>
-                            <Moon phase={to.phase ?? (columns.length > 1 ? i / (columns.length - 1) : 0)} />
-                            {to.title}
-                            {to.id === card.column ? <span className="ms-auto text-[12px] text-muted-foreground">here</span> : !room ? <span className="ms-auto text-[12px] text-muted-foreground">full</span> : null}
-                          </DropdownMenuItem>
-                        );
-                      })}
+                      {/* a label belongs to a group: on its own Base UI refuses it, and the page with it */}
+                      <DropdownMenuGroup>
+                        <DropdownMenuLabel>Move to</DropdownMenuLabel>
+                        {columns.map((to, i) => {
+                          const room = !isFull(to.id, card.id);
+                          return (
+                            <DropdownMenuItem key={to.id} disabled={to.id === card.column || !room} onClick={() => send(card.id, { column: to.id, index: 0 }, true)}>
+                              <Moon phase={to.phase ?? (columns.length > 1 ? i / (columns.length - 1) : 0)} />
+                              {to.title}
+                              {to.id === card.column ? <span className="ms-auto text-[12px] text-muted-foreground">here</span> : !room ? <span className="ms-auto text-[12px] text-muted-foreground">full</span> : null}
+                            </DropdownMenuItem>
+                          );
+                        })}
+                      </DropdownMenuGroup>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </motion.li>,

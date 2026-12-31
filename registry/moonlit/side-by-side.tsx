@@ -85,6 +85,7 @@ export function SideBySide({ left, right, words = true, noun = ["difference", "d
   const [at, setAt] = useState(-1);
   /** On a narrow screen there is room for one side only, and this is it. */
   const [side, setSide] = useState<0 | 1>(1);
+  const [narrow, setNarrow] = useState(false);
   /** Which side is being moved. The other one follows. */
   const lead = useRef<0 | 1>(0);
   /** Where each side was put by us. A scroll that ends anywhere else is the reader’s. */
@@ -133,7 +134,8 @@ export function SideBySide({ left, right, words = true, noun = ["difference", "d
       if (Math.max(l1, r1) < up || Math.min(l0, r0) > down) path.setAttribute("d", "");
       // a pair that is the same: only its two edges
       else if (pairs[i].kind === "same") path.setAttribute("d", `M0 ${l0.toFixed(1)}C${w / 2} ${l0.toFixed(1)} ${w / 2} ${r0.toFixed(1)} ${w} ${r0.toFixed(1)}M0 ${l1.toFixed(1)}C${w / 2} ${l1.toFixed(1)} ${w / 2} ${r1.toFixed(1)} ${w} ${r1.toFixed(1)}`);
-      else path.setAttribute("d", `M0 ${l0.toFixed(1)}C${w / 2} ${l0.toFixed(1)} ${w / 2} ${r0.toFixed(1)} ${w} ${r0.toFixed(1)}V${r1.toFixed(1)}C${w / 2} ${r1.toFixed(1)} ${w / 2} ${l1.toFixed(1)} 0 ${l1.toFixed(1)}Z`);
+      // a band, whose two ends lie out of sight: when it is outlined there is no line across it
+      else path.setAttribute("d", `M-3 ${l0.toFixed(1)}H0C${w / 2} ${l0.toFixed(1)} ${w / 2} ${r0.toFixed(1)} ${w} ${r0.toFixed(1)}H${w + 3}V${r1.toFixed(1)}H${w}C${w / 2} ${r1.toFixed(1)} ${w / 2} ${l1.toFixed(1)} 0 ${l1.toFixed(1)}H-3Z`);
     }
   }, [pairs]);
 
@@ -154,6 +156,8 @@ export function SideBySide({ left, right, words = true, noun = ["difference", "d
 
   useLayoutEffect(() => {
     const all = () => {
+      // as in the stylesheet
+      setNarrow((box.current?.clientWidth ?? 999) < 560);
       measure();
       follow();
     };
@@ -212,13 +216,19 @@ export function SideBySide({ left, right, words = true, noun = ["difference", "d
       </div>
     );
   };
+  /** A name where there is room for both sides, and one of two buttons where there is not. */
+  const name = (which: 0 | 1) =>
+    narrow ? (
+      <button type="button" aria-pressed={side === which} className="moon-pair-name" onClick={() => setSide(which)}>
+        {(which ? right : left).label}
+      </button>
+    ) : (
+      <span className="moon-pair-name">{(which ? right : left).label}</span>
+    );
   return (
     <div ref={box} data-slot="moon-pair" className={cn("moon-pair", className)} {...props}>
       <div className="moon-pair-head">
-        {/* both names where there is room for both; one of two buttons where there is not */}
-        <button type="button" aria-pressed={side === 0} className="moon-pair-name" onClick={() => setSide(0)}>
-          {left.label}
-        </button>
+        {name(0)}
         <span className="moon-pair-steps" hidden={!words && !differ.length}>
           <button type="button" aria-label="The difference before" disabled={!differ.length} className="moon-target" onClick={() => go(-1)}>
             <ChevronUp aria-hidden />
@@ -228,9 +238,7 @@ export function SideBySide({ left, right, words = true, noun = ["difference", "d
             <ChevronDown aria-hidden />
           </button>
         </span>
-        <button type="button" aria-pressed={side === 1} className="moon-pair-name" onClick={() => setSide(1)}>
-          {right.label}
-        </button>
+        {name(1)}
       </div>
       <div className="moon-pair-body">
         {column(0)}

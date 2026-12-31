@@ -8,10 +8,10 @@ import { part } from "@/site/parts/accordion";
 
 /** The question, the answer at a glance, and the rest of it. */
 const faqs: [q: string, glance: string, a: string][] = [
-  ["When does a reminder go out?", "Day 3 and day 10 after the due date.", "It’s sent at 09:00 in your client’s time zone, and stops as soon as they pay. You can change both days in Settings."],
-  ["Can a client pay in part?", "Yes, in as many parts as they like.", "Each payment is recorded against the invoice, and the open balance and the next reminder update on their own."],
-  ["What does voiding do?", "It keeps its number and stops the reminders.", "The PDF your client already has is marked Void as well. A void invoice stays in your records; it only leaves your totals."],
-  ["Who can see my prices?", "Only the people you send an invoice to.", "Your team sees them too, unless you turn that off for a role. Links to an invoice end 30 days after it’s paid."],
+  ["When does a reminder go out?", "Days 3 and 10 after it is due.", "It’s sent at 09:00 in your client’s time zone, and stops as soon as they pay. You can change both days in Settings."],
+  ["Can a client pay in part?", "Yes, in as many as they like.", "Each payment is recorded against the invoice, and the open balance and the next reminder update on their own."],
+  ["What does voiding do?", "The reminders stop.", "It keeps its number, and the PDF your client already has is marked Void as well. A void invoice stays in your records; it only leaves your totals."],
+  ["Who can see my prices?", "Only the people you invoice.", "Your team sees them too, unless you turn that off for a role. Links to an invoice end 30 days after it’s paid."],
 ];
 
 function Proof({ state }: { state: string }) {
@@ -37,29 +37,30 @@ function Proof({ state }: { state: string }) {
 }
 
 const tileFaqs: [q: string, a: string][] = [
-  ["Reminders", "Day 3 and day 10."],
-  ["Part payments", "Logged against the invoice."],
+  ["Reminders", "On day 3, and again on day 10."],
+  ["Part payments", "Each is logged on the invoice."],
   ["Voiding", "Stamped Void, number kept."],
 ];
 
-/** Tile: the middle sheet lifts off the stack and its fold mark folds flat, then it settles back. */
+/** Tile: the first sheet is open. It folds shut, and the next one opens under it. */
 function Tile({ run }: { run: number }) {
-  const [open, setOpen] = useState<string[]>([]);
+  const [open, setOpen] = useState<string[]>([tileFaqs[0][0]]);
   useEffect(() => {
     if (!run) return;
-    setOpen([tileFaqs[1][0]]);
-    const t = setTimeout(() => setOpen([]), 1700);
-    return () => clearTimeout(t);
+    const t = [1, 2, 0].map((n, i) => setTimeout(() => setOpen([tileFaqs[n][0]]), 250 + i * 1200));
+    return () => t.forEach(clearTimeout);
   }, [run]);
   return (
-    <Accordion value={open} onValueChange={(v) => setOpen(v as string[])} className="w-56">
-      {tileFaqs.map(([q, a]) => (
-        <AccordionItem key={q} value={q}>
-          <AccordionTrigger className="py-1.5 text-[13px]">{q}</AccordionTrigger>
-          <AccordionPanel className="-mt-0.5 pr-4 pb-2 text-[12.5px] leading-5">{a}</AccordionPanel>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <div className="h-[172px] w-[244px]">
+      <Accordion value={open} onValueChange={(v) => setOpen(v as string[])}>
+        {tileFaqs.map(([q, a]) => (
+          <AccordionItem key={q} value={q}>
+            <AccordionTrigger className="py-2 text-[14px]">{q}</AccordionTrigger>
+            <AccordionPanel className="-mt-0.5 pr-4 pb-2.5 text-[13px] leading-5">{a}</AccordionPanel>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </div>
   );
 }
 

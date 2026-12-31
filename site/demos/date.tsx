@@ -45,7 +45,7 @@ function Booking() {
   const [range, setRange] = useState<DateRange | undefined>({ from: new Date(2027, 0, 11), to: new Date(2027, 0, 15) });
   const days = range?.from && range.to ? differenceInCalendarDays(range.to, range.from) + 1 : 0;
   return (
-    <div className="mx-auto w-full max-w-[400px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet)">
+    <div className="mx-auto w-full max-w-[400px] rounded-[14px] bg-card p-6 shadow-(--moon-elevation-sheet) max-[360px]:p-3.5">
       <p className="text-base font-medium tracking-[-0.01em] text-foreground">Daylight studio, north room</p>
       <div className="mt-5 flex flex-col gap-1.5">
         <span id="booking-label" className="text-sm font-medium text-foreground">
@@ -108,9 +108,10 @@ function Tile({ run }: { run: number }) {
     return () => clearTimeout(t);
   }, [run]);
   const month = addMonths(base, n % 12);
-  const day = addDays(month, 7 + (n % 3) * 5);
+  // a day in the middle of the month, with days all round it
+  const day = addDays(month, 13 + (n % 3) * 3);
   return (
-    <div inert className="pointer-events-none select-none">
+    <div inert className="pointer-events-none select-none" style={{ zoom: 1.2 }}>
       <Calendar size="sm" mode="single" month={month} selected={inked ? day : undefined} pencil={inked ? undefined : day} />
     </div>
   );

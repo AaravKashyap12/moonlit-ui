@@ -50,7 +50,7 @@ function Shell({ title, note, children, className }: { title: string; note: stri
 }
 
 const backlog: KanbanCard[] = [
-  ...["Remember the last search", "Say why a file was refused", "Bigger targets on phones", "Undo for deleted folders", "Print without the sidebar", "A quieter new message sound", "Dates in the reader's own order", "Keep drafts for a month", "Let two people share a list", "Faster first photo", "Sort by who replied last", "Show what changed since Monday"].map((title, i) => ({ id: `b${i}`, column: "next", title, tag: [search, billing, email, docs][i % 4] })),
+  ...["Remember the last search", "Say why a file was refused", "Bigger targets on phones", "Undo for deleted folders", "Print without the sidebar", "A quieter new message sound", "Dates in the reader’s own order", "Keep drafts for a month", "Let two people share a list", "Faster first photo", "Sort by who replied last", "Show what changed since Monday"].map((title, i) => ({ id: `b${i}`, column: "next", title, tag: [search, billing, email, docs][i % 4] })),
   ...cards.filter((c) => c.column !== "next"),
 ];
 
@@ -83,15 +83,16 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const tileColumns = columns.slice(0, 3).map((c) => ({ ...c, limit: undefined }));
+const tileColumns = columns.slice(0, 2).map((c) => ({ ...c, limit: undefined }));
 const tileCards: KanbanCard[] = [
   { id: "1", column: "next", title: "Quiet hours", tag: email },
-  { id: "2", column: "next", title: "Release notes", tag: docs },
+  { id: "2", column: "next", title: "New covers", tag: docs },
   { id: "3", column: "doing", title: "Search", tag: search },
 ];
-/** Tile: a card is thrown across, by the board's own hand. */
+/** Tile: a card is thrown across, by the board's own hand, and the board is put back when that has been seen. */
 function Tile({ run }: { run: number }) {
   const box = useRef<HTMLDivElement>(null);
+  const [round, setRound] = useState(0);
   useEffect(() => {
     if (!run) return;
     const grip = box.current?.querySelector<HTMLElement>("[data-slot=moon-kanban-card] > button");
@@ -104,17 +105,18 @@ function Tile({ run }: { run: number }) {
     let i = 0;
     const id = window.setInterval(() => {
       i++;
-      at("pointermove", x + i * i * 1.6, y - i);
+      at("pointermove", x + i * i * 1.9, y - i);
       if (i < 7) return;
       window.clearInterval(id);
-      at("pointerup", x + i * i * 1.6, y - i);
+      at("pointerup", x + i * i * 1.9, y - i);
     }, 16);
-    return () => window.clearInterval(id);
+    const back = window.setTimeout(() => setRound((n) => n + 1), 3200);
+    return () => (window.clearInterval(id), window.clearTimeout(back));
   }, [run]);
   return (
-    <div className="relative h-[116px] w-[264px]">
-      <div ref={box} className="absolute top-0 left-0 w-[528px] origin-top-left scale-50">
-        <Kanban label="Board" columns={tileColumns} defaultCards={tileCards} hint={false} className="[&_.moon-kanban-column]:min-w-0! [&_.moon-kanban-list]:min-h-[150px]!" />
+    <div className="h-[178px] w-[256px]">
+      <div ref={box} className="w-[346px] origin-top-left scale-[0.74]">
+        <Kanban key={round} label="Board" columns={tileColumns} defaultCards={tileCards} hint={false} className="[&_.moon-kanban-column]:min-w-0! [&_.moon-kanban-list]:min-h-[184px]! [&_.moon-kanban-more]:hidden" />
       </div>
     </div>
   );

@@ -48,7 +48,9 @@ export function MoneyField({ value: valueProp, defaultValue = null, onValueChang
     const digits = f.resolvedOptions().maximumFractionDigits ?? 2;
     const parts = f.formatToParts(-1234567.5);
     const at = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-    const write = (v: number, places = digits) => new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: places, maximumFractionDigits: places }).format(v);
+    // Japanese is written with a yen sign as wide as a kanji, which leaves a hole before the figures
+    const narrow = (s: string) => s.replace("\uffe5", "\u00a5");
+    const write = (v: number, places = digits) => narrow(new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: places, maximumFractionDigits: places }).format(v));
     return {
       digits,
       point: at("decimal") || ".",
@@ -58,7 +60,7 @@ export function MoneyField({ value: valueProp, defaultValue = null, onValueChang
       typed: (whole: string, rest: string | null) => {
         const shell = new Intl.NumberFormat(locale, { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 0 }).formatToParts(BigInt(whole || "0"));
         const last = shell.map((p) => p.type).lastIndexOf("integer");
-        return shell.map((p, i) => p.value + (i === last && rest !== null ? (at("decimal") || ".") + rest : "")).join("");
+        return narrow(shell.map((p, i) => p.value + (i === last && rest !== null ? (at("decimal") || ".") + rest : "")).join(""));
       },
     };
   }, [locale, currency]);

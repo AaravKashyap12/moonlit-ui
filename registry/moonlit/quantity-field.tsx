@@ -3,6 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./quantity-field.css";
 
@@ -88,8 +89,10 @@ export function QuantityField({ price, breaks = [], value: valueProp, defaultVal
     return all[clamp(i, 0, all.length - 1)];
   };
 
+  // at the end of the range a button is switched off, and an offer that is taken goes
+  const keep = useKeepFocus<HTMLDivElement>((el) => el.querySelector("input"));
   return (
-    <div role="group" aria-label={label} data-slot="moon-quantity" data-disabled={disabled ? "" : undefined} className={cn("moon-quantity", className)}>
+    <div ref={keep} role="group" aria-label={label} data-slot="moon-quantity" data-disabled={disabled ? "" : undefined} className={cn("moon-quantity", className)}>
       <div className="moon-quantity-panel">
         <div className="moon-quantity-top">
           <span className="moon-quantity-step">

@@ -153,12 +153,12 @@ const sum = (rows: Invoice[]) => {
 const working: DataTableColumn<Invoice>[] = [
   { key: "client", header: "Client", cell: (r) => (
       <span className="block py-1.5 sm:py-0">
-        <span className="block font-medium text-foreground max-sm:truncate">{r.client}</span>
+        <span className="block font-medium text-foreground max-sm:truncate max-[380px]:text-[13.5px] max-[380px]:tracking-[-0.01em]">{r.client}</span>
         <span className="block whitespace-nowrap text-[12px]/[16px] text-muted-foreground tabular-nums sm:hidden">{r.id}</span>
       </span>
     ), className: "max-sm:w-full max-sm:max-w-0 sm:w-[34%]" },
   { key: "id", header: "Invoice", cell: (r) => <span className="whitespace-nowrap text-muted-foreground tabular-nums">{r.id}</span>, className: "max-sm:hidden sm:w-[20%]" },
-  { key: "status", header: "Status", value: (r) => statusRank[r.status], cell: (r) => <span className="max-sm:[&_[data-word]]:sr-only">{STATUS[r.status]}</span>, className: "sm:w-[19%]" },
+  { key: "status", header: <span className="max-[380px]:sr-only">Status</span>, label: "Status", value: (r) => statusRank[r.status], cell: (r) => <span className="max-sm:[&_[data-word]]:sr-only">{STATUS[r.status]}</span>, className: "sm:w-[19%]" },
   { key: "amount", header: "Amount", numeric: true, cell: (r) => <Money value={r.amount} />, total: sum, className: "sm:w-[27%]" },
 ];
 
@@ -259,6 +259,8 @@ function Everything() {
         searchLabel="Search invoices"
         placeholder="Client or number"
       />
+      {/* the last page has fewer rows; what is under them stays where it is */}
+      <div className="min-h-[364px] max-sm:min-h-[392px]">
       <DataTable
         className="mt-3"
         columns={working}
@@ -284,6 +286,7 @@ function Everything() {
           />
         }
       />
+      </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Button size="sm" variant="secondary" onClick={refresh} aria-disabled={loading || undefined}>
           {loading ? "Fetching…" : "Fetch again"}

@@ -2,6 +2,7 @@
 
 import { Check, CircleAlert, Hand, RotateCcw, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "@/registry/moonlit/button";
 import { LivePill, LivePillAction, type LiveStatus } from "@/registry/moonlit/live-pill";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
@@ -124,9 +125,9 @@ function Unknown() {
   return (
     <div className="mx-auto flex w-full max-w-[420px] flex-col items-center gap-6 rounded-[18px] bg-muted px-4 py-12 shadow-[inset_0_0_0_1px_var(--border)]">
       <LivePill status={status} label={status === "done" ? "All caught up" : "Looking for changes"} icon={<RotateCcw />} linger={null} />
-      <button type="button" className="text-[13px] font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => setStatus(status === "done" ? "working" : "done")}>
-        {status === "done" ? "Look again" : "Found them"}
-      </button>
+      <Button variant="secondary" size="sm" onClick={() => setStatus(status === "done" ? "working" : "done")}>
+        {status === "done" ? "Look again" : "Finish it"}
+      </Button>
     </div>
   );
 }

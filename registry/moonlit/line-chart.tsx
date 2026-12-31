@@ -86,6 +86,7 @@ const DRAW = { duration: 1.1, ease: [0.5, 0, 0.12, 1] } as const;
 
 const DEFAULT_FORMAT: Format = { maximumFractionDigits: 1 };
 const LANE = 30; // the margin above the plot that holds the label
+const TICKS = 40; // the column on the right that holds the scale; the label may use its top
 const PAD = 6; // room above the top gridline
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -131,36 +132,49 @@ function useWidth<T extends HTMLElement>() {
   return [ref, width] as const;
 }
 
-/** Straight segments through the points, broken wherever a value is missing. Lone points come back separately. */
-function segments(values: (number | null | undefined)[], from: number, to: number, x: (i: number) => number, y: (v: number) => number) {
+/**
+ * Straight segments through the points, broken wherever a value is missing. Lone points come back separately, and so
+ * do the ground under the line, down to `floor`, and the way across each gap.
+ */
+function segments(values: (number | null | undefined)[], from: number, to: number, x: (i: number) => number, y: (v: number) => number, floor: number) {
   let d = "";
+  let ground = "";
+  let across = "";
   const lone: [number, number][] = [];
   let run = 0;
+  let before: [number, number] | null = null;
   for (let i = from; i <= to; i++) {
     const v = values[i];
     if (!has(v)) {
       if (run === 1 && has(values[i - 1])) lone.push([x(i - 1), y(values[i - 1] as number)]);
+      if (run && before) ground += `L${before[0].toFixed(2)},${floor}Z`;
       run = 0;
       continue;
     }
-    d += `${run ? "L" : "M"}${x(i).toFixed(2)},${y(v).toFixed(2)}`;
+    const at: [number, number] = [x(i), y(v)];
+    const here = `${at[0].toFixed(2)},${at[1].toFixed(2)}`;
+    if (!run && before) across += `M${before[0].toFixed(2)},${before[1].toFixed(2)}L${here}`;
+    d += `${run ? "L" : "M"}${here}`;
+    ground += run ? `L${here}` : `M${at[0].toFixed(2)},${floor}L${here}`;
+    before = at;
     run++;
   }
+  if (run && before) ground += `L${before[0].toFixed(2)},${floor}Z`;
   if (run === 1 && has(values[to])) lone.push([x(to), y(values[to] as number)]);
-  return { d, lone };
+  return { d, lone, ground, across };
 }
 
 /** A short line sample: solid or dashed, in the series' ink. */
-function Swatch({ dashed }: { dashed?: boolean }) {
+function Swatch({ dashed, lead }: { dashed?: boolean; lead?: boolean }) {
   return (
-    <svg width="14" height="6" viewBox="0 0 14 6" aria-hidden className="shrink-0 overflow-visible">
-      <line x1="1" x2="13" y1="3" y2="3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeDasharray={dashed ? "2.5 3" : undefined} />
+    <svg width="14" height="6" viewBox="0 0 14 6" aria-hidden data-lead={lead || undefined} className="moon-line-chart-swatch shrink-0 overflow-visible">
+      <line x1="1" x2="13" y1="3" y2="3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={dashed ? "2 3.5" : undefined} />
     </svg>
   );
 }
 
 /**
- * A line chart for one or two measures over time, in one ink. A hairline rule snaps
+ * A line chart for one or two measures over time. A hairline rule snaps
  * to real points and a margin label rolls the values; arrow keys walk the points;
  * a hidden table carries the data for screen readers. `brush` adds a zoom strip.
  */
@@ -262,8 +276,8 @@ export function LineChart({
   );
 
   const paths = useMemo(
-    () => (w ? columns.map((col) => segments(col, Math.max(0, i0 - 1), Math.min(last, i1 + 1), xOf, yOf)) : []),
-    [columns, i0, i1, last, w, xOf, yOf],
+    () => (w ? columns.map((col) => segments(col, Math.max(0, i0 - 1), Math.min(last, i1 + 1), xOf, yOf, height - 1)) : []),
+    [columns, i0, i1, last, w, xOf, yOf, height],
   );
 
   /* ---- draw in once ---- */
@@ -284,6 +298,8 @@ export function LineChart({
   /** Set when focus is handed back after Clear: that focus does not light the key up again. */
   const quietFocus = useRef(false);
   const picked = series.length > 1 ? (preview ?? pinned) : null;
+  /** The series the chart is about: the first, unless it is itself only for comparison. */
+  const lead = (sr: LineChartSeries) => sr === series[0] && !sr.dashed;
   const dim = (key: string) => (picked !== null && picked !== key ? "" : undefined);
   const clearPin = () => {
     const was = series.findIndex((sr) => sr.key === pinned);
@@ -344,7 +360,8 @@ export function LineChart({
     if (label) {
       const lw = label.offsetWidth;
       const lx = active === null ? xOf(rest) : cx;
-      const tx = Math.round(clamp(lx - lw / 2, 0, Math.max(0, w - lw)));
+      // over the plot while there is room there, and into the scale's column on a narrow one
+      const tx = Math.round(clamp(lx - lw / 2, Math.min(0, w + TICKS - lw), Math.max(0, w - lw)));
       labelTarget.set(tx);
       // once the label has caught the rule it rides it exactly; only pointer trips to and
       // from the line ends run on the label's own spring (never under reduced motion or keys)
@@ -447,7 +464,7 @@ export function LineChart({
     let top = 0;
     for (const v of col) if (has(v)) top = Math.max(top, v);
     const scale = niceScale(0, top || 1);
-    return segments(col, 0, last, (i) => (i / (last || 1)) * sw, (v) => 5 + (1 - (v - scale.min) / (scale.max - scale.min || 1)) * 31).d;
+    return segments(col, 0, last, (i) => (i / (last || 1)) * sw, (v) => 5 + (1 - (v - scale.min) / (scale.max - scale.min || 1)) * 31, 36).d;
   }, [brush, sw, primary, columns, last]);
   // the window stays on the strip; a rubber-band stretch shows in the plot above
   const wx0 = clamp(ox(s), 0, sw);
@@ -622,7 +639,7 @@ export function LineChart({
               onBlur={() => setPreview(null)}
             >
               <span className="moon-line-chart-key-swatch text-foreground">
-                <Swatch dashed={sr.dashed} />
+                <Swatch dashed={sr.dashed} lead={lead(sr)} />
               </span>
               <span className="moon-line-chart-key-label">{sr.label}</span>
             </button>
@@ -633,12 +650,12 @@ export function LineChart({
           </button>
         </div>
       )}
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_40px]">
+      <div className="grid min-w-0" style={{ gridTemplateColumns: `minmax(0, 1fr) ${TICKS}px` }}>
         <div
           ref={stageRef}
           data-slot="moon-line-chart-plot"
           data-active={active !== null || undefined}
-          className="moon-line-chart-plot relative min-w-0 outline-none"
+          className="moon-line-chart-plot relative col-start-1 row-start-1 min-w-0 outline-none"
           style={{ paddingTop: LANE }}
           role="slider"
           tabIndex={empty ? -1 : 0}
@@ -670,6 +687,10 @@ export function LineChart({
         >
           <svg className="block overflow-visible" width="100%" height={height} aria-hidden focusable="false">
             <defs>
+              <linearGradient id={`${uid}-ground`} gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={plotTop} y2={height}>
+                <stop className="moon-line-chart-ground-top" offset={0} />
+                <stop className="moon-line-chart-ground-foot" offset={1} />
+              </linearGradient>
               <clipPath id={`${uid}-draw`}>
                 <motion.rect x={-6} y={-8} height={height + 16} style={{ width: clipWidth }} />
               </clipPath>
@@ -697,7 +718,10 @@ export function LineChart({
             <g clipPath={`url(#${uid}-plot)`}>
               <g clipPath={`url(#${uid}-draw)`}>
                 {series.map((sr, k) => (
-                  <g key={sr.key} data-series={k} className="moon-line-chart-series" data-dim={dim(sr.key)} data-strong={picked === sr.key || undefined}>
+                  <g key={sr.key} data-series={k} className="moon-line-chart-series" data-lead={lead(sr) || undefined} data-dim={dim(sr.key)} data-strong={picked === sr.key || undefined}>
+                    {lead(sr) && <path className="moon-line-chart-ground" fill={`url(#${uid}-ground)`} d={paths[k]?.ground ?? ""} />}
+                    {/* missing, not broken: dots go across to where it goes on */}
+                    {!sr.dashed && paths[k]?.across && <path className="moon-line-chart-across" d={paths[k].across} />}
                     <path className="moon-line-chart-line" data-dashed={sr.dashed || undefined} d={paths[k]?.d ?? ""} />
                     {paths[k]?.lone.map(([x, y]) => (
                       <circle key={`${x}`} className="moon-line-chart-lone" cx={x} cy={y} r={1.75} />
@@ -706,33 +730,45 @@ export function LineChart({
                 ))}
               </g>
             </g>
+            {/* the latest there is, which is what the margin tells at rest */}
+            {!empty && w > 0 && lead(series[0]) && has(columns[0]?.[rest]) && (
+              <g clipPath={`url(#${uid}-draw)`} className="moon-line-chart-series" data-dim={dim(series[0].key)}>
+                <circle className="moon-line-chart-latest" cx={xOf(rest)} cy={yOf(columns[0][rest] as number)} r={3.5} />
+              </g>
+            )}
           </svg>
 
-          {/* the hairline rule: from the label down to the baseline */}
-          <div ref={ruleRef} aria-hidden data-slot="moon-line-chart-rule" className="moon-line-chart-rule" style={{ top: LANE - 6, height: height + 6 }} />
-          {series.map((sr) => (
-            <span
-              key={sr.key}
-              aria-hidden
-              data-dashed={sr.dashed || undefined}
-              data-dim={dim(sr.key)}
-              className="moon-line-chart-dot"
-              style={{ top: LANE }}
-              ref={(el) => {
-                if (el) dotRefs.current.set(sr.key, el);
-                else dotRefs.current.delete(sr.key);
-              }}
-            />
-          ))}
+          {/* what follows the pointer: the hairline rule, from the label down to the baseline, and a dot on each line */}
+          <div aria-hidden className="moon-line-chart-moving">
+            <div ref={ruleRef} data-slot="moon-line-chart-rule" className="moon-line-chart-rule" style={{ top: LANE - 6, height: height + 6 }} />
+            {series.map((sr) => (
+              <span
+                key={sr.key}
+                data-dashed={sr.dashed || undefined}
+                data-lead={lead(sr) || undefined}
+                data-dim={dim(sr.key)}
+                className="moon-line-chart-dot"
+                style={{ top: LANE }}
+                ref={(el) => {
+                  if (el) dotRefs.current.set(sr.key, el);
+                  else dotRefs.current.delete(sr.key);
+                }}
+              />
+            ))}
+          </div>
 
-          {/* the margin label: the end label at rest, the reading while inspecting */}
-          <motion.div ref={labelRef} aria-hidden data-slot="moon-line-chart-label" className="moon-line-chart-label" style={{ x: labelX }}>
+          {empty && <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">No data</p>}
+        </div>
+
+        {/* the margin label: the end label at rest, the reading while inspecting */}
+        <div aria-hidden data-active={active !== null || undefined} className="moon-line-chart-lane relative col-span-2 col-start-1 row-start-1 h-5 min-w-0">
+          <motion.div ref={labelRef} data-slot="moon-line-chart-label" className="moon-line-chart-label" style={{ x: labelX }}>
             <span className="moon-line-chart-label-date">{reading?.label ?? ""}</span>
             {series.map((sr) => {
               const v = reading?.values[sr.key];
               return (
-                <span key={sr.key} data-dim={dim(sr.key)} className="moon-line-chart-label-series inline-flex items-center gap-1.5">
-                  <Swatch dashed={sr.dashed} />
+                <span key={sr.key} data-dim={dim(sr.key)} className="moon-line-chart-label-series inline-flex shrink-0 items-center gap-1.5">
+                  <Swatch dashed={sr.dashed} lead={lead(sr)} />
                   {has(v) ? (
                     <NumberFlow
                       value={v}
@@ -752,10 +788,9 @@ export function LineChart({
               );
             })}
           </motion.div>
-          {empty && <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">No data</p>}
         </div>
 
-        <div aria-hidden className="relative" style={{ marginTop: LANE }}>
+        <div aria-hidden className="relative col-start-2 row-start-1" style={{ marginTop: LANE }}>
           {target.ticks.map((v) => (
             <span key={v} className="moon-line-chart-tick" style={{ transform: `translateY(${Math.round(yOf(v))}px)` }}>
               <span className="-translate-y-1/2">{formatTick(v)}</span>

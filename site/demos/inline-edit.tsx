@@ -26,7 +26,7 @@ function Proof({ state }: { state: string }) {
         className="mt-1"
         textClassName="text-[24px]/[28px] tracking-[-0.02em] text-foreground"
       />
-      <dl className="mt-5 grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
+      <dl className="mt-5 grid grid-cols-[64px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-sm">
         <dt className="text-muted-foreground">Client</dt>
         <dd>
           <InlineEdit label="Client" defaultValue="Northfield Studio" confirm={state === "confirm"} onSave={save} textClassName="text-sm text-foreground" />
@@ -49,8 +49,8 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const before = "Spring catalogue";
-const after = "Spring catalogue, proof 4";
+const before = "Spring list";
+const after = "Spring list, 2027";
 
 /** Tile: the title takes its writing rule, the words are added, and the save lands with a tick. */
 function Tile({ run }: { run: number }) {
@@ -72,7 +72,7 @@ function Tile({ run }: { run: number }) {
   const text = run ? after.slice(0, before.length + typed) : before;
   const shownText = phase === "edit" ? text : run ? after : before;
   return (
-    <div className="moon-ie-root w-[220px]" data-phase={phase === "saving" ? "saving" : "idle"}>
+    <div className="moon-ie-root w-[242px] rounded-[14px] bg-card px-5 pt-4 pb-5 shadow-(--moon-elevation-sheet)" data-phase={phase === "saving" ? "saving" : "idle"}>
       <p className="moon-label mb-1 text-muted-foreground">Project</p>
       <div className="moon-ie-line text-lg font-medium text-foreground">
         <span className="moon-ie-cell" data-on={phase === "edit" ? "" : undefined} style={{ "--rule-origin": "0%" } as React.CSSProperties}>

@@ -3,7 +3,7 @@
 @layer components {
   .moon-opening {
     --live: #2f5bff;
-    container-type: inline-size;
+    container: moon-opening / inline-size;
     width: 100%;
     max-width: 440px;
     padding: 5px;
@@ -33,7 +33,8 @@
     grid-template-columns: 176px 1fr;
     gap: 20px;
     align-items: center;
-    min-height: 158px;
+    /* room for the longest sign, so the week under it stays under the pointer */
+    min-height: 200px;
   }
   .moon-opening-hang {
     align-self: start;
@@ -48,7 +49,7 @@
   .moon-opening-sign {
     display: grid;
     align-content: center;
-    min-height: 98px;
+    min-height: 142px;
     margin-top: -1px;
     padding: 10px 14px 12px;
     border-radius: 9px;
@@ -156,6 +157,7 @@
     background: rgb(from var(--foreground) r g b / 0.14);
   }
   .moon-opening-lane > span {
+    container: moon-opening-bar / inline-size;
     position: absolute;
     top: 3px;
     bottom: 3px;
@@ -171,12 +173,24 @@
     color: #0c1230;
   }
   .moon-opening-lane em {
+    display: none;
     font-style: normal;
     font-size: 11.5px;
     font-weight: 560;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     pointer-events: none;
+  }
+  @container moon-opening-bar (min-width: 92px) {
+    .moon-opening-lane em {
+      display: block;
+      font-size: 10.5px;
+    }
+  }
+  @container moon-opening-bar (min-width: 104px) {
+    .moon-opening-lane em {
+      font-size: 11.5px;
+    }
   }
   .moon-opening-lane i {
     position: absolute;
@@ -273,7 +287,7 @@
     outline: 2px solid var(--ring);
     outline-offset: 1px;
   }
-  @container (max-width: 380px) {
+  @container moon-opening (max-width: 380px) {
     .moon-opening-top {
       grid-template-columns: 1fr;
       justify-items: center;
@@ -281,6 +295,7 @@
     }
     .moon-opening-hang {
       width: 184px;
+      min-height: 200px;
     }
     .moon-opening-top ul {
       width: 100%;
@@ -293,9 +308,6 @@
     }
     .moon-opening-top li span {
       text-align: end;
-    }
-    .moon-opening-lane em {
-      font-size: 10.5px;
     }
   }
   @media (pointer: coarse) {

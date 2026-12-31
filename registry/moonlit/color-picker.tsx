@@ -2,7 +2,7 @@
 
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Slider as BaseSlider } from "@base-ui/react/slider";
-import { Check, ChevronDown, Copy, CornerDownLeft, Pipette } from "lucide-react";
+import { Check, ChevronDown, Copy, CornerDownLeft, Pipette, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { contrast, inGamut, maxChroma, nameOf, over, parseColor, peakOf, readable, sayColor, toHex, toRgb, type Oklch } from "./color-words";
@@ -426,7 +426,7 @@ function Say({
   const [format, setFormat] = useState<Format>(startFormat);
   const [text, setText] = useState<string | null>(null);
   const [lost, setLost] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
   const [dropper, setDropper] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const note = useId();
@@ -438,7 +438,7 @@ function Say({
   useEffect(() => setDropper("EyeDropper" in window), []);
   useEffect(() => {
     if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 1600);
+    const t = setTimeout(() => setCopied(null), 1600);
     return () => clearTimeout(t);
   }, [copied]);
 
@@ -504,11 +504,12 @@ function Say({
           <button
             type="button"
             className="moon-color-tool moon-target"
-            aria-label={copied ? "Copied" : "Copy"}
-            data-done={copied ? "" : undefined}
-            onClick={() => navigator.clipboard?.writeText(own).then(() => setCopied(true), () => {})}
+            aria-label={copied === "yes" ? "Copied" : copied === "no" ? "Couldn’t copy. Select it and copy it by hand" : "Copy"}
+            data-done={copied ?? undefined}
+            // the browser may say no, or have no clipboard at all
+            onClick={() => Promise.resolve().then(() => navigator.clipboard.writeText(own)).then(() => setCopied("yes"), () => setCopied("no"))}
           >
-            {copied ? <Check strokeWidth={2.6} /> : <Copy />}
+            {copied === "yes" ? <Check strokeWidth={2.6} /> : copied === "no" ? <X strokeWidth={2.6} /> : <Copy />}
           </button>
           {dropper && (
             <button

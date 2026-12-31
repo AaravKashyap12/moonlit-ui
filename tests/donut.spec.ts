@@ -39,3 +39,20 @@ test("it can be pulled open by hand", async ({ page }) => {
   await page.mouse.up();
   await expect(page.getByRole("button", { name: "Roll it up" })).toBeVisible();
 });
+
+test("with few parts the ring is still whole, round its own figure", async ({ page }) => {
+  await open(page, "/preview/donut?state=few");
+  await page.waitForTimeout(1300);
+  const { ring, middle, thick } = await page.evaluate(() => {
+    const all = [...document.querySelectorAll(".moon-donut-piece")].map((p) => p.getBoundingClientRect());
+    const box = { left: Math.min(...all.map((b) => b.left)), right: Math.max(...all.map((b) => b.right)), top: Math.min(...all.map((b) => b.top)), bottom: Math.max(...all.map((b) => b.bottom)) };
+    const m = document.querySelector(".moon-donut-middle strong")!.getBoundingClientRect();
+    const around = document.querySelector(".moon-donut-middle")!.getBoundingClientRect();
+    return { ring: box, middle: { left: m.left, right: m.right, x: (around.left + around.right) / 2, y: (around.top + around.bottom) / 2 }, thick: 26 };
+  });
+  expect(Math.abs((ring.left + ring.right) / 2 - middle.x)).toBeLessThan(2.5);
+  expect(Math.abs((ring.top + ring.bottom) / 2 - middle.y)).toBeLessThan(2.5);
+  // and the figure stands clear of it
+  expect(middle.left - (ring.left + thick)).toBeGreaterThan(8);
+  expect(ring.right - thick - middle.right).toBeGreaterThan(8);
+});

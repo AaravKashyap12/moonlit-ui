@@ -296,7 +296,7 @@ test("accordion: the answer is there before it is opened, and leads it after", a
   await open(page, "/preview/accordion?state=stack");
   const item = page.locator("[data-slot=moon-accordion-item]").nth(2);
   const question = item.getByRole("button", { name: "What does voiding do?" });
-  await expect(item.locator("[data-slot=moon-accordion-glance]")).toHaveText("It keeps its number and stops the reminders.");
+  await expect(item.locator("[data-slot=moon-accordion-glance]")).toHaveText("The reminders stop.");
   await question.click();
   await expect(item.locator("[data-slot=moon-accordion-lead]")).toBeVisible();
   await expect(item.locator(".moon-accordion-carried")).toHaveCount(0);
@@ -408,11 +408,11 @@ test("number stepper: a sum is worked out in pencil, and Enter takes it", async 
   const demo = page.getByRole("textbox", { name: "Sum for Copies" });
   await expect(demo).toHaveValue("400+10%");
   expect(await keyboardIsFree(page)).toBe(true);
-  const sheets = page.getByRole("textbox", { name: "Sheets in each", exact: true });
+  const sheets = page.getByRole("textbox", { name: "Sheets", exact: true });
   await sheets.click();
   await expect(demo, "the one typed to be seen is put back").toHaveCount(0);
   await page.keyboard.type("*3");
-  const sum = page.getByRole("textbox", { name: "Sum for Sheets in each" });
+  const sum = page.getByRole("textbox", { name: "Sum for Sheets" });
   await expect(sum).toHaveValue("12×3");
   await expect(page.locator("[data-slot=moon-number-stepper-answer]")).toContainText("= 36");
   await page.keyboard.press("Enter");

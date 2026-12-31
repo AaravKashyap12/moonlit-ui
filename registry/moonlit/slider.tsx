@@ -58,6 +58,8 @@ export type SliderProps = Omit<React.ComponentProps<typeof BaseSlider.Root>, "va
   numerals?: boolean;
   /** A unit printed after the value, e.g. "pt". */
   unit?: string;
+  /** Writes a value in words of its own, such as a time of day: over the ruler, under its marks and to a screen reader. */
+  print?: (value: number) => string;
 };
 
 /**
@@ -76,6 +78,7 @@ export function Slider({
   ticks,
   numerals = true,
   unit,
+  print,
   "aria-label": ariaLabel,
   ...props
 }: SliderProps) {
@@ -122,7 +125,8 @@ export function Slider({
     const k = [1, 2, 5, 10, 20, 50].find((n) => pitch * n >= MIN_PITCH) ?? 100;
     const majorEvery = Math.max(1, Math.round(major / minor));
     const majorPitch = pitch * majorEvery;
-    const labelEvery = Math.max(1, Math.ceil(MIN_LABEL_PITCH / majorPitch));
+    // words of its own are wider than a number or two
+    const labelEvery = Math.max(1, Math.ceil((print ? 48 : MIN_LABEL_PITCH) / majorPitch));
     // majors sit on round values (multiples of `major`), not on min + n × major
     const on = (v: number, unit: number) => Math.abs(v / unit - Math.round(v / unit)) < 1e-6;
     const out: { v: number; x: string; kind: "major" | "half" | "minor"; numeral: boolean }[] = [];
@@ -139,7 +143,7 @@ export function Slider({
       out.push({ v, x, kind: isMajor ? "major" : isHalf ? "half" : "minor", numeral: isMajor && Math.round(v / major) % labelEvery === 0 });
     }
     return out;
-  }, [min, max, step, ticks?.minor, ticks?.major, width, dpr, left, snap]);
+  }, [min, max, step, ticks?.minor, ticks?.major, width, dpr, left, snap, !print]);
 
   // The wake. One writer per frame: each lifting tick's scale, straight to the element.
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
@@ -209,7 +213,7 @@ export function Slider({
         <BaseSlider.Value data-slot="moon-slider-value" className="shrink-0 text-sm font-medium whitespace-nowrap text-foreground tabular-nums">
           {(formatted) => (
             <>
-              {formatted[0]}
+              {print ? print(value) : formatted[0]}
               {unit && <span className="text-muted-foreground"> {unit}</span>}
             </>
           )}
@@ -240,13 +244,13 @@ export function Slider({
                 (m) =>
                   m.numeral && (
                     <span key={`n${m.v}`} className="moon-slider-numeral" style={{ left: m.x }}>
-                      {m.v}
+                      {print ? print(m.v) : m.v}
                     </span>
                   ),
               )}
           </span>
           <BaseSlider.Indicator data-slot="moon-slider-indicator" className="moon-slider-inked-rule" />
-          <BaseSlider.Thumb aria-label={label ? undefined : ariaLabel} data-slot="moon-slider-thumb" className="moon-slider-thumb moon-target" />
+          <BaseSlider.Thumb aria-label={label ? undefined : ariaLabel} getAriaValueText={print && ((_, v) => print(v))} data-slot="moon-slider-thumb" className="moon-slider-thumb moon-target" />
         </BaseSlider.Track>
       </BaseSlider.Control>
     </BaseSlider.Root>

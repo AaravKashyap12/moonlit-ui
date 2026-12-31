@@ -25,7 +25,7 @@ export const part: PartMeta = {
   keys: [],
   props: [
     ["Stat", "label, value, format?, locale?", "The headline number; format is Intl.NumberFormat options"],
-    ["Stat change", "change?, period?, invert?", "change is a fraction (0.124 = +12.4%); period is what it compares against"],
+    ["Stat change", "change?, period?, invert?", "change is a fraction (0.124 = +12.4%); period is what it changed from, such as on last month"],
     ["Stat extras", "data?, live?", "Sparkline values, oldest first; live announces changes politely"],
     ["Sparkline", "data", "The line on its own; fills its box"],
   ],
@@ -48,7 +48,7 @@ export const part: PartMeta = {
   value={48210}
   format={{ style: "currency", currency: "GBP", maximumFractionDigits: 0 }}
   change={0.124}
-  period="vs last month"
+  period="on last month"
   data={[31, 34, 33, 38, 36, 41, 44, 43, 48]}
 />`,
   },

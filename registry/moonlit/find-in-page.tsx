@@ -88,6 +88,8 @@ export function FindInPage({ value: valueProp, defaultValue = "", onValueChange,
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const id = useId();
+  /** Where the keyboard was when it was opened, to go back to. */
+  const from = useRef<HTMLElement | null>(null);
   const list = useRef<Piece[]>([]);
   /** How far folded each piece is: 0 as written, 1 folded. */
   const fold = useRef({ now: 0, to: 0, frame: 0 });
@@ -246,8 +248,23 @@ export function FindInPage({ value: valueProp, defaultValue = "", onValueChange,
   const change = (next: boolean) => {
     setOwnOpen(next);
     onOpenChange?.(next);
-    if (next) requestAnimationFrame(() => field.current?.select());
   };
+  // however it was opened, the keyboard comes to it; and shut, it goes back to where it was
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current === open) return;
+    wasOpen.current = open;
+    const now = document.activeElement as HTMLElement | null;
+    if (open) {
+      if (now && now !== document.body && now !== field.current) from.current = now;
+      field.current?.select();
+      return;
+    }
+    if (now && now !== document.body) return;
+    const to = from.current?.isConnected ? from.current : root.current;
+    if (to === root.current) to?.setAttribute("tabindex", "-1");
+    to?.focus({ preventScroll: true });
+  }, [open]);
   const type = (next: string) => {
     setOwnValue(next);
     onValueChange?.(next);
@@ -285,7 +302,7 @@ export function FindInPage({ value: valueProp, defaultValue = "", onValueChange,
       e.preventDefault();
       setOwnOpen(true);
       onOpenChange?.(true);
-      requestAnimationFrame(() => field.current?.select());
+      field.current?.select();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -296,7 +313,14 @@ export function FindInPage({ value: valueProp, defaultValue = "", onValueChange,
     <div data-slot="moon-find" data-open={open ? "" : undefined} data-folded={folded ? "" : undefined} className={cn("moon-find", className)} {...props}>
       <div className="moon-find-hold">
         {open && (
-          <div role="search" className="moon-find-bar">
+          <div
+            role="search"
+            className="moon-find-bar"
+            onFocus={(e) => {
+              const was = e.relatedTarget as HTMLElement | null;
+              if (was && !e.currentTarget.contains(was)) from.current = was;
+            }}
+          >
             <Search aria-hidden className="moon-find-glass" />
             <input
               ref={field}

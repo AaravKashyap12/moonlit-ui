@@ -88,6 +88,11 @@ export function RadialMenu({ label, items, onSelect, open: openProp, onOpenChang
     setAim(null);
     now.current.onOpenChange?.(false);
   }, []);
+  /** The keyboard goes back to where it was, or if it was nowhere, to what the menu works on. */
+  const home = () => {
+    const to = back.current && back.current !== document.body && back.current.isConnected ? back.current : area.current;
+    to?.focus({ preventScroll: true });
+  };
   /** Where the ring can stand and still be seen whole. */
   const fit = (p: Point): Point => {
     const el = area.current!;
@@ -252,13 +257,14 @@ export function RadialMenu({ label, items, onSelect, open: openProp, onOpenChang
     if (!at || items[i].disabled) return;
     pick(i, at, ahead(i, at));
     shut();
-    back.current?.focus({ preventScroll: true });
+    home();
   };
   const named = aim === null ? null : items[aim];
   return (
     <div
       ref={area}
       data-slot="moon-radial"
+      tabIndex={-1}
       className={cn("moon-radial", className)}
       onPointerDownCapture={press}
       onContextMenu={(e) => {
@@ -299,7 +305,7 @@ export function RadialMenu({ label, items, onSelect, open: openProp, onOpenChang
             const digit = Number(e.key);
             if (e.key === "Escape" || e.key === "Tab") {
               shut();
-              back.current?.focus({ preventScroll: true });
+              home();
             } else if (e.key === "ArrowRight" || e.key === "ArrowDown") setAim((i + 1) % count);
             else if (e.key === "ArrowLeft" || e.key === "ArrowUp") setAim((i - 1 + count) % count);
             else if (e.key === "Home") setAim(0);

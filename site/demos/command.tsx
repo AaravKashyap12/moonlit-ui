@@ -49,14 +49,14 @@ function Proof({ state }: { state: string }) {
           </span>
         </Button>
         <Status text={status} />
-        <CommandMenu open={open} onOpenChange={setOpen} items={items} placeholder="Search invoices, clients and pages" />
+        <CommandMenu open={open} onOpenChange={setOpen} items={items} placeholder="Invoices, clients, pages" />
       </div>
     );
 
   return (
     <div className="mx-auto w-full max-w-[480px]">
       <div className="flex h-[400px] flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-(--moon-elevation-float)">
-        <CommandPanel items={items} placeholder="Search invoices, clients and pages" className="min-h-0 flex-1" />
+        <CommandPanel items={items} placeholder="Invoices, clients, pages" className="min-h-0 flex-1" />
       </div>
       <Status text={status} />
     </div>

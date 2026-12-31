@@ -3,15 +3,15 @@ import { expect, open, test } from "./watch";
 test("tilting the ruler changes the answer, in words", async ({ page }) => {
   await open(page, "/preview/scatter?state=lamps");
   const words = page.locator(".moon-scatter-words");
-  await expect(words).toHaveText("If one more hour is worth £4 to you, it's Heron.");
+  await expect(words).toHaveText("If one more hour is worth £4 to you, it’s Heron.");
   const strip = page.getByRole("slider", { name: "What matters, from price to battery" });
   await strip.focus();
   await page.keyboard.press("PageUp");
-  await expect(words).toHaveText(/it's Kestrel\.$/);
+  await expect(words).toHaveText(/it’s Kestrel\.$/);
   await page.keyboard.press("End");
-  await expect(words).toHaveText(/it's Osprey\.$/);
+  await expect(words).toHaveText(/it’s Osprey\.$/);
   await page.keyboard.press("Home");
-  await expect(words).toHaveText(/it's Wren\.$/);
+  await expect(words).toHaveText(/it’s Wren\.$/);
 });
 
 test("one that is beaten both ways says by which", async ({ page }) => {

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CircleCheck, X } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { useToast } from "@/registry/moonlit/toast";
+import { Tip } from "./tip";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/toast";
 
@@ -30,8 +31,11 @@ function Proof() {
           <Button
             size="sm"
             variant="secondary"
-            disabled={archived}
             onClick={() => {
+              if (archived) {
+                setArchived(false);
+                return void toast.add({ title: "Restored", description: "INV-2041 is back in Open.", type: "success" });
+              }
               setArchived(true);
               toast.add({
                 title: "Invoice archived",
@@ -46,7 +50,7 @@ function Proof() {
               });
             }}
           >
-            Archive
+            {archived ? "Bring back" : "Archive"}
           </Button>
           <Button
             size="sm"
@@ -64,7 +68,7 @@ function Proof() {
         </div>
       </div>
       <p className="text-center text-[13px]/[18px] text-muted-foreground">
-        Press a few, then point at the stack to see them all.
+        <Tip touch="Press a few, then tap the stack to see them all.">Press a few, then point at the stack to see them all.</Tip>
       </p>
     </div>
   );

@@ -96,29 +96,32 @@ function Proof({ state }: { state: string }) {
   return state === "labels" ? <Labels /> : <Actions />;
 }
 
-/** Tile: the caps sink onto their base and rise again, the modifier last. */
+const tileKeys = [
+  ["Find", ["mod", "K"]],
+  ["New invoice", ["N"]],
+  ["Send", ["mod", "enter"]],
+] as const;
+/** Tile: three things and their keys. One after another the keys go down and come up, the last of a pair first. */
 function Tile({ run }: { run: number }) {
-  const [down, setDown] = useState<[boolean, boolean]>([false, false]);
+  const [down, setDown] = useState(-1);
   useEffect(() => {
     if (!run) return;
-    setDown([true, true]);
-    const a = window.setTimeout(() => setDown([true, false]), 240);
-    const b = window.setTimeout(() => setDown([false, false]), 380);
+    const t = tileKeys.flatMap((_, i) => [window.setTimeout(() => setDown(i), 220 + i * 720), window.setTimeout(() => setDown(-1), 220 + i * 720 + 300)]);
     return () => {
-      window.clearTimeout(a);
-      window.clearTimeout(b);
+      t.forEach(clearTimeout);
+      setDown(-1);
     };
   }, [run]);
   return (
-    <div className="flex items-center gap-1 [&_.moon-kbd]:[--kbd-h:34px] [&_.moon-kbd]:rounded-[9px] [&_.moon-kbd]:text-[16px] [&_.moon-kbd]:[--kbd-depth:2px]">
-      <TileCap pressed={down[0]}>⌘</TileCap>
-      <TileCap pressed={down[1]}>K</TileCap>
+    <div className="w-[236px] rounded-[15px] bg-card py-2 pr-3.5 pl-5 text-[14.5px] shadow-(--moon-elevation-sheet) [&_.moon-kbd]:rounded-[8px] [&_.moon-kbd]:text-[14px] [&_.moon-kbd]:[--kbd-depth:2px] [&_.moon-kbd]:[--kbd-h:30px]">
+      {tileKeys.map(([label, keys], i) => (
+        <div key={label} className="flex h-[52px] items-center justify-between border-b last:border-b-0">
+          <span className={down === i ? "font-medium text-foreground" : "font-medium text-foreground/85"}>{label}</span>
+          <KbdShortcut keys={[...keys]} static pressed={down === i} />
+        </div>
+      ))}
     </div>
   );
-}
-
-function TileCap({ pressed, children }: { pressed: boolean; children: string }) {
-  return <KbdShortcut keys={[children]} static pressed={pressed} aria-hidden />;
 }
 
 function Default() {

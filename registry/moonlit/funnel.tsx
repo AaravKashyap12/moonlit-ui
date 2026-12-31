@@ -3,6 +3,7 @@
 import { useInView } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { clamp, PlotTable, useGlide, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./funnel.css";
@@ -46,6 +47,7 @@ const FLOW = { type: "spring", stiffness: 130, damping: 22 } as const;
 export function Funnel({ steps, label, outcome = "got to the end", kept: keptProp, onKeptChange, locale = "en-GB", hideWords, className, ...props }: FunnelProps) {
   const still = useStill();
   const figure = useRef<HTMLElement>(null);
+  const holds = useKeepFocus<HTMLElement>(undefined, figure);
   const seen = useInView(figure, { once: true, amount: 0.35 });
   const [stage, w] = useWidth<HTMLDivElement>();
   const count = useMemo(() => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }), [locale]);
@@ -139,7 +141,7 @@ export function Funnel({ steps, label, outcome = "got to the end", kept: keptPro
 
   const grab = useRef<{ x: number; v: number } | null>(null);
   return (
-    <figure ref={figure} data-slot="moon-funnel" data-seen={seen || undefined} data-settled={settled || undefined} className={cn("moon-plot moon-funnel m-0 min-w-0", className)} aria-label={label} {...props}>
+    <figure ref={holds} data-slot="moon-funnel" data-seen={seen || undefined} data-settled={settled || undefined} className={cn("moon-plot moon-funnel m-0 min-w-0", className)} aria-label={label} {...props}>
       <div ref={stage} dir="ltr" className="moon-funnel-stage" style={{ height: n ? n * row - 10 : 80 }}>
         {!n && <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Nobody has come yet</p>}
         {w > 0 &&

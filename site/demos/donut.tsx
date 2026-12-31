@@ -10,15 +10,15 @@ const pounds = { style: "currency", currency: "GBP", maximumFractionDigits: 0 } 
 const spend: DonutDatum[] = [
   { key: "rent", label: "Studio rent", value: 1450 },
   { key: "paper", label: "Paper and ink", value: 1180 },
-  { key: "post", label: "Postage", value: 1090 },
-  { key: "help", label: "Freelance help", value: 640 },
+  { key: "post", label: "Postage", value: 1070 },
+  { key: "help", label: "Freelance help", value: 660 },
   { key: "tools", label: "Tools and repairs", value: 310 },
   { key: "rest", label: "Everything else", value: 180 },
 ];
 const seconds: DonutDatum[] = [
   { key: "pictures", label: "Pictures", value: 1.24 },
-  { key: "scripts", label: "Scripts, ours and other people's", value: 1.18 },
-  { key: "fonts", label: "Fonts", value: 0.31 },
+  { key: "scripts", label: "Scripts", value: 1.12 },
+  { key: "fonts", label: "Fonts", value: 0.37 },
 ];
 
 function Proof({ state }: { state: string }) {

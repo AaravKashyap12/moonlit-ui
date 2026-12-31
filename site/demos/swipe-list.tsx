@@ -17,7 +17,8 @@ const mail = [
   { id: "kofi", who: "Kofi", tone: "#a35c00", when: "Tue", about: "I found the green door key", new: true },
 ];
 
-function Letter({ of }: { of: (typeof mail)[number] }) {
+type Mail = { id: string; who: string; tone: string; when: string; about: string; new?: boolean };
+function Letter({ of }: { of: Mail }) {
   return (
     <span className="flex items-center gap-3 px-4 py-[11px]">
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full text-[13px] font-semibold text-white" style={{ background: of.tone }}>{of.who.replace("The ", "")[0]}</span>
@@ -30,7 +31,8 @@ function Letter({ of }: { of: (typeof mail)[number] }) {
 }
 
 function Post() {
-  const [left, setLeft] = useState(mail);
+  const [left, setLeft] = useState<Mail[]>(mail);
+  const read = (id: string) => setLeft((l) => l.map((m) => (m.id === id ? { ...m, new: false } : m)));
   const away = (ids: string[]) => setLeft((l) => l.filter((m) => !ids.includes(m.id)));
   return (
     <div className="mx-auto w-full max-w-[430px]">
@@ -46,7 +48,7 @@ function Post() {
               start={{ label: "Archive", done: "Archived", icon: <Archive />, letter: "e", tone: "good", onAct: away }}
               end={{ label: "Later", done: "Put off", icon: <Clock3 />, letter: "l", tone: "wait", onAct: away }}
             >
-              {left.map((m) => <SwipeRow key={m.id} id={m.id}><Letter of={m} /></SwipeRow>)}
+              {left.map((m) => <SwipeRow key={m.id} id={m.id} onOpen={() => read(m.id)}><Letter of={m} /></SwipeRow>)}
             </SwipeList>
           ) : (
             <p className="grid justify-items-center gap-2.5 py-20 text-[13.5px] text-muted-foreground"><MailOpen aria-hidden className="size-5" /> All read. <button type="button" className="font-medium text-foreground underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => setLeft(mail)}>Put them back</button></p>

@@ -4,6 +4,7 @@ import { Check, Lock } from "lucide-react";
 import type { Format } from "@number-flow/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { clamp, PlotTable, useGlideMap, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./treemap.css";
@@ -102,7 +103,7 @@ type Lay = { way: "line" | "wrap" | "small" | "stand" | "low" | "mark"; value?: 
  * `free` is what the limit leaves of the tile, from its top: one piece, or one above the line and one below.
  */
 function layName(name: string, value: string, wide: number, free: [from: number, to: number][], lock: boolean, family: string): Lay | null {
-  const room = wide - 16;
+  const room = wide - 12; // 8 px before it, and 4 are enough after it
   const size = long(name, family);
   const words = name.split(/\s+/).map((word) => long(word, family));
   const wrap = (extra: number) => {
@@ -118,7 +119,7 @@ function layName(name: string, value: string, wide: number, free: [from: number,
   const amount = long(value, family) * 0.94 <= room ? 16 : Infinity;
   const tries: [Omit<Lay, "at">, deep: number][] = [];
   for (const more of [amount, 0]) for (const extra of lock ? [15, 0] : [0]) for (const [way, deep] of [["line", line(extra)], ["wrap", wrap(extra)]] as const) tries.push([{ way, value: more > 0, lock: extra > 0 }, deep + more + 9]);
-  tries.push([{ way: "small" }, size * 0.84 <= wide - 10 ? 16 : Infinity], [{ way: "stand" }, wide >= 21 ? size + 12 : Infinity], [{ way: "low" }, wide >= 18 ? size * 0.84 + 9 : Infinity], [{ way: "mark" }, wide >= 15 ? 16 : Infinity]);
+  tries.push([{ way: "small" }, size * 0.84 <= wide - 10 ? 16 : Infinity], [{ way: "stand" }, wide >= 21 ? size + 12 : Infinity], [{ way: "low" }, wide >= 12 ? size * 0.84 + 9 : Infinity], [{ way: "mark" }, wide >= 15 ? 16 : Infinity]);
   for (const [lay, deep] of tries) {
     const spot = free.find(([from, to]) => to - from >= deep);
     if (spot) return { ...lay, at: spot[0] };
@@ -169,6 +170,7 @@ export function Treemap({
   className,
   ...props
 }: TreemapProps) {
+  const keep = useKeepFocus<HTMLElement>();
   const still = useStill();
   const [stage, w] = useWidth<HTMLDivElement>();
   const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
@@ -275,13 +277,15 @@ export function Treemap({
   const table = useMemo(() => sorted.map((i) => [i.label, say(i.value), i.keep ? "has to stay" : isOut(i.id) ? "taken out" : "in"]), [items, out.join(), written]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <figure data-slot="moon-treemap" className={cn("moon-plot moon-treemap m-0 min-w-0", className)} aria-label={label} {...props}>
+    <figure ref={keep} data-slot="moon-treemap" className={cn("moon-plot moon-treemap m-0 min-w-0", className)} aria-label={label} {...props}>
       {limit !== undefined && (
         <p className="moon-treemap-sum">
-          <b>
-            <bdi>{say(used)}</bdi>
-          </b>{" "}
-          of <bdi>{say(limit)}</bdi>
+          <span>
+            <b>
+              <bdi>{say(used)}</bdi>
+            </b>{" "}
+            of <bdi>{say(limit)}</bdi>
+          </span>
           {over > 1e-9 ? <span data-over=""><bdi>{say(over)}</bdi> too much</span> : <span data-fits=""><Check aria-hidden /> Fits</span>}
         </p>
       )}

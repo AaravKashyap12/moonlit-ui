@@ -21,9 +21,12 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const by = (w: number[]) => Object.fromEntries(shareOut(total * 100, w).shares.map((n, i) => [people[i].id, n / 100]));
-const even = by([1, 1, 1, 1]);
-const own = by(people.map((p) => p.had));
+/** Three of them, for the preview. */
+const three = people.slice(0, 3);
+const theirs = 83;
+const by = (w: number[]) => Object.fromEntries(shareOut(theirs * 100, w).shares.map((n, i) => [three[i].id, n / 100]));
+const even = by([1, 1, 1]);
+const own = by(three.map((p) => p.had));
 /** Tile: evenly, then by what they had, and back. */
 function Tile({ run }: { run: number }) {
   const [v, setV] = useState(even);
@@ -39,8 +42,8 @@ function Tile({ run }: { run: number }) {
     };
   }, [run]);
   return (
-    <div className="h-[372px] w-[420px] overflow-clip" style={{ zoom: 0.53 }}>
-      <SplitField people={people} total={total} value={v} />
+    <div className="w-[340px] [&_.moon-split-foot]:hidden [&_.moon-split-top_[role=radiogroup]]:hidden [&_ul]:hidden" style={{ zoom: 0.77 }}>
+      <SplitField people={three} total={theirs} value={v} />
     </div>
   );
 }

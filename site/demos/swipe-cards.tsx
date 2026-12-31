@@ -55,8 +55,8 @@ function Tile({ run }: { run: number }) {
     return () => t.forEach(clearTimeout);
   }, [run, frame]);
   return (
-    <div ref={setFrame} onClick={(e) => e.preventDefault()} className="-mx-8 -my-14 w-[330px] scale-[0.66] [&_.moon-cards-foot]:hidden">
-      <SwipeCards key={round} label="Photographs" cards={[...snaps]} left="Leave out" right="Keep" className="h-[310px]">
+    <div ref={setFrame} onClick={(e) => e.preventDefault()} className="-mx-[42px] -my-14 w-[338px] scale-[0.75] [&_.moon-cards-foot]:hidden">
+      <SwipeCards key={round} label="Photographs" cards={[...snaps]} left="Leave out" right="Keep" className="h-[262px]">
         {(w) => <Print of={w} />}
       </SwipeCards>
     </div>
