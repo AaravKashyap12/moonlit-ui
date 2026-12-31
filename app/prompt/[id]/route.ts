@@ -6,5 +6,5 @@ import { agentPrompt, landsIn } from "@/site/prompt";
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const part = partById[(await params).id];
   if (!part) return Response.json({ error: "No part has that name." }, { status: 404 });
-  return Response.json({ id: part.id, prompt: agentPrompt(part, request.nextUrl.origin), lands: landsIn(part) }, { headers: { "cache-control": "public, max-age=600" } });
+  return Response.json({ id: part.id, prompt: agentPrompt(part, request.nextUrl.origin), lands: landsIn(part) });
 }
