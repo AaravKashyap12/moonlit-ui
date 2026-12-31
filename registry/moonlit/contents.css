@@ -147,6 +147,8 @@
 
   /* the bar, for a phone: where you are, and the spine laid on its side */
   .moon-contents[data-layout="bar"] {
+    /* the room under its spine is its own, and has its ground: nothing shows through as it goes by */
+    display: flow-root;
     background: var(--card);
   }
   .moon-contents-button {

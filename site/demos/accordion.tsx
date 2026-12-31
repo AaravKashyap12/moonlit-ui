@@ -10,7 +10,7 @@ import { part } from "@/site/parts/accordion";
 const faqs: [q: string, glance: string, a: string][] = [
   ["When does a reminder go out?", "Days 3 and 10 after it is due.", "It’s sent at 09:00 in your client’s time zone, and stops as soon as they pay. You can change both days in Settings."],
   ["Can a client pay in part?", "Yes, in as many as they like.", "Each payment is recorded against the invoice, and the open balance and the next reminder update on their own."],
-  ["What does voiding do?", "The number stays, reminders stop.", "The PDF your client already has is marked Void as well. A void invoice stays in your records; it only leaves your totals."],
+  ["What does voiding do?", "The reminders stop.", "It keeps its number, and the PDF your client already has is marked Void as well. A void invoice stays in your records; it only leaves your totals."],
   ["Who can see my prices?", "Only the people you invoice.", "Your team sees them too, unless you turn that off for a role. Links to an invoice end 30 days after it’s paid."],
 ];
 

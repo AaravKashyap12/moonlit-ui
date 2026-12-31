@@ -44,9 +44,11 @@ function Page({ start = 0 }: { start?: number }) {
   const article = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const phone = useNarrow();
+  // part of the way down, at the head of a section, clear of the bar on a phone
   useEffect(() => {
-    if (scroller.current && start) scroller.current.scrollTop = start;
-  }, [start]);
+    const [box, head] = [scroller.current, article.current?.querySelectorAll("h3, h4")[start]];
+    if (box && head && start) box.scrollTop += head.getBoundingClientRect().top - box.getBoundingClientRect().top - (phone ? 84 : 28);
+  }, [start, phone]);
   const list = <Contents article={article} headings="h3, h4" layout={phone ? "bar" : "list"} hash={false} offset={phone ? 72 : 28} />;
   return (
     <div className="mx-auto w-full max-w-[840px] rounded-[18px] bg-muted p-1.5 shadow-[inset_0_0_0_1px_var(--border)]">
@@ -73,7 +75,7 @@ function Page({ start = 0 }: { start?: number }) {
 }
 
 function Proof({ state }: { state: string }) {
-  return <Page key={state} start={state === "middle" ? 720 : 0} />;
+  return <Page key={state} start={state === "middle" ? 2 : 0} />;
 }
 
 /** Tile: the page moves on, and ink soaks in beside what was read. */

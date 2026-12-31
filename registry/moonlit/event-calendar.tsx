@@ -519,7 +519,7 @@ export function EventCalendar({
               </button>
             </li>
           ))}
-          {!inMonth.length && <li className="moon-events-none">Nothing this month</li>}
+          {!inMonth.length && events.length > 0 && <li className="moon-events-none">Nothing this month</li>}
         </ul>
       )}
     </section>
