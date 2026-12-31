@@ -538,7 +538,7 @@ export function Highlighter({ label, marks: given, defaultMarks, onMarksChange, 
           <p className="moon-highlighter-count">{marks.length ? `${marks.length} ${marks.length === 1 ? "mark" : "marks"}` : pen ? "Go over some words" : "Pick up a pen"}</p>
           <button type="button" className="moon-highlighter-copy" disabled={!marks.length} onClick={() => copy(marks.map((m) => m.text).join("\n\n"), "all")}>
             {copied === "all" ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copied === "all" ? "Copied" : <>Copy <span className="moon-highlighter-wide">marks</span><span className="moon-highlighter-narrow">{marks.length || ""}</span></>}
+            {copied === "all" ? "Copied" : <span>Copy <span className="moon-highlighter-wide">marks</span><span className="moon-highlighter-narrow">{marks.length || ""}</span></span>}
           </button>
         </div>
       )}

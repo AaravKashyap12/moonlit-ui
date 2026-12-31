@@ -897,7 +897,8 @@ export function Turntable({
   };
 
   const now = shown.track === null ? null : tracks[shown.track];
-  const total = tracks.reduce((a, t) => a + t.seconds, 0);
+  // whole seconds, as the list shows them, so that it adds up
+  const total = tracks.reduce((a, t) => a + Math.floor(t.seconds), 0);
   const place01 = shown.track === null ? 0 : cut.starts[shown.track] + shown.time;
   const nudge = (e: React.KeyboardEvent) => {
     const s = m.current;

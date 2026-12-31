@@ -416,7 +416,7 @@ ines to book the photographer by 12 Jan
 - theo: count the reading lamps
 - chase the printer for a price!!
 photographs back 26 January
-- prices to check with priya before fri 30 jan
+- prices to check with priya before fri 29 jan
 proofs 9 Feb
 doors open 2nd of March
 same paper as last year (uncoated)`;
