@@ -41,21 +41,29 @@
   container-type: inline-size;
 }
 @container (max-width: 519px) {
+  /* one line: beside a long name the share finds no room, goes to a second one, and that isn't shown */
   .moon-funnel-name {
-    flex-direction: row;
+    overflow: hidden;
+    height: 17px;
+    flex-flow: row wrap;
     align-items: baseline;
     justify-content: flex-start;
-    gap: 8px;
+    gap: 0 8px;
+    padding-inline-end: 52px;
   }
   .moon-funnel-name > span {
-    flex: 0 1 auto;
-    -webkit-line-clamp: 1;
+    display: block;
+    max-width: 100%;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .moon-funnel-name > small {
     flex: none;
   }
   .moon-funnel-name > b {
-    margin-inline-start: auto;
+    position: absolute;
+    top: 0;
+    right: 0;
   }
 }
 .moon-funnel-name > b,
