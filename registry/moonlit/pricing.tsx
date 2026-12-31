@@ -142,7 +142,7 @@ export function Pricing({
     <section data-slot="moon-pricing" className={cn("@container min-w-0 [overflow-wrap:anywhere] text-[13px]/[19px] tracking-[-0.006em] text-foreground", className)} {...props}>
       <div className="text-center">
         <h2 className="text-[clamp(30px,6cqw,50px)] leading-[1.06] font-[570] tracking-[-0.043em] text-balance">{title}</h2>
-        <p className="mx-auto mt-3 max-w-[36em] text-[16px]/[25px] tracking-[-0.011em] text-pretty text-muted-foreground">{sub}</p>
+        <p className="mx-auto mt-3 max-w-[36em] text-[16px]/[25px] tracking-[-0.011em] text-balance text-muted-foreground">{sub}</p>
       </div>
 
       <div className="moon-tray mt-9">
@@ -192,9 +192,11 @@ export function Pricing({
               </span>
             ))}
             <span className="moon-pricing-hand" style={{ left: `${x(n)}%`, top: `${y(least)}%` }} />
-            {plans.map((p) => {
+            {plans.map((p, i) => {
               const c = cost(p, n);
-              return c === null || y(c) < 0 ? null : <span key={p.id} className="moon-pricing-dot" data-best={p === mine ? "" : undefined} style={{ left: `${x(n)}%`, top: `${y(c)}%`, zIndex: p === mine ? 1 : 0 }} />;
+              // two that cost about the same share a dot: one drawn across another reads as an 8
+              const shared = c !== null && p !== mine && plans.some((q, k) => k < i && q !== mine && Math.abs(y(cost(q, n) ?? Infinity) - y(c)) < 4);
+              return c === null || y(c) < 0 || shared ? null : <span key={p.id} className="moon-pricing-dot" data-best={p === mine ? "" : undefined} style={{ left: `${x(n)}%`, top: `${y(c)}%`, zIndex: p === mine ? 1 : 0 }} />;
             })}
           </div>
           {/* the ruler is the chart's own scale, so it is all one instrument */}

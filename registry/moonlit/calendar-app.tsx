@@ -271,7 +271,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
 
       <div className="flex gap-[5px]">
         <aside className="hidden w-[232px] shrink-0 flex-col @[1040px]:flex">
-          <div className="moon-panel px-2.5 pt-2.5 pb-2">
+          <div className="moon-panel px-[11px] pt-3 pb-3">
             <Calendar
               mode="single"
               required
@@ -285,7 +285,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
                 setBefore(null);
               }}
               aria-label="Choose a week"
-              className="[--cal-cell-h:29px] [--cal-cell-w:30px]"
+              className="[--cal-cell-h:29px] [--cal-cell-w:30px] [--cal-pad:0px]"
             />
           </div>
           <dl className="mt-4 space-y-2.5 px-3 text-[12px]/[18px]">
@@ -395,7 +395,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
                       key={e.id}
                       className="moon-week-at moon-week-event"
                       data-loose={e.fixed ? undefined : ""}
-                      data-short={long < 45 ? "" : undefined}
+                      data-short={long < 30 ? "least" : long < 45 ? "" : undefined}
                       data-lifted={lifted?.id === e.id ? "" : undefined}
                       style={{ "--day": i, "--from": s.from - top, "--long": long, "--in": place.in, "--wide": 1 / place.of } as React.CSSProperties}
                     >
