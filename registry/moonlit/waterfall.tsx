@@ -5,7 +5,7 @@ import type { Format } from "@number-flow/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useKeepFocus } from "./keep-focus";
-import { clamp, compact, PlotAxis, PlotTable, roundScale, useGlide, useStill, useWidth } from "./plot";
+import { clamp, compact, minus, PlotAxis, PlotTable, roundScale, useGlide, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./waterfall.css";
 
@@ -92,7 +92,10 @@ export function Waterfall({
   const keep = useKeepFocus<HTMLElement>(undefined, figure);
   const seen = useInView(figure, { once: true, amount: 0.25 });
   const [stage, w] = useWidth<HTMLDivElement>();
-  const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
+  const written = useMemo(() => {
+    const by = new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions);
+    return { format: (v: number) => minus(by.format(v)) };
+  }, [locale, format]);
   const [ownGoal, setOwnGoal] = useState<number | null>(defaultGoal);
   const goal = goalProp !== undefined ? goalProp : ownGoal;
   const [ownTried, setOwnTried] = useState<Record<string, number>>({});
@@ -222,7 +225,7 @@ export function Waterfall({
     () => [...(start ? [[start.label, written.format(start.value)]] : []), ...steps.map((s) => [s.label, written.format(s.value)]), [endLabel, written.format(wasEnd)]],
     [start, steps, endLabel, wasEnd, written],
   );
-  const signed = (v: number) => (v > 0 ? `+${written.format(v)}` : written.format(v).replace("-", "−"));
+  const signed = (v: number) => (v > 0 ? `+${written.format(v)}` : written.format(v));
 
   return (
     <figure ref={keep} data-slot="moon-waterfall" data-seen={seen || undefined} className={cn("moon-plot moon-waterfall m-0 min-w-0", className)} aria-label={label} {...props}>
@@ -241,7 +244,12 @@ export function Waterfall({
               return (
                 <g key={s.key}>
                   {(row > 0) && <line className="moon-waterfall-join" x1={a} x2={a} y1={top(row - 1) + BAR + 1} y2={top(row) - 1} />}
-                  {wanting && need.can && <path className="moon-waterfall-need" d={slab(a, x(placed[i]! + need.need), top(row) - 3, BAR + 6)} />}
+                  {/* one that would run off the scale is cut there, open at the end, and never lies under the figures */}
+                  {wanting && need.can && (
+                    <svg width={side + plot + 2} height={height}>
+                      <path className="moon-waterfall-need" d={slab(a, x(placed[i]! + need.need), top(row) - 3, BAR + 6)} />
+                    </svg>
+                  )}
                   <path className="moon-waterfall-step" data-down={values[i]! < 0 || undefined} data-tried={tried[s.key] !== undefined || undefined} data-cannot={(wanting && !need.can) || undefined} style={{ "--i": row } as React.CSSProperties} d={slab(a, Math.abs(b - a) < 2 ? a + 2 : b, top(row))} />
                 </g>
               );

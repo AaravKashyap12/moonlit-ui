@@ -8,7 +8,7 @@ import type { Demo } from "./types";
 
 const steps = (...all: [string, number][]): FunnelStep[] => all.map(([label, count]) => ({ key: label, label, count }));
 const shop = steps(["Looked at something", 12400], ["Basket", 7320], ["Address", 5860], ["Delivery", 3340], ["Payment", 3010], ["Bought", 2890]);
-const joining = steps(["Opened the form", 840], ["Name and email", 790], ["Proof of address, with a photo", 310], ["Joined", 296]);
+const joining = steps(["Opened the form", 840], ["Name and email", 790], ["Proof of address with a photo", 310], ["Joined", 296]);
 
 function Proof({ state }: { state: string }) {
   if (state === "joining")

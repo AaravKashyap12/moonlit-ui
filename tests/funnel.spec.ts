@@ -23,8 +23,24 @@ test("by keyboard, more than one row", async ({ page }) => {
   await open(page, "/preview/funnel?state=joining");
   await page.getByRole("slider", { name: "Keep at Proof of address" }).focus();
   await page.keyboard.press("End");
-  await expect(page.locator(".moon-funnel-foot p")).toHaveText("Keep 480 at Proof of address, with a photo, and 458 more would have joined: 754, not 296.");
+  await expect(page.locator(".moon-funnel-foot p")).toHaveText("Keep 480 at Proof of address with a photo, and 458 more would have joined: 754, not 296.");
   await page.getByRole("slider", { name: "Keep at Joined" }).focus();
   await page.keyboard.press("End");
   await expect(page.locator(".moon-funnel-foot p")).toContainText("790, not 296.");
+});
+
+test("a step nobody leaves says so, and pulling a row moves nothing under the chart", async ({ page }) => {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, "/preview/funnel?state=shop");
+    await page.waitForTimeout(400);
+    const high = () => page.locator("main").evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    const was = await high();
+    await page.getByRole("slider", { name: "Keep at Address" }).focus();
+    await page.keyboard.press("End");
+    await expect(page.locator(".moon-funnel-foot p")).toHaveText(/^Keep 1,460 at Address/);
+    expect(await high()).toBe(was);
+  }
+  await page.setViewportSize({ width: 900, height: 800 });
+  await expect(page.locator(".moon-funnel-count small").nth(1)).toHaveText("all");
 });

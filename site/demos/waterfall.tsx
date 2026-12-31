@@ -17,17 +17,17 @@ const year: WaterfallStep[] = [
   { key: "post", label: "Postage", value: -1700 },
 ];
 const people: WaterfallStep[] = [
-  { key: "joined", label: "Joined", value: 640 },
-  { key: "back", label: "Came back", value: 120 },
-  { key: "left", label: "Left", value: -410 },
-  { key: "lapsed", label: "Cards that ran out", value: -170 },
+  { key: "joined", label: "New members", value: 640 },
+  { key: "back", label: "Returners", value: 120 },
+  { key: "left", label: "Leavers", value: -410 },
+  { key: "lapsed", label: "Lapsed cards", value: -170 },
 ];
 
 function Proof({ state }: { state: string }) {
   if (state === "members")
     return (
       <Tray title="Members" note="January to December">
-        <Waterfall label="Members, January to December" start={{ label: "In January", value: 1840 }} steps={people} endLabel="In December" />
+        <Waterfall label="Members, January to December" start={{ label: "January", value: 1840 }} steps={people} endLabel="December" />
       </Tray>
     );
   return (

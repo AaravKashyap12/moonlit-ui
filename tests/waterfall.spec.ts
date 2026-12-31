@@ -33,5 +33,5 @@ test("by keyboard, with a goal already set", async ({ page }) => {
   const rent = page.getByRole("slider", { name: "Rent" });
   await rent.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(rent).toHaveAttribute("aria-valuetext", /^-£7,800/);
+  await expect(rent).toHaveAttribute("aria-valuetext", /^−£7,800/);
 });
