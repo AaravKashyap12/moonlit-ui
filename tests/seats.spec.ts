@@ -20,7 +20,13 @@ test("won't seat people apart", async ({ page }) => {
   for (let i = 0; i < 3; i++) await more.click();
   await page.locator('[data-seat="D7"]').click();
   await expect.poll(() => chosen(page)).toEqual([]);
-  await expect(page.locator(".moon-seats-about")).toContainText("No 5 together here");
+  // it names no row, because there is none, and says how many there still are
+  await expect(page.locator(".moon-seats-about")).toHaveText("No 5 together are left4 together at most");
+  await page.getByRole("button", { name: "Find 4 together" }).click();
+  await expect(page.getByRole("button", { name: "Best left" })).toBeVisible();
+  // in a row with no room for them it is that row that is named
+  await page.locator('[data-seat="B2"]').hover();
+  await expect(page.locator(".moon-seats-about")).toHaveText("Row BNo 4 together here");
 });
 
 test("walks the house by keyboard, and the view goes with it", async ({ page }) => {

@@ -134,7 +134,8 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, onCh
   const party = partyProp ?? ownParty;
   /** The seats being looked at, before they are chosen. */
   const [look, setLook] = useState<Seat[] | null>(null);
-  const [none, setNone] = useState(false);
+  /** The seat pointed at where so many can't sit together. */
+  const [none, setNone] = useState<Seat | null>(null);
   const mine = seats.filter((s) => chosen.includes(s.id));
   const best = useMemo(() => {
     let top: { seats: Seat[]; score: number } | null = null;
@@ -150,6 +151,12 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, onCh
     );
     return top as { seats: Seat[]; score: number } | null;
   }, [rows, heads, party]);
+  /** When there is nowhere left for so many: how many can still sit together. */
+  const most = useMemo(() => {
+    if (best) return party;
+    for (let n = party - 1; n > 0; n--) if (rows.some((row) => together(row, 0, n))) return n;
+    return 0;
+  }, [best, rows, party]);
 
   const seen = look ?? (mine.length ? mine : (best?.seats ?? seats.slice(0, 1)));
   const eye = useMemo(() => eyeOf(seen), [seen]);
@@ -176,10 +183,10 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, onCh
     onChange?.(run.map((s) => ({ id: s.id, row: plan[s.row].id, seat: s.n, price: s.price })), sum);
   };
   const choose = (run: Seat[] | null) => {
-    if (!run) return setNone(true);
+    if (!run) return;
     const ids = run.map((s) => s.id);
     const same = ids.length === chosen.length && ids.every((i) => chosen.includes(i));
-    setNone(false);
+    setNone(null);
     give(same ? [] : run);
   };
   const at = (e: { clientX: number; clientY: number }) => {
@@ -205,8 +212,8 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, onCh
       const free = rows[mine[0].row];
       const run = together(free, middle, n)?.seats ?? null;
       give(run ?? []);
-      setNone(!run);
-    }
+      setNone(run ? null : mine[0]);
+    } else setNone(null);
   };
   const step = (from: Seat, key: string) => {
     const row = rows[from.row];
@@ -225,11 +232,9 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, onCh
       <div className="moon-seats-panel">
         <View eye={eye} seats={seats} heads={heads} scene={scene} picture={picture} label={`The ${scene === "stage" ? "stage" : "screen"} from row ${plan[seen[0].row].id}, ${numbers(seen)}`} />
         <p className="moon-seats-about" aria-live="polite">
-          <b>
-            Row {plan[seen[0].row].id}, {numbers(seen)}
-          </b>
+          <b>{none ? `Row ${plan[none.row].id}` : best || mine.length ? `Row ${plan[seen[0].row].id}, ${numbers(seen)}` : most ? `No ${party} together are left` : "Every seat is taken"}</b>
           <span>
-            {none ? `No ${party} together here` : `${Math.round(Math.hypot(eye.x, eye.z))} m away, ${inFront ? `${counted[inFront] ?? `${inFront} heads`} in the way` : "nobody in the way"}`}
+            {none ? `No ${party} together here` : !best && !mine.length ? (most ? `${most} together at most` : "") : `${Math.round(Math.hypot(eye.x, eye.z))} m away, ${inFront ? `${counted[inFront] ?? `${inFront} heads`} in the way` : "nobody in the way"}`}
           </span>
         </p>
         <div
@@ -241,10 +246,10 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, onCh
             if (e.pointerType === "touch" && !e.buttons) return;
             const s = at(e);
             const run = blockAt(s);
-            setNone(!!s && !run);
+            setNone(best && !run ? s : null);
             if (run?.map((x) => x.id).join() !== look?.map((x) => x.id).join()) setLook(run);
           }}
-          onPointerLeave={(e) => e.pointerType !== "touch" && (setLook(null), setNone(false))}
+          onPointerLeave={(e) => e.pointerType !== "touch" && (setLook(null), setNone(null))}
           onPointerDown={(e) => e.pointerType === "touch" && setLook(blockAt(at(e)))}
           onPointerCancel={() => setLook(null)}
           onPointerUp={(e) => {
@@ -328,6 +333,12 @@ function House({ plan, taken = [], value, defaultValue = [], onValueChange, onCh
             {mine.length > 2 ? `${mine[0].id} to ${mine[mine.length - 1].id}` : mine.map((s) => s.id).join(", ")}
             <b>{format(total)}</b>
           </span>
+        ) : !best ? (
+          most > 0 && (
+            <button type="button" className="moon-seats-best" onClick={() => setParty(most)}>
+              <Armchair aria-hidden /> {most === 1 ? "Find one" : `Find ${most} together`}
+            </button>
+          )
         ) : (
           best && (
             <button type="button" className="moon-seats-best" onPointerEnter={(e) => e.pointerType !== "touch" && setLook(best.seats)} onPointerLeave={() => setLook(null)} onClick={() => (setLook(null), choose(best.seats))}>
