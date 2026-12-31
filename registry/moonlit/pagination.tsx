@@ -54,7 +54,7 @@ export type PaginationProps = {
   page?: number;
   defaultPage?: number;
   onPageChange?: (page: number) => void;
-  /** Pages shown either side of the current one. */
+  /** Pages shown either side of the current one, where there is room for them. */
   siblings?: number;
   /** Pages always shown at each end. */
   boundaries?: number;
@@ -98,7 +98,28 @@ export function Pagination({
   const via = useRef<"pointer" | "keyboard">("pointer");
   const [instant, setInstant] = useState(false);
 
-  const slots = paginationSlots(page, total, siblings, boundaries);
+  // with less room there are fewer numbers beside the current one, never a row that runs out of its box
+  const nav = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(siblings);
+  useLayoutEffect(() => {
+    const el = nav.current;
+    const box = el?.parentElement;
+    if (!el || !box) return;
+    const look = () => {
+      const air = getComputedStyle(box);
+      const room = box.clientWidth - parseFloat(air.paddingLeft) - parseFloat(air.paddingRight);
+      const slot = el.querySelector<HTMLElement>(".moon-pg-slot")?.offsetWidth ?? 0;
+      const steps = [...el.querySelectorAll<HTMLElement>(".moon-pg-step")].reduce((n, s) => n + s.offsetWidth + 6, 0);
+      let n = siblings;
+      while (n > 0 && Math.min(total, boundaries * 2 + n * 2 + 3) * (slot + 2) + steps > room + 2) n--;
+      setNear(n);
+    };
+    look();
+    const ro = new ResizeObserver(look);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [siblings, boundaries, total]);
+  const slots = paginationSlots(page, total, near, boundaries);
   const current = slots.indexOf(page);
 
   // Roll direction per slot, fixed when that slot's content changes (so re-renders mid-roll
@@ -169,6 +190,7 @@ export function Pagination({
 
   const row = (
     <nav
+      ref={nav}
       aria-label={ariaLabel}
       data-slot="moon-pagination"
       inert={inert || undefined}
