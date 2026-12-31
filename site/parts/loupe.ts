@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "A magnifying glass that lies on a picture, with a ruler in it that says how big things really are.",
   behaviour:
-    "Slide it and it glides to a stop; leave it and it stays where it is. Say how wide the real thing is, and the marks in the glass are millimetres. Under a finger it stands clear above, so you can see what you are pointing at.",
+    "Slide it and it glides to a stop; leave it and it stays where it is. Say how wide the real thing is, and the marks in the glass are millimetres, or inches. Under a finger it stands clear above, so you can see what you are pointing at.",
   file: "registry/moonlit/loupe.tsx",
   deps: ["lucide-react"],
   states: [

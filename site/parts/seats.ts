@@ -20,6 +20,7 @@ export const part: PartMeta = {
     "Counts the heads between you and the stage, and says how far away it is",
     "Finds seats together: never across an aisle, and rather not leaving one alone",
     "Best left looks for the middle, seven or eight metres back, with nobody in the way",
+    "When so many aren't left together it says how many are, and finds those",
     "Slide a finger over the plan to look round the house; lift it to choose",
     "One Tab stop: arrow keys walk from seat to seat, and the view walks with you",
     "Each seat says its row, number and price, or that it is taken",

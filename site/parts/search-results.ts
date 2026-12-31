@@ -16,7 +16,7 @@ export const part: PartMeta = {
     { id: "many", label: "Many" },
   ],
   checklist: [
-    "Never a dead end: with no results it says which word to take out, and how many that brings",
+    "Never a dead end: with no results it says which word to take out, and how many that brings. If nothing here fits any of them, it says so and shows what there is",
     "Reads “under £60” as a price, and leaves out words like “for” and “the”",
     "Words are on and off buttons, and a word taken out stays where it was",
     "How many there are is announced as it changes",
