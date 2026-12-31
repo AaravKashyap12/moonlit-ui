@@ -6,7 +6,7 @@ import type { Demo } from "@/site/demos/types";
 import { part } from "@/site/parts/pad";
 
 const shadow = (x: number, y: number) => `0 ${x}px ${y}px rgb(20 24 40 / ${(0.34 - y * 0.006).toFixed(3)}), 0 0 0 0.5px rgb(20 24 40 / 0.14)`;
-const card = (x: number, y: number) => <i className="block h-[21px] w-[30px] rounded-[5px] bg-white dark:bg-[#d9dce6]" style={{ boxShadow: shadow(x, y) }} />;
+const card = (x: number, y: number) => <i className="block h-[21px] w-[30px] rounded-[5px] bg-white" style={{ boxShadow: shadow(x, y) }} />;
 const letter = (x: number, y: number) => (
   <i className="block text-foreground not-italic" style={{ fontWeight: x, fontSize: y, lineHeight: 1, letterSpacing: "-0.03em" }}>
     a
@@ -17,10 +17,13 @@ const button = (x: number, y: number) => <i className="block rounded-[var(--r)] 
 function Shadow() {
   const [v, setV] = useState<PadValue>({ x: 5, y: 12 });
   return (
-    <div className="flex w-full max-w-[380px] flex-col items-center gap-7">
-      <div className="grid h-[84px] w-[196px] content-center gap-1.5 rounded-[15px] bg-white px-5 text-start dark:bg-[#d9dce6]" style={{ boxShadow: shadow(v.x, v.y) }}>
+    // a shadow needs something light to fall on, so by night it has a sheet of its own
+    <div className="flex w-full max-w-[380px] flex-col items-center gap-7 dark:gap-3 dark:[&_.moon-pad-field]:bg-[#e6e8ee] dark:[&_.moon-pad-puck]:bg-[#e6e8ee]">
+      <div className="grid w-full place-items-center rounded-[18px] dark:bg-[#e6e8ee] dark:py-9">
+      <div className="grid h-[84px] w-[196px] content-center gap-1.5 rounded-[15px] bg-white px-5 text-start" style={{ boxShadow: shadow(v.x, v.y) }}>
         <p className="text-[14px]/[18px] font-[580] text-[#14182a]">Night train</p>
         <p className="text-[12.5px]/[16px] text-[#5b6072]">Platform 4, 22:10</p>
+      </div>
       </div>
       <XYPad label="Shadow" x={{ label: "Height", min: 0, max: 12, unit: "px" }} y={{ label: "Softness", min: 0, max: 24, unit: "px" }} sample={card} value={v} onValueChange={setV} />
     </div>
