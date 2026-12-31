@@ -65,7 +65,7 @@ function Poster() {
 function Page() {
   return (
     <div className="mx-auto w-full max-w-[880px]">
-      <Fitted as="h1">Every line here is as wide as the page, and every stroke is as thick as the next.</Fitted>
+      <Fitted>Every line here is as wide as the page, and every stroke is as thick as the next.</Fitted>
     </div>
   );
 }

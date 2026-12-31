@@ -17,15 +17,16 @@ export const part: PartMeta = {
   checklist: [
     "Says which part of the address is wrong, and links to the part that is right",
     "Only ever links to pages on your own list, never to anything taken from the address",
-    "Finds the nearest page by spelling: cvs brings up csv",
+    "Finds the nearest page by its address, its name or another word for it, however it is spelt: cvs brings up csv",
     "Looks through every page you give it, by name, without a server",
     "The picture is drawn here, with no file to load, and is still at rest",
   ],
   keys: [["Enter", "In the search: go to the first page found"]],
   props: [
     ["path", "string", "The address that was asked for. Defaults to the one in the browser"],
-    ["pages", "{ href, title, note? }[]", "The pages you have. A site map is enough"],
+    ["pages", "{ href, title, note?, also? }[]", "The pages you have. A site map is enough. also: other words people know a page by"],
     ["title", "ReactNode", ""],
+    ["heading", "h1 · h2 · h3 = h1", "The level of the title. h1, because it is a page of its own"],
     ["home", "{ label, href }", "The main link"],
     ["Pier", "lamps, lit, boat?, moon?", "The picture by itself, from the same install"],
   ],

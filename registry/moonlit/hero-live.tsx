@@ -24,6 +24,8 @@ import "./hero-live.css";
 export type HeroLiveProps = Omit<React.ComponentProps<"section">, "children" | "title"> & {
   /** The headline, a phrase to a step: “Write it up.”, “Check it.”, “Send it.” */
   words?: string[];
+  /** The level of the headline. h1, because it opens a page; lower inside another page. */
+  heading?: "h1" | "h2" | "h3";
   /** One line under it. */
   sub?: React.ReactNode;
   actions?: { label: string; href: string }[];
@@ -39,6 +41,7 @@ export type HeroLiveProps = Omit<React.ComponentProps<"section">, "children" | "
 /** A headline made of buttons, and the live app they work. */
 export function HeroLive({
   words = ["Write it up.", "Check it.", "Send it."],
+  heading: Heading = "h1",
   sub = "Fieldnotes turns what your team shipped this week into notes people read.",
   actions = [
     { label: "Start for free", href: "#" },
@@ -78,7 +81,7 @@ export function HeroLive({
   return (
     <section data-slot="moon-hero-live" className={cn("@container min-w-0 [overflow-wrap:anywhere] text-foreground", className)} {...props}>
       <div className="mx-auto max-w-[860px] px-1 text-center">
-        <h1 className="text-[clamp(38px,8.2cqw,74px)] leading-[1.06] font-[570] tracking-[-0.047em]">
+        <Heading className="text-[clamp(38px,8.2cqw,74px)] leading-[1.06] font-[570] tracking-[-0.047em]">
           {words.map((w, i) => (
             <span key={w}>
               {i > 0 && " "}
@@ -88,7 +91,7 @@ export function HeroLive({
               </button>
             </span>
           ))}
-        </h1>
+        </Heading>
         <p className="mx-auto mt-5 max-w-[34em] text-[17px]/[26px] tracking-[-0.012em] text-balance text-muted-foreground">{sub}</p>
         <div className="mt-7 flex flex-wrap items-center justify-center gap-2.5">
           {actions.map((a, i) => (
@@ -173,7 +176,8 @@ function ReleaseApp({ step, go }: { step: number; go: (step: number) => void }) 
             </span>
           </p>
         </div>
-        <h2 className="mt-5 text-[21px]/[26px] font-[580] tracking-[-0.026em]">What’s new in 4.2</h2>
+        {/* the title of the letter in the app, not of anything on the page round it */}
+        <p className="mt-5 text-[21px]/[26px] font-[580] tracking-[-0.026em]">What’s new in 4.2</p>
         <ul className="mt-3.5 space-y-3">
           {lines.map((l, i) => (
             <li key={l.id} className="moon-arrive gap-4 text-[14px]/[21px] @[560px]:flex" style={{ animationDelay: `${i * 160}ms` }}>

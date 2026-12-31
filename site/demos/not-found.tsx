@@ -7,7 +7,7 @@ import type { Demo } from "./types";
 import { part } from "@/site/parts/not-found";
 
 function Proof({ state }: { state: string }) {
-  return <NotFound key={state} path={state === "start" ? "/prcing" : "/guides/exports/cvs"} className="mx-auto max-w-[1080px]" />;
+  return <NotFound key={state} path={state === "start" ? "/prcing" : "/guides/exports/cvs"} heading="h2" className="mx-auto max-w-[1080px]" />;
 }
 
 /** Tile: the boat comes out from the shore. */
