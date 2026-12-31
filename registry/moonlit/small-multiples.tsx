@@ -172,7 +172,10 @@ export function SmallMultiples({ series, dates, label, unit = "day", against: ag
   })();
 
   /* ---- places ---- */
-  const across = w >= 700 ? 4 : w >= 480 ? 3 : 2;
+  // as many in a row as there is room for, unless fewer would leave no hole at the end of the last one
+  const most = clamp(Math.floor((w + GAP) / (138 + GAP)), 2, 4);
+  const hole = (c: number) => (c - (series.length % c)) % c;
+  const across = [4, 3, 2].filter((c) => c <= most).reduce((best, c) => (hole(c) < hole(best) ? c : best), most);
   const wide = Math.max(60, (w - GAP * (across - 1)) / across);
   const high = TOP + LINE + FOOT;
   const rows = Math.ceil(series.length / across);
@@ -235,7 +238,8 @@ export function SmallMultiples({ series, dates, label, unit = "day", against: ag
   /* ---- reading a day in all of them ---- */
   const [day, setDay] = useState<number | null>(null);
   const says = useMemo(() => new Map(series.map((s) => [s.id, new Intl.NumberFormat(locale, (s.format ?? DEFAULT_FORMAT) as Intl.NumberFormatOptions)])), [series, locale]);
-  const latest = (s: SmallMultiple) => [...s.values].reverse().find(has);
+  const lastAt = (s: SmallMultiple) => s.values.findLastIndex(has);
+  const latest = (s: SmallMultiple) => s.values[lastAt(s)];
   const say = (s: SmallMultiple, v: number | null | undefined) => (has(v) ? (Math.abs(v) >= 1e5 && !s.format ? compact(v) : says.get(s.id)!.format(v)) : "none");
   const pointed = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
@@ -290,6 +294,8 @@ export function SmallMultiples({ series, dates, label, unit = "day", against: ag
                 <svg aria-hidden className="moon-many-plot" width={inner} height={LINE} focusable="false">
                   {over && <path className="moon-many-ghost" d={over} />}
                   <path className="moon-many-line" d={line.d} />
+                  {/* the day its figure is from */}
+                  {day === null && lastAt(s) >= 0 && <circle className="moon-many-dot" cx={px(lastAt(s))} cy={line.y(s.values[lastAt(s)]!)} r={2.75} />}
                   {day !== null && (
                     <>
                       <line className="moon-many-day" x1={px(day)} x2={px(day)} y1={0} y2={LINE} />
@@ -297,11 +303,11 @@ export function SmallMultiples({ series, dates, label, unit = "day", against: ag
                     </>
                   )}
                 </svg>
-                <span className="moon-many-says">{s === lead ? (wide < 150 ? "Held up" : "Held against the rest") : caption(s.id)}
+                <span className="moon-many-says">{s === lead ? (wide < 136 ? "Compared" : "Held against the rest") : caption(s.id)}
                   {flipped(s.id) && (
                     <>
                       <FlipHorizontal2 aria-hidden />
-                      <span className={wide > 150 ? undefined : "sr-only"}>the other way</span>
+                      <span className={wide > 182 ? undefined : "sr-only"}>the other way</span>
                     </>
                   )}
                 </span>
