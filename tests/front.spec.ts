@@ -74,3 +74,21 @@ for (const width of [320, 390, 820, 1100])
     const edges = await page.locator("main h1, main h1 ~ p, main h1 ~ div a, main h2, main h2 ~ div a").evaluateAll((all) => all.map((e) => e.getBoundingClientRect().right));
     expect(Math.max(...edges)).toBeLessThanOrEqual(width);
   });
+
+test("copying a part's command from the table: its name says so, whole, and no word lies on another", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} } }));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "/");
+  for (const id of ["theme-toggle", "dial"]) {
+    const cell = page.locator(`[data-cell="${id}"]`);
+    await cell.hover({ position: { x: 20, y: 14 } });
+    const copy = cell.getByRole("button", { name: /^Copy the command that adds/ });
+    const said = cell.locator("a .moon-turn");
+    const resting = (await said.boundingBox())!.width;
+    expect(resting, "the name has all the room it needs").toBeGreaterThan(38);
+    await copy.click();
+    await expect(said).toHaveAttribute("data-turned", "true");
+    await expect(copy).toHaveText("");
+    await expect(said).not.toHaveAttribute("data-turned", "true", { timeout: 4000 });
+  }
+});

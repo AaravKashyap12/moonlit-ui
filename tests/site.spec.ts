@@ -56,37 +56,49 @@ test("a group chosen far down the page is shown from its start, clear of everyth
   await expect(page).toHaveURL(/\/components\/charts$/);
 });
 
-test("no preview is empty, and none runs out of its frame", async ({ page }) => {
-  test.setTimeout(120_000);
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await open(page, "/components");
-  const wrong: string[] = [];
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  const seen = new Set<string>();
-  for (let y = 0; y < height; y += 580) {
-    await page.evaluate((to) => scrollTo({ top: to, behavior: "instant" }), y);
-    await page.waitForTimeout(420);
-    for (const t of await page.evaluate(() =>
-      [...document.querySelectorAll<HTMLElement>("[data-part-link]")].flatMap((card) => {
-        const at = card.getBoundingClientRect();
-        if (at.top < 60 || at.bottom > innerHeight) return [];
-        const frame = card.querySelector<HTMLElement>("[data-tile]")!;
-        const box = frame.parentElement!.getBoundingClientRect();
-        let roots = [...frame.children];
-        while (roots.some((r) => getComputedStyle(r).display === "contents")) roots = roots.flatMap((r) => (getComputedStyle(r).display === "contents" ? [...r.children] : [r]));
-        const r = roots.map((e) => e.getBoundingClientRect()).filter((e) => e.width > 8 && e.height > 8);
-        const over = r.length ? Math.max(box.top - Math.min(...r.map((e) => e.top)), Math.max(...r.map((e) => e.bottom)) - box.bottom) : 99;
-        return [{ id: card.dataset.partLink!, over: Math.round(over) }];
-      }),
-    )) {
-      if (seen.has(t.id)) continue;
-      seen.add(t.id);
-      if (t.over > -10) wrong.push(`${t.id}: ${t.over === 99 ? "nothing there" : `${t.over + 10} px too tall`}`);
+// in four parts, side by side: a machine without a graphics card needs minutes for them all
+for (const part of [0, 1, 2, 3])
+  test(`no preview is empty, and none runs out of its frame: ${part + 1} of 4`, async ({ page }) => {
+    test.setTimeout(240_000);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await open(page, "/components");
+    const wrong: string[] = [];
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    const seen = new Set<string>();
+    const from = (height * part) / 4, to = (height * (part + 1)) / 4;
+    for (let y = Math.max(0, from - 580); y < to + 580; y += 580) {
+      await page.evaluate((to) => scrollTo({ top: to, behavior: "instant" }), y);
+      await page.waitForTimeout(420);
+      const look = () => page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("[data-part-link]")].flatMap((card) => {
+          const at = card.getBoundingClientRect();
+          if (at.top < 60 || at.bottom > innerHeight) return [];
+          const frame = card.querySelector<HTMLElement>("[data-tile]")!;
+          const box = frame.parentElement!.getBoundingClientRect();
+          let roots = [...frame.children];
+          while (roots.some((r) => getComputedStyle(r).display === "contents")) roots = roots.flatMap((r) => (getComputedStyle(r).display === "contents" ? [...r.children] : [r]));
+          const r = roots.map((e) => e.getBoundingClientRect()).filter((e) => e.width > 8 && e.height > 8);
+          const over = r.length ? Math.max(box.top - Math.min(...r.map((e) => e.top)), Math.max(...r.map((e) => e.bottom)) - box.bottom) : 99;
+          return [{ id: card.dataset.partLink!, over: Math.round(over) }];
+        }),
+      );
+      // a busy machine draws them a little later
+      let shown = await look();
+      for (let more = 0; more < 12 && shown.some((s) => s.over === 99); more++) {
+        await page.waitForTimeout(500);
+        shown = await look();
+      }
+      for (const t of shown) {
+        if (seen.has(t.id)) continue;
+        seen.add(t.id);
+        if (t.over > -10) wrong.push(`${t.id}: ${t.over === 99 ? "nothing there" : `${t.over + 10} px too tall`}`);
+      }
     }
-  }
-  expect(seen.size, "previews looked at").toBe(await page.locator("[data-part-link]").count());
-  expect(wrong).toEqual([]);
-});
+    const mine = await page.evaluate(([a, b]) => [...document.querySelectorAll<HTMLElement>("[data-part-link]")].filter((c) => { const y = c.getBoundingClientRect().top + scrollY; return y >= a && y < b; }).map((c) => c.dataset.partLink!), [from, to]);
+    expect(mine.length).toBeGreaterThan(20);
+    expect(mine.filter((id) => !seen.has(id)), "previews nobody looked at").toEqual([]);
+    expect(wrong).toEqual([]);
+  });
 
 test("an agent's desk: find a part, read its prompt, see it land", async ({ page }) => {
   await open(page, "/agents");
