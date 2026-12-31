@@ -217,8 +217,10 @@ export function Donut({
   const sooner = 1 - (1 - uncurl) ** 2;
   const turned = 2 * Math.PI * (1 - uncurl);
   const drop = turned >= Math.PI ? 2 : 1 - Math.cos(turned);
-  const length = Math.min(mix(2 * Math.PI * radius, w, sooner), drop > 0.01 ? ((h - ROW) * turned) / drop : Infinity);
-  const curl: Curl = { x: mix(w / 2, 0, sooner), y: mix(h / 2 - radius, ROW / 2, uncurl), bend: turned / length };
+  const hangs = mix(h / 2 - radius, ROW / 2, uncurl);
+  const reach = mix(h / 2 + radius, h - ROW / 2, uncurl) - hangs;
+  const length = Math.min(mix(2 * Math.PI * radius, w, sooner), drop > 0.01 ? (reach * turned) / drop : Infinity);
+  const curl: Curl = { x: mix(w / 2, 0, sooner), y: hangs, bend: turned / length };
   // in rows the longest fills the width, and the rest keep the same scale
   const stretch = mix(1, 1 / Math.max(0.01, ...shares), settle(clamp((t - 0.72) / 0.28, 0, 1)));
   let s = 0;
