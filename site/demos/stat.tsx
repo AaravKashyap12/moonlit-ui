@@ -25,19 +25,19 @@ const GBP2: Format = { style: "currency", currency: "GBP", minimumFractionDigits
 
 const periods = {
   "7d": {
-    label: "vs previous",
+    label: "on last week",
     revenue: [12840, 0.084, series(3, 7, 1500, 60)],
     orders: [96, -0.031, series(7, 7, 140, -1)],
-    average: [133.75, 0.118, series(11, 7, 120, 2)],
+    average: [133.75, 0.119, series(11, 7, 120, 2)],
   },
   "30d": {
-    label: "vs previous",
+    label: "on last month",
     revenue: [48210, 0.124, series(5, 14, 1300, 40)],
     orders: [342, 0.057, series(9, 14, 210, 3)],
-    average: [140.97, 0.064, series(13, 14, 128, 1)],
+    average: [140.96, 0.063, series(13, 14, 128, 1)],
   },
   "90d": {
-    label: "vs previous",
+    label: "on last quarter",
     revenue: [131560, -0.042, series(17, 14, 1600, -18)],
     orders: [1018, -0.012, series(19, 14, 240, -1)],
     average: [129.23, -0.03, series(23, 14, 134, -1)],
@@ -98,7 +98,7 @@ function Single() {
         format={{ style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 }}
         locale="en-GB"
         change={change}
-        period="vs last month"
+        period="on last month"
         invert
         data={[...data]}
         live
@@ -132,7 +132,7 @@ function Tile({ run }: { run: number }) {
   const [value, change, data] = tile[i]!;
   return (
     <div className="w-[220px]">
-      <Stat label="Revenue" value={value} format={GBP} locale="en-GB" change={change} period="vs last month" />
+      <Stat label="Revenue" value={value} format={GBP} locale="en-GB" change={change} period="on last month" />
       {/* the line draws again with each run */}
       <Sparkline key={run} data={[...data]} className="mt-3 h-6" />
     </div>
@@ -140,7 +140,7 @@ function Tile({ run }: { run: number }) {
 }
 
 function Default({ state }: { state: string }) {
-  const items = state === "single" ? [["Refund rate", "1.7%", "-0.4%"]] : [["Revenue", "£48,210", "+12.4%"], ["Orders", "342", "+5.7%"], ["Average order", "£140.97", "+6.4%"]];
+  const items = state === "single" ? [["Refund rate", "1.7%", "-0.4%"]] : [["Revenue", "£48,210", "+12.4%"], ["Orders", "342", "+5.7%"], ["Average order", "£140.96", "+6.3%"]];
   return (
     <div className="mx-auto grid w-full max-w-[640px] grid-cols-1 gap-4 sm:grid-cols-3">
       {items.map(([l, v, c]) => (

@@ -4,9 +4,9 @@ export const part: PartMeta = {
   id: "heatmap",
   name: "Activity heatmap",
   kind: "Component",
-  purpose: "Shows a year of daily activity at a glance, in one ink.",
+  purpose: "Shows a year of daily activity at a glance.",
   behaviour:
-    "Each day is a square of paper; busier days carry a denser halftone of ink dots, printed from the first paint and settling to size when the grid scrolls into view.",
+    "Each day is a square of paper; busier days carry a denser halftone of dots, printed from the first paint and settling to size when the grid scrolls into view.",
   file: "registry/moonlit/activity-heatmap.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [
@@ -14,7 +14,7 @@ export const part: PartMeta = {
     { id: "quarter", label: "A quarter, large cells" },
   ],
   checklist: [
-    "One ink: value is the size of halftone dots at a fixed 4 px ruling, never a colour",
+    "One colour, your brand's: value is the size of halftone dots at a fixed 4 px ruling, never a change of colour",
     "Five levels from quartiles of the busy days, or your own thresholds",
     "Labelled legend, Less … More; the levels' ranges are read to screen readers",
     "One tab stop: arrows by day and week, Home and End along a row",
@@ -22,7 +22,7 @@ export const part: PartMeta = {
     "View as table: the same numbers week by week, newest first",
     "Every value is printed from the first paint; nothing waits on scrolling",
     "Narrow screens scroll sideways, open at the newest weeks and name the months in view",
-    "Reduced motion: the ink is simply there",
+    "Reduced motion: the dots are simply there",
   ],
   keys: [
     ["↑ ↓", "Previous or next day"],

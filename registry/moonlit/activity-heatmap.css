@@ -1,4 +1,4 @@
-/* heatmap: days in one ink, value printed as halftone density */
+/* heatmap: days in one colour, value printed as halftone density */
 
 /* the halftone's growth, so the dots can settle to size when the grid comes into view */
 @property --heatmap-grow {
@@ -9,7 +9,7 @@
 
 @layer components {
   .moon-heatmap {
-    --heatmap-ink: var(--foreground);
+    --heatmap-ink: var(--moon-brand);
     --heatmap-paper: rgb(from var(--foreground) r g b / 0.055);
     /* the sticky table header sits on this; set it when the heatmap is not on a card */
     --heatmap-surface: var(--card);

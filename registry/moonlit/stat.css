@@ -26,7 +26,7 @@
   .moon-stat-change {
     display: flex;
     min-width: 0;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
     margin-top: 4px;
     font-size: 13px;
@@ -62,6 +62,7 @@
     width: 14px;
     height: 14px;
     flex: none;
+    align-self: center;
     transition:
       rotate var(--moon-duration-glide) var(--moon-ease-glide),
       color 200ms var(--moon-ease-out) 160ms;
@@ -83,6 +84,9 @@
     width: 100%;
     color: var(--foreground);
   }
+  .moon-stat-spark-ground {
+    stop-color: color-mix(in oklab, var(--foreground) 11%, transparent);
+  }
   .moon-stat-spark-line {
     fill: none;
     stroke: currentColor;
@@ -98,7 +102,7 @@
     width: 5px;
     height: 5px;
     border-radius: 999px;
-    background: var(--foreground);
+    background: var(--moon-brand); /* now, as on the other charts */
     box-shadow: 0 0 0 2px var(--card);
   }
 }
