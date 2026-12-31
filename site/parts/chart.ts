@@ -4,7 +4,7 @@ export const part: PartMeta = {
   id: "chart",
   name: "Line chart",
   kind: "Component",
-  purpose: "Shows change over a period, read point by point, in one ink.",
+  purpose: "Shows change over a period, read point by point.",
   behaviour:
     "A hairline rule snaps to the nearest real point and its label in the margin rolls to the new values; at rest the same label is the lines' end label.",
   file: "registry/moonlit/line-chart.tsx",
@@ -14,8 +14,8 @@ export const part: PartMeta = {
     { id: "brush", label: "Brush" },
   ],
   checklist: [
-    "Straight segments; a missing value is a gap, never a drop to zero",
-    "One ink: the second series is dashed, labelled in the legend and the margin",
+    "Straight segments; a missing value is a gap with dots across it, never a drop to zero",
+    "One colour: the series it is about is in your brand colour over a light wash, with a dot on its latest point. The second is grey and dashed. Both are labelled in the legend and the margin",
     "Legend keys are toggle buttons: hover or focus previews a series, a press pins it, Clear or Escape lets go",
     "Pointer, touch and keyboard all reach the same pinned state",
     "The rule snaps to real points only, and skips gaps",
@@ -47,7 +47,7 @@ export const part: PartMeta = {
     ["Margin label", "glides from the line ends to the rule on its own spring (k340 c37), then rides it exactly; glides back when you leave"],
     ["Values", "change at once while reading; they roll back to the latest as the label glides home · 560 ms (NumberFlow); no roll from the keyboard"],
     ["Rule and dots", "there in 90–100 ms, and let go over 440 ms as the label glides home"],
-    ["Series focus", "the picked line strengthens (1.6 → 2.2 px) and the others drop to 40% ink · 280 ms, back over 440 ms · cubic-bezier(.2,.8,.12,1); Clear fades in 340 ms, out 220 ms"],
+    ["Series focus", "the picked line strengthens (2 → 2.6 px) and the others drop to 40% ink · 280 ms, back over 440 ms · cubic-bezier(.2,.8,.12,1); Clear fades in 340 ms, out 220 ms"],
     ["Draw-in", "clip reveal left to right · 1100 ms · cubic-bezier(.5,0,.12,1), once"],
     ["Value axis", "rescales to the window on a spring (k260 c34, no bounce); gridlines fade 400 ms in, 220 ms out"],
     ["Brush", "1:1 while dragging, a fifth past the ends; release carries its velocity into a spring (k300 c30)"],
