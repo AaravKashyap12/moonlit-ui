@@ -669,6 +669,13 @@ html:has([aria-modal="true"]) .site-nav,
     padding: 0 9px;
   }
 }
+/* the smallest phones: the same things, closer together */
+@media (max-width: 359px) {
+  .nav-link {
+    padding: 0 5px;
+    font-size: 13px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .nav-bar,
   .site-nav[data-away]:not(:focus-within) .nav-bar {

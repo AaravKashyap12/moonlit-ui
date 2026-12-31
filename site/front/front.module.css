@@ -149,7 +149,7 @@
 .under {
   margin-top: 12px;
   color: var(--muted-foreground);
-  font-size: 16.5px;
+  font-size: 16px;
   line-height: 25px;
 }
 .screen {
@@ -171,10 +171,10 @@
 /* the older sections speak in the page's own voice here */
 .rest :global(.display) {
   font-family: var(--font-host), var(--font-inter);
-  font-size: clamp(34px, 4.6vw, 70px);
+  font-size: clamp(34px, 3.6vw, 54px);
   font-weight: 500;
-  line-height: 1.06;
-  letter-spacing: -0.045em;
+  line-height: 1.05;
+  letter-spacing: -0.042em;
 }
 .rest :global(.font-editorial),
 .rest :global(.lede) {

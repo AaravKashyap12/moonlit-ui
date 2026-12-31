@@ -5,25 +5,11 @@ import { PreviewStage } from "@/site/preview-stage";
 
 export const metadata: Metadata = { robots: { index: false } };
 
-export function generateStaticParams() {
-  return parts.map((p) => ({ id: p.id }));
-}
+export const generateStaticParams = () => parts.map((p) => ({ id: p.id }));
 
-/**
- * One part alone on the page, for the measured previews (loaded in an iframe).
- * The state comes from the URL on the server, so the first frame is already
- * the right example: no default flash, no remount after hydration.
- */
-export default async function Preview({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ id: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const part = partById[(await params).id];
-  if (!part) notFound();
-  const s = (await searchParams).state;
-  const state = typeof s === "string" && part.states.some((x) => x.id === s) ? s : undefined;
-  return <PreviewStage id={part.id} state={state} />;
+/** One part alone on the page, in its first example. */
+export default async function Preview({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!partById[id]) notFound();
+  return <PreviewStage id={id} />;
 }

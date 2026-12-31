@@ -102,6 +102,8 @@ export function CommandMenu() {
       { id: "installation", group: "Pages", label: "Installation", keywords: "install setup getting started docs cli registry update", onSelect: () => router.push("/installation") },
       { id: "theming", group: "Pages", label: "Theming", keywords: "theme colours colors tokens variables dark mode fonts css", onSelect: () => router.push("/theming") },
       { id: "agents", group: "Pages", label: "For agents", keywords: "agents.md prompt ai", onSelect: () => router.push("/agents") },
+      { id: "about", group: "Pages", label: "About", keywords: "who made by author contact email licence", onSelect: () => router.push("/about") },
+      { id: "sponsor", group: "Pages", label: "Sponsor", keywords: "donate support money credits help", onSelect: () => router.push("/sponsor") },
     ];
     const components: CommandItem[] = parts.map((p) => ({
       id: p.id,
@@ -114,7 +116,7 @@ export function CommandMenu() {
     const theme: CommandItem = {
       id: "theme",
       group: "Actions",
-      label: resolvedTheme === "dark" ? "Re-ink in paper" : "Re-ink in ink",
+      label: resolvedTheme === "dark" ? "Switch to light" : "Switch to dark",
       icon: resolvedTheme === "dark" ? <Sun /> : <Moon />,
       keywords: "theme dark light mode",
       onSelect: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),

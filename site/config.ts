@@ -23,10 +23,10 @@ export const REGISTRY_LIVE: boolean = true;
  * Issues default to the source repository's issue tracker.
  */
 export const SOURCE_URL: string = "https://github.com/AaravKashyap12/moonlit-ui";
-export const SPONSOR_URL: string = "";
+export const SPONSOR_URL: string = "https://github.com/sponsors/AaravKashyap12";
 
 /** Who makes it. */
-export const AUTHOR = { name: "Aarav Kashyap Singh", href: "https://aaravkashyapsingh.com" };
+export const AUTHOR = { name: "Aarav Kashyap Singh", href: "https://aaravkashyapsingh.com", email: "aaravkashyap1203@gmail.com", x: "byaarav" };
 export const ISSUES_URL = SOURCE_URL ? `${SOURCE_URL.replace(/\/$/, "")}/issues` : "";
 
 /** A new issue with its first words written. The person who opens it finishes it, and nothing is sent until they do. */

@@ -44,5 +44,7 @@ New here? Issues marked [good first issue](https://github.com/AaravKashyap12/moo
 - Use the theme's own colours (`bg-card`, `text-muted-foreground`, `border`). Never write one in.
 - It has to work with a keyboard, a screen reader, touch and reduced motion.
 - Motion answers at once and settles slowly. Please don't make it snappier.
+- An icon shows what its button does. No sparkles, wands, brains or robots, and no em dashes in the words. `npm run check` tests this.
+- One idea, a few sizes of type, and corners inside that follow the corners outside.
 - If a part's packages change, run `node tools/fix-deps.mjs`.
 - If you adapt someone else's work, its licence must allow that, and its text goes in the file.

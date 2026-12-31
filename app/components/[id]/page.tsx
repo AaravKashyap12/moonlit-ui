@@ -2,7 +2,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { CatalogueBrowser } from "@/site/catalogue-browser";
 import { partById, parts } from "@/site/catalogue";
-import { lightGroupOf, lightGroups } from "@/site/light";
+import { GOES } from "@/site/goes";
+import { lightById, lightGroupOf, lightGroups } from "@/site/light";
 import { PartPage } from "@/site/part-page";
 import { filesOf } from "@/site/registry";
 import { alsoCalled, Facts, GROUPS, pageMeta, partMeta, wayFacts } from "@/site/seo";
@@ -51,7 +52,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <Facts of={wayFacts([home, [of.title, `/components/${of.id}`], [part.name, `/components/${id}`]])} />
       <SiteHeader current="components" />
       <main>
-        <PartPage part={part} files={files} called={alsoCalled(part)} />
+        <PartPage part={part} files={files} called={alsoCalled(part)} goes={GOES[id].map((g) => ({ id: g, name: lightById[g].name, purpose: lightById[g].purpose }))} />
       </main>
       <HomeFooter />
     </>
