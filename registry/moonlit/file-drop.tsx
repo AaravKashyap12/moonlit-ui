@@ -2,7 +2,7 @@
 
 import { FileImage, FileText, File as FileIcon, X } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Transition } from "motion/react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
@@ -91,6 +91,14 @@ function dragVerdict(dt: DataTransfer, accept: string[]): "none" | "ok" | "rejec
   return items.some((i) => !i.type || matches(accept, i.type)) ? "ok" : "reject";
 }
 
+/** A long name goes on to its second line after a dash or a space, and not inside a number: browsers differ about “14-15”. */
+const seams = (name: string) =>
+  (name.match(/[^-_ ]+[-_ ]*|[-_ ]+/g) ?? [name]).map((bit, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {bit}
+    </Fragment>
+  ));
 const keyOf = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
 
 function iconFor(f: File) {
@@ -394,7 +402,7 @@ function FileCard({ id, file, index, reduced, disabled, onRemove }: { id: string
         exit={{ opacity: 0, scale: reduced ? 1 : 0.985, filter: reduced ? "none" : "blur(2px)", transition: { duration: 0.22, ease: easeQuiet } }}
       >
         <Thumb file={file} />
-        <span className="line-clamp-2 min-w-0 flex-1 text-sm/[18px] text-foreground [overflow-wrap:anywhere]">{file.name}</span>
+        <span className="line-clamp-2 min-w-0 flex-1 text-sm/[18px] text-foreground [overflow-wrap:anywhere]">{seams(file.name)}</span>
         <span className="shrink-0 text-[13px]/[18px] text-muted-foreground tabular-nums">{formatBytes(file.size)}</span>
         <button type="button" data-slot="moon-file-remove" aria-label={`Remove ${file.name}`} disabled={disabled} onClick={onRemove} className="moon-file-remove moon-target">
           <X aria-hidden className="size-3.5" />
