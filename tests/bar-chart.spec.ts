@@ -46,3 +46,15 @@ test("the baseline can be pulled off the floor", async ({ page }) => {
   expect(Number(await line.getAttribute("aria-valuenow"))).toBeGreaterThan(100);
   await expect(page.getByText(/of 12 above/)).toBeVisible();
 });
+
+test("below zero, every minus is a minus, not a hyphen", async ({ page }) => {
+  await open(page, "/preview/bar-chart?state=below");
+  const plot = page.getByRole("slider", { name: /Net new members/ });
+  await plot.focus();
+  await page.keyboard.press("Home");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await expect(plot).toHaveAttribute("aria-valuetext", "May 2026: −340");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".moon-bar-chart-knob")).toHaveText("−340");
+  await expect(page.locator(".moon-plot-tick").first()).toHaveText("−500");
+});
