@@ -94,6 +94,9 @@
   font-size: 12.5px;
   line-height: 18px;
 }
+.moon-scatter-sides > span {
+  text-wrap: balance;
+}
 .moon-scatter-sides > :last-child {
   text-align: end;
 }
@@ -144,6 +147,13 @@
   background: color-mix(in oklab, var(--plot-live) 15%, var(--plot-surface));
   color: var(--moon-brand-text);
   font-weight: 540;
+}
+/* a name with no room on either side of the handle: the sentence under it says who it is */
+.moon-scatter-bar > i > span {
+  transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
+}
+.moon-scatter-bar > i > span[data-under] {
+  opacity: 0;
 }
 .moon-scatter-bar > b {
   position: absolute;

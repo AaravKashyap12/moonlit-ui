@@ -327,7 +327,7 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
                 );
               })}
           </svg>
-          {w > 0 && top && <RulerGrip x={px(top.x)} y={LANE + py(top.y)} slope={slope} outside={outside} width={w} height={LANE + height} clear={(gx, gy) => points.every((p, i) => (beatenBy[i] ? Math.hypot(px(p.x) - gx, py(p.y) - gy) > 14 : !(gx > names[i]!.x - 20 && gx < names[i]!.x + names[i]!.wide + 20 && gy > names[i]!.y - 22 && gy < names[i]!.y + 12)))} onTilt={tiltTo} onHold={setDragging} />}
+          {w > 0 && top && <RulerGrip x={px(top.x)} y={LANE + py(top.y)} slope={slope} outside={outside} width={w} height={LANE + height} clear={(gx, gy) => points.every((p, i) => (beatenBy[i] ? Math.hypot(px(p.x) - gx, py(p.y) - gy) > 14 : !(gx > names[i]!.x - 20 && gx < names[i]!.x + names[i]!.wide + 20 && gy > names[i]!.y - 22 && gy < names[i]!.y + 12)))} onTilt={tiltTo} onHold={(held) => (held && setOver(null), setDragging(held))} />}
           {w > 0 && point && (
             <PlotReading x={px(point.x)} width={w} reading={over !== null} instant={still || byKeys.current}>
               <strong>{point.label}</strong>
@@ -363,6 +363,8 @@ export function Scatter({ points, x: ax, y: ay, label, height = 260, locale = "e
             onPointerDown={(e) => {
               if (e.button !== 0) return;
               e.currentTarget.setPointerCapture(e.pointerId);
+              // a dot tapped before gives way: from here the sentence is about the ruler
+              setOver(null);
               set(slide(e.clientX));
             }}
             onPointerMove={(e) => {
