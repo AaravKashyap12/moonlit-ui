@@ -36,7 +36,7 @@ function Proof({ state }: { state: string }) {
   return <Show title="The Hare and the Moon" when="Saturday, 19:30"><SeatPicker key={state} plan={theatre} taken={taken} defaultValue={state === "chosen" ? ["E7", "E8"] : []} /></Show>;
 }
 
-const seats = [["C11", "C12"], ["A6", "A7"], ["B1", "B2"], ["B10", "B11"]];
+const seats = [["A6", "A7"], ["B1", "B2"], ["B10", "B11"], ["A1", "A2"]];
 
 /** Tile: walks to another pair of seats, and the stage is seen from there. */
 function Tile({ run }: { run: number }) {

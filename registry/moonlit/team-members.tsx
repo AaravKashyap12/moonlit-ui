@@ -120,7 +120,7 @@ export function TeamMembers({ name = "Small Hours", members: given = PEOPLE, rol
           <button key={r.id} type="button" className="moon-plan-room min-h-[126px] @[560px]:min-h-[148px]" data-way={way} aria-pressed={r.id === room} onClick={() => setRoom(room === r.id ? null : r.id)}>
             <span aria-hidden className="moon-plan-window" />
             <span className={cn("max-w-full truncate rounded-[4px] text-[13px]/[18px] font-[570]", way === "shut" && "bg-card px-1 -mx-1")}>{r.name}</span>
-            <span className={cn("max-w-full truncate rounded-[4px] text-[12px]/[17px]", way === "open" ? "text-(--moon-brand-text)" : "text-muted-foreground", way === "shut" && "bg-card px-1 -mx-1")}>
+            <span className={cn("max-w-full truncate rounded-[4px] text-[12px]/[17px] @max-[380px]:text-[11px]/[14px] @max-[380px]:whitespace-normal", way === "open" ? "text-(--moon-brand-text)" : "text-muted-foreground", way === "shut" && "bg-card px-1 -mx-1")}>
               {theRoom ? `${keys.length} ${keys.length === 1 ? "key" : "keys"}` : SAYS[way]}
             </span>
             <span className={cn("hidden max-w-[calc(100%-40px)] text-[12px]/[16px] text-pretty text-muted-foreground @[560px]:block", which === "top" ? "mt-1" : "order-first mb-1", way === "shut" && "invisible")}>{r.note}</span>
