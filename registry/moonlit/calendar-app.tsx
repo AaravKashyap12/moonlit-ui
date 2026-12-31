@@ -450,8 +450,8 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
                           }}
                         >
                           <span className={cn("flex min-w-0 items-center gap-1 font-[560]", long < 30 ? "flex-1 text-[11px]/[13px]" : "text-[12px]/[16px]")}>
-                            <span className="truncate">{e.title || "New"}</span>
-                            {e.fixed && <Lock className="ms-auto size-2.5 shrink-0 text-(--moon-subtle-foreground)" aria-hidden />}
+                            <span className="moon-week-name">{e.title || "New"}</span>
+                            {e.fixed && <Lock className="moon-week-lock ms-auto size-2.5 shrink-0 text-(--moon-subtle-foreground)" aria-hidden />}
                           </span>
                           {" "}
                           {/* with seven days there is no room for both: the words stay, and the hour is at the side */}
