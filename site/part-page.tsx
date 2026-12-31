@@ -297,7 +297,7 @@ function PreviewCode({
             </div>
           )}
           {tab === "preview" && (
-            <div role="radiogroup" aria-label="Preview stock" className="flex h-8 items-center gap-0.5 rounded-[10px] p-0.5 shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.18)]">
+            <div role="radiogroup" aria-label="Preview in" className="flex h-8 items-center gap-0.5 rounded-[10px] p-0.5 shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.18)]">
               {(["paper", "ink"] as const).map((k) => (
                 <button
                   key={k}
@@ -321,7 +321,7 @@ function PreviewCode({
                   )}
                 >
                   <span aria-hidden className={cn("size-2.5 rounded-full shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.4)]", k === "paper" ? "bg-[#fafafb]" : "bg-[#0a0b0e]")} />
-                  {k === "paper" ? "Paper" : "Ink"}
+                  {k === "paper" ? "Light" : "Dark"}
                 </button>
               ))}
             </div>
@@ -730,7 +730,14 @@ export function usePm() {
 
 /* ---------- the page ---------- */
 
-export function PartPage({ part, files, called }: { part: Part; files: PartFile[]; /** What else it is known as. */ called?: string }) {
+export function PartPage({ part, files, called, goes = [] }: {
+  part: Part;
+  files: PartFile[];
+  /** What else it is known as. */
+  called?: string;
+  /** What to put beside it. */
+  goes?: { id: string; name: string; purpose: string }[];
+}) {
   const id = part.id;
   const demo = demos[id];
   const i = demoList.indexOf(demo);
@@ -752,8 +759,9 @@ export function PartPage({ part, files, called }: { part: Part; files: PartFile[
     if (part.props.length) t.push(["api", "API reference"]);
     if (part.keys.length) t.push(["accessibility", "Accessibility"]);
     if (part.motion.length) t.push(["motion", "Motion"]);
+    if (goes.length) t.push(["goes-with", "Goes well with"]);
     return t;
-  }, [part, usage]);
+  }, [part, usage, goes]);
 
   const group = groups.find((g) => g.demos.includes(demo));
   const [width, setWidth] = useState<Width>("wide");
@@ -774,15 +782,18 @@ export function PartPage({ part, files, called }: { part: Part; files: PartFile[
       <section aria-labelledby="part-title" className="grid min-w-0 grid-cols-1 lg:col-start-3 lg:row-start-1 xl:col-end-6 xl:grid-cols-[minmax(0,808px)_28px_176px]">
         <header className="min-w-0 xl:col-start-1 xl:row-start-1">
           <div className="flex h-6 items-center justify-between gap-3 text-[14px] leading-5 text-muted-foreground sm:h-8">
-            <p className="min-w-0 truncate tabular">
+            <p className="min-w-0 truncate">
+              <a href="/components" className={cn("rounded-[4px] quiet hover:text-foreground", focus)}>
+                Components
+              </a>
               {group && (
-                <a href={`/components?group=${group.id}`} className={cn("rounded-[4px] quiet hover:text-foreground", focus)}>
-                  {group.title}
-                </a>
+                <>
+                  <span aria-hidden className="mx-1.5 opacity-50">/</span>
+                  <a href={`/components/${group.id}`} className={cn("rounded-[4px] quiet hover:text-foreground", focus)}>
+                    {group.title}
+                  </a>
+                </>
               )}
-              <span aria-hidden> / </span>
-              <span className="sr-only">, part </span>
-              {String(i + 1).padStart(2, "0")} of {demoList.length}
             </p>
             <div className="flex shrink-0 items-center gap-1.5">
               {/* the hurried reader's way straight to the command */}
@@ -883,6 +894,22 @@ export function PartPage({ part, files, called }: { part: Part; files: PartFile[
           <>
             <Heading id="motion">Motion</Heading>
             <Table head={["Moment", "Values"]} rows={part.motion.map(([m, v]) => [m, v])} />
+          </>
+        )}
+
+        {goes.length > 0 && (
+          <>
+            <Heading id="goes-with">Goes well with</Heading>
+            <ul className="-mx-3">
+              {goes.map((g) => (
+                <li key={g.id}>
+                  <a href={`/components/${g.id}`} className={cn("group/goes grid grid-cols-1 gap-x-6 rounded-[12px] px-3 py-2.5 text-[15px] leading-[23px] quiet hover:bg-foreground/[0.04] sm:grid-cols-[180px_minmax(0,1fr)]", focus)}>
+                    <span className="font-medium">{g.name}</span>
+                    <span className="text-muted-foreground text-pretty">{g.purpose}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </>
         )}
 

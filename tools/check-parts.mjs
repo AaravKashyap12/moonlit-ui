@@ -58,6 +58,9 @@ for (const [, g] of index.matchAll(/\{ id: "([\w-]+)", title: "/g)) {
 }
 const called = fs.readFileSync("site/called.ts", "utf8");
 for (const [, f] of index.matchAll(/^import \{ part as p_\w+ \} from "\.\/([\w-]+)";/gm)) if (!new RegExp(`^  "?${f}"?: \\{ called: `, "m").test(called)) problems.push(`site/called.ts: what do people call "${f}"?`);
+const goes = Object.fromEntries([...fs.readFileSync("site/goes.ts", "utf8").matchAll(/^  "?([\w-]+)"?: \["([\w-]+)", "([\w-]+)", "([\w-]+)"\],$/gm)].map(([, f, ...g]) => [f, g]));
+const every = [...index.matchAll(/^import \{ part as p_\w+ \} from "\.\/([\w-]+)";/gm)].map((m) => m[1]);
+for (const f of every) if (!goes[f] || new Set([f, ...goes[f]]).size < 4 || goes[f].some((g) => !every.includes(g))) problems.push(`site/goes.ts: name three other parts that go well with "${f}"`);
 // two parts may not call two things the same: whoever installs both would get the one that comes last
 const brings = (tsx, seen = new Set()) => {
   if (!files[tsx] || seen.has(tsx)) return seen;
