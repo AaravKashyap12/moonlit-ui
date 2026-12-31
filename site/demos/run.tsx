@@ -2,7 +2,7 @@
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { CalendarDays, CreditCard, Database, Mail, MessageSquare } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Approval } from "@/registry/moonlit/approval";
 import { Run, type RunStep } from "@/registry/moonlit/run";
 import type { Plan } from "./agent";
@@ -26,8 +26,8 @@ const RETRY = [read, { ...match, fails: 2, rest: 2000, error: "Payments didn’t
 const BREAKS = [read, { ...match, ms: 2200, fails: 1, error: "Payments turned it away", reason: "The key it was given can’t read payments. The 12 invoices it has read are kept, so it will go on from here." }, write];
 const ASKS: Plan[] = [read, match, write, { id: "send", doing: "Sending the reminders", did: "Sent the reminders", icon: mail, ms: 1500, note: "3 sent", asks: true }];
 
-function Playing({ plan }: { plan: Plan[] }) {
-  const { agent } = useAgent(plan);
+function Playing({ plan, given }: { plan: Plan[]; given?: RunStep[] }) {
+  const { agent } = useAgent(plan, given);
   return <Run summary={DONE} {...agent} />;
 }
 
@@ -67,10 +67,14 @@ const FINISHED: RunStep[] = [
   past("e", "Sent the reminders", mail, 0, 0, { note: "3 sent", spans: [{ from: T + 30900, to: T + 160900, kind: "asking" }, { from: T + 160900, to: T + 163600 }] }),
   past("f", "Told the studio", <MessageSquare />, 163600, 164700, { note: "In #accounts" }),
 ];
-const HALFWAY: RunStep[] = [
-  ...FINISHED.slice(0, 3),
-  { id: "d", doing: "Write three reminders", icon: mail, state: "next" },
-  { id: "e", doing: "Send the reminders", icon: mail, state: "next" },
+/** Three are done and it was stopped. Carried on, it does the last two. */
+const HALFWAY = FINISHED.slice(0, 3);
+const REST: Plan[] = [
+  { ...read, id: "a" },
+  { ...match, id: "b" },
+  { ...history, id: "c" },
+  { ...write, id: "d", doing: "Write three reminders" },
+  { id: "e", doing: "Send the reminders", did: "Sent the reminders", icon: mail, ms: 1500, note: "3 sent" },
 ];
 const MANY = Array.from({ length: 34 }, (_, i) => past(`m${i}`, `Read ${["ledger", "receipts", "statement", "contract"][i % 4]}-${2010 + i}.pdf`, books, i * 1700, i * 1700 + 400 + ((i * 7919) % 1300)));
 const LONG = [
@@ -92,7 +96,7 @@ function State({ state }: { state: string }) {
     case "failed":
       return <Playing plan={BREAKS} />;
     case "stopped":
-      return <Run steps={HALFWAY} state="stopped" onCarryOn={() => {}} />;
+      return <Playing plan={REST} given={HALFWAY} />;
     case "many":
       return <Run steps={MANY} state="done" summary="Read 34 documents and found nothing missing" defaultOpen />;
     case "long":
@@ -100,7 +104,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Run steps={ARABIC} state="done" summary="ثلاث فواتير متأخرة، والتذكيرات مكتوبة" defaultOpen words={{ time: (ms) => `${Math.round(ms / 1000)} ث`, mark: (ms) => `${ms / 1000} ث` }} />
           </div>
         </DirectionProvider>
@@ -119,19 +123,18 @@ function Proof({ state }: { state: string }) {
 }
 
 const SMALL = [past("a", "Read 12 invoices", books, 0, 2100), past("b", "Checked payments", payments, 2100, 9400), past("c", "Wrote reminders", mail, 9400, 13800)];
-/** Tile: the line opens and each piece drops into its row, then folds up again. */
+/** Tile: it folds up into one line, and then each piece drops back into its row. */
 function Tile({ run }: { run: number }) {
-  const [open, setOpen] = useState(false);
-  const timer = useRef(0);
+  const [open, setOpen] = useState(true);
   useEffect(() => {
     if (!run) return;
-    setOpen(true);
-    timer.current = window.setTimeout(() => setOpen(false), 2200);
-    return () => clearTimeout(timer.current);
+    setOpen(false);
+    const t = window.setTimeout(() => setOpen(true), 1000);
+    return () => clearTimeout(t);
   }, [run]);
   return (
-    <div className="h-[132px] w-[272px]">
-      <div className="w-[340px] origin-top-left scale-[0.8] [&_.moon-run]:[container-type:normal] [&_.moon-run]:[--run-strip:104px]">
+    <div className="h-[142px] w-[262px]">
+      <div className="w-[328px] origin-top-left scale-[0.8] [&_.moon-run]:[container-type:normal] [&_.moon-run]:[--run-strip:104px]">
         <Run steps={SMALL} state="done" summary="3 are late" open={open} />
       </div>
     </div>

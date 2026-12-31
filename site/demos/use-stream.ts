@@ -18,13 +18,13 @@ function chunks(parts: AnswerPart[]) {
   });
 }
 
-/** Sends a reply as a model would: in bursts, with holes between, and breaking off once if asked to. */
-export function useStream(parts: AnswerPart[], { breaksAt, delay = 34, wait = 900 }: { breaksAt?: number; delay?: number; wait?: number } = {}) {
-  const [got, setGot] = useState<AnswerPart[]>([]);
-  const [state, setState] = useState<NonNullable<AnswerProps["state"]>>("writing");
-  const at = useRef(0);
-  const broke = useRef(false);
+/** Sends a reply as a model would: in bursts, with holes between, and breaking off once if asked to. `given`: this many of its parts are there already, and it was stopped after them. */
+export function useStream(parts: AnswerPart[], { breaksAt, delay = 34, wait = 900, given = 0 }: { breaksAt?: number; delay?: number; wait?: number; given?: number } = {}) {
+  const [got, setGot] = useState<AnswerPart[]>(() => parts.slice(0, given));
+  const [state, setState] = useState<NonNullable<AnswerProps["state"]>>(given ? "stopped" : "writing");
   const list = useRef(chunks(parts));
+  const at = useRef(given ? list.current.filter((c) => c.part < given).length : 0);
+  const broke = useRef(false);
   useEffect(() => {
     if (state !== "writing") return;
     let timer = 0;

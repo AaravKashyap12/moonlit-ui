@@ -377,7 +377,8 @@
     list-style: none;
   }
   .moon-run-steps[data-long] {
-    max-height: 392px;
+    /* half a row shows at the foot, so that it is plain there are more */
+    max-height: 402px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;

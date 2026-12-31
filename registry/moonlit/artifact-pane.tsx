@@ -37,6 +37,8 @@ type Words = {
   ask: string;
   send: string;
   writing: string;
+  /** While there is nothing else to say. */
+  hint: string;
   copy: string;
   close: string;
   paragraph: (n: number) => string;
@@ -55,6 +57,7 @@ const WORDS: Words = {
   ask: "Ask for a change",
   send: "Ask",
   writing: "Writing round your words",
+  hint: "Press a paragraph to write in it",
   copy: "Copy it all",
   close: "Close",
   paragraph: (n) => `Paragraph ${n}`,
@@ -191,7 +194,7 @@ export function ArtifactPane({ title, blocks, onChange, onAsk, busy, onClose, wo
       </div>
       <footer className="moon-artifact-foot">
         <p role="status">
-          {busy ? words.writing : changed ? words.changed(changed) : yours ? words.mine(yours) : ""}
+          {busy ? words.writing : changed ? words.changed(changed) : yours ? words.mine(yours) : words.hint}
           {!busy && changed > 0 && (
             <button type="button" onClick={() => onChange(blocks.map((b) => (b.yours ? b : { id: b.id, text: b.text })))}>
               {words.seen}
