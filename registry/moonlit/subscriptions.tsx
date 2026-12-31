@@ -199,7 +199,7 @@ export function Subscriptions({ subscriptions = SAMPLE_SUBSCRIPTIONS, now = new 
             </span>
           )}
         </div>
-        <div aria-hidden className="relative mt-2.5 h-4 text-[11.5px]/[16px] text-(--moon-subtle-foreground) tabular-nums">
+        <div aria-hidden className="relative mt-2.5 h-4 text-[12px]/[16px] text-(--moon-subtle-foreground) tabular-nums">
           {Array.from({ length: new Date(stop).getFullYear() - new Date(start).getFullYear() + 1 }, (_, i) => new Date(start).getFullYear() + i).map((yr, i) => {
             const p = i ? x(new Date(yr, 0, 1).getTime()) : 0;
             return p < 0.97 && Math.abs(p - today) > 0.06 && (i === 0 || p > 0.09) ? (
@@ -233,12 +233,12 @@ export function Subscriptions({ subscriptions = SAMPLE_SUBSCRIPTIONS, now = new 
                   <Switch size="sm" checked={!over} aria-label={`Keep ${s.name}`} onCheckedChange={(on) => toggle(on ? ended.filter((i) => i !== s.id) : [...ended, s.id])} />
                   <span className={cn("min-w-0 flex-1 transition-colors duration-300", over && "text-muted-foreground")}>
                     <span className="font-[540]">{s.name}</span>
-                    <span className="block text-[12.5px]/[17px] text-muted-foreground tabular-nums">{over ? "Ends today" : about(s)}</span>
+                    <span className="block text-[13px]/[18px] text-muted-foreground tabular-nums">{over ? "Ends today" : about(s)}</span>
                   </span>
                 </label>
                 <span className="text-end tabular-nums">
                   <span className={cn(over && "text-muted-foreground line-through")}>{money.format(price(s, now.getTime()))}</span>
-                  {s.prices.length > 1 && <span className="block text-[12.5px]/[17px] text-(--moon-warning)">was {money.format(s.prices[0].amount)}</span>}
+                  {s.prices.length > 1 && <span className="block text-[13px]/[18px] text-(--moon-warning)">was {money.format(s.prices[0].amount)}</span>}
                 </span>
               </li>
             );

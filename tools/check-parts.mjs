@@ -58,6 +58,20 @@ for (const [, g] of index.matchAll(/\{ id: "([\w-]+)", title: "/g)) {
 }
 const called = fs.readFileSync("site/called.ts", "utf8");
 for (const [, f] of index.matchAll(/^import \{ part as p_\w+ \} from "\.\/([\w-]+)";/gm)) if (!new RegExp(`^  "?${f}"?: \\{ called: `, "m").test(called)) problems.push(`site/called.ts: what do people call "${f}"?`);
+const goes = Object.fromEntries([...fs.readFileSync("site/goes.ts", "utf8").matchAll(/^  "?([\w-]+)"?: \["([\w-]+)", "([\w-]+)", "([\w-]+)"\],$/gm)].map(([, f, ...g]) => [f, g]));
+const every = [...index.matchAll(/^import \{ part as p_\w+ \} from "\.\/([\w-]+)";/gm)].map((m) => m[1]);
+for (const f of every) if (!goes[f] || new Set([f, ...goes[f]]).size < 4 || goes[f].some((g) => !every.includes(g))) problems.push(`site/goes.ts: name three other parts that go well with "${f}"`);
+// the marks of an interface nobody looked at twice: none in a part, its example, its page's words or the site
+for (const f of [...walk("registry"), ...walk("site"), ...walk("app")]) {
+  if (!/\.(tsx?|css)$/.test(f)) continue;
+  const t = fs.readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+  const say = (what) => problems.push(`${f}: ${what}`);
+  for (const [, names] of t.matchAll(/import \{([^}]*)\} from "lucide-react"/g)) for (const n of names.match(/\b(Sparkles?|Wand\w*|Brain\w*|Bot\w*|Zap|Rocket)\b/g) ?? []) say(`the icon ${n} says "AI", not what the button does`);
+  if (/[^[\]\u2010-\u2015]\u2014[^\u2010-\u2015\]]/.test(t)) say("an em dash: use a comma, a colon or two sentences");
+  if (/[\u2728\u{1F680}\u{1F916}\u{1FA84}]/u.test(t) && !/emoji/.test(f)) say("an emoji where an icon or a word should be");
+  if (/\btransition-all\b|transition:\s*all\b/.test(t)) say("names no property to its transition");
+  for (const [w] of t.matchAll(/\b(?:seamless(?:ly)?|effortless(?:ly)?|supercharged?|cutting-edge|next-gen|Oops)\b/gi)) if (!/search-words|password|emoji/.test(f)) say(`"${w}" says nothing`);
+}
 // two parts may not call two things the same: whoever installs both would get the one that comes last
 const brings = (tsx, seen = new Set()) => {
   if (!files[tsx] || seen.has(tsx)) return seen;

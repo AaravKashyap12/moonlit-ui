@@ -132,6 +132,7 @@ export function LoopDisc({ label, frames, disc, steps, pace = 12, push = true, d
     if (key === s.drawn) return;
     s.drawn = key;
     const g = c.getContext("2d")!;
+    g.imageSmoothingQuality = "high"; // fine lines, drawn smaller than they were made
     const R = c.width / 2;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, c.width, c.height);

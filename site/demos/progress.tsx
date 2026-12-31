@@ -164,7 +164,7 @@ function Default({ state }: { state: string }) {
         {!waiting && <span>62%</span>}
       </div>
       <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-        <div className={waiting ? "h-full w-1/3 animate-pulse rounded-full bg-blue-600" : "h-full w-[62%] rounded-full bg-blue-600 transition-all"} />
+        <div className={waiting ? "h-full w-1/3 animate-pulse rounded-full bg-blue-600" : "h-full w-[62%] rounded-full bg-blue-600 transition-[width]"} />
       </div>
     </div>
   );

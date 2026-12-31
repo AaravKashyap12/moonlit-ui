@@ -72,7 +72,7 @@ export function GradientEditor({ value: valueProp, defaultValue = DAWN, onValueC
   const [ghost, setGhost] = useState<number | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [glide, setGlide] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"" | "yes" | "no">("");
   const pic = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLSpanElement>(null);
   const knobs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -394,15 +394,19 @@ export function GradientEditor({ value: valueProp, defaultValue = DAWN, onValueC
           type="button"
           className="moon-gradient-copy moon-target"
           title={css}
-          aria-label={copied ? "Copied" : "Copy CSS"}
+          aria-label={copied === "yes" ? "Copied" : copied ? "Couldn’t copy" : "Copy CSS"}
           onClick={() => {
-            void navigator.clipboard?.writeText(css).catch(() => {});
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1600);
+            const say = (how: "yes" | "no") => {
+              setCopied(how);
+              setTimeout(() => setCopied(""), how === "yes" ? 1600 : 4000);
+            };
+            // said only when it is true
+            if (!navigator.clipboard) return say("no");
+            navigator.clipboard.writeText(css).then(() => say("yes"), () => say("no"));
           }}
         >
-          {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-          <span>{copied ? "Copied" : "Copy CSS"}</span>
+          {copied === "yes" ? <Check aria-hidden /> : <Copy aria-hidden />}
+          <span>{copied === "yes" ? "Copied" : copied ? "Couldn’t copy" : "Copy CSS"}</span>
         </button>
       </div>
 

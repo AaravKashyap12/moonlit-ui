@@ -19,7 +19,7 @@ export const part: PartMeta = {
     "What's reported is the wrong words, the right ones, and whether to remember it",
     "restingOn follows what rests on what, however many steps away",
     "Only the sentences that rested on it are written again; the rest never changes",
-    "A press on a correction puts the first words back",
+    "A press on a correction puts the first words back. What was written again because of it is marked once more",
     "One stroke stays within one sentence, and leaves its full stop",
     "A finger drawn along a line strikes; drawn up or down, the page scrolls",
   ],

@@ -255,7 +255,7 @@ export function Photographs({ photographs = SAMPLE_PHOTOGRAPHS, from = new Date(
             </>
           )}
         </div>
-        <div aria-hidden className="mt-3 grid grid-cols-12 text-[11.5px]/[16px] text-(--moon-subtle-foreground)">
+        <div aria-hidden className="mt-3 grid grid-cols-12 text-[12px]/[16px] text-(--moon-subtle-foreground)">
           {Array.from({ length: 12 }, (_, i) => {
             const d = new Date(from.getFullYear(), from.getMonth() + i, 1);
             return (

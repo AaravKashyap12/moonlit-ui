@@ -2,7 +2,7 @@
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
-import { AnswerCompare, type ComparedAnswer } from "@/registry/moonlit/answer-compare";
+import { AnswerCompare, type AnswerCompareProps, type ComparedAnswer } from "@/registry/moonlit/answer-compare";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/answer-compare";
 
@@ -17,11 +17,11 @@ const CAREFUL: ComparedAnswer = {
   text: "You can charge interest on a late invoice in the UK, unless your contract sets its own rate. The rate is 8% a year above the Bank of England base rate. It runs from the day after the invoice was due. You can also add a fixed sum of £40, £70 or £100, depending on the size of the debt. For £4,800 it’s £70.",
 };
 
-function Both({ answers = [QUICK, CAREFUL], blind }: { answers?: [ComparedAnswer, ComparedAnswer]; blind?: boolean }) {
+function Both({ answers = [QUICK, CAREFUL], blind, words }: { answers?: [ComparedAnswer, ComparedAnswer] } & Pick<AnswerCompareProps, "blind" | "words">) {
   const [used, setUsed] = useState("");
   return (
     <>
-      <AnswerCompare answers={answers} blind={blind} onUse={setUsed} />
+      <AnswerCompare answers={answers} blind={blind} words={words} onUse={setUsed} />
       <p role="status" className="mt-4 min-h-[20px] px-4 text-[13.5px]/[20px] text-muted-foreground">
         {used}
       </p>
@@ -46,9 +46,8 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <AnswerCompare
-              onUse={() => {}}
+          <div dir="rtl" lang="ar">
+            <Both
               answers={[
                 { id: "a", name: "سريع", text: "يمكنك إضافة فائدة على الفاتورة المتأخرة. السعر 8% سنويًا فوق سعر البنك." },
                 { id: "b", name: "متأنٍّ", text: "يمكنك إضافة فائدة على الفاتورة المتأخرة. السعر 4% سنويًا فوق سعر البنك." },

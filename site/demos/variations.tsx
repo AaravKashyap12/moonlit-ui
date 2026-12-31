@@ -15,7 +15,7 @@ const VIEWS: View[] = [
   { light: 0.7, x: 0.6, y: 0.75, size: 1, hills: 0.15, sharp: 0, trees: 1, seed: 5.3 },
 ];
 const tell = (v: View) => `${v.light < 0.35 ? "Night" : v.light > 0.7 ? "Morning" : "Dusk"}, a ${v.size > 0.6 ? "large" : "small"} moon over ${v.sharp > 0.5 ? "sharp peaks" : v.hills > 0.5 ? "high hills" : "low hills"}${v.trees > 0.4 ? " with trees" : ""}`;
-const draw = (views: View[], turn: number) => views.map((v, i): VariationPicture => ({ id: `${turn}-${i}`, alt: tell(v), node: <Engraving of={v} /> })) as PictureVariationsProps["pictures"];
+const draw = (views: View[], turn: number, wide?: boolean) => views.map((v, i): VariationPicture => ({ id: `${turn}-${i}`, alt: tell(v), node: <Engraving of={v} wide={wide} /> })) as PictureVariationsProps["pictures"];
 
 function Four({ ratio, held, words }: { ratio?: number; held?: boolean; words?: PictureVariationsProps["words"] }) {
   const [views, setViews] = useState(VIEWS);
@@ -24,7 +24,7 @@ function Four({ ratio, held, words }: { ratio?: number; held?: boolean; words?: 
   const [used, setUsed] = useState("");
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
-  const pictures = draw(views, turn);
+  const pictures = draw(views, turn, !!ratio && ratio > 1.3);
   return (
     <>
       <PictureVariations
@@ -63,7 +63,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Four words={{ more: "أربع صور أخرى", even: "قليل من كل واحدة", use: "استخدم هذه" }} />
           </div>
         </DirectionProvider>

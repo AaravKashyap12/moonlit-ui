@@ -2,6 +2,7 @@
 @layer components {
   .moon-countdown {
     container-type: inline-size;
+    contain: layout; /* what is placed by measuring is a moment late when the width changes: that is nobody else's business */
     width: 100%;
     max-width: 560px;
     margin-inline: auto;

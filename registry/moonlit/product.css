@@ -5,7 +5,8 @@
     display: grid;
     place-items: center;
     overflow: clip;
-    border-radius: 13px;
+    /* follows the panel it is in: thirteen, less the five between them */
+    border-radius: 8px;
     background: var(--moon-well);
   }
   .moon-wear-picture > svg {
@@ -58,12 +59,13 @@
     position: absolute;
     bottom: 0;
     left: 50%;
-    translate: calc(-50% + var(--nudge, 0px)) 0;
+    /* at either end it stands beside its line, and never away from it */
+    translate: calc(-50% + clamp(-50%, var(--nudge, 0px), 50%)) 0;
     padding: 3px 11px 4px;
     border-radius: 99px;
     background: var(--foreground);
     color: var(--background);
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 18px;
     font-weight: 560;
     white-space: nowrap;

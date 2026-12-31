@@ -40,7 +40,7 @@ export const part: PartMeta = {
     ["Changing place", "the slip and the steps change over · 420 ms · ease-quiet, from wherever they are"],
     ["Reduced motion", "none"],
   ],
-  rules: ["Mark a note as read only when the model has really been given it.", "Keep dropped steps in the list, struck out, so it's plain what the note did."],
+  rules: ["Mark a note as read once the model has really been given it, and not before.", "Keep dropped steps in the list, struck out, so it's plain what the note did."],
   usage: {
     imports: `import { Steer } from "@/components/moonlit/steer";`,
     code: `<Steer

@@ -50,7 +50,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <Choices models={bare.map((m, i) => ({ ...m, name: ["سريع", "يومي", "متأنٍّ", "على هذا الجهاز"][i]!, note: ["إجابات قصيرة", "لمعظم الأشياء", "يفكر أولًا", ""][i]! }))} words={{ title: "لهذا السؤال", month: (c) => `نحو ${c} في الشهر`, more: (b) => `أكثر بـ ${b}`, less: (b) => `أقل بـ ${b}`, short: (p) => `طويل عليه. يتسع لـ ${Math.floor(p * 100)}%`, seconds: (s) => `${s.toFixed(s < 10 ? 1 : 0)} ث`, running: (s, n) => `${Math.floor(s)} من ${n.toFixed(0)} ث` }} />
           </div>
         </DirectionProvider>

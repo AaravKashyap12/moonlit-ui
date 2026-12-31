@@ -43,8 +43,8 @@
   }
   .moon-versus-names {
     padding: 11px 10px 5px;
-    font-size: 12.5px;
-    line-height: 17px;
+    font-size: 13px;
+    line-height: 18px;
     font-weight: 500;
     color: var(--muted-foreground);
   }

@@ -143,7 +143,7 @@ export function Contact({ people = PEOPLE, ways = WAYS, now = new Date(2027, 0, 
           <RadioGroup aria-label="How" value={way} onValueChange={(v) => setWay(v as string)} disabled={state !== "open"} className="mt-4 grid-cols-[minmax(0,1fr)] gap-2 @[520px]:auto-cols-fr @[520px]:grid-flow-col @[520px]:grid-cols-none">
             {ways.map((w) => (
               <RadioCard key={w.id} value={w.id} className="h-full min-h-11 items-center gap-2.5 px-3 py-2.5">
-                <span className="flex items-center gap-2 text-[13.5px]/[20px] font-[560] [&_svg]:size-4 [&_svg]:text-muted-foreground">
+                <span className="flex items-center gap-2 text-[14px]/[20px] font-[560] [&_svg]:size-4 [&_svg]:text-muted-foreground">
                   {w.icon}
                   {w.label}
                 </span>

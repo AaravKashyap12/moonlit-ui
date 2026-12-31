@@ -37,8 +37,8 @@ const LONG: AnswerPart[] = [
 ];
 const ARABIC: AnswerPart[] = [{ text: "**ابدأ بدار هالدن.** " }, { text: "كان موعد سداد الفاتورة في 9 ديسمبر", cites: [{ source: "a", quote: "تستحق في 9 ديسمبر" }] }, { text: "، أي أنها متأخرة 21 يومًا.\n\n1. اتصل بهم.\n2. ثم أرسل تذكيرًا." }];
 
-function Written({ breaksAt, ...props }: { breaksAt?: number } & Partial<AnswerProps>) {
-  const stream = useStream(REPLY, { breaksAt });
+function Written({ breaksAt, given, ...props }: { breaksAt?: number; given?: number } & Partial<AnswerProps>) {
+  const stream = useStream(REPLY, { breaksAt, given });
   return <Answer {...stream} sources={SOURCES} reason="The connection dropped. What it had written is kept, and it can go on from here." {...props} />;
 }
 
@@ -61,7 +61,7 @@ function State({ state }: { state: string }) {
     case "stopped":
       return (
         <div className="mx-auto max-w-[520px]">
-          <Answer parts={REPLY.slice(0, 3)} sources={SOURCES} layout="inset" state="stopped" onCarryOn={() => {}} />
+          <Written layout="inset" given={3} />
         </div>
       );
     case "code":
@@ -81,7 +81,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl" className="mx-auto max-w-[520px]">
+          <div dir="rtl" lang="ar" className="mx-auto max-w-[520px]">
             <Answer parts={ARABIC} layout="inset" sources={[{ id: "a", title: "فاتورة 2039", passage: "المجموع 4,800. تستحق في 9 ديسمبر 2026." }]} words={{ checked: (n, of) => `وُجد ${n} من ${of}` }} />
           </div>
         </DirectionProvider>

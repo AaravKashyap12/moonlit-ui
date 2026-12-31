@@ -10,6 +10,8 @@ const pages = [
   ...lightGroups.flatMap((g) => [{ href: `/components/${g.id}`, title: g.title, note: "A group of components" }, ...g.parts.map((p) => ({ href: `/components/${p.id}`, title: p.name, note: p.purpose, also: `${p.called} ${SEARCH_WORDS[p.id] ?? ""}` }))]),
   { href: "/installation", title: "Installation", note: "The command, fonts and updating" },
   { href: "/theming", title: "Theming", note: "Colours, dark mode and motion" },
+  { href: "/about", title: "About", note: "Who makes it, and how to reach them" },
+  { href: "/sponsor", title: "Sponsor", note: "Three ways to help" },
   { href: "/agents", title: "For agents", note: "Prompts for a coding agent" },
 ];
 

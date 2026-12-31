@@ -26,6 +26,7 @@ export const part: PartMeta = {
   ],
   props: [
     ["words", "string[]", "The headline, a phrase to a step"],
+    ["heading", "h1 · h2 · h3 = h1", "The level of the headline. h1, because it opens a page"],
     ["children", "(step, go) => ReactNode", "Your app, drawn for the step in hand. Call go(step) from inside it"],
     ["sub, actions", "ReactNode, { label, href }[]", "The line under the headline, and the links. The first is the main one"],
     ["play, stay", "boolean = true, number = 3800", "Play through once, and how long to stay on each step in ms"],

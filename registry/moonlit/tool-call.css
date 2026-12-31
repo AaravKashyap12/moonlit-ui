@@ -9,7 +9,7 @@
     background: var(--card);
     color: var(--card-foreground);
     font-family: var(--moon-font-sans);
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 20px;
     text-align: start;
     box-shadow:
@@ -70,7 +70,7 @@
     }
   }
   .moon-tool-result {
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 18px;
     color: var(--muted-foreground);
   }
@@ -78,7 +78,7 @@
     color: var(--moon-destructive-text);
   }
   .moon-tool-time {
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 23px;
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
@@ -187,7 +187,7 @@
     margin: 0 4px 4px;
     border-radius: 10px;
     font-family: var(--moon-font-mono);
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 20px;
   }
   .moon-tool-call-itself pre {

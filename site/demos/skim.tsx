@@ -11,7 +11,7 @@ The cheaper of the two quotes includes the scaffolding, the slates and taking th
 
 There was a long talk about when to do it. The playgroup can’t move before the end of April and there is a wedding on the last Saturday in May, so there isn’t much room. **The hall will be shut from 4 to 22 May.** Yoga goes to the school for those weeks, the choir will meet at Tom’s, and the Thursday lunch is looking for a kitchen that can feed thirty.
 
-**We need six people with ladders on Saturday 2 May.** It is a morning’s work to clear the loft and take down the lights, and there will be soup. If you can come, put your name on the list by the door or tell anyone on the committee, and say whether you have a van.`;
+**We need six people with ladders on Saturday 1 May.** It is a morning’s work to clear the loft and take down the lights, and there will be soup. If you can come, put your name on the list by the door or tell anyone on the committee, and say whether you have a van.`;
 const terms = `This is the agreement between you and us about the storage you rent. It starts when you first pay and goes on until one of us ends it, and it takes the place of anything we may have said or written before that. **You can leave at any time, and pay only for the days you used.** Tell us from your account page or by letter, take your things out, and we will send back what is left within ten days.
 
 We may change the price, but not without telling you, and not more than once in any twelve months. **We will write to you 60 days before the price goes up.** If you would rather not pay the new price you can leave before it starts, in the way set out above, and owe us nothing more.

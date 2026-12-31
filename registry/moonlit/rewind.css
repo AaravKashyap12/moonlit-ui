@@ -33,7 +33,7 @@
   .moon-rewind-names > span {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 9px; /* so that the names stand over the words of the list */
     height: 34px;
   }
   .moon-rewind-names > span > :first-child:not(:last-child) {
@@ -178,7 +178,7 @@
   }
   .moon-rewind h4 {
     margin-bottom: 7px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 560;
     font-variant-numeric: tabular-nums;
   }

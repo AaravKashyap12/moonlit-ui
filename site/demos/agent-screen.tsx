@@ -18,14 +18,14 @@ function Rooms({ value: v, onChange }: { value: Booking; onChange: (next: Bookin
       <div className="grid min-h-[252px] place-content-center p-6 text-center">
         <p className="text-[17px]/[24px] font-medium">Your room is booked</p>
         <p className="mt-1 text-[13px]/[19px] text-muted-foreground">
-          Friday 2 January, {v.time}, for {v.people}
+          Friday 8 January, {v.time}, for {v.people}
         </p>
       </div>
     );
   return (
     <div className="min-h-[252px] p-5 max-[420px]:p-4">
       <p className="text-[17px]/[24px] font-semibold tracking-[-0.015em]">The river room</p>
-      <p className="mb-4 text-[13px]/[18px] text-muted-foreground">Friday 2 January, two hours</p>
+      <p className="mb-4 text-[13px]/[18px] text-muted-foreground">Friday 8 January, two hours</p>
       <div className="grid gap-3.5 text-[13px]">
         <div role="group" aria-label="People" className="flex flex-wrap items-center gap-1.5">
           <span className="w-14 text-muted-foreground">People</span>
@@ -87,7 +87,7 @@ function Book({ start = EMPTY, yours, warning, title = "Quiet Rooms" }: { start?
 const READY: Booking = { people: 6, time: "14:00", name: "Northfield Studio", booked: false };
 
 /** Not a live page: a picture, with places given in percent. */
-function Picture(props: Partial<AgentScreenProps>) {
+function Picture({ says = ["press the first field", "press the second", "press the button"], ...props }: Partial<AgentScreenProps> & { says?: string[] }) {
   const [n, setN] = useState(0);
   const spots = [
     { x: 6, y: 34, width: 40, height: 18 },
@@ -95,7 +95,7 @@ function Picture(props: Partial<AgentScreenProps>) {
     { x: 66, y: 74, width: 28, height: 16 },
   ];
   return (
-    <AgentScreen title="A page it can only see" step={n < 3 ? { id: `${n}`, target: spots[n]!, say: ["press the first field", "press the second", "press the button"][n]! } : null} onAct={() => setN((x) => x + 1)} {...props}>
+    <AgentScreen title="A page it can only see" step={n < 3 ? { id: `${n}`, target: spots[n]!, say: says[n]! } : null} onAct={() => setN((x) => x + 1)} {...props}>
       <svg viewBox="0 0 100 50" className="block w-full" role="img" aria-label="A form with two fields and a button">
         <rect width="100" height="50" fill="var(--card)" />
         <rect x="6" y="6" width="34" height="4" rx="1" fill="var(--foreground)" opacity="0.8" />
@@ -120,8 +120,8 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <Picture title="صفحة الحجز" words={{ about: "التالي", take: "تولَّ الأمر", give: "أعده إليه", yours: "هي لك الآن، وهو ينتظر" }} />
+          <div dir="rtl" lang="ar">
+            <Picture title="صفحة الحجز" says={["يضغط الحقل الأول", "يضغط الحقل الثاني", "يضغط الزر"]} words={{ about: "التالي", take: "تولَّ الأمر", give: "أعده إليه", yours: "هي لك الآن، وهو ينتظر", done: "انتهى" }} />
           </div>
         </DirectionProvider>
       );
@@ -150,7 +150,7 @@ function Tile({ run }: { run: number }) {
     <div className="moon-screen w-[232px]">
       <div className="moon-screen-glass">
         <div className="grid h-[112px] place-content-center gap-3 text-center text-[13px]">
-          <span>Friday, 2 January</span>
+          <span>Friday, 8 January</span>
           <span className="mx-auto grid h-9 w-[92px] place-items-center rounded-[9px] shadow-[inset_0_0_0_1px_var(--moon-border-strong)] transition-colors duration-300" style={on ? { background: "var(--foreground)", color: "var(--background)" } : undefined}>
             14:00
           </span>

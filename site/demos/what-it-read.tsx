@@ -2,7 +2,7 @@
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useRef, useState } from "react";
-import { pageState, WhatItRead, type PageRange, type ReadFile } from "@/registry/moonlit/what-it-read";
+import { pageState, WhatItRead, type PageRange, type ReadFile, type WhatItReadProps } from "@/registry/moonlit/what-it-read";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/what-it-read";
 
@@ -32,8 +32,9 @@ const LEASE: ReadFile = {
 const LETTER: ReadFile = { id: "letter", name: "letter-from-landlord.pdf", pages: 4, read: [[1, 4]], used: [2] };
 
 /** Reads what it's asked to, a page at a time. */
-function Reading({ start, open }: { start: ReadFile[]; open?: boolean }) {
+function Reading({ start, open, words }: { start: ReadFile[]; open?: boolean } & Pick<WhatItReadProps, "words">) {
   const [files, setFiles] = useState(start);
+  const [opened, setOpened] = useState("");
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   useEffect(() => () => clearInterval(timer.current), []);
   const read = (id: string, range: PageRange) => {
@@ -49,7 +50,16 @@ function Reading({ start, open }: { start: ReadFile[]; open?: boolean }) {
       change((f) => ({ ...f, read: [...(f.read ?? []), [next, next]] }));
     }, 70);
   };
-  return <WhatItRead files={files} onRead={read} onOpen={open ? () => {} : undefined} />;
+  return (
+    <>
+      <WhatItRead files={files} words={words} onRead={read} onOpen={open ? (id, page) => setOpened(`Here your app would open ${files.find((f) => f.id === id)!.name} at page ${page}.`) : undefined} />
+      {open && (
+        <p role="status" className="mt-3 min-h-[36px] px-3 text-[12.5px]/[18px] break-words text-muted-foreground">
+          {opened}
+        </p>
+      )}
+    </>
+  );
 }
 function State({ state }: { state: string }) {
   switch (state) {
@@ -72,10 +82,9 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <WhatItRead
-              files={[{ id: "a", name: "عقد الإيجار", pages: 60, read: [[1, 9]], used: [4], parts: [{ title: "الدفع", from: 20 }] }]}
-              onRead={() => {}}
+          <div dir="rtl" lang="ar">
+            <Reading
+              start={[{ id: "a", name: "عقد الإيجار", pages: 60, read: [[1, 9]], used: [4], parts: [{ title: "الدفع", from: 20 }] }]}
               words={{ title: "ما قرأه", missed: (p) => `لم يُفتح: ${p.join("، ")}`, of: (r, n) => `${r} من ${n} صفحة`, hint: "ارسم فوق الصفحات الفارغة ليقرأها", state: { used: "في الإجابة", read: "مقروءة", closed: "لم تُفتح", skimmed: "نظرة سريعة", lost: "تعذرت", asked: "التالية" } }}
             />
           </div>

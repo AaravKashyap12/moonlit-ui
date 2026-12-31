@@ -227,7 +227,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
               <Count to={total} ms={ms} />
             </span>
             {/* both sentences have the room of the longer one, so nothing under them moves when they change */}
-            <span aria-hidden className="grid items-center text-[12.5px]/[17px] text-pretty text-muted-foreground *:[grid-area:1/1]">
+            <span aria-hidden className="grid items-center text-[13px]/[18px] text-pretty text-muted-foreground *:[grid-area:1/1]">
               <span className="invisible">
                 would have reached you, instead of {week.length}.{known && <span className="block">Of the {opened} you opened, {opened} still come.</span>}
               </span>
@@ -268,7 +268,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
         </div>
 
         <div className="mt-3 grid grid-cols-[52px_minmax(0,1fr)_26px]">
-          <ul className="text-[11.5px] text-(--moon-subtle-foreground)" aria-hidden>
+          <ul className="text-[12px] text-(--moon-subtle-foreground)" aria-hidden>
             {rows.map((d, i) => (
               <li key={`${view}${d}`} className={cn("moon-pings-name flex items-center truncate pe-2", spot?.row === i && "text-foreground")} style={{ height: `${154 / rows.length}px` }}>
                 {d}
@@ -366,7 +366,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
               </span>
             )}
           </div>
-          <ul className="text-end text-[11.5px] text-muted-foreground tabular-nums" aria-hidden>
+          <ul className="text-end text-[12px] text-muted-foreground tabular-nums" aria-hidden>
             {left.map((n, i) => (
               <li key={i} className={cn("flex items-center justify-end", !n && "opacity-45")} style={{ height: `${154 / rows.length}px` }}>
                 <Count to={n} ms={ms} />
@@ -409,11 +409,11 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
         <div className="flex items-center gap-4 border-b py-3">
           <label htmlFor={id} className="min-w-0 flex-1">
             <span className="font-[560]">Quiet hours</span>
-            <span className="block text-[12.5px]/[18px] text-muted-foreground tabular-nums">{choice.quiet ? `From ${clock(from)} until ${clock(until)}. What came in the night waits for the morning, as one.` : "Pull midnight in from either end. The night’s will wait for the morning, as one."}</span>
+            <span className="block text-[13px]/[18px] text-muted-foreground tabular-nums">{choice.quiet ? `From ${clock(from)} until ${clock(until)}. What came in the night waits for the morning, as one.` : "Pull midnight in from either end. The night’s will wait for the morning, as one."}</span>
           </label>
           <Switch id={id} size="sm" disabled={!choice.on} checked={!!choice.quiet} onCheckedChange={(on) => set({ ...choice, quiet: on ? [8, 22] : null })} />
         </div>
-        <div aria-hidden className="grid grid-cols-[minmax(0,1fr)_repeat(3,48px)] pt-3 pb-1 text-center text-[11.5px]/[16px] text-(--moon-subtle-foreground) @[560px]:grid-cols-[minmax(0,1fr)_repeat(3,68px)]">
+        <div aria-hidden className="grid grid-cols-[minmax(0,1fr)_repeat(3,48px)] pt-3 pb-1 text-center text-[12px]/[16px] text-(--moon-subtle-foreground) @[560px]:grid-cols-[minmax(0,1fr)_repeat(3,68px)]">
           <span />
           {WHENS.map((w) => (
             <span key={w.id}>{w.label}</span>
@@ -437,7 +437,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
             >
               <p className="min-w-0 pe-3">
                 <span className={cn("font-[530] transition-colors duration-(--moon-tempo-swap)", (when === "never" || !choice.on) && "text-(--moon-subtle-foreground)")}>{k.label}</span>
-                <span className="block text-[12.5px]/[18px] text-muted-foreground">
+                <span className="block text-[13px]/[18px] text-muted-foreground">
                   <span className="tabular-nums">
                     {all} last week{known && all > 0 && <>, {seen === all ? "all opened" : seen ? `${seen} opened` : "none opened"}</>}
                   </span>

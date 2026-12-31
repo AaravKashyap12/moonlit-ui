@@ -4,6 +4,7 @@ import { Eye, EyeOff, RotateCcw } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { dropGl, GL_HEAD, type GlTexture, printGl } from "./shared-gl";
+import { unhurried, type Work } from "./unhurried";
 import "./moonlit.css";
 import "./woodblock.css";
 
@@ -18,8 +19,8 @@ import "./woodblock.css";
  * change one for another and the whole picture is in new colours. The inks it finds are handed to you
  * too, which is a palette from a picture.
  *
- * Separating is done once, in the browser, at a size at which it takes about a tenth of a second.
- * Printing is a shader in the context every small picture shares, and stops when the last ink is dry.
+ * Separating is done once, in the browser, a few milliseconds at a time, so the page goes on answering while
+ * it is done. Printing is a shader in the context every small picture shares, and stops when the last ink is dry.
  */
 
 export type WoodblockProps = Omit<React.ComponentProps<"figure">, "children"> & {
@@ -72,10 +73,10 @@ function fromLab([L, a, b]: Lab): string {
 }
 
 /** A knife cuts a curve, not a stair: the blocks are softened here, and cut again halfway up as they are drawn. */
-function soften(data: Uint8Array, w: number, h: number) {
+function* soften(data: Uint8Array, w: number, h: number): Work<void> {
   const mid = new Uint8Array(data.length);
-  const pass = (from: Uint8Array, to: Uint8Array, step: number, long: number, side: number, lines: number) => {
-    for (let line = 0; line < lines; line++)
+  function* pass(from: Uint8Array, to: Uint8Array, step: number, long: number, side: number, lines: number): Work<void> {
+    for (let line = 0; line < lines; line++) {
       for (let k = 0; k < long; k++) {
         const o = line * side + k * step;
         const a = o - Math.min(k, 1) * step;
@@ -84,14 +85,16 @@ function soften(data: Uint8Array, w: number, h: number) {
         const bb = o + Math.min(long - 1 - k, 2) * step;
         for (let c = 0; c < 4; c++) to[o + c] = (from[aa + c] + from[bb + c] + 4 * (from[a + c] + from[b + c]) + 6 * from[o + c] + 8) >> 4;
       }
-  };
-  pass(data, mid, 4, w, w * 4, h);
-  pass(mid, data, w * 4, h, 4, w);
+      if (line % 16 === 15) yield;
+    }
+  }
+  yield* pass(data, mid, 4, w, w * 4, h);
+  yield* pass(mid, data, w * 4, h, 4, w);
 }
 
 type Blocks = { inks: string[]; textures: GlTexture[]; telling: number };
 
-function separate(img: HTMLImageElement, count: number): Blocks {
+function* separate(img: HTMLImageElement, count: number): Work<Blocks> {
   const k = Math.min(1, 540 / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(8, Math.round(img.naturalWidth * k));
   const h = Math.max(8, Math.round(img.naturalHeight * k));
@@ -101,12 +104,17 @@ function separate(img: HTMLImageElement, count: number): Blocks {
   const g = c.getContext("2d", { willReadFrequently: true })!;
   g.imageSmoothingQuality = "high";
   g.drawImage(img, 0, 0, w, h);
+  yield;
   const px = g.getImageData(0, 0, w, h).data; // throws if it is from another site that can't be read
   const n = w * h;
+  yield;
 
   /* flatten it into shapes: each place takes the average of whichever quarter round it is most even */
   const lab = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) toLab(px, i * 4, lab, i * 3);
+  for (let y = 0; y < h; y++) {
+    for (let i = y * w; i < (y + 1) * w; i++) toLab(px, i * 4, lab, i * 3);
+    if (y % 16 === 15) yield;
+  }
   // running sums from the top corner, so the average of any square is four look-ups however large it is
   const W = w + 1;
   const sum = new Float64Array(W * (h + 1) * 4);
@@ -126,10 +134,11 @@ function separate(img: HTMLImageElement, count: number): Blocks {
       sum[at + 2] = sum[up + 2] + b;
       sum[at + 3] = sum[up + 3] + q;
     }
+    if (y % 32 === 31) yield;
   }
   const flat = new Float32Array(n * 3);
   const R = 3;
-  for (let y = 0; y < h; y++)
+  for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       let best = Infinity;
       const o = (y * w + x) * 3;
@@ -152,6 +161,8 @@ function separate(img: HTMLImageElement, count: number): Blocks {
         flat[o + 2] = (sum[D + 2] - sum[B + 2] - sum[C + 2] + sum[A + 2]) / m;
       }
     }
+    if (y % 8 === 7) yield;
+  }
 
   /* the inks: start as far apart as possible, then settle each among what it stands for */
   const some: number[] = [];
@@ -168,6 +179,7 @@ function separate(img: HTMLImageElement, count: number): Blocks {
       if (d > most) [at, most] = [o, d];
     }
     inks.push([flat[at], flat[at + 1], flat[at + 2]]);
+    yield;
   }
   inks.shift();
   for (let round = 0; round < 12; round++) {
@@ -184,6 +196,7 @@ function separate(img: HTMLImageElement, count: number): Blocks {
       sums[b][3]++;
     }
     sums.forEach((s, i) => s[3] && (inks[i] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]));
+    yield;
   }
   inks.sort((a, b) => b[0] - a[0]);
 
@@ -196,11 +209,12 @@ function separate(img: HTMLImageElement, count: number): Blocks {
       if (e < d) [b, d] = [j, e];
     }
     which[i] = b;
+    if (i % 4096 === 4095) yield;
   }
   for (let pass = 0; pass < 2; pass++) {
     const next = which.slice();
     const votes = new Uint8Array(MOST);
-    for (let y = 1; y < h - 1; y++)
+    for (let y = 1; y < h - 1; y++) {
       for (let x = 1; x < w - 1; x++) {
         votes.fill(0);
         for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) votes[which[(y + j) * w + x + i]]++;
@@ -208,20 +222,31 @@ function separate(img: HTMLImageElement, count: number): Blocks {
         for (let j = 0; j < inks.length; j++) if (votes[j] > votes[b] && votes[j] > 4) b = j;
         next[y * w + x] = b;
       }
+      if (y % 8 === 7) yield;
+    }
     which = next;
   }
   /* four blocks to a texture. A pale ink runs on under the dark ones beside it, so no paper shows between */
   const near = new Uint8Array(n); // which inks are within two places, a bit for each
   const across = new Uint8Array(n);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let X = Math.max(0, x - 2); X <= Math.min(w - 1, x + 2); X++) across[y * w + x] |= 1 << which[y * w + X];
-  for (let y = 0; y < h; y++) for (let Y = Math.max(0, y - 2); Y <= Math.min(h - 1, y + 2); Y++) for (let x = 0; x < w; x++) near[y * w + x] |= across[Y * w + x];
-  const textures = [0, 1].map((t) => {
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) for (let X = Math.max(0, x - 2); X <= Math.min(w - 1, x + 2); X++) across[y * w + x] |= 1 << which[y * w + X];
+    if (y % 16 === 15) yield;
+  }
+  for (let y = 0; y < h; y++) {
+    for (let Y = Math.max(0, y - 2); Y <= Math.min(h - 1, y + 2); Y++) for (let x = 0; x < w; x++) near[y * w + x] |= across[Y * w + x];
+    if (y % 32 === 31) yield;
+  }
+  const textures: GlTexture[] = [];
+  for (const first of [0, 4]) {
     const data = new Uint8Array(n * 4);
-    for (let i = 0; i < n; i++)
-      for (let j = t * 4; j < Math.min(inks.length, t * 4 + 4); j++) if (which[i] === j || (which[i] > j && near[i] & (1 << j))) data[i * 4 + (j - t * 4)] = 255;
-    if (inks.length > t * 4) soften(data, w, h);
-    return { source: { width: w, height: h, data } } as GlTexture;
-  });
+    for (let i = 0; i < n; i++) {
+      for (let j = first; j < Math.min(inks.length, first + 4); j++) if (which[i] === j || (which[i] > j && near[i] & (1 << j))) data[i * 4 + (j - first)] = 255;
+      if (i % 8192 === 8191) yield;
+    }
+    if (inks.length > first) yield* soften(data, w, h);
+    textures.push({ source: { width: w, height: h, data } });
+  }
   // averages are muddy, and a printer mixes clean: more colour, and the full run from pale to dark
   const [pale, dark] = [inks[0][0], inks[inks.length - 1][0]];
   const clean = inks.map(([L, a, b], i): Lab => {
@@ -396,19 +421,21 @@ export function Woodblock({ src, alt, width, height, count = 6, inks: given, onI
         setTimeout(() => setOff((o) => (o === only ? new Set() : o)), 2700),
       ];
     };
-    const cut = () => {
-      if (!live || ready) return;
+    const cut = async () => {
+      let blocks: Blocks | null = null;
       try {
-        s.blocks = separate(i, many);
+        blocks = await unhurried(separate(i, many), () => live);
       } catch {
-        return setPlain(true);
+        return void (live && setPlain(true));
       }
+      if (!blocks) return;
+      s.blocks = blocks;
       ready = true;
       s.dye = null;
       s.printed = !reveal || s.calm;
       s.laid.fill(0);
-      setFound(s.blocks.inks);
-      tell.current?.(s.blocks.inks);
+      setFound(blocks.inks);
+      tell.current?.(blocks.inks);
       start();
     };
     const wait = () => void i.decode().then(cut, () => live && setPlain(true));

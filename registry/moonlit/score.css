@@ -267,6 +267,7 @@
 }
 .moon-score[data-size="sm"] .moon-score-note {
   grid-column-end: 4;
+  padding-block: 3px; /* as tall as the speed it stands in for */
 }
 .moon-score[data-size="sm"] .moon-score-speed {
   grid-area: 2 / 3;

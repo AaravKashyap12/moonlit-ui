@@ -229,7 +229,7 @@ export function FileLibrary({ files = SAMPLE_FILES, defaultView = "things", defa
                     {paper(p.real)}
                     {seen.slice(0, 4).map((f, i) => paper(f, i + 1))}
                   </span>
-                  <span className="mt-1 text-[13.5px]/[18px] font-[560] tracking-[-0.01em]">{p.title}</span>
+                  <span className="mt-1 text-[14px]/[19px] font-[560] tracking-[-0.01em]">{p.title}</span>
                   <span className="text-[12px]/[17px] text-muted-foreground tabular-nums">
                     {brief.format(p.real.modified)}
                     {p.files.length > 1 && `, ${many(p.files.length, true)} versions`}
@@ -249,7 +249,7 @@ export function FileLibrary({ files = SAMPLE_FILES, defaultView = "things", defa
                       return (
                         <button key={f.id} type="button" aria-pressed={one === f} className="moon-files-version" onClick={() => setPicked(f.id)}>
                           <span className={cn("moon-files-stack transition-opacity duration-300", away.includes(f.id) && "opacity-35")}>{paper(f)}</span>
-                          <span className="mt-1.5 text-[12.5px]/[16px] font-[530]">{f.name}</span>
+                          <span className="mt-1.5 text-[13px]/[18px] font-[530]">{f.name}</span>
                           <span className="mt-0.5 text-[12px]/[16px] text-muted-foreground tabular-nums">{[brief.format(f.modified), f.who].filter(Boolean).join(", ")}</span>
                           {f.size && !twin && f !== p.real && !away.includes(f.id) && <span className="text-[12px]/[16px] text-muted-foreground tabular-nums">{weight(f.size)}</span>}
                           {f === p.real && (
@@ -264,9 +264,11 @@ export function FileLibrary({ files = SAMPLE_FILES, defaultView = "things", defa
                     })}
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border/70 px-1 pt-3">
-                    <Button size="sm" register={false} onClick={() => onOpenFile?.(one)}>
-                      <FolderOpen /> Open
-                    </Button>
+                    {onOpenFile && (
+                      <Button size="sm" register={false} onClick={() => onOpenFile(one)}>
+                        <FolderOpen /> Open
+                      </Button>
+                    )}
                     {one !== p.real && (
                       <Button
                         variant="secondary"

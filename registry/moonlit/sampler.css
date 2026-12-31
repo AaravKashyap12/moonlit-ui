@@ -15,6 +15,7 @@
   .dark .moon-sampler { --moon-sampler-cotton: #1a2236; }
   .moon-sampler-cloth {
     position: relative;
+    contain: layout; /* what is placed by measuring is a moment late when the width changes: that is nobody else's business */
     border-radius: 13px;
     background: var(--moon-sampler-cotton);
     box-shadow: 0 0 0 1px var(--moon-border-strong), 0 1px 2px rgb(12 13 16 / 0.08);
@@ -66,9 +67,9 @@
     border-radius: 8px;
     background: var(--foreground);
     color: var(--background);
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 540;
-    line-height: 17px;
+    line-height: 18px;
   }
   .moon-sampler-mark[data-low] > span { bottom: auto; top: calc(100% + 9px); }
   .moon-sampler-mark[data-side="start"] > span { left: -6px; translate: none; }

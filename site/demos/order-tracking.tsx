@@ -15,11 +15,11 @@ function Proof({ state }: { state: string }) {
 }
 
 const ROWS = [
-  [0, 100],
-  [0, 74],
-  [18, 58],
-  [34, 42],
-];
+  [0, 100, "Thursday to Monday"],
+  [0, 76, "Thursday to Saturday"],
+  [20, 58, "Friday"],
+  [34, 42, "11:10 to 12:10"],
+] as const;
 /** Tile: it narrows, and then it is here. */
 function Tile({ run }: { run: number }) {
   const [n, setN] = useState(4);
@@ -31,19 +31,23 @@ function Tile({ run }: { run: number }) {
     return () => [...ts, back].forEach(clearTimeout);
   }, [run]);
   return (
-    <div className="relative w-[250px]">
-      {ROWS.map(([c, d], i) => {
+    <div className="relative w-[256px] text-[12px]/[24px] font-[540] whitespace-nowrap">
+      {ROWS.map(([c, d, said], i) => {
         const [a, b] = ROWS[Math.max(0, i - 1)];
+        const last = i === 3;
         return (
           <div key={i} className="relative" style={{ "--a": `${a}%`, "--b": `${b}%`, "--c": `${c}%`, "--d": `${d}%`, opacity: i < n ? 1 : 0, transition: "opacity 420ms" } as React.CSSProperties}>
-            {i > 0 && <span className="moon-track-wash block h-[18px]" />}
-            <span className="relative block h-[22px]">
-              <span className="moon-track-bar" data-now={i === 3 ? "" : undefined} data-kept={n > 4 ? "" : undefined} />
+            {i > 0 && <span className="moon-track-wash block h-[16px]" />}
+            <span className="relative block h-[24px]">
+              <span className="moon-track-bar" data-now={last ? "" : undefined} data-kept={n > 4 ? "" : undefined} />
+              {/* what they were told each time: in its bar while there is room, and beside it once it is nearly here */}
+              <span className={last ? "absolute text-[13px] font-[580]" : "absolute text-center text-[color-mix(in_oklab,var(--moon-brand-text)_86%,var(--foreground))]"} style={last ? { insetInlineStart: `calc(${d}% + 10px)` } : { insetInlineStart: `${c}%`, width: `${d - c}%` }}>
+                {last && n > 4 ? "Here, at 11:46" : said}
+              </span>
             </span>
           </div>
         );
       })}
-      <span className="moon-track-line" style={{ "--x": "38%", "--line": "var(--moon-success)", opacity: n > 4 ? 1 : 0, transition: "opacity 300ms" } as React.CSSProperties} />
     </div>
   );
 }

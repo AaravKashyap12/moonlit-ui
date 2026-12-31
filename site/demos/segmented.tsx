@@ -29,7 +29,7 @@ function Visitors({ by }: { by: string }) {
           const h = (d / most) * H;
           const y = H - up[c] - h;
           up[c] += h;
-          return <rect key={i} rx={by === "Day" ? 2 : 1} className="fill-[#2f5bff] transition-all duration-[460ms] ease-(--moon-ease-quiet) motion-reduce:transition-none dark:fill-[#7f9bff]" style={{ x: c * (w + gap), y: y + 0.6, width: w, height: Math.max(0.5, h - 1.2), opacity: i % 7 === 5 ? 1 : 0.34, transitionDelay: `${(i % 7) * 9}ms` } as React.CSSProperties} />;
+          return <rect key={i} rx={by === "Day" ? 2 : 1} className="fill-[#2f5bff] transition-[x,y,width,height,opacity] duration-[460ms] ease-(--moon-ease-quiet) motion-reduce:transition-none dark:fill-[#7f9bff]" style={{ x: c * (w + gap), y: y + 0.6, width: w, height: Math.max(0.5, h - 1.2), opacity: i % 7 === 5 ? 1 : 0.34, transitionDelay: `${(i % 7) * 9}ms` } as React.CSSProperties} />;
         })}
         {Array.from({ length: cols }, (_, c) => (
           <text key={`${by}${c}`} x={c * (w + gap) + w / 2} y={H + 15} textAnchor="middle" className="fill-muted-foreground text-[10.5px]">

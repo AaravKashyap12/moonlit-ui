@@ -22,6 +22,7 @@ export const part: PartMeta = {
     "“Postcodes there look like BS1 4DJ” when one is short",
     "It looks nothing up and sends nothing anywhere, so it can’t know whether a house is there",
     "It goes by the shape of the words, so it can be wrong: of twenty addresses it had never seen, it read fifteen right. The other five were then mended. Every line on the envelope can be written on",
+    "Paste a whole address on any one line of the envelope and it is read just the same",
     "Browsers can fill it in, line by line",
     "The envelope is paper by night as well",
     "Reduced motion: the stripes and the label are simply there",

@@ -2,7 +2,7 @@
 
 # Moonlit UI
 
-Free, open-source React components, finished like a well-made book. They drop straight into [shadcn](https://ui.shadcn.com) and Tailwind projects, and the code is yours to keep.
+Free, open-source React components for [shadcn](https://ui.shadcn.com) and Tailwind. Try each one on its page, then add it to your project. The code is yours to keep, and there is no paid version.
 
 **[See them all at moonlit-ui.me](https://moonlit-ui.me/components)**
 
@@ -24,23 +24,24 @@ Each part's page has its command, a working example, its props and its keyboard 
 
 > Read https://moonlit-ui.me/agents.md, then put a date picker on the booking form.
 
-## What is in it
+## A few of them
 
-**Showpieces:** [Folio](https://moonlit-ui.me/components/folio), [Score](https://moonlit-ui.me/components/score), [Peel](https://moonlit-ui.me/components/peel), [Folder](https://moonlit-ui.me/components/folder), [Witness](https://moonlit-ui.me/components/witness), [Hours](https://moonlit-ui.me/components/hours), [Measure](https://moonlit-ui.me/components/measure), [Prints](https://moonlit-ui.me/components/prints).
+<table>
+  <tr>
+    <td width="50%"><a href="https://moonlit-ui.me/components/seats"><img src="public/link/seats.jpg" alt="Seat picker. See the stage from a seat before you book it."></a></td>
+    <td width="50%"><a href="https://moonlit-ui.me/components/password"><img src="public/link/password.jpg" alt="Password field. What a password is really worth to someone guessing it."></a></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://moonlit-ui.me/components/log-viewer"><img src="public/link/log-viewer.jpg" alt="Log viewer. Folds the lines that say the same thing into one."></a></td>
+    <td width="50%"><a href="https://moonlit-ui.me/components/context"><img src="public/link/context.jpg" alt="Context meter. What the model still has in mind, and what your next message pushes out."></a></td>
+  </tr>
+  <tr>
+    <td width="50%"><a href="https://moonlit-ui.me/components/gantt"><img src="public/link/gantt.jpg" alt="Gantt chart. Push one task late and see what it does to the finish."></a></td>
+    <td width="50%"><a href="https://moonlit-ui.me/components/loupe"><img src="public/link/loupe.jpg" alt="Loupe. A magnifying glass for a picture, with a scale in the lens."></a></td>
+  </tr>
+</table>
 
-**Actions:** [Button](https://moonlit-ui.me/components/button), [Split button](https://moonlit-ui.me/components/split-button), [Copy button](https://moonlit-ui.me/components/copy), [Delete to bin](https://moonlit-ui.me/components/bin), [Stamp](https://moonlit-ui.me/components/stamp), [Confirm dialog](https://moonlit-ui.me/components/confirm), [Theme toggle](https://moonlit-ui.me/components/theme-toggle).
-
-**Feedback and status:** [Toast](https://moonlit-ui.me/components/toast), [Alert](https://moonlit-ui.me/components/alert), [Progress](https://moonlit-ui.me/components/progress), [Capacity meter](https://moonlit-ui.me/components/meter), [Skeleton](https://moonlit-ui.me/components/skeleton), [Empty state](https://moonlit-ui.me/components/empty).
-
-**Inputs:** [Text field](https://moonlit-ui.me/components/field), [Combobox](https://moonlit-ui.me/components/combobox), [Select](https://moonlit-ui.me/components/select), [Choice cards](https://moonlit-ui.me/components/choice), [Checkbox](https://moonlit-ui.me/components/checkbox), [Radio](https://moonlit-ui.me/components/radio), [Switch](https://moonlit-ui.me/components/switch), [Number stepper](https://moonlit-ui.me/components/stepper), [Slider](https://moonlit-ui.me/components/slider), [Date picker](https://moonlit-ui.me/components/date), [One-time code](https://moonlit-ui.me/components/otp), [Rating](https://moonlit-ui.me/components/rating), [Tag input](https://moonlit-ui.me/components/tags), [Inline edit](https://moonlit-ui.me/components/inline-edit), [Composer](https://moonlit-ui.me/components/composer), [Signature pad](https://moonlit-ui.me/components/signature), [File drop](https://moonlit-ui.me/components/file), [Upload queue](https://moonlit-ui.me/components/upload).
-
-**Navigation:** [Tabs](https://moonlit-ui.me/components/tabs), [Breadcrumb](https://moonlit-ui.me/components/breadcrumb), [Pagination](https://moonlit-ui.me/components/pagination), [Steps](https://moonlit-ui.me/components/steps), [Tree view](https://moonlit-ui.me/components/tree), [Command menu](https://moonlit-ui.me/components/command).
-
-**Menus and overlays:** [Dropdown menu](https://moonlit-ui.me/components/dropdown), [Context menu](https://moonlit-ui.me/components/context-menu), [Popover](https://moonlit-ui.me/components/popover), [Link preview](https://moonlit-ui.me/components/hovercard), [Tooltip](https://moonlit-ui.me/components/tooltip), [Drawer](https://moonlit-ui.me/components/drawer), [Lightbox](https://moonlit-ui.me/components/lightbox).
-
-**Layout and surfaces:** [Card](https://moonlit-ui.me/components/card), [Accordion](https://moonlit-ui.me/components/accordion), [Resizable](https://moonlit-ui.me/components/resizable), [Carousel](https://moonlit-ui.me/components/carousel), [Sortable list](https://moonlit-ui.me/components/sortable).
-
-**Data display:** [Data table](https://moonlit-ui.me/components/table), [Filter bar](https://moonlit-ui.me/components/filters), [Line chart](https://moonlit-ui.me/components/chart), [Stat](https://moonlit-ui.me/components/stat), [Activity heatmap](https://moonlit-ui.me/components/heatmap), [Activity timeline](https://moonlit-ui.me/components/timeline), [Image comparison](https://moonlit-ui.me/components/compare), [Avatar](https://moonlit-ui.me/components/avatar), [Shortcut keys](https://moonlit-ui.me/components/kbd).
+By kind: [Showpieces](https://moonlit-ui.me/components/showpieces), [AI](https://moonlit-ui.me/components/ai), [Blocks and whole screens](https://moonlit-ui.me/components/blocks), [Inputs](https://moonlit-ui.me/components/inputs), [Actions](https://moonlit-ui.me/components/actions), [Feedback and status](https://moonlit-ui.me/components/feedback), [Navigation](https://moonlit-ui.me/components/navigation), [Menus and overlays](https://moonlit-ui.me/components/overlays), [Layout](https://moonlit-ui.me/components/layout), [Data display](https://moonlit-ui.me/components/data), [Charts](https://moonlit-ui.me/components/charts), [Pictures, sound and objects](https://moonlit-ui.me/components/media), [Words](https://moonlit-ui.me/components/text).
 
 ## What every part does
 

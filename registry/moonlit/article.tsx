@@ -101,7 +101,7 @@ export function Article({ title = TITLE, opening = OPENING, by = "Sample Writer"
       <header>
         <h2 className="text-[clamp(30px,6.4cqw,48px)] leading-[1.06] font-[590] tracking-[-0.042em] text-balance">{title}</h2>
         <p className="mt-4 text-[clamp(17px,2.6cqw,20px)] leading-[1.45] tracking-[-0.014em] text-pretty text-muted-foreground">{opening}</p>
-        <p className="mt-4 text-[13.5px]/[20px] text-muted-foreground">
+        <p className="mt-4 text-[14px]/[20px] text-muted-foreground">
           <span className="font-[550] text-foreground">{by}</span>, {dated.format(published)}.{" "}
           {changed && (
             <>
@@ -155,7 +155,7 @@ export function Article({ title = TITLE, opening = OPENING, by = "Sample Writer"
               has(`${i}`) && (
                 <figure key={i} data-block={i} className="my-7">
                   {b.figure}
-                  {b.caption && <figcaption className="mt-2.5 text-[13.5px]/[20px] text-muted-foreground">{b.caption}</figcaption>}
+                  {b.caption && <figcaption className="mt-2.5 text-[14px]/[20px] text-muted-foreground">{b.caption}</figcaption>}
                 </figure>
               )
             );
@@ -185,7 +185,7 @@ export function Article({ title = TITLE, opening = OPENING, by = "Sample Writer"
           );
         })}
       </div>
-      <p className="mt-8 border-t border-border pt-4 text-[13.5px]/[20px] text-pretty text-muted-foreground tabular-nums">
+      <p className="mt-8 border-t border-border pt-4 text-[14px]/[20px] text-pretty text-muted-foreground tabular-nums">
         {whole ? `That is all of it: ${count.toLocaleString(locale)} words.` : "That is the short of it. It was cut by whoever wrote it, a sentence at a time, and not by a machine."}
       </p>
     </article>

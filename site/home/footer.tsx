@@ -7,9 +7,9 @@ const links = (
   [
     ["Components", "/components"],
     ["For agents", "/agents"],
-    ["agents.md", "/agents.md"],
+    ["About", "/about"],
     ["GitHub", SOURCE_URL],
-    ["Sponsor", SPONSOR_URL],
+    ["Sponsor", SPONSOR_URL && "/sponsor"],
     ["Help make it", SOURCE_URL && `${SOURCE_URL}/blob/main/CONTRIBUTING.md`],
     ["Report an issue", ISSUES_URL],
     ["MIT licence", SOURCE_URL && `${SOURCE_URL}/blob/main/LICENSE`],

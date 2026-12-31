@@ -11,7 +11,7 @@ const LONG = [
   { ask: "Who owns what we write?", word: "You do", why: "All of it, always. We only keep it for you." },
 ];
 function Proof({ state }: { state: string }) {
-  return <Questions key={state} questions={state === "long" ? LONG : undefined} className="mx-auto max-w-[1080px]" />;
+  return <Questions key={state} questions={state === "long" ? LONG : undefined} className="mx-auto max-w-[1080px] [--moon-questions-ground:var(--card)]" />;
 }
 
 const SAID = [["Can I leave whenever I like?", "Yes"], ["What does it cost?", "£8"], ["Do you read our notes?", "Never"]];

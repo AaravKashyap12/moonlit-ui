@@ -19,6 +19,7 @@ export const part: PartMeta = {
     "“Yours until 21:00”, said before you book and not when they bring the coats",
     "Pull the time: people come and go, and the light goes with them",
     "Tables too small, wanted too soon or kept for more people are dashed, and say why",
+    "With nothing left at that hour it names the nearest one that has a table, one press away",
     "The door’s draught is said as well",
     "You draw the room: tables, windows, door, and where the noise comes from",
     "Walk round the room by arrow keys. Every table says all it knows",

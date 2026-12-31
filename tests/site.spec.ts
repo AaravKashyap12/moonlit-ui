@@ -109,3 +109,20 @@ test("a part's page brings the names of the others, not their documentation", as
   await page.waitForTimeout(1500);
   expect(Math.round(bytes / 1024), "KB of script, before it is packed").toBeLessThan(1500);
 });
+
+for (const width of [320, 390, 760, 1100])
+  test(`who makes it and how to help: nothing in the menu lies on anything else at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/about", "/sponsor"]) {
+      await open(page, path);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} runs off the side`).toBeLessThanOrEqual(0);
+      const over = await page.evaluate(() => {
+        const all = [...document.querySelectorAll<HTMLElement>("header a, header button")].filter((e) => e.checkVisibility()).map((e) => ({ e, b: e.getBoundingClientRect() })).filter((x) => x.b.top < 90 && x.b.width > 0);
+        return all.flatMap((x, i) => all.slice(i + 1).filter((y) => !x.e.contains(y.e) && !y.e.contains(x.e) && Math.min(x.b.right, y.b.right) - Math.max(x.b.left, y.b.left) > 1).map((y) => `${x.e.textContent || x.e.ariaLabel} and ${y.e.textContent || y.e.ariaLabel}`));
+      });
+      expect(over, path).toEqual([]);
+    }
+    await expect(page.getByRole("link", { name: "Sponsor on GitHub" })).toHaveAttribute("href", /github\.com\/sponsors/);
+    await expect(page.getByText("of 480 stitches")).toBeVisible();
+  });

@@ -261,7 +261,7 @@ import { part as p_thread } from "./thread";
  * so pages, metadata and agents.md read from here. Generated from one spec; keep the order.
  */
 export const partGroups = [
-  { id: "showpieces", title: "Showpieces", parts: [p_folio, p_score, p_peel, p_folder, p_witness, p_hours, p_measure, p_prints, p_seats, p_gradient, p_pad, p_address, p_swatches, p_tables] },
+  { id: "showpieces", title: "Showpieces", parts: [p_seats, p_swatches, p_tables, p_gradient, p_address, p_pad, p_folio, p_prints, p_peel, p_score, p_folder, p_hours, p_witness, p_measure] },
   { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice, p_suggestions, p_artifact, p_research, p_task_queue, p_rewind, p_memory, p_variations, p_answer_compare, p_steer, p_agent_screen, p_fill_in, p_correction, p_what_it_read, p_usage_line, p_model_picker, p_data_answer, p_thread] },
   { id: "blocks", title: "Blocks and whole screens", parts: [p_inbox, p_dashboard, p_sign_in, p_notification_settings, p_hero_live, p_changelog, p_footer, p_pricing, p_team_members, p_calendar_app, p_questions, p_call_to_action, p_onboarding, p_features, p_not_found, p_chat_app, p_search_results, p_quotes, p_checkout, p_order_tracking, p_invoice, p_billing, p_file_library, p_booking, p_nights, p_replies, p_spending, p_subscriptions, p_keep_in_touch, p_meetings, p_home_energy, p_bookshelf, p_article, p_newsletter, p_numbers, p_logo_row, p_photographs, p_owed, p_shop_week, p_time_off, p_comparison, p_roadmap, p_status_page, p_contact, p_product, p_api_keys, p_trip, p_availability] },
   { id: "actions", title: "Actions", parts: [p_button, p_split_button, p_copy, p_bin, p_stamp, p_confirm, p_theme_toggle, p_swipe, p_reactions] },

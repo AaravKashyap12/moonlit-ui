@@ -164,7 +164,7 @@ const PLACES: { kind: SortedKind; label: string; icon: typeof Users }[] = [
   { kind: "job", label: "To do", icon: ListChecks },
   { kind: "note", label: "Notes", icon: StickyNote },
 ];
-const TINTS = ["#0f8a8a", "#12925a", "#7a5af5", "#c02c68", "#a86400", "#2f5bff"];
+const TINTS = ["#0f8a8a", "#12925a", "#b4472e", "#c02c68", "#a86400", "#2f5bff"];
 const BEAT = 130;
 const SAMPLE_DAY = new Date(2026, 11, 17);
 
@@ -248,9 +248,9 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
       {i.kind === "person" && <Avatar name={i.text} tint={tint(i.text)} size="xs" aria-hidden className="-mt-0.5" />}
       {i.kind === "date" && <span className="w-[46px] shrink-0 font-[560] text-(--moon-brand-text) tabular-nums">{i.when ?? "Some day"}</span>}
       {i.kind === "job" && <Checkbox aria-label={i.text} className="mt-px" />}
-      <span className={cn("min-w-0 flex-1", i.kind === "person" && "flex items-baseline")}>
+      <span className={cn("min-w-0 flex-1", i.kind === "person" && "flex flex-wrap items-baseline gap-x-2")}>
         <span className={cn(i.kind === "person" && "max-w-full shrink-0 truncate font-[540]", i.kind === "note" && "text-muted-foreground")}>{i.text}</span>
-        {i.kind === "person" && i.email && <span className="ms-2 min-w-0 truncate text-[12px] text-(--moon-subtle-foreground)">@{i.email.split("@")[1]}</span>}
+        {i.kind === "person" && i.email && <span className="min-w-0 truncate text-[12px] text-(--moon-subtle-foreground)">@{i.email.split("@")[1]}</span>}
         {i.kind === "job" && i.when && <span className="ms-2 text-[12px] whitespace-nowrap text-(--moon-brand-text) tabular-nums">by {i.when}</span>}
       </span>
       {i.kind === "job" && i.who && <Avatar name={i.who} tint={tint(i.who)} size="xs" className="-mt-0.5" />}
@@ -288,7 +288,7 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
           {/* the mess */}
           <div className="flex min-h-[300px] flex-col rounded-[13px] @[820px]:min-h-[560px]">
             {sorted ? (
-              <div className="flex-1 px-4 pt-3.5 pb-2 font-mono text-[12.5px]/[23px]" aria-label="What you pasted">
+              <div className="flex-1 px-4 pt-3.5 pb-2 font-mono text-[13px]/[23px]" aria-label="What you pasted">
                 {lines.map((l, i) => (
                   <p key={i} className="min-h-[23px] whitespace-pre-wrap">
                     {queue.includes(i) && !gone.has(i) ? (
@@ -310,17 +310,17 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && void sort()}
-                className="min-h-[300px] w-full flex-1 resize-none rounded-[13px] bg-transparent px-4 pt-3.5 pb-2 font-mono text-[12.5px]/[23px] outline-none placeholder:text-(--moon-subtle-foreground) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:text-[16px]"
+                className="min-h-[300px] w-full flex-1 resize-none rounded-[13px] bg-transparent px-4 pt-3.5 pb-2 font-mono text-[13px]/[23px] outline-none placeholder:text-(--moon-subtle-foreground) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:text-[16px]"
               />
             )}
-            <div className="flex min-h-[52px] items-center gap-2 px-2.5">
+            <div className="flex min-h-[52px] flex-wrap items-center gap-x-2 px-2.5 @max-[400px]:gap-x-0.5 @max-[400px]:px-1.5">
               {resting ? (
                 <>
-                  <Button register={false} className="h-auto min-h-9 min-w-0 shrink [&>span]:py-1.5" onClick={() => (setResting(false), window.innerWidth < 820 && place.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }))}>
+                  <Button register={false} className="h-auto min-h-9 max-w-full min-w-0 shrink @max-[400px]:px-3 [&>span]:py-1.5" onClick={() => (setResting(false), window.innerWidth < 820 && place.current?.scrollIntoView({ block: "start", behavior: reduced ? "auto" : "smooth" }))}>
                     Sort the rest
                     <ArrowRight className="rtl:-scale-x-100" />
                   </Button>
-                  <Button variant="ghost" className="h-auto min-h-9 min-w-0 shrink text-muted-foreground [&>span]:py-1.5" onClick={() => again(true)}>
+                  <Button variant="ghost" className="h-auto min-h-9 max-w-full min-w-0 shrink text-muted-foreground @max-[400px]:px-2.5 [&>span]:py-1.5" onClick={() => again(true)}>
                     Paste your own
                   </Button>
                 </>
@@ -353,13 +353,13 @@ export function Onboarding({ title = "Bring what you have", sub = "An email, las
               </span>
               {sorted ? <InlineEdit key={sorted.name} as="h3" label="The workspace’s name" value={sorted.name} onSave={(name) => setSorted({ ...sorted, name })} textClassName="text-[16px]/[24px] font-[580] tracking-[-0.018em]" /> : <h3 className="text-[16px]/[24px] font-[580] tracking-[-0.018em] text-(--moon-subtle-foreground)">Your workspace</h3>}
             </div>
-            <div className="mt-3 grid flex-1 content-start gap-x-8 gap-y-4 @[560px]:grid-cols-2">
+            <div className="mt-3 grid flex-1 content-start gap-x-8 gap-y-4 @[560px]:grid-cols-[minmax(0,1.14fr)_minmax(0,1fr)]">
               {!sorted && <p className="text-(--moon-subtle-foreground) @[560px]:col-span-2">A list like this one becomes:</p>}
               {PLACES.map(({ kind, label, icon: Icon }) => {
                 const all = sorted ? inPlace(kind) : shownBeside.items.filter((i) => i.kind === kind).slice(0, 3);
                 return (
                   <section key={kind} aria-label={label} className={cn("min-w-0", kind === "note" && !all.length && settled && "hidden")}>
-                    <h4 className="flex items-center gap-2 border-b pb-1.5 text-[12.5px]/[18px] font-[560]">
+                    <h4 className="flex items-center gap-2 border-b pb-1.5 text-[13px]/[18px] font-[560]">
                       <Icon className="size-3.5 text-muted-foreground" aria-hidden />
                       {label}
                       <span className="ms-auto font-[480] text-(--moon-subtle-foreground) tabular-nums">{all.length || ""}</span>
@@ -416,7 +416,7 @@ ines to book the photographer by 12 Jan
 - theo: count the reading lamps
 - chase the printer for a price!!
 photographs back 26 January
-- prices to check with priya before fri 30 jan
+- prices to check with priya before fri 29 jan
 proofs 9 Feb
 doors open 2nd of March
 same paper as last year (uncoated)`;

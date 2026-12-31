@@ -36,7 +36,7 @@ function Proof({ state }: { state: string }) {
   return <Show title="The Hare and the Moon" when="Saturday, 19:30"><SeatPicker key={state} plan={theatre} taken={taken} defaultValue={state === "chosen" ? ["E7", "E8"] : []} /></Show>;
 }
 
-const seats = [["E8", "E9"], ["A1", "A2"], ["H15", "H16"], ["D7", "D8"]];
+const seats = [["A6", "A7"], ["B1", "B2"], ["B10", "B11"], ["A1", "A2"]];
 
 /** Tile: walks to another pair of seats, and the stage is seen from there. */
 function Tile({ run }: { run: number }) {
@@ -49,7 +49,7 @@ function Tile({ run }: { run: number }) {
   }, [run]);
   return (
     // the view from the seat, and the first rows under it: the rest of the house is on its page
-    <div className="h-full w-[264px] overflow-clip [mask-image:linear-gradient(black_calc(100%-26px),transparent)]">
+    <div className="h-[252px] w-[330px] overflow-clip [mask-image:linear-gradient(black_calc(100%-22px),transparent)] [&_.moon-seats-name]:hidden [&_.moon-seats-view]:aspect-auto! [&_.moon-seats-view]:h-[112px]!" style={{ zoom: 0.79 }}>
       <SeatPicker plan={theatre} taken={taken} value={seats[i]} />
     </div>
   );

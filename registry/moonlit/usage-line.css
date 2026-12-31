@@ -175,6 +175,10 @@
     color: var(--muted-foreground);
     font-size: 12px;
   }
+  /* with nothing under them the days still stand clear of the edge */
+  [data-slot="moon-usage"]:not(:has(.moon-usage-changes)) .moon-usage-days {
+    margin-bottom: 10px;
+  }
   .moon-usage-days > span {
     position: absolute;
     top: 6px;

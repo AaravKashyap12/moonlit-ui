@@ -12,7 +12,7 @@ test("it warns before each press, and won't pay without a yes", async ({ page })
   await page.waitForTimeout(3000);
   await expect(main.getByText("Your room is booked")).toHaveCount(0);
   await main.getByRole("button", { name: "Let it" }).click();
-  await expect(main.getByText("Friday 2 January, 14:00, for 6")).toBeVisible();
+  await expect(main.getByText("Friday 8 January, 14:00, for 6")).toBeVisible();
 });
 
 test("caught by the hand, nothing is pressed; what you do is left alone", async ({ page }) => {

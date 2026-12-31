@@ -159,7 +159,7 @@ export function Dashboard({ days = SAMPLE, measures = MEASURES, name = "Small Ho
             <p className="text-[12px]/[16px] text-muted-foreground">{name}</p>
             <h2 className="mt-0.5 text-[18px]/[24px] font-[580] tracking-[-0.02em] tabular-nums">{words.long(day.date)}</h2>
           </div>
-          <Button variant="brand" size="sm" register={false} aria-label="Back to today" disabled={!ago} onClick={() => go(null)} className={cn("ms-auto -mb-0.5 h-7 transition-opacity duration-(--moon-tempo-hover) @[620px]:ms-0 [&>span]:px-2.5 [&>span]:text-[12.5px]", !ago && "pointer-events-none opacity-0 [&>span]:opacity-0!")}>
+          <Button variant="brand" size="sm" register={false} aria-label="Back to today" disabled={!ago} onClick={() => go(null)} className={cn("ms-auto -mb-0.5 h-7 transition-opacity duration-(--moon-tempo-hover) @[620px]:ms-0 [&>span]:px-2.5 [&>span]:text-[13px]", !ago && "pointer-events-none opacity-0 [&>span]:opacity-0!")}>
             <CornerUpRight className="size-3.5!" />
             <span className="@max-[420px]:hidden">Back to today</span>
             <span aria-hidden className="@[420px]:hidden">Today</span>
@@ -168,7 +168,7 @@ export function Dashboard({ days = SAMPLE, measures = MEASURES, name = "Small Ho
         <Tabs className="gap-0" value={String(range)} onValueChange={(v) => (setRange(Number(v)), go(null))}>
           <TabsList aria-label="How far back">
             {ranges.map((r) => (
-              <TabsTab key={r} value={String(r)} className="h-[26px] px-2.5 text-[12.5px]">
+              <TabsTab key={r} value={String(r)} className="h-[26px] px-2.5 text-[13px]">
                 {r} days
               </TabsTab>
             ))}
@@ -196,7 +196,7 @@ export function Dashboard({ days = SAMPLE, measures = MEASURES, name = "Small Ho
         <div className="grid grid-cols-2 border-b @[760px]:grid-cols-4">
           {measures.map((m, i) => (
             <div key={m.key} className={cn("relative px-4 pt-3 pb-3.5 @[760px]:border-s @[760px]:first:border-s-0", i % 2 && "border-s", i > 1 && "border-t @[760px]:border-t-0", m.key !== shown.key && "hover:bg-foreground/[0.02]")}>
-              <Stat label={m.label} value={day.figures[m.key]} format={m.format} locale={locale} change={change(m)} period="on the week before" invert={m.invert} animated={roll} className="[&_.moon-stat-change]:mt-0.5 [&_.moon-stat-change]:text-[12px] [&_.moon-stat-label]:text-[12.5px] [&_.moon-stat-period]:hidden @[980px]:[&_.moon-stat-period]:inline [&_.moon-stat-value]:mt-1 [&_.moon-stat-value]:text-[24px] [&_.moon-stat-value]:leading-[30px] [&_.moon-stat-value]:font-[560]" />
+              <Stat label={m.label} value={day.figures[m.key]} format={m.format} locale={locale} change={change(m)} period="on the week before" invert={m.invert} animated={roll} className="[&_.moon-stat-change]:mt-0.5 [&_.moon-stat-change]:text-[12px] [&_.moon-stat-label]:text-[13px] [&_.moon-stat-period]:hidden @[980px]:[&_.moon-stat-period]:inline [&_.moon-stat-value]:mt-1 [&_.moon-stat-value]:text-[24px] [&_.moon-stat-value]:leading-[30px] [&_.moon-stat-value]:font-[560]" />
               <button type="button" aria-label={`Show ${m.label.toLowerCase()} on the chart`} aria-pressed={m.key === shown.key} onClick={() => setMeasure(m.key)} className="absolute inset-0 outline-none focus-visible:outline-2 focus-visible:-outline-offset-3 focus-visible:outline-ring" />
               <span aria-hidden className={cn("absolute inset-x-0 -bottom-px h-[2px] origin-left bg-(--moon-brand) transition-[scale] duration-(--moon-tempo-swap) ease-(--moon-ease-quiet)", m.key !== shown.key && "scale-x-0")} />
             </div>

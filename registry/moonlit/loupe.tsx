@@ -100,22 +100,27 @@ class Glass {
     gl.enableVertexAttribArray(p);
     gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
   }
+  /** The longest side a picture may have here. */
+  get most() {
+    return Math.min(this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) as number, 4096);
+  }
   /** Throws if the picture is from another site that doesn't let itself be read. */
-  load(img: HTMLImageElement) {
+  load(img: HTMLImageElement | ImageBitmap) {
     const { gl } = this;
-    const most = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) as number, 4096);
+    const most = this.most;
+    const [w, h] = img instanceof HTMLImageElement ? [img.naturalWidth, img.naturalHeight] : [img.width, img.height];
     let from: TexImageSource = img;
-    if (Math.max(img.naturalWidth, img.naturalHeight) > most) {
-      const k = most / Math.max(img.naturalWidth, img.naturalHeight);
+    if (Math.max(w, h) > most) {
+      const k = most / Math.max(w, h);
       const c = document.createElement("canvas");
-      c.width = Math.round(img.naturalWidth * k);
-      c.height = Math.round(img.naturalHeight * k);
+      c.width = Math.round(w * k);
+      c.height = Math.round(h * k);
       c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
       from = c;
     }
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, from);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, from);
     for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     gl.deleteTexture(this.photo);
     this.photo = t;
@@ -130,6 +135,23 @@ class Glass {
     gl.uniform3f(u.paper, paper[0], paper[1], paper[2]);
     gl.uniform1f(u.px, 2 / canvas.width);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+}
+
+/**
+ * The picture, opened somewhere else than on the page. One of 3,600 pixels takes a third of a second to open on a
+ * slow machine, and handed over as it is the page would stand still for that. As it is where that can't be done.
+ */
+async function openAway(img: HTMLImageElement, most: number): Promise<HTMLImageElement | ImageBitmap> {
+  const at = new URL(img.currentSrc || img.src, location.href);
+  if (!("createImageBitmap" in window) || (at.origin !== location.origin && img.crossOrigin === null)) return img;
+  try {
+    const file = await (await fetch(at, { credentials: img.crossOrigin === "use-credentials" ? "include" : "same-origin" })).blob();
+    const k = most / Math.max(img.naturalWidth, img.naturalHeight);
+    const small = k < 1 ? ({ resizeWidth: Math.round(img.naturalWidth * k), resizeHeight: Math.round(img.naturalHeight * k), resizeQuality: "high" } as const) : {};
+    return await createImageBitmap(file, { premultiplyAlpha: "none", ...small });
+  } catch {
+    return img;
   }
 }
 
@@ -268,8 +290,7 @@ export function Loupe({
     let live = true;
     try {
       s.lens = keepGl(canvas.current!, { alpha: true, premultipliedAlpha: true, antialias: false }, (gl) => new Glass(gl), () => {
-        if (s.best) s.lens?.made?.load(s.best);
-        place();
+        if (s.best) put(s.best);
       });
     } catch {
       setFlat(true);
@@ -281,18 +302,23 @@ export function Loupe({
     g.fillStyle = getComputedStyle(view.current!).backgroundColor;
     g.fillRect(0, 0, 1, 1);
     s.paper = [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n / 255);
-    const put = (i: HTMLImageElement) => {
+    // a function, so that the lens can ask for it when its context comes back
+    async function put(i: HTMLImageElement) {
       if (!live || !s.lens) return;
+      s.best = i;
+      const open = await openAway(i, s.lens.made?.most ?? 4096);
+      // the larger one may have come meanwhile
+      if (!live || !s.lens || s.best !== i) return void (open instanceof ImageBitmap && open.close());
       try {
-        s.best = i;
-        s.lens.made?.load(i);
+        s.lens.made?.load(open);
+        if (open instanceof ImageBitmap) open.close();
         place();
       } catch {
         s.lens.close();
         s.lens = null;
         setFlat(true);
       }
-    };
+    }
     const first = img.current!;
     if (first.complete && first.naturalWidth) put(first);
     else first.addEventListener("load", () => put(first), { once: true });

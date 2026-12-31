@@ -2,7 +2,7 @@
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
-import { FillIn, type FillField } from "@/registry/moonlit/fill-in";
+import { FillIn, type FillField, type FillInProps } from "@/registry/moonlit/fill-in";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/fill-in";
 
@@ -29,14 +29,15 @@ const FIELDS: FillField[] = [
 ];
 const LOOKED = FIELDS.map((f) => (f.id === "due" ? { ...f, value: "9 December 2026", quote: "9 December 2026", yours: true } : f.id === "order" ? { ...f, value: "None", yours: true } : f));
 
-function Invoice({ start = FIELDS, field, text = TEXT, title = "invoice-2039.pdf" }: { start?: FillField[]; field?: string; text?: string; title?: string }) {
+type InvoiceProps = { start?: FillField[]; field?: string; text?: string; title?: string; said?: string } & Pick<FillInProps, "words">;
+function Invoice({ start = FIELDS, field, text = TEXT, title = "invoice-2039.pdf", said = "Used", words }: InvoiceProps) {
   const [fields, setFields] = useState(start);
   const [used, setUsed] = useState("");
   return (
     <>
-      <FillIn title={title} text={text} fields={fields} onChange={(f) => (setFields(f), setUsed(""))} defaultField={field} onDone={(v) => setUsed(Object.values(v).join(", "))} />
+      <FillIn title={title} text={text} fields={fields} onChange={(f) => (setFields(f), setUsed(""))} defaultField={field} onDone={(v) => setUsed(Object.values(v).join(", "))} words={words} />
       <p role="status" className="mt-3 min-h-[18px] px-3 text-[12.5px]/[18px] text-muted-foreground">
-        {used && `Used: ${used}`}
+        {used && `${said}: ${used}`}
       </p>
     </>
   );
@@ -62,17 +63,17 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
-            <FillIn
+          <div dir="rtl" lang="ar">
+            <Invoice
               title="فاتورة 2039"
+              said="استُخدمت"
               text={"إلى: دار هالدن\nتستحق في 9 ديسمبر 2026\nالمجموع 4,800"}
-              fields={[
+              start={[
                 { id: "a", label: "العميل", value: "دار هالدن", quote: "دار هالدن" },
                 { id: "b", label: "تستحق", value: "9 ديسمبر", quote: "9 ديسمبر", sure: 0.4 },
               ]}
-              onChange={() => {}}
-              defaultField="a"
-              words={{ point: (l) => `أشر إلى: ${l}`, unsure: "هل هذا صحيح؟", right: "صحيح", check: () => "واحد للمراجعة" }}
+              field="a"
+              words={{ done: "استخدمها", point: (l) => `أشر إلى: ${l}`, unsure: "هل هذا صحيح؟", right: "صحيح", check: () => "واحد للمراجعة" }}
             />
           </div>
         </DirectionProvider>

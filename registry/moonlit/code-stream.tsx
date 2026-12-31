@@ -33,6 +33,7 @@ type Words = {
   same: (n: number) => string;
   stopped: string;
   stop: string;
+  carryOn: string;
   next: string;
   previous: string;
   copy: string;
@@ -46,6 +47,7 @@ const WORDS: Words = {
   same: (n) => `${n} lines the same`,
   stopped: "Stopped",
   stop: "Stop",
+  carryOn: "Carry on",
   next: "Next change",
   previous: "Previous change",
   copy: "Copy the code",
@@ -61,6 +63,8 @@ export type CodeStreamProps = Omit<React.ComponentProps<"section">, "children"> 
   name?: string;
   state?: "writing" | "done" | "stopped";
   onStop?: () => void;
+  /** Once it has been stopped: write the rest. */
+  onCarryOn?: () => void;
   /** Lines kept in sight either side of a change. */
   around?: number;
   /** The tallest it gets before it scrolls. */
@@ -159,7 +163,7 @@ const marksOf = (was: string, now: string): [number, number][] => {
 };
 
 /** Code as it's written. With the file it replaces, it shows only what's different. */
-export function CodeStream({ code, before, lang = "", name, state = "done", onStop, around = 2, maxHeight = 380, words: wordsProp, className, ...props }: CodeStreamProps) {
+export function CodeStream({ code, before, lang = "", name, state = "done", onStop, onCarryOn, around = 2, maxHeight = 380, words: wordsProp, className, ...props }: CodeStreamProps) {
   const uid = useId();
   const words = { ...WORDS, ...wordsProp };
   const writing = state === "writing";
@@ -245,7 +249,8 @@ export function CodeStream({ code, before, lang = "", name, state = "done", onSt
     const el = box.current;
     const all = [...(el?.querySelectorAll<HTMLElement>("[data-change]") ?? [])];
     if (!el || !all.length) return;
-    here.current = (here.current + by + all.length) % all.length;
+    // the first press on "previous" is for the last of them
+    here.current = (Math.max(here.current, by < 0 ? 0 : -1) + by + all.length) % all.length;
     const line = all[here.current]!;
     el.scrollTo({ top: line.offsetTop - 44, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     // the whole of a change answers, not only its first line
@@ -272,6 +277,11 @@ export function CodeStream({ code, before, lang = "", name, state = "done", onSt
           <Button size="sm" variant="ghost" className="moon-stream-stop" onClick={onStop}>
             <Square aria-hidden fill="currentColor" strokeWidth={0} />
             {words.stop}
+          </Button>
+        )}
+        {state === "stopped" && !going && onCarryOn && (
+          <Button size="sm" variant="secondary" register={false} className="moon-stream-on" onClick={onCarryOn}>
+            {words.carryOn}
           </Button>
         )}
         {old && !going && changes > 1 && (

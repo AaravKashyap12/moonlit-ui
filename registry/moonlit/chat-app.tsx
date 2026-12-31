@@ -160,7 +160,7 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
             {!same && (
               <p className="flex items-baseline gap-2">
                 <span className="font-[570]">{p.name}</span>
-                <span className="text-[11.5px] text-(--moon-subtle-foreground) tabular-nums">{m.at}</span>
+                <span className="text-[12px] text-(--moon-subtle-foreground) tabular-nums">{m.at}</span>
               </p>
             )}
             <p className="text-[14px]/[21px] text-pretty whitespace-pre-line">{m.text}</p>
@@ -173,13 +173,13 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
                   onClick={() => agree(m)}
                   className={cn("moon-target flex h-[26px] items-center gap-1.5 rounded-full ps-2 pe-2.5 text-[12px] font-[540] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", mine ? "bg-(--moon-brand-soft) text-(--moon-brand-text)" : "bg-(--moon-well) text-muted-foreground")}
                 >
-                  <ThumbsUp className="size-3" aria-hidden />
+                  <ThumbsUp className="size-3.5" aria-hidden />
                   <span className="tabular-nums">{agreed.length}</span>
                   {agreed.length === 1 ? "agrees" : "agree"}
                   <span className="sr-only">: {agreed.map((a) => first(who(a).name)).join(", ")}</span>
                 </button>
                 {agreed.length >= ENOUGH && !folded && !settling && (
-                  <Button variant="ghost" size="sm" className="moon-arrive h-[26px] text-[12.5px] text-(--moon-brand-text) [&>span]:px-2" onClick={() => begin(i)}>
+                  <Button variant="ghost" size="sm" className="moon-arrive h-[26px] text-[13px] text-(--moon-brand-text) [&>span]:px-2" onClick={() => begin(i)}>
                     Settle it
                   </Button>
                 )}
@@ -194,7 +194,7 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
                 </Button>
               )}
               <Button variant="ghost" size="icon-sm" aria-label={`Settle it with “${m.text.slice(0, 40)}”`} className="text-muted-foreground" onClick={() => begin(i)}>
-                <Check className="size-4!" />
+                <Check className="size-3.5!" />
               </Button>
             </span>
           )}
@@ -209,7 +209,7 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
             onKeyDown={(e) => e.key === "Escape" && setSettling(null)}
           >
             <div className="flex items-center gap-1 px-1 pb-2">
-              <p role="status" className="flex-1 text-[12.5px]/[18px] font-[540]">
+              <p role="status" className="flex-1 text-[13px]/[18px] font-[540]">
                 Fold {settling.to - settling.from + 1} {settling.to === settling.from ? "message" : "messages"} behind this
               </p>
               <Button type="button" variant="ghost" size="icon-sm" className="size-7 text-muted-foreground" aria-label="Begin one message earlier" disabled={settling.from <= floor(settling.to)} onClick={() => setSettling({ ...settling, from: settling.from - 1 })}>
@@ -240,7 +240,7 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
         <li key={d.id} className="moon-arrive">
           <button type="button" onClick={() => find(d)} className="flex w-full gap-2.5 rounded-[9px] px-2 py-2 text-start outline-none hover:bg-foreground/[0.03] focus-visible:outline-2 focus-visible:outline-ring">
             <span aria-hidden className="mt-px grid size-4 shrink-0 place-items-center rounded-full bg-(--moon-success-soft) text-(--moon-success)">
-              <Check className="size-2.5" strokeWidth={3} />
+              <Check className="size-3" strokeWidth={3} />
             </span>
             <span className="min-w-0">
               <span className="block text-[13px]/[18px] font-[540] text-pretty">{d.text}</span>
@@ -271,8 +271,8 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
                   <span className="min-w-0 flex-1">
                     <span className={cn("block truncate", fresh ? "font-[620]" : "font-[540]")}>{r.name}</span>
                     <span className="flex items-center gap-1.5 text-[12px]/[17px] text-muted-foreground">
-                      {last && <Check aria-label="Decided:" className="size-3 shrink-0 text-(--moon-success)" strokeWidth={2.6} />}
-                      <span className="truncate">{last ? last.text : `${first(who(r.messages.at(-1)?.from ?? "").name)}: ${r.messages.at(-1)?.text ?? ""}`}</span>
+                      {last && <Check aria-label="Decided:" className="size-3 shrink-0 text-(--moon-success)" strokeWidth={3} />}
+                      <span className="truncate">{last ? last.text : r.messages.length ? `${first(who(r.messages.at(-1)!.from).name)}: ${r.messages.at(-1)!.text}` : "Nothing said yet"}</span>
                     </span>
                   </span>
                   {!!fresh && (
@@ -311,6 +311,12 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
           </Popover>
         </header>
         <div ref={talk} role="log" aria-label={`The talk in ${room.name}`} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto pt-3 pb-3 outline-none [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+          {!all.length && (
+            <div className="grid h-full min-h-[180px] place-content-center px-6 pb-6 text-center">
+              <p className="text-[15px]/[22px] font-[570] tracking-[-0.013em]">Nothing has been said in {room.name}</p>
+              <p className="mt-1 max-w-[34ch] text-pretty text-muted-foreground">Ask something. When it’s settled, press the answer, and the talk folds away behind it.</p>
+            </div>
+          )}
           {laid.map((l) => {
             if (l.kind === "said") return said(l.at);
             const { d, from, to } = l;
@@ -324,11 +330,11 @@ export function ChatApp({ name = "Fieldnotes", rooms: given = ROOMS, people = PE
                     <Check className="size-3" strokeWidth={3} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    {from !== to && <p className="text-[12.5px]/[18px] text-pretty text-muted-foreground">{asked(all[from].text)}</p>}
+                    {from !== to && <p className="text-[13px]/[18px] text-pretty text-muted-foreground">{asked(all[from].text)}</p>}
                     <h3 className="text-[15px]/[21px] font-[570] tracking-[-0.013em] text-pretty">{d.text}</h3>
                   </div>
                 </div>
-                <button type="button" aria-expanded={wide} onClick={() => setOpen(wide ? open.filter((x) => x !== d.id) : [...open, d.id])} className="flex w-full items-center gap-2 rounded-[9px] px-2.5 py-2 text-start text-[12.5px]/[18px] text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring">
+                <button type="button" aria-expanded={wide} onClick={() => setOpen(wide ? open.filter((x) => x !== d.id) : [...open, d.id])} className="flex w-full items-center gap-2 rounded-[9px] px-2.5 py-2 text-start text-[13px]/[18px] text-muted-foreground outline-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-ring">
                   <span className="flex -space-x-1.5 rtl:space-x-reverse" aria-hidden>
                     {talkers.slice(0, 4).map((t) => (
                       <Avatar key={t} name={who(t).name} tint={who(t).tint} size="xs" className="rounded-full shadow-[0_0_0_2px_var(--moon-tray)]" />
@@ -382,7 +388,7 @@ const PEOPLE: ChatPerson[] = [
   { id: "ines", name: "Ines Moreau", tint: "#c02c68" },
   { id: "theo", name: "Theo Lark", tint: "#12925a" },
   { id: "mei", name: "Mei Tanaka", tint: "#0f8a8a" },
-  { id: "priya", name: "Priya Nair", tint: "#7a5af5" },
+  { id: "priya", name: "Priya Nair", tint: "#b4472e" },
   { id: "hana", name: "Hana Ito", tint: "#a86400" },
 ];
 const ROOMS: ChatRoom[] = [

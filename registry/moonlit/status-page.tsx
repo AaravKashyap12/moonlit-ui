@@ -105,7 +105,7 @@ export function StatusPage({ parts = PARTS, faults = FAULTS, now = new Date(2026
             <span aria-hidden className="text-[38px]/[42px] font-[580] tracking-[-0.045em] tabular-nums">
               <Count to={who === "you" ? held.length : people} ms={900} format={(n) => count.format(Math.round(n))} />
             </span>
-            <p className="min-w-0 text-[12.5px]/[17px] text-pretty text-muted-foreground" aria-live="polite">
+            <p className="min-w-0 text-[13px]/[18px] text-pretty text-muted-foreground" aria-live="polite">
               <span className="sr-only">{count.format(who === "you" ? held.length : people)} </span>
               {who === "you" ? (
                 <>
@@ -181,7 +181,7 @@ export function StatusPage({ parts = PARTS, faults = FAULTS, now = new Date(2026
                       );
                     })}
                   </div>
-                  <div className="relative mt-1.5 h-4 text-[11.5px]/[16px] text-(--moon-subtle-foreground) tabular-nums">
+                  <div className="relative mt-1.5 h-4 text-[12px]/[16px] text-(--moon-subtle-foreground) tabular-nums">
                     <span className="absolute -translate-x-1/2" style={{ left: `${x(f.from.getTime()) * 100}%` }}>
                       {time.format(f.from)}
                     </span>

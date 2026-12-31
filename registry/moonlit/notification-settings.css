@@ -5,6 +5,7 @@
     position: relative;
     z-index: 1;
     container-type: inline-size;
+    contain: layout; /* what is placed by measuring is a moment late when the width changes: that is nobody else's business */
     height: 154px;
     border-radius: 4px;
     outline: none;
@@ -127,7 +128,7 @@
     border-radius: 999px;
     background: var(--moon-brand);
     color: var(--moon-brand-foreground);
-    font-size: 10.5px;
+    font-size: 11px;
     line-height: 1;
     font-weight: 620;
     font-variant-numeric: tabular-nums;

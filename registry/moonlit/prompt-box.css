@@ -42,7 +42,7 @@
   .moon-prompt-writing {
     display: grid;
     min-height: 68px;
-    font-size: 14.5px;
+    font-size: 15px;
     line-height: 22px;
     letter-spacing: -0.006em;
   }
@@ -99,8 +99,8 @@
   }
   .moon-prompt-error {
     padding: 0 var(--prompt-pad) 10px;
-    font-size: 12.5px;
-    line-height: 17px;
+    font-size: 13px;
+    line-height: 18px;
     color: var(--moon-destructive-text);
   }
 
@@ -120,7 +120,7 @@
     height: 30px;
     padding-inline: 9px 4px;
     border-radius: 9px;
-    font-size: 12.5px;
+    font-size: 13px;
     background: var(--background);
     box-shadow: inset 0 0 0 1px var(--border);
     cursor: default;
@@ -140,7 +140,7 @@
   }
   .moon-prompt-files small {
     flex-shrink: 0;
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
   }
@@ -158,8 +158,8 @@
     background: var(--accent);
   }
   .moon-prompt-files button svg {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
   }
 
   /* the tray's own row */
@@ -185,7 +185,7 @@
     height: 30px;
     padding-inline: 8px 9px;
     border-radius: 9px;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--muted-foreground);
     white-space: nowrap;
@@ -202,8 +202,8 @@
   }
   .moon-prompt-tool svg {
     flex-shrink: 0;
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
   }
   .moon-prompt-tool:hover {
     color: var(--foreground);
@@ -229,8 +229,8 @@
     text-overflow: ellipsis;
   }
   .moon-prompt-model > svg {
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
   }
   .moon-prompt-send {
     display: grid;

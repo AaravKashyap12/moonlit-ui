@@ -19,7 +19,7 @@ export const part: PartMeta = {
     "Finds the floor from the week itself, so what nobody has named is shown as well",
     "What has to be on is paler, and has no switch",
     "Everything is priced for a year, because a watt means nothing to anybody",
-    "Tall things run off the top, so that the floor can be seen",
+    "Tall things run off the top, so that the floor can be seen, and the key says how high they went",
     "Point at any half hour to hear how much of it was for something",
   ],
   keys: [

@@ -31,6 +31,11 @@
     outline: none;
     transition: background-color var(--moon-tempo-sheet) var(--moon-ease-quiet);
   }
+  @container (width < 340px) {
+    .moon-plan-room {
+      padding-inline: 8px;
+    }
+  }
   /* a room nobody here can open is ruled across, as solid ground is on a plan */
   .moon-plan-room::before {
     content: "";

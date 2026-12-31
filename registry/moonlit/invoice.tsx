@@ -143,7 +143,7 @@ export function Invoice({
       {s.from !== s.to && (
         <>
           <span className="moon-invoice-bar" data-less={s.to < s.from ? "" : undefined} />
-          <span className={cn("absolute top-1/2 -translate-y-1/2 ps-2 text-[12.5px] font-[560] whitespace-nowrap tabular-nums", s.to < s.from ? "text-(--moon-success)" : "text-(--moon-warning)")} style={{ insetInlineStart: at(Math.max(s.from, s.to)) }}>
+          <span className={cn("absolute top-1/2 -translate-y-1/2 ps-2 text-[13px] font-[560] whitespace-nowrap tabular-nums", s.to < s.from ? "text-(--moon-success)" : "text-(--moon-warning)")} style={{ insetInlineStart: at(Math.max(s.from, s.to)) }}>
             {signed(round(s.to - s.from))}
           </span>
         </>
@@ -230,9 +230,9 @@ export function Invoice({
                   <tr key={l.id} className="moon-invoice-row border-b border-border/70 align-top">
                     <th scope="row" className="py-2.5 pe-3 text-start font-[480]">
                       <span className="flex items-center gap-1">
-                        <span className="text-[13.5px]/[20px]">
+                        <span className="text-[14px]/[20px]">
                           <span className={cn("font-[560]", gone && "text-muted-foreground line-through")}>{l.name}</span>
-                          {l.detail && !gone && <span className="ms-1 text-[12.5px] text-muted-foreground"> {l.detail}</span>}
+                          {l.detail && !gone && <span className="ms-1 text-[13px] text-muted-foreground"> {l.detail}</span>}
                         </span>
                         {l.id !== "tax" && (
                           <Popover
@@ -246,7 +246,7 @@ export function Invoice({
                               <MessageCircleQuestion />
                             </PopoverTrigger>
                             <PopoverContent align="start" className="w-[280px]">
-                              <PopoverTitle className="text-[13.5px] font-[570]">Ask about {l.name}</PopoverTitle>
+                              <PopoverTitle className="text-[14px] font-[570]">Ask about {l.name}</PopoverTitle>
                               <form
                                 onSubmit={(e) => {
                                   e.preventDefault();
@@ -256,7 +256,7 @@ export function Invoice({
                                   setOpen(null);
                                 }}
                               >
-                                <Textarea aria-label="Your question" rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Who are the three people?" className="mt-2.5 min-h-[76px] text-[13.5px]" />
+                                <Textarea aria-label="Your question" rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Who are the three people?" className="mt-2.5 min-h-[76px] text-[14px]" />
                                 <Button type="submit" size="sm" className="mt-2.5 w-full" disabled={!draft.trim()}>
                                   Send
                                 </Button>
@@ -265,11 +265,11 @@ export function Invoice({
                           </Popover>
                         )}
                       </span>
-                      <span className="block text-[12.5px]/[18px] text-pretty text-muted-foreground">
+                      <span className="block text-[13px]/[18px] text-pretty text-muted-foreground">
                         {l.why}
                         {l.once && <>{l.why && ". "}Only this once</>}
                       </span>
-                      {asked[l.id] && <span className="moon-arrive mt-1 block text-[12.5px]/[18px] text-(--moon-brand-text)">You asked: “{asked[l.id]}”</span>}
+                      {asked[l.id] && <span className="moon-arrive mt-1 block text-[13px]/[18px] text-(--moon-brand-text)">You asked: “{asked[l.id]}”</span>}
                       {known && s.from !== s.to && <span className="mt-1 block h-7 @[720px]:hidden">{step(i, s, true)}</span>}
                     </th>
                     {known && <td className="hidden py-2.5 text-end text-muted-foreground tabular-nums @[560px]:table-cell">{fresh ? "" : money.format(l.was!)}</td>}

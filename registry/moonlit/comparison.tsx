@@ -92,7 +92,7 @@ export function Comparison({ columns = COLUMNS, rows = ROWS, defaultMatters = []
         <div role="table" aria-label={`${us.name} beside ${names.format(columns.slice(1).map((c) => c.name))}`} className="moon-better mt-3" style={{ "--cols": columns.length } as React.CSSProperties}>
           <div role="rowgroup">
             <div role="row" className="moon-better-row !items-end">
-              <span role="columnheader" className="hidden px-5 pb-3 text-[12.5px]/[17px] text-muted-foreground @[640px]:block">
+              <span role="columnheader" className="hidden px-5 pb-3 text-[13px]/[18px] text-muted-foreground @[640px]:block">
                 What matters to you?
               </span>
               {columns.map((c, i) => (
@@ -102,8 +102,8 @@ export function Comparison({ columns = COLUMNS, rows = ROWS, defaultMatters = []
                       <i key={r.id} />
                     ))}
                   </span>
-                  <span className="mt-2 block text-[14.5px]/[20px] font-[580] tracking-[-0.014em]">{c.name}</span>
-                  {c.note && <span className="block text-[12.5px]/[17px] text-muted-foreground tabular-nums">{c.note}</span>}
+                  <span className="mt-2 block text-[15px]/[20px] font-[580] tracking-[-0.014em]">{c.name}</span>
+                  {c.note && <span className="block text-[13px]/[18px] text-muted-foreground tabular-nums">{c.note}</span>}
                   {chosen.length > 0 && <span className="sr-only">, best at {won[i].length} of what you chose</span>}
                 </span>
               ))}
@@ -121,7 +121,7 @@ export function Comparison({ columns = COLUMNS, rows = ROWS, defaultMatters = []
                       </span>
                       <span className="min-w-0">
                         <span className="block text-[14px]/[20px] font-[550]">{r.what}</span>
-                        {r.note && <span className="block text-[12.5px]/[17px] text-pretty text-muted-foreground">{r.note}</span>}
+                        {r.note && <span className="block text-[13px]/[18px] text-pretty text-muted-foreground">{r.note}</span>}
                       </span>
                     </button>
                   </span>
@@ -136,7 +136,7 @@ export function Comparison({ columns = COLUMNS, rows = ROWS, defaultMatters = []
             })}
           </div>
         </div>
-        <p className="px-3 py-3.5 text-[12.5px]/[18px] text-muted-foreground @[640px]:px-5">
+        <p className="px-3 py-3.5 text-[13px]/[18px] text-muted-foreground @[640px]:px-5">
           We looked at all of this on {checked.toLocaleDateString(locale, { day: "numeric", month: "long" })}.{" "}
           <a href={wrong.href} className="rounded-sm font-[540] text-foreground underline underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             {wrong.label}

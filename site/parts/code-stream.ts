@@ -38,7 +38,7 @@ export const part: PartMeta = {
     ["lang · name", "string", "What it's written in, and what it's called"],
     ["around", "number = 2", "Lines kept in sight either side of a change"],
     ["maxHeight", "number = 380", "Before it scrolls"],
-    ["onStop", "() => void", ""],
+    ["onStop, onCarryOn", "() => void", "Stop while it is writing, and write the rest once it has been stopped"],
     ["compareLines", "(before, after, over) => lines", "The same comparison, from code-lines"],
     ["words", "Partial<Words>", "Every word in it"],
   ],
@@ -48,7 +48,7 @@ export const part: PartMeta = {
     ["Going to a change", "smooth scroll, and the change dims for a moment · 700 ms"],
     ["Reduced motion", "none"],
   ],
-  rules: ["Always pass before when there was a file. Watching unchanged code being typed is what this is for avoiding.", "Pass the whole file as code, not a patch."],
+  rules: ["Give it the file as it was, in “before”, whenever there was one. Nobody should have to watch code being typed that hasn’t changed.", "Pass the whole file as code, not a patch."],
   usage: {
     imports: `import { CodeStream } from "@/components/moonlit/code-stream";`,
     code: `<CodeStream name="late-fees.ts" lang="ts" before={file} code={written} state={state} onStop={stop} />`,

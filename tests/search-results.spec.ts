@@ -26,6 +26,11 @@ test("search results: nothing at all is never the end of it", async ({ page }) =
   await expect(main.getByRole("status")).toContainText("7 lamps");
   await main.getByRole("searchbox").fill("candles over £5");
   await expect(main.getByRole("status")).toContainText("3 lamps");
+  // nothing here is called any of that: then it is shown what there is, and the words can be put back
+  await main.getByRole("searchbox").fill("purple elephant");
+  await expect(main.getByRole("status")).toContainText("Nothing here says “purple” or “elephant”.");
+  await main.getByRole("button", { name: /^See all \d+ lamps$/ }).click();
+  await expect(main.getByRole("status")).toContainText(/^\d+ lamps/);
   await main.getByRole("searchbox").fill("");
   await expect(main.getByRole("status")).toContainText("Write what you’re looking for");
 });

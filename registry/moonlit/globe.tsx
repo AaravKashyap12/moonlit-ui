@@ -23,6 +23,9 @@ import "./globe.css";
  * traced onto a grid of three quarters of a degree and packed into a few thousand letters below.
  */
 
+/** 09:30 where the day has twenty-four hours, and 9:30 am where it has twice twelve. */
+const hourIn = (locale?: string) => (new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hourCycle?.startsWith("h2") ? "2-digit" : "numeric");
+
 export type GlobePlace = {
   id?: string;
   name: string;
@@ -265,6 +268,8 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
       const style = getComputedStyle(view.current!);
       // white over the globe, and the live blue where a line rises clear of it onto the page
       const [over, clear] = ["--moon-globe-link", "--moon-globe-link-clear"].map((n) => style.getPropertyValue(n));
+      // a line that rises past the edge of the globe is held inside the picture
+      const squash = Math.min(1, ((s.size / 2 - 4) / R - 1) / 0.24);
       for (const [a, b] of s.links) {
         if (!s.places[a] || !s.places[b]) continue;
         const A = vec(s.places[a].lat, s.places[a].lon);
@@ -281,10 +286,12 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
           const t = i / steps;
           const [ka, kb] = [Math.sin((1 - t) * angle) / Math.sin(angle), Math.sin(t * angle) / Math.sin(angle)];
           const p = see([A[0] * ka + B[0] * kb, A[1] * ka + B[1] * kb, A[2] * ka + B[2] * kb], 0.004 + rise * 4 * t * (1 - t));
-          const hidden = p.z < 0 && Math.hypot(p.x, p.y) < 1;
-          const xy = { x: s.size / 2 + p.x * R, y: s.size / 2 - p.y * R };
+          const out = Math.hypot(p.x, p.y);
+          const hidden = p.z < 0 && out < 1;
+          const k = out > 1 ? (1 + (out - 1) * squash) / out : 1;
+          const xy = { x: s.size / 2 + p.x * k * R, y: s.size / 2 - p.y * k * R };
           if (was && !hidden) {
-            g.strokeStyle = Math.hypot(p.x, p.y) > 1.004 ? clear : over;
+            g.strokeStyle = out > 1.004 ? clear : over;
             g.globalAlpha = (on ? 1 : 0.42) * clamp(0.45 + p.z * 1.6, 0.18, 1);
             g.beginPath();
             g.moveTo(was.x, was.y);
@@ -484,7 +491,7 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
   };
 
   /* ---- clocks */
-  const clocks = useMemo(() => places.map((p) => (p.timeZone ? { say: new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: p.timeZone }), hour: new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: p.timeZone }) } : null)), [places, locale]);
+  const clocks = useMemo(() => places.map((p) => (p.timeZone ? { say: new Intl.DateTimeFormat(locale, { hour: hourIn(locale), minute: "2-digit", timeZone: p.timeZone }), hour: new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: p.timeZone }) } : null)), [places, locale]);
   const there = clocks.map((c) => (c && shown !== null ? { text: c.say.format(shown).replace(/\s/g, "\u00a0"), hour: Number(c.hour.format(shown)) } : null));
   const [from, until] = hours;
   const up_ = (h: number) => (from < until ? h >= from && h < until : h >= from || h < until);

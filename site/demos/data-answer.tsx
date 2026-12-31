@@ -51,7 +51,7 @@ function State({ state }: { state: string }) {
     case "rtl":
       return (
         <DirectionProvider direction="rtl">
-          <div dir="rtl">
+          <div dir="rtl" lang="ar">
             <DataAnswer {...base} rows={INVOICES.slice(0, 7)} question="من يدين لنا بأكثر؟" answer={({ groups: [g] }) => `${g!.key}: ${pounds(g!.total)}`} leftOut={AR_LEFT} words={{ took: "ما افترضه", did: (n, of) => `جمع ${n} من ${of}`, rows: (n, a) => `${n}، ${a}`, total: "المجموع" }} />
           </div>
         </DirectionProvider>

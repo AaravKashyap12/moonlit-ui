@@ -29,7 +29,7 @@ function Poster() {
             aria-valuemax={100}
             aria-valuenow={Math.round(share)}
             aria-valuetext={`${Math.round(share)}%`}
-            className="group absolute inset-y-0 -right-3 grid w-6 cursor-ew-resize touch-none place-items-center rounded-full pointer-coarse:-right-5 pointer-coarse:w-10"
+            className="group absolute inset-y-0 -right-3 grid w-6 cursor-ew-resize touch-none place-items-center rounded-full pointer-coarse:-right-3 pointer-coarse:w-10 pointer-coarse:justify-items-end pointer-coarse:pe-[8.5px]"
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               hold.current = { x: e.clientX, share };
@@ -65,7 +65,7 @@ function Poster() {
 function Page() {
   return (
     <div className="mx-auto w-full max-w-[880px]">
-      <Fitted as="h1">Every line here is as wide as the page, and every stroke is as thick as the next.</Fitted>
+      <Fitted>Every line here is as wide as the page, and every stroke is as thick as the next.</Fitted>
     </div>
   );
 }

@@ -1,0 +1,7 @@
+// The spare copy of the site, files only (tools/copy-site.mjs). The site itself is not served from here.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "moonlit-ui",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": ".copy", "html_handling": "drop-trailing-slash", "not_found_handling": "404-page" }
+}

@@ -4,14 +4,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RunProps, RunStep } from "@/registry/moonlit/run";
 import { wait, type Plan } from "./agent";
 
-/** Plays a plan as an agent would do it, so every state in an example is a real one. */
-export function useAgent(plan: Plan[]) {
-  const [steps, setSteps] = useState<RunStep[]>(() => plan.map((p) => ({ id: p.id, doing: p.doing, did: p.did, icon: p.icon, detail: p.detail, state: "next", spans: [] })));
-  const [state, setState] = useState<RunProps["state"]>("working");
+const NONE: RunStep[] = [];
+
+/** Plays a plan as an agent would do it, so every state in an example is a real one. `given`: these steps are done already, and it was stopped after them. */
+export function useAgent(plan: Plan[], given: RunStep[] = NONE) {
+  const [steps, setSteps] = useState<RunStep[]>(() => plan.map((p) => given.find((g) => g.id === p.id) ?? ({ id: p.id, doing: p.doing, did: p.did, icon: p.icon, detail: p.detail, state: "next", spans: [] })));
+  const [state, setState] = useState<RunProps["state"]>(given.length ? "stopped" : "working");
   const run = useRef(0);
   const tried = useRef<Record<string, number>>({});
   const stopping = useRef(false);
-  const at = useRef(0);
+  const at = useRef(given.length);
   const reply = useRef<(yes: boolean) => void>(() => {});
 
   const change = useCallback((id: string, next: (s: RunStep) => Partial<RunStep>) => setSteps((all) => all.map((s) => (s.id === id ? { ...s, ...next(s) } : s))), []);
@@ -77,12 +79,12 @@ export function useAgent(plan: Plan[]) {
     [plan, change, begin, end],
   );
   useEffect(() => {
-    const t = setTimeout(() => void go(0), 60);
+    const t = given.length ? undefined : setTimeout(() => void go(0), 60);
     return () => {
       clearTimeout(t);
       run.current++;
     };
-  }, [go]);
+  }, [go, given]);
 
   const place = (s: RunStep) => plan.findIndex((p) => p.id === s.id);
   const agent = {

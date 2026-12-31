@@ -14,9 +14,9 @@ function Proof({ state }: { state: string }) {
 }
 
 const ROWS = [
-  ["9:00", 0.16, 0],
+  ["09:00", 0.16, 0],
   ["11:00", 0.42, 0.09],
-  ["2:00", 0.6, 0.015],
+  ["14:00", 0.6, 0.015],
 ] as const;
 /** Tile: further away, and each of them grows at both ends. */
 function Tile({ run }: { run: number }) {
@@ -42,7 +42,7 @@ function Tile({ run }: { run: number }) {
         </div>
       ))}
       <p className="mt-2 px-2 text-[13px]/[18px] text-muted-foreground tabular-nums">
-        Leave at <span className="font-[560] text-foreground">{far ? "1:00" : "1:35"}</span>, home by <span className="font-[560] text-foreground">{far ? "3:32" : "2:57"}</span>
+        Leave at <span className="font-[560] text-foreground">{far ? "13:00" : "13:35"}</span>, home by <span className="font-[560] text-foreground">{far ? "15:32" : "14:57"}</span>
       </p>
     </div>
   );

@@ -719,7 +719,7 @@ export function LineChart({
               <g clipPath={`url(#${uid}-draw)`}>
                 {series.map((sr, k) => (
                   <g key={sr.key} data-series={k} className="moon-line-chart-series" data-lead={lead(sr) || undefined} data-dim={dim(sr.key)} data-strong={picked === sr.key || undefined}>
-                    {lead(sr) && <path className="moon-line-chart-ground" fill={`url(#${uid}-ground)`} d={paths[k]?.ground ?? ""} />}
+                    {lead(sr) && <path fill={`url(#${uid}-ground)`} d={paths[k]?.ground ?? ""} />}
                     {/* missing, not broken: dots go across to where it goes on */}
                     {!sr.dashed && paths[k]?.across && <path className="moon-line-chart-across" d={paths[k].across} />}
                     <path className="moon-line-chart-line" data-dashed={sr.dashed || undefined} d={paths[k]?.d ?? ""} />
