@@ -44,7 +44,7 @@ test("booking: a day with nothing left leads to one that has, or to the nearest"
   for (let i = 0; i < 11; i++) await page.keyboard.press("ArrowLeft");
   await expect(main).toContainText("Nothing fits, on any day soon.");
   await main.getByRole("button", { name: "The nearest is 10:00, home by 11:36" }).click();
-  await expect(main).toContainText("Leave at 9:00, home by 11:36");
+  await expect(main).toContainText("Leave at 09:00, home by 11:36");
   await main.getByRole("slider", { name: "Can’t leave before" }).focus();
   await page.keyboard.press("Home");
   await back.focus();
@@ -52,5 +52,5 @@ test("booking: a day with nothing left leads to one that has, or to the nearest"
   await expect(main).toContainText("Nothing on Thursday fits.");
   await main.getByRole("button", { name: /^Go to \w+day/ }).click();
   await expect(main.getByRole("heading", { level: 3 })).not.toHaveText("Thursday 14 January");
-  await expect(main).toContainText("Leave at 8:00, home by 10:30");
+  await expect(main).toContainText("Leave at 08:00, home by 10:30");
 });
