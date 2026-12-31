@@ -282,6 +282,13 @@
     gap: 0.3em;
     margin-left: auto;
   }
+  /* a tab too short for both: the number is enough */
+  @container (max-width: 330px) {
+    .moon-folder-word {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
   .moon-folder-digits {
     position: relative;
     display: inline-block;

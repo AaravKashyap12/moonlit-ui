@@ -1615,7 +1615,7 @@ export function Folder({
                     </span>
                   </span>
                   <span className="sr-only">{papers.length}</span>
-                  {size === "lg" && <span> {papers.length === 1 ? "paper" : "papers"}</span>}
+                  {size === "lg" && <span className="moon-folder-word"> {papers.length === 1 ? "paper" : "papers"}</span>}
                 </span>
               </span>
             </div>

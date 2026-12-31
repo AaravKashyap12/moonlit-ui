@@ -4,6 +4,7 @@
   .moon-stream {
     --stream-brand: var(--moon-brand);
     --stream-quiet: var(--muted-foreground);
+    container-type: inline-size;
     width: 100%;
     overflow: clip;
     border-radius: 14px;
@@ -43,6 +44,13 @@
   }
   .moon-stream-tally {
     flex-shrink: 0;
+  }
+  /* the button says as much, and the name of the file needs the room */
+  @container (width < 340px) {
+    .moon-stream-status:has(~ .moon-stream-on) > :last-child {
+      position: absolute;
+      clip-path: inset(50%);
+    }
   }
   .moon-stream-tally b {
     font-weight: 500;

@@ -135,7 +135,7 @@
     animation: none;
   }
   /* one line while it works, whatever it says; what came of it is never cut */
-  .moon-run:not([data-state="done"], [data-state="failed"]) .moon-run-said > span,
+  .moon-run:not([data-state="done"], [data-state="failed"], [data-state="stopped"]) .moon-run-said > span,
   .moon-run-said > [data-peek] {
     overflow: hidden;
     white-space: nowrap;

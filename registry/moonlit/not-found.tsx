@@ -184,7 +184,7 @@ export function NotFound({ path: given, pages = SAMPLE, title = "This is as far 
                         {p.title}
                         {likely && <span className="text-[13px]/[18px] font-[540] text-(--moon-brand-text)">Perhaps this one</span>}
                       </span>
-                      <span className="block truncate text-[13px]/[18px] text-muted-foreground">{p.note ?? p.href}</span>
+                      <span className="line-clamp-2 text-[13px]/[18px] text-pretty text-muted-foreground">{p.note ?? p.href}</span>
                     </span>
                     <ArrowRight aria-hidden className="size-4 shrink-0 text-(--moon-subtle-foreground) transition-[translate,color] duration-(--moon-tempo-hover) ease-(--moon-ease-quiet) group-hover/page:translate-x-0.5 group-hover/page:text-foreground rtl:-scale-x-100" />
                   </a>

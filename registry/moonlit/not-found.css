@@ -25,4 +25,10 @@
     color: #a3aed0;
     font-weight: 480;
   }
+  @container (width < 340px) {
+    .moon-lost-sign {
+      padding-inline: 4px;
+      font-size: 11px;
+    }
+  }
 }

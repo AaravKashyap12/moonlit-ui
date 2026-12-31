@@ -15,9 +15,9 @@
   .moon-artifact-head {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     height: 40px;
-    padding-inline: 12px 2px;
+    padding-inline: 12px 0;
     font-size: 13px;
   }
   .moon-artifact-head > h3 {
@@ -31,6 +31,7 @@
     flex: 1;
     padding-inline-start: 6px;
     white-space: nowrap;
+    font-size: 12px;
     color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
   }

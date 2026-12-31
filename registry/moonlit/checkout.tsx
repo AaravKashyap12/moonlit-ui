@@ -234,7 +234,7 @@ export function Checkout({
             {items.map((i) => (
               <li key={i.id} className="flex items-center gap-3 border-b border-border/70 py-3">
                 {i.picture && (
-                  <span aria-hidden className="size-[58px] shrink-0 overflow-hidden rounded-[9px] bg-(--moon-well)">
+                  <span aria-hidden className="size-[58px] shrink-0 overflow-hidden rounded-[9px] bg-(--moon-well) @max-[340px]:size-11">
                     {i.picture}
                   </span>
                 )}
@@ -245,7 +245,7 @@ export function Checkout({
                     <span className="mt-1 block text-[13px]/[18px] text-muted-foreground">{i.quantity} × {money.format(i.price)}</span>
                   ) : (
                     <span className="mt-1.5 flex items-center gap-1">
-                      <NumberStepper aria-label={`How many: ${i.name}`} inputClassName="w-11" min={1} max={i.max ?? 20} value={i.quantity} onValueChange={(n) => change(items.map((x) => (x.id === i.id ? { ...x, quantity: n ?? 1 } : x)))} />
+                      <NumberStepper aria-label={`How many: ${i.name}`} inputClassName="w-11 @max-[340px]:w-8" min={1} max={i.max ?? 20} value={i.quantity} onValueChange={(n) => change(items.map((x) => (x.id === i.id ? { ...x, quantity: n ?? 1 } : x)))} />
                       <Button type="button" variant="ghost" size="icon-sm" register={false} aria-label={`Take out ${i.name}`} onClick={() => change(items.filter((x) => x.id !== i.id))}>
                         <X />
                       </Button>

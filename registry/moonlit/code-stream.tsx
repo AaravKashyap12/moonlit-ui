@@ -280,7 +280,7 @@ export function CodeStream({ code, before, lang = "", name, state = "done", onSt
           </Button>
         )}
         {state === "stopped" && !going && onCarryOn && (
-          <Button size="sm" variant="secondary" register={false} onClick={onCarryOn}>
+          <Button size="sm" variant="secondary" register={false} className="moon-stream-on" onClick={onCarryOn}>
             {words.carryOn}
           </Button>
         )}
