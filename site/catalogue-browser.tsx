@@ -57,6 +57,14 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
     history.replaceState(history.state, "", `/components?${p}`);
   }, [q, group, view]);
 
+  // where a plain copy of the site is served, nobody has read the question in the address before the page (tools/copy-site.mjs)
+  useEffect(() => {
+    const p = new URLSearchParams(location.search), asked = (p.get("q") ?? "").slice(0, 80), of = p.get("group");
+    if (asked && asked !== initial.q) setQ(asked);
+    if (of && of !== initial.group && groups.some((g) => g.id === of)) setGroup(of);
+    if (p.get("view") === "list" && initial.view !== "list") setView("list");
+  }, [initial]);
+
   // "/" belongs to this search on this page. The listener runs in the capture
   // phase and stops the event, so the global command menu never sees it;
   // ⌘K / Ctrl+K stays global.
