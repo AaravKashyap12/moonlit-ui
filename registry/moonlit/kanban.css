@@ -27,6 +27,24 @@
 .moon-kanban-board::-webkit-scrollbar {
   display: none;
 }
+/* more to one side: that edge fades, as a tall column's does */
+.moon-kanban-board {
+  --ahead: right;
+  --behind: left;
+}
+.moon-kanban-board:is([dir="rtl"], [dir="rtl"] *) {
+  --ahead: left;
+  --behind: right;
+}
+.moon-kanban-board[data-after] {
+  mask-image: linear-gradient(to var(--behind), transparent, #000 26px);
+}
+.moon-kanban-board[data-before] {
+  mask-image: linear-gradient(to var(--ahead), transparent, #000 20px);
+}
+.moon-kanban-board[data-before][data-after] {
+  mask-image: linear-gradient(to var(--ahead), transparent, #000 20px, #000 calc(100% - 26px), transparent);
+}
 [data-carrying] {
   user-select: none;
   -webkit-user-select: none;
