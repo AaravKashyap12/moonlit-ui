@@ -23,13 +23,13 @@ const FACES = `😀|Grinning|.6|.58|happy hello|Plainly cheerful
 😇|Halo|.6|.3|angel innocent good|Innocent, or making out to be
 🥰|Full of love|.94|.66|love hearts adore|For someone close
 😍|Heart eyes|.92|.8|love adore want|Loves it
-🤩|Dazzled|.9|.9|wow stars amazing excited|Dazzled
+🤩|Dazzled|.9|.9|wow stars amazing excited|Can’t believe the luck
 😘|Blowing a kiss|.86|.56|love kiss bye|For someone close. Not for work
 😋|Tasty|.64|.49|yum food delicious|That looks good
 😛|Tongue out|.48|.56|silly tease|Teasing
 😜|Winking, tongue out|.5|.72|silly joke crazy|Being silly
 🤪|Gone silly|.46|.87|crazy wild goofy|Not to be taken seriously
-🤗|Hug|.76|.54|thanks comfort welcome|A hug
+🤗|Hug|.76|.54|thanks comfort welcome|Thanks, or welcome
 🤭|Hand over mouth|.4|.38|oops giggle secret|A giggle, or oops
 🤫|Hush|.1|.28|secret quiet|Between us
 🤔|Thinking|-.06|.36|hmm wonder doubt|Wondering. Can read as doubt

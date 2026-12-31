@@ -184,7 +184,7 @@ export function QuantityField({ price, breaks = [], value: valueProp, defaultVal
               {more.saves ? `, by ${money(more.saves)}` : ""}
             </>
           ) : value >= max && look === null ? (
-            `That is all there ${max === 1 ? "is" : "are"}`
+            max === 1 ? "There is only one" : `There are only ${max}`
           ) : next ? (
             `${COUNT[next.from - shown] ?? next.from - shown} more and each is ${money(next.price)}`
           ) : saved > 0 ? (

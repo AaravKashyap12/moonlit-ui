@@ -209,7 +209,10 @@ export function SplitField({ people, total: totalProp, value: valueProp, default
                 <b>{p.name}</b>
                 <span>
                   {from.length
-                    ? `${from.map((f) => `${money(f.much)} for ${people[f.to].name}`).join(", ")}`
+                    ? // three amounts would not fit beside a name, and they are drawn above: then it is their sum, and for whom
+                      from.length > 2
+                      ? `${money(from.reduce((s, f) => s + f.much, 0))} for ${from.slice(0, -1).map((f) => people[f.to].name).join(", ")} and ${people[from[from.length - 1].to].name}`
+                      : from.map((f) => `${money(f.much)} for ${people[f.to].name}`).join(", ")
                     : to.length
                       ? `${money(had[i] - pays[i])} less than they had`
                       : "Just what they had"}
