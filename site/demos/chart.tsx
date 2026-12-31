@@ -115,26 +115,25 @@ function Proof({ state }: { state: string }) {
 }
 
 const tileData = weekly.slice(4, 14).map((d) => ({ ...d, label: weekFmt.format(Number(d.key)) }));
-const tileStops = [6, 2, 8, null];
 
-/** Tile: the rule snaps to the next point and the value rolls in the margin; the last press lets go. */
+/** Tile: a card with its figure. The rule goes to one week after another and the value rolls; then it lets go. */
 function Tile({ run }: { run: number }) {
   const [i, setI] = useState<number | null>(null);
   useEffect(() => {
-    if (run) setI(tileStops[(run - 1) % tileStops.length]);
+    if (!run) return;
+    const t = [5, 2, 8, null].map((n, k) => window.setTimeout(() => setI(n), 150 + k * 850));
+    return () => (t.forEach(clearTimeout), setI(null));
   }, [run]);
   return (
-    <div className="w-[230px]">
+    <div className="w-[256px] rounded-[15px] bg-card px-4 pt-3 pb-1.5 shadow-(--moon-elevation-sheet)">
+      <p className="text-[13.5px]/[18px] font-medium">Revenue</p>
       <LineChart
         label="Weekly revenue"
         data={tileData}
-        series={[
-          { key: "now", label: "2026" },
-          { key: "then", label: "2025", dashed: true },
-        ]}
+        series={[{ key: "now", label: "2026" }]}
         format={pounds}
         formatTick={(v) => `${v / 1000}k`}
-        height={74}
+        height={96}
         active={i}
         className="[&_[data-slot=moon-line-chart-legend]]:hidden"
       />

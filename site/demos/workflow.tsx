@@ -61,17 +61,31 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const small = steps.filter((s) => ["in", "gift", "free", "post"].includes(s.id));
-const smallLinks: WorkflowLink[] = [{ from: "in", to: "gift" }, ...links.filter((l) => l.from === "gift")];
-/** Tile: the order changes, and goes the other way. */
+const small: WorkflowStep[] = [
+  { id: "gift", label: "Over £60?", kind: "choice", test: { field: "total", is: "over", value: 60 } },
+  { id: "free", label: "Free, with a card", kind: "end", icon: <Gift /> },
+  { id: "post", label: "By post, £3.50", kind: "end", icon: <Truck /> },
+];
+const smallLinks: WorkflowLink[] = [
+  { from: "gift", to: "free", when: "yes" },
+  { from: "gift", to: "post", when: "no" },
+];
+/** Tile: one question and two ways on. The order changes, and it goes the other way. */
 function Tile({ run }: { run: number }) {
   const [total, setTotal] = useState(80);
   useEffect(() => {
-    if (run) setTotal(run % 2 ? 30 : 80);
+    if (!run) return;
+    const t = [window.setTimeout(() => setTotal(30), 250), window.setTimeout(() => setTotal(80), 2300)];
+    return () => (t.forEach(clearTimeout), setTotal(80));
   }, [run]);
   return (
-    <div className="w-[272px] [&_.moon-workflow-body]:block! [&_.moon-workflow-canvas]:rounded-none! [&_.moon-workflow-canvas]:bg-transparent! [&_.moon-workflow-canvas]:shadow-none! [&_.moon-workflow-tools]:hidden! [&_.moon-workflow-try]:hidden!">
-      <Workflow label="An order" fields={[fields[0]!]} steps={small} links={smallLinks} sample={{ total }} height={196} />
+    <div className="grid w-[260px] justify-items-center">
+      <p className="flex h-8 items-center gap-2 rounded-full bg-card px-3.5 text-[13px] text-muted-foreground shadow-(--moon-elevation-sheet)">
+        An order of <span className="font-semibold text-foreground tabular-nums">£{total}</span>
+      </p>
+      <div className="w-full [&_.moon-workflow-body]:block! [&_.moon-workflow-canvas]:rounded-none! [&_.moon-workflow-canvas]:bg-transparent! [&_.moon-workflow-canvas]:shadow-none! [&_.moon-workflow-tools]:hidden! [&_.moon-workflow-try]:hidden!">
+        <Workflow label="An order" fields={[fields[0]!]} steps={small} links={smallLinks} sample={{ total }} height={158} />
+      </div>
     </div>
   );
 }

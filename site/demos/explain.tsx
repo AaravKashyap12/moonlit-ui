@@ -57,29 +57,34 @@ function Proof({ state }: { state: string }) {
   return <Account key={state} start={state !== "page"} off={state === "rest"} />;
 }
 
-/** Tile: the numbers leave their rows and stand in a sum. */
+/** Tile: what a figure is made of. The numbers leave their rows and stand in a sum; then they go home, and come again. */
 function Tile({ run }: { run: number }) {
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(1);
   useEffect(() => {
     if (!run) return;
-    setAt(0);
-    const t = [window.setTimeout(() => setAt(1), 250), window.setTimeout(() => setAt(0), 3600)];
-    return () => t.forEach(clearTimeout);
+    const t = [window.setTimeout(() => setAt(0), 150), window.setTimeout(() => setAt(1), 1500)];
+    return () => (t.forEach(clearTimeout), setAt(1));
   }, [run]);
-  const list = rows.slice(0, 5);
+  const list = rows.slice(0, 4);
   const owed = list.filter((r) => r.state !== "paid");
+  const move = "transition-[translate,opacity] duration-[720ms] ease-[cubic-bezier(.45,0,.12,1)] motion-reduce:transition-none";
   return (
-    <div className="grid h-[204px] w-[264px] grid-cols-2 gap-2 rounded-[17px] bg-card p-3.5 text-[12.5px] text-foreground tabular-nums shadow-(--moon-elevation-float)">
-      <div className="relative">
-        {list.map((r, i) => <span key={r.id} className="absolute inset-x-0 flex h-[30px] items-center justify-between border-b" style={{ top: i * 34 }}><span className="truncate pe-2 text-muted-foreground">{r.what.split(/[ ,]/)[0]}</span><span className={cn("rounded-[4px] px-1 transition-colors duration-300", at && r.state !== "paid" && "bg-(--moon-brand)/[0.13]")}>{f(r.sum)}</span></span>)}
+    <div className="flex h-[176px] w-[258px] overflow-clip rounded-[15px] bg-card text-[13.5px] text-foreground tabular-nums shadow-(--moon-elevation-sheet)">
+      <div className="relative w-[146px]">
+        {list.map((r, i) => (
+          <span key={r.id} className={cn("absolute inset-x-0 flex h-11 items-center justify-between ps-4 pe-3 transition-opacity duration-500", i && "border-t", at && r.state === "paid" && "opacity-40")} style={{ top: i * 44 }}>
+            <span className="font-medium">{["Paper", "Ink", "Thread", "Press"][i]}</span>
+            <span className={cn("rounded-[5px] px-1 py-px text-[13px] transition-colors duration-500", at && r.state !== "paid" && "bg-(--moon-brand)/[0.13] text-(--moon-brand-text)")}>{f(r.sum).replace(".00", "")}</span>
+          </span>
+        ))}
       </div>
-      <div className="relative">
-        {owed.map((r, i) => {
-          const from = list.indexOf(r);
-          return <span key={r.id} className="absolute right-1 flex h-[30px] items-center font-[560] transition-[translate,opacity] duration-[720ms] ease-[cubic-bezier(.45,0,.12,1)] motion-reduce:transition-none" style={{ top: 34 + i * 26, transitionDelay: at ? `${i * 80}ms` : "0ms", translate: at ? "0 0" : `-118px ${from * 34 - 34 - i * 26}px`, opacity: at ? 1 : 0 }}>{f(r.sum)}</span>;
-        })}
-        <span className="absolute inset-x-1 top-[118px] h-[1.500px] origin-right bg-foreground transition-[scale] delay-300 duration-500 motion-reduce:transition-none" style={{ scale: at ? "1 1" : "0 1" }} />
-        <span className="absolute right-1 top-[124px] text-[17px] font-[580] tracking-[-0.02em]">{f(owed.reduce((n, r) => n + r.sum, 0))}</span>
+      <div className="relative flex-1 bg-muted/70 shadow-[inset_1px_0_0_var(--border)]">
+        {owed.map((r, i) => (
+          <span key={r.id} className={cn("absolute right-4 flex h-6 items-center font-medium", move)} style={{ top: 52 + i * 25, transitionDelay: at ? `${i * 90}ms` : "0ms", translate: at ? "0 0" : `-104px ${list.indexOf(r) * 44 + 10 - 52 - i * 25}px`, opacity: at ? 1 : 0 }}>{f(r.sum)}</span>
+        ))}
+        <span className="absolute inset-x-4 top-[105px] h-[1.500px] origin-right bg-foreground transition-[scale] delay-300 duration-500 motion-reduce:transition-none" style={{ scale: at ? "1 1" : "0 1" }} />
+        <span className="absolute top-4 left-4 text-[12px]/[16px] text-muted-foreground">Owed</span>
+        <span className="absolute right-4 top-[112px] text-[18px]/[26px] font-[580] tracking-[-0.02em]">{f(owed.reduce((n, r) => n + r.sum, 0))}</span>
       </div>
     </div>
   );

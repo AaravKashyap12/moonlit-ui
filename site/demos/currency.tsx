@@ -20,22 +20,22 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-/** Tile: from the best way to the worst, and back. */
+/** Tile: the same price paid two ways, and what each keeps of it. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(2);
+  const [i, setI] = useState(1);
   const last = useRef(0);
   useEffect(() => {
     if (run === last.current) return;
     last.current = run;
-    const later = [0, 1, 3, 2].map((n, k) => window.setTimeout(() => setI(n), 100 + k * 620));
+    const later = [0, 1].map((n, k) => window.setTimeout(() => setI(n), 200 + k * 1500));
     return () => {
       later.forEach(clearTimeout);
-      setI(2);
+      setI(1);
     };
   }, [run]);
   return (
-    <div className="h-[348px] w-[390px] overflow-clip" style={{ zoom: 0.57 }}>
-      <CurrencyField currency="JPY" rate={0.0052} value={12400} ways={ways} way={ways[i].id} />
+    <div className="w-[348px] [&_.moon-currency-foot]:hidden" style={{ zoom: 0.75 }}>
+      <CurrencyField currency="JPY" rate={0.0052} value={12400} ways={[ways[0], ways[3]]} way={ways[i ? 3 : 0].id} />
     </div>
   );
 }

@@ -23,7 +23,7 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const ways = ["every second Thursday", "every Tuesday and Friday", "weekdays", "every second Thursday"];
+const ways = ["every other Friday", "every Tuesday and Friday", "weekdays", "every other Friday"];
 /** Tile: three rules, one after another. */
 function Tile({ run }: { run: number }) {
   const [i, setI] = useState(0);
@@ -31,15 +31,15 @@ function Tile({ run }: { run: number }) {
   useEffect(() => {
     if (run === last.current) return;
     last.current = run;
-    const later = [1, 2, 3].map((n) => window.setTimeout(() => setI(n), 150 + (n - 1) * 900));
+    const later = [1, 2, 3].map((n) => window.setTimeout(() => setI(n), 200 + (n - 1) * 1300));
     return () => {
       later.forEach(clearTimeout);
       setI(0);
     };
   }, [run]);
   return (
-    <div className="h-[338px] w-[390px] overflow-clip" style={{ zoom: 0.62 }}>
-      <RepeatField key={i} defaultText={ways[i]} start="2027-01-14" />
+    <div className="w-[366px] [&_.moon-repeat-foot]:hidden" style={{ zoom: 0.71 }}>
+      <RepeatField key={i} defaultText={ways[i]} start="2027-01-14" weeks={4} />
     </div>
   );
 }

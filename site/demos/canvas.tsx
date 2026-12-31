@@ -76,7 +76,7 @@ function Tile({ run }: { run: number }) {
     return () => (cancelAnimationFrame(frame), clearTimeout(t));
   }, [run]);
   return (
-    <div ref={box} className="-mx-14 -my-9 h-[290px] w-[372px] scale-[0.75]">
+    <div ref={box} className="-mx-14 -my-10 h-[266px] w-[349px] scale-[0.75] overflow-clip rounded-[20px] shadow-[0_0_0_1.3px_var(--border)]">
       <Canvas key={round} label="Plan" controls={false} defaultView={{ x: 170, y: 110, zoom: 1 }} className="h-full">
         <CanvasItem id="cover" label="Cover" x={50} y={20}><Night w={230} /></CanvasItem>
         <CanvasItem id="pages" label="Pages" x={-420} y={60}><Note tone="#ffe07d">Pages</Note></CanvasItem>

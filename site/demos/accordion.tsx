@@ -37,29 +37,30 @@ function Proof({ state }: { state: string }) {
 }
 
 const tileFaqs: [q: string, a: string][] = [
-  ["Reminders", "Day 3 and day 10."],
-  ["Part payments", "Logged against the invoice."],
-  ["Voiding", "Stamped Void, number kept."],
+  ["Reminders", "On day 3, and again on day 10."],
+  ["Part payments", "Each is logged on the invoice."],
+  ["Voiding", "Stamped Void. The number is kept."],
 ];
 
-/** Tile: the middle sheet lifts off the stack and its fold mark folds flat, then it settles back. */
+/** Tile: the first sheet is open. It folds shut, and the next one opens under it. */
 function Tile({ run }: { run: number }) {
-  const [open, setOpen] = useState<string[]>([]);
+  const [open, setOpen] = useState<string[]>([tileFaqs[0][0]]);
   useEffect(() => {
     if (!run) return;
-    setOpen([tileFaqs[1][0]]);
-    const t = setTimeout(() => setOpen([]), 1700);
-    return () => clearTimeout(t);
+    const t = [1, 2, 0].map((n, i) => setTimeout(() => setOpen([tileFaqs[n][0]]), 250 + i * 1200));
+    return () => t.forEach(clearTimeout);
   }, [run]);
   return (
-    <Accordion value={open} onValueChange={(v) => setOpen(v as string[])} className="w-56">
-      {tileFaqs.map(([q, a]) => (
-        <AccordionItem key={q} value={q}>
-          <AccordionTrigger className="py-1.5 text-[13px]">{q}</AccordionTrigger>
-          <AccordionPanel className="-mt-0.5 pr-4 pb-2 text-[12.5px] leading-5">{a}</AccordionPanel>
-        </AccordionItem>
-      ))}
-    </Accordion>
+    <div className="h-[172px] w-[244px]">
+      <Accordion value={open} onValueChange={(v) => setOpen(v as string[])}>
+        {tileFaqs.map(([q, a]) => (
+          <AccordionItem key={q} value={q}>
+            <AccordionTrigger className="py-2 text-[14px]">{q}</AccordionTrigger>
+            <AccordionPanel className="-mt-0.5 pr-4 pb-2.5 text-[13px] leading-5">{a}</AccordionPanel>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </div>
   );
 }
 

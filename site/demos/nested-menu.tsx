@@ -1,7 +1,7 @@
 "use client";
 
-import { BookOpen, ChevronDown, Droplet, FileText, Printer, Scissors, Undo2 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { BookOpen, Check, ChevronDown, ChevronRight, Droplet, FileText, Printer, Scissors, Undo2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { NestedMenu, type NestedItem } from "@/registry/moonlit/nested-menu";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
@@ -78,25 +78,34 @@ function Proof({ state }: { state: string }) {
   return <Bench key={state} start={state !== "page"} path={state === "deep" ? ["paper", "size"] : undefined} />;
 }
 
-/** Tile: in, in again, and back, drawn small. */
+/** Tile: inside Paper, with the way back standing on its edge. In once more, then back to where it was. */
 function Tile({ run }: { run: number }) {
-  const [deep, setDeep] = useState(0);
-  const timers = useRef<number[]>([]);
+  const [deep, setDeep] = useState(1);
   useEffect(() => {
     if (!run) return;
-    setDeep(0);
-    timers.current = [1, 2, 0].map((d, i) => window.setTimeout(() => setDeep(d), [500, 1500, 3200][i]));
-    return () => timers.current.forEach(clearTimeout);
+    const t = [0, 1, 2, 1].map((d, i) => window.setTimeout(() => setDeep(d), [200, 1200, 2200, 3700][i]));
+    return () => (t.forEach(clearTimeout), setDeep(1));
   }, [run]);
-  const levels = [["Make-up", ["Paper", "Ink", "Binding", "Trim"]], ["Paper", ["Size", "Colour"]], ["Size", ["A5", "A6", "Square"]]] as const;
+  const levels = [["Make-up", ["Paper", "Ink", "Binding", "Trim"]], ["Paper", ["Size", "Colour", "Weight"]], ["Size", ["A5", "A6", "Square"]]] as const;
+  const aside = [["A5", "Blue", "Thread", ""], ["A5", "Cream", "120 g"], []];
+  const SPINE = 36, W = 236;
   return (
-    <div className="flex h-[158px] w-[218px] overflow-clip rounded-[16px] bg-popover text-[13px] text-foreground shadow-(--moon-elevation-float)">
+    <div className="flex h-[168px] overflow-clip rounded-[16px] bg-popover text-[14px] text-foreground shadow-(--moon-elevation-float)" style={{ width: W }}>
       {levels.map(([name, list], n) => (
-        <div key={name} className="relative h-full shrink-0 overflow-clip transition-[width] duration-[460ms] ease-(--moon-ease-quiet) motion-reduce:transition-none" style={{ width: n < deep ? 32 : n === deep ? 218 - deep * 32 : 0 }}>
-          <div className={cn("absolute inset-y-0 start-0 grid w-[154px] content-start p-1.5 transition-opacity duration-300", n !== deep && "opacity-0")} style={{ width: n === 0 ? 218 : 154 }}>
-            {list.map((r, i) => <span key={r} className={cn("flex h-9 items-center rounded-[10px] px-2.5 font-[500]", i === 0 && "bg-foreground/[0.06]")}><span className="flex-1">{r}</span>{n < 2 ? <span className="text-[12px] text-muted-foreground">{n === 0 ? ["A5", "Blue", "Thread", ""][i] : ["A5", "Cream"][i]}</span> : i === 0 && <span className="text-(--moon-brand)">✓</span>}</span>)}
+        <div key={name} className="relative h-full shrink-0 overflow-clip transition-[width] duration-[460ms] ease-(--moon-ease-quiet) motion-reduce:transition-none" style={{ width: n < deep ? SPINE : n === deep ? W - deep * SPINE : 0 }}>
+          <div className={cn("absolute inset-y-0 start-0 grid content-start p-1.5 transition-opacity duration-300", n !== deep && "opacity-0")} style={{ width: W - n * SPINE }}>
+            {list.map((r, i) => (
+              <span key={r} className={cn("flex h-[39px] items-center gap-1.5 rounded-[10px] px-2.5 font-medium", i === 0 && "bg-foreground/[0.06]")}>
+                <span className="flex-1">{r}</span>
+                {n < 2 && <span className="text-[13px] font-normal text-muted-foreground">{aside[n][i]}</span>}
+                {n < 2 ? (n || i < 3) && <ChevronRight aria-hidden className="size-3.5 text-muted-foreground" /> : i === 0 && <Check aria-hidden className="size-4 text-(--moon-brand)" strokeWidth={2.4} />}
+              </span>
+            ))}
           </div>
-          <span className={cn("absolute inset-y-0 start-0 w-8 border-e bg-muted pt-3 text-[12px] font-[560] text-muted-foreground transition-opacity duration-300", n >= deep && "opacity-0")}><span className="mx-auto block rotate-180 [writing-mode:vertical-rl]">{name}</span></span>
+          <span className={cn("absolute inset-y-0 start-0 grid w-9 content-start justify-items-center gap-1.5 border-e bg-muted pt-3 text-[12.5px] font-[560] text-muted-foreground transition-opacity duration-300", n >= deep && "opacity-0")}>
+            <ChevronRight aria-hidden className="size-3.5 rotate-180" />
+            <span className="rotate-180 [writing-mode:vertical-rl]">{name}</span>
+          </span>
         </div>
       ))}
     </div>

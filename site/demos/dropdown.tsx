@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Download, Ellipsis, Link2, Send, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Copy, Ellipsis, Link2, Send, Trash2 } from "lucide-react";
 import { Badge } from "@/registry/moonlit/badge";
 import { Button } from "@/registry/moonlit/button";
 import {
@@ -153,40 +153,41 @@ const Proof = ({ state }: { state: string }) => (state === "options" ? <Options 
 
 const tileRows: [icon: React.ReactNode, label: string, keys: string[]][] = [
   [<Send key="s" />, "Send reminder", ["R"]],
-  [<Download key="d" />, "Download PDF", ["⌘", "D"]],
+  [<Link2 key="l" />, "Copy link", ["⌘", "L"]],
   [<Copy key="c" />, "Duplicate", ["⌘", "J"]],
 ];
 
-/** Tile: the margin guide glides down one row, then that row's keycap presses. */
+/** Tile: a menu under its button. The guide glides down a row, that row's keycap is pressed, and it says it is done. */
 function Tile({ run }: { run: number }) {
   const [row, setRow] = useState(0);
-  const [pressed, setPressed] = useState(false);
+  const [phase, setPhase] = useState<"rest" | "press" | "done">("rest");
   useEffect(() => {
     if (!run) return;
     setRow(0);
-    const a = setTimeout(() => setRow(1), 260);
-    const b = setTimeout(() => setPressed(true), 700);
-    const c = setTimeout(() => setPressed(false), 900);
-    const d = setTimeout(() => setRow(0), 1700);
-    return () => [a, b, c, d].forEach(clearTimeout);
+    setPhase("rest");
+    const t = [
+      setTimeout(() => setRow(1), 260),
+      setTimeout(() => setPhase("press"), 760),
+      setTimeout(() => setPhase("done"), 960),
+      setTimeout(() => (setPhase("rest"), setRow(0)), 2700),
+    ];
+    return () => t.forEach(clearTimeout);
   }, [run]);
   return (
-    <div className="relative -mt-3 w-52 rounded-[10px] bg-popover py-1 pr-1 pl-1.5 text-popover-foreground shadow-(--moon-elevation-float)">
-      <span className="moon-dropdown-guide" style={{ opacity: 1, translate: `0 ${4 + row * 32 + 7}px`, height: 18 }} />
-      {tileRows.map(([icon, label, keys], i) => (
-        <div
-          key={label}
-          data-pressed={pressed && i === row ? "" : undefined}
-          className={cn(
-            "flex h-8 items-center gap-2 rounded-md px-2 text-sm [&_svg]:size-4 [&_svg]:text-muted-foreground",
-            i === row && "bg-foreground/[0.045]",
-          )}
-        >
-          {icon}
-          {label}
-          <KbdShortcut static size="sm" keys={keys} className="ml-auto" />
-        </div>
-      ))}
+    <div className="grid w-[222px] justify-items-end gap-1.5">
+      <span className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-accent pr-2.5 pl-3.5 text-[14px] font-medium shadow-[inset_0_0_0_1px_var(--moon-border-strong)]">
+        INV-2041 <ChevronDown aria-hidden className="size-4 rotate-180 text-muted-foreground" />
+      </span>
+      <div className="relative w-full rounded-[11px] bg-popover py-1 pr-1 pl-1.5 text-popover-foreground shadow-(--moon-elevation-float)">
+        <span className="moon-dropdown-guide" style={{ opacity: 1, translate: `0 ${4 + row * 36 + 9}px`, height: 18 }} />
+        {tileRows.map(([icon, label, keys], i) => (
+          <div key={label} className={cn("flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[14px] [&_svg]:size-4 [&_svg]:text-muted-foreground", i === row && "bg-foreground/[0.045]")}>
+            {phase === "done" && i === row ? <Check className="!text-(--moon-success)" strokeWidth={2.4} /> : icon}
+            {phase === "done" && i === row ? "Link copied" : label}
+            <KbdShortcut static size="sm" keys={keys} pressed={phase === "press" && i === row} className="ml-auto" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

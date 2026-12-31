@@ -59,32 +59,30 @@ function Proof({ state }: { state: string }) {
   return state === "inline" ? <Article /> : <Sheet />;
 }
 
-/** Tile: the middle frame lifts off the sheet and is held up for inspection, then set back down. */
+/** Tile: a sheet of small prints, and one of them held up to be looked at. It is set down, and the next is held up. */
 function Tile({ run }: { run: number }) {
-  const [up, setUp] = useState(false);
-  const timers = useRef<number[]>([]);
+  const [up, setUp] = useState<number | null>(4);
   useEffect(() => {
     if (!run) return;
-    timers.current.forEach(clearTimeout);
-    setUp(true);
-    timers.current = [window.setTimeout(() => setUp(false), 1300)];
-    return () => timers.current.forEach(clearTimeout);
+    setUp(null);
+    const t = [window.setTimeout(() => setUp(1), 620), window.setTimeout(() => setUp(null), 2300), window.setTimeout(() => setUp(4), 2900)];
+    return () => t.forEach(clearTimeout);
   }, [run]);
-  const frames = [images[0], images[3], images[7]];
+  const sheet = [0, 1, 2, 3, 4, 7].map((i) => images[i]);
   return (
-    <div className="relative flex items-center gap-3">
-      {frames.map((img, i) => (
+    <div className="relative grid w-[252px] grid-cols-3 gap-2 rounded-[14px] bg-card p-3 shadow-(--moon-elevation-sheet)">
+      {sheet.map((img, i) => (
         <span
           key={i}
-          data-up={up ? "" : undefined}
           className={cn(
-            "demo-lightbox-tile-frame relative block h-[46px] w-[69px] overflow-hidden rounded-[2px] shadow-[inset_0_0_0_1px_rgb(from_var(--foreground)_r_g_b/0.08)]",
-            i === 1 && "z-10",
-            i === 1 && up && "translate-y-[-2px] scale-[1.85]",
-            i !== 1 && up && "opacity-25",
+            "relative block h-[56px] overflow-hidden rounded-[4px] transition-[opacity,scale,translate] duration-(--moon-tempo-sheet) ease-(--moon-ease-quiet) motion-reduce:transition-none",
+            up !== null && up !== i && "opacity-30",
+            up === i && "z-10 scale-[2.15] rounded-[2px] shadow-[0_2px_8px_rgb(0_0_0/0.18)]",
           )}
+          // whichever it is, it is held up in the middle of the sheet
+          style={up === i ? { translate: `${(1 - (i % 3)) * 82}px ${i < 3 ? 32 : -32}px` } : undefined}
         >
-          <img src={img.thumbSrc} alt="" className="block size-full object-cover" draggable={false} />
+          <img src={up === i ? img.src : img.thumbSrc} alt="" className="block size-full object-cover" draggable={false} />
         </span>
       ))}
     </div>

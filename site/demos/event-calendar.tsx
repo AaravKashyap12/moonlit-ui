@@ -42,16 +42,24 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const moved = events.map((e) => (e.id === "review" ? { ...e, start: "2027-01-18" } : e));
-/** Tile: the one with somebody missing goes to a day that suits, and back. */
+/** Two weeks of the month, for the preview. */
+const near: CalendarEvent[] = [
+  { id: "review", title: "Print review", start: "2027-01-12", who: ["amira", "priya"] },
+  { id: "fair", title: "Paper fair", start: "2027-01-14", end: "2027-01-15" },
+];
+/** Tile: Tuesday has somebody missing. The review goes to a day that suits, and back. */
 function Tile({ run }: { run: number }) {
-  const [now, setNow] = useState(events);
+  const [now, setNow] = useState(near);
   useEffect(() => {
-    if (run) setNow(run % 2 ? moved : events);
+    if (!run) return;
+    const put = (start: string) => setNow(near.map((e) => (e.id === "review" ? { ...e, start } : e)));
+    const t = [window.setTimeout(() => put("2027-01-18"), 350), window.setTimeout(() => put("2027-01-12"), 2500)];
+    return () => (t.forEach(clearTimeout), setNow(near));
   }, [run]);
   return (
-    <div className="relative h-[196px] w-[272px]">
-      <div className="absolute top-0 left-0 w-[630px] origin-top-left scale-[0.432] [&_.moon-events-foot]:hidden!">
+    <div className="h-[182px] w-[256px] overflow-clip rounded-[14px] bg-card shadow-(--moon-elevation-sheet)">
+      {/* the second and third week of January, and the names of the days */}
+      <div className="w-[366px] origin-top-left scale-[0.7] [&_.moon-events-bar]:hidden! [&_.moon-events-foot]:hidden! [&_section]:-mt-px">
         <EventCalendar label="January" people={people} away={away} events={now} month="2027-01" today="2027-01-05" />
       </div>
     </div>

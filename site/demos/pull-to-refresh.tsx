@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import { PullToRefresh } from "@/registry/moonlit/pull-to-refresh";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
@@ -60,39 +61,39 @@ function Proof({ state }: { state: string }) {
   return <Feed key={state} none={state === "none"} pulled={state === "pulled"} />;
 }
 
-/** Tile: pulled, three are counted, and the line is left. */
+/** Tile: the top of a list, pulled down and held: three are waiting. It is let go, and they come in over a line. */
 function Tile({ run }: { run: number }) {
-  const box = useRef<HTMLDivElement>(null);
-  const [list, setList] = useState(seen.slice(0, 4));
+  const [at, setAt] = useState<"held" | "in" | "shut">("held");
   useEffect(() => {
-    if (!run || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setList(seen.slice(0, 4));
-    const el = box.current?.querySelector<HTMLElement>("[data-slot='moon-pull']");
-    if (!el) return;
-    const r = el.getBoundingClientRect();
-    const send = (type: string, dy: number, to: EventTarget = window) => to.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: r.left + 80, clientY: r.top + 20 + dy, pointerType: "mouse", button: 0 }));
-    let frame = 0;
-    const t: number[] = [];
-    t.push(
-      window.setTimeout(() => {
-        send("pointerdown", 0, el);
-        const t0 = performance.now();
-        const step = (now: number) => {
-          const k = Math.min(1, (now - t0) / 1100);
-          send("pointermove", 170 * (1 - (1 - k) ** 2));
-          if (k < 1) frame = requestAnimationFrame(step);
-          else t.push(window.setTimeout(() => send("pointerup", 170), 350));
-        };
-        frame = requestAnimationFrame(step);
-      }, 60),
-    );
-    return () => (cancelAnimationFrame(frame), t.forEach(clearTimeout), void send("pointerup", 0));
+    if (!run) return;
+    const t = [window.setTimeout(() => setAt("in"), 300), window.setTimeout(() => setAt("shut"), 2700), window.setTimeout(() => setAt("held"), 3300)];
+    return () => (t.forEach(clearTimeout), setAt("held"));
   }, [run]);
+  const slow = "transition-[translate,opacity] duration-[640ms] ease-(--moon-ease-quiet) motion-reduce:transition-none";
+  const list = [...waves[0], ...seen];
+  // three rows of 62 and the line between lie over the top until they are asked for
+  const y = at === "in" ? 0 : at === "held" ? -146 : -210;
   return (
-    <div ref={box} className="-mx-5 h-[232px] w-[286px] scale-[0.86] overflow-clip rounded-[15px] bg-card text-foreground shadow-(--moon-elevation-float)">
-      <PullToRefresh check={() => 3} onRefresh={async () => (await wait(500), setList((l) => [...waves[0], ...l]))} words={["new word", "new words"]} className="h-full">
-        <ul>{list.map((w) => <Row key={w.id} of={w} />)}</ul>
-      </PullToRefresh>
+    <div className="relative h-[196px] w-[252px] overflow-clip rounded-[14px] bg-card text-foreground shadow-(--moon-elevation-sheet)">
+      <div className={cn(slow, "absolute inset-x-0 top-0")} style={{ translate: `0 ${y}px` }}>
+        {list.slice(0, 6).map((w, i) => (
+          <div key={w.id}>
+            {i === 3 && (
+              <p className={cn(slow, "flex h-6 items-center justify-center text-[11.5px] text-(--moon-brand-text)", at !== "in" && "opacity-0")}>
+                <span className="mx-3 h-px flex-1 bg-(--moon-brand)/30" />You had read to here<span className="mx-3 h-px flex-1 bg-(--moon-brand)/30" />
+              </p>
+            )}
+            <div className={cn(slow, "flex h-[62px] items-center gap-2.5 border-b px-3.5 text-[12.5px]/[17px]", i < 3 && at !== "in" && "opacity-0")}>
+              <span className="grid size-7 shrink-0 place-items-center rounded-full text-[11px] font-semibold text-white" style={{ background: w.tone }}>{w.who[0]}</span>
+              <span className="min-w-0"><b className="block text-[13px] font-[560]">{w.who}</b><span className="block truncate text-muted-foreground">{w.text}</span></span>
+            </div>
+          </div>
+        ))}
+      </div>
+      {/* what is waiting is counted before it is let go */}
+      <div className={cn(slow, "absolute inset-x-0 top-0 grid h-16 place-items-center", at !== "held" && "-translate-y-6 opacity-0")}>
+        <span className="flex items-center gap-2 text-[13px] font-medium"><span className="grid size-6 place-items-center rounded-full bg-(--moon-brand) text-[12px] font-semibold text-(--moon-brand-foreground) tabular-nums">3</span>new words</span>
+      </div>
     </div>
   );
 }

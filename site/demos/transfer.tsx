@@ -42,20 +42,23 @@ function Proof({ state }: { state: string }) {
   );
 }
 
+/** The names in the preview are short, so they are drawn large enough to read. */
+const few = [["ada", "Ada"], ["bea", "Bea"], ["dov", "Dov"], ["ines", "Ines"], ["jun", "Jun"], ["kofi", "Kofi"], ["omar", "Omar"]].map(([id, label]) => ({ id, label }));
+const kept = ["kofi", "ada", "omar"];
 /** Tile: one goes across and leaves its place. */
 function Tile({ run }: { run: number }) {
-  const [v, setV] = useState([...had, "bea"]);
+  const [v, setV] = useState([...kept, "bea"]);
   const last = useRef(0);
   useEffect(() => {
     if (run === last.current) return;
     last.current = run;
-    setV(had);
-    const t = window.setTimeout(() => setV([...had, "bea"]), 560);
+    setV(kept);
+    const t = window.setTimeout(() => setV([...kept, "bea"]), 700);
     return () => clearTimeout(t);
   }, [run]);
   return (
-    <div className="w-[500px]" style={{ zoom: 0.55 }}>
-      <TransferList items={people.slice(0, 8).concat(people[9])} value={v} saved={had} from="No key" to="Has a key" note={cost} />
+    <div className="w-[440px] [&_.moon-transfer-back]:text-[0px]! [&_.moon-transfer-detail]:hidden [&_.moon-transfer-find]:hidden [&_.moon-transfer-foot]:hidden [&_.moon-transfer-lists]:h-[262px]" style={{ zoom: 0.59 }}>
+      <TransferList items={few} value={v} saved={kept} from="No key" to="Has a key" note={cost} />
     </div>
   );
 }

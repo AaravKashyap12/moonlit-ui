@@ -72,7 +72,7 @@ function Tile({ run }: { run: number }) {
   const text = run ? after.slice(0, before.length + typed) : before;
   const shownText = phase === "edit" ? text : run ? after : before;
   return (
-    <div className="moon-ie-root w-[220px]" data-phase={phase === "saving" ? "saving" : "idle"}>
+    <div className="moon-ie-root w-[242px] rounded-[14px] bg-card px-5 pt-4 pb-5 shadow-(--moon-elevation-sheet)" data-phase={phase === "saving" ? "saving" : "idle"}>
       <p className="moon-label mb-1 text-muted-foreground">Project</p>
       <div className="moon-ie-line text-lg font-medium text-foreground">
         <span className="moon-ie-cell" data-on={phase === "edit" ? "" : undefined} style={{ "--rule-origin": "0%" } as React.CSSProperties}>

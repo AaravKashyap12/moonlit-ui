@@ -133,7 +133,7 @@ function Proof({ state }: { state: string }) {
   return <Board key={state} go={state !== "page"} />;
 }
 
-/** Tile: the blue pointer comes out, presses, and steps back. */
+/** Tile: a small app in its window. The blue pointer comes out, shows the press, and steps back. */
 function Tile({ run }: { run: number }) {
   const [frame, setFrame] = useState<HTMLDivElement | null>(null);
   const [on, setOn] = useState(false);
@@ -144,14 +144,16 @@ function Tile({ run }: { run: number }) {
     return () => clearTimeout(t);
   }, [run]);
   return (
-    <div ref={setFrame} className="relative h-full w-full bg-card">
-      <div className="flex h-12 items-center justify-between border-b px-4 text-[13px] font-medium">
-        Release 4.2
-        <span data-tile-tour className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-foreground pe-3 ps-2 text-background">
-          <Plus aria-hidden className="size-4" /> New note
-        </span>
+    <div className="h-full w-full rounded-[15px] shadow-(--moon-elevation-sheet)">
+      <div ref={setFrame} className="relative h-full w-full overflow-clip rounded-[15px] bg-card">
+        <div className="flex h-12 items-center justify-between border-b ps-4 pe-2.5 text-[13.5px] font-medium">
+          Release 4.2
+          <span data-tile-tour className="inline-flex h-8 items-center gap-1.5 rounded-[9px] bg-foreground pe-3 ps-2 text-background">
+            <Plus aria-hidden className="size-4" /> New note
+          </span>
+        </div>
+        <Tour container={frame} open={on || run === 0} steps={[{ target: "[data-tile-tour]", title: "Start a note", text: "Press this to make one.", show: run ? "press" : false, when: false }]} />
       </div>
-      <Tour container={frame} open={on || run === 0} steps={[{ target: "[data-tile-tour]", title: "Start a note", text: "Press this to make one.", show: run ? "press" : false, when: false }]} />
     </div>
   );
 }

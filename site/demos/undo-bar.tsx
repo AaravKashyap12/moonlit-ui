@@ -68,25 +68,22 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-/** Tile: three go, Before is held, and they are there again for as long as that. */
+/** Tile: three have just been put away and the bar is there. Before is held, and for as long as that they are back. */
 function Tile({ run }: { run: number }) {
   const box = useRef<HTMLDivElement>(null);
-  const [round, setRound] = useState(0);
   useEffect(() => {
     if (!run) return;
-    setRound(run);
     const find = (sel: string) => box.current?.querySelector<HTMLElement>(sel);
     const send = (type: string, to: EventTarget | null | undefined) => to?.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerType: "mouse" }));
     const t = [
-      window.setTimeout(() => find("[data-away]")?.click(), 350),
-      window.setTimeout(() => send("pointerdown", find(".moon-undo-before")), 1500),
-      window.setTimeout(() => send("pointerup", window), 2800),
+      window.setTimeout(() => send("pointerdown", find(".moon-undo-before")), 350),
+      window.setTimeout(() => send("pointerup", window), 2200),
     ];
     return () => (t.forEach(clearTimeout), void send("pointerup", window));
   }, [run]);
   return (
-    <div onClick={(e) => e.preventDefault()} className="-mx-14 -my-11 scale-[0.69]">
-      <Box key={round} small box={box} />
+    <div onClick={(e) => e.preventDefault()} className="-mx-[57px] -my-[42px] scale-[0.7]">
+      <Box small start box={box} />
     </div>
   );
 }

@@ -48,23 +48,28 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-/** Tile: the chevron half presses, the menu opens from it, then lets go. */
+/** Tile: open under its chevron, so both halves are seen for what they are. The chevron is pressed again, and the guide goes down the rows. */
 function Tile({ run }: { run: number }) {
-  const [phase, setPhase] = useState<"rest" | "press" | "open">("rest");
+  const [phase, setPhase] = useState<"open" | "shut" | "press">("open");
+  const [row, setRow] = useState(0);
   useEffect(() => {
     if (!run) return;
-    setPhase("press");
-    const a = setTimeout(() => setPhase("open"), 140);
-    const b = setTimeout(() => setPhase("rest"), 1800);
-    return () => [a, b].forEach(clearTimeout);
+    setPhase("shut");
+    setRow(0);
+    const t = [
+      setTimeout(() => setPhase("press"), 620),
+      setTimeout(() => setPhase("open"), 760),
+      setTimeout(() => setRow(1), 1500),
+      setTimeout(() => setRow(0), 2600),
+    ];
+    return () => t.forEach(clearTimeout);
   }, [run]);
   const open = phase === "open";
   return (
-    <div className="relative -mt-16">
+    <div className="grid w-[212px] justify-items-end">
       <div
-        aria-hidden
         className="group/split relative isolate inline-flex h-10 rounded-[10px] text-sm"
-        style={{ ["--reg-x" as string]: phase === "rest" ? "2px" : "0px", ["--reg-y" as string]: phase === "rest" ? "2px" : "0px" }}
+        style={{ ["--reg-x" as string]: phase === "shut" ? "2px" : "0px", ["--reg-y" as string]: phase === "shut" ? "2px" : "0px" }}
       >
         <span className="absolute inset-0 z-0 translate-x-(--reg-x) translate-y-(--reg-y) rounded-[inherit] shadow-[inset_0_0_0_1px_rgb(from_var(--foreground)_r_g_b/0.38)] transition-[translate] duration-(--moon-tempo-drift) ease-(--moon-ease-quiet) motion-reduce:transition-none" />
         <div
@@ -80,7 +85,7 @@ function Tile({ run }: { run: number }) {
             className={cn(
               "relative inline-flex w-10 items-center justify-center rounded-r-[inherit] bg-primary transition-[background-color] duration-(--moon-tempo-hover) ease-(--moon-ease-quiet)",
               "before:absolute before:inset-y-2.5 before:left-0 before:w-px before:bg-[rgb(from_var(--primary-foreground)_r_g_b/0.24)]",
-              phase !== "rest" && "bg-[color-mix(in_oklab,var(--primary),var(--primary-foreground)_13%)]",
+              phase !== "shut" && "bg-[color-mix(in_oklab,var(--primary),var(--primary-foreground)_16%)]",
             )}
           >
             <ChevronDown className={cn("size-4 transition-[rotate] duration-(--moon-tempo-mark) ease-(--moon-ease-quiet) motion-reduce:transition-none", open && "rotate-180")} />
@@ -88,11 +93,10 @@ function Tile({ run }: { run: number }) {
         </div>
       </div>
       <div
-        aria-hidden
         className={cn(
-          "absolute top-full right-0 mt-1.5 w-48 origin-top-right rounded-[10px] bg-popover p-1 text-popover-foreground shadow-(--moon-elevation-float)",
+          "mt-1.5 w-full origin-top-right rounded-[11px] bg-popover p-1 text-popover-foreground shadow-(--moon-elevation-float)",
           "transition-[opacity,scale] duration-(--moon-tempo-close) ease-(--moon-ease-quiet)",
-          open ? "scale-100 opacity-100 duration-(--moon-tempo-open)" : "pointer-events-none scale-[0.97] opacity-0",
+          open ? "scale-100 opacity-100 duration-(--moon-tempo-open)" : "scale-[0.97] opacity-0",
         )}
       >
         {[
@@ -101,7 +105,7 @@ function Tile({ run }: { run: number }) {
         ].map(([icon, label], i) => (
           <div
             key={label as string}
-            className={cn("flex h-8 items-center gap-2 rounded-md px-2 text-sm [&_svg]:size-4 [&_svg]:text-muted-foreground", i === 0 && "bg-foreground/[0.045]")}
+            className={cn("flex h-9 items-center gap-2.5 rounded-[7px] px-2.5 text-sm transition-colors duration-(--moon-tempo-hover) [&_svg]:size-4 [&_svg]:text-muted-foreground", i === row && "bg-foreground/[0.055]")}
           >
             {icon}
             {label}
