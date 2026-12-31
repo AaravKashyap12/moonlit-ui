@@ -15,7 +15,7 @@ export const part: PartMeta = {
     { id: "new", label: "Nothing to go by" },
   ],
   checklist: [
-    "“2 of the last 9 were done in that”, as you type",
+    "“2 of the last 9 were done in that time”, as you type",
     "Reads 45, 45 min, 1h30, 1:30, 1.5 h, “an hour and a half” and “half an hour”",
     "Pull the line, and the dots fill as it passes them",
     "Make it 1 h 15 min: long enough for three times in four, to the next five minutes",

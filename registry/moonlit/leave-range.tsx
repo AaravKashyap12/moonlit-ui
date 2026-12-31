@@ -11,7 +11,7 @@ import "./leave-range.css";
 /*
  * Date range that says what it costs.
  *
- * Ten days away can cost ten days of leave or four. It depends on what is in between, and every date picker makes you
+ * Ten days off can cost ten days of leave or four. It depends on what is in between, and every date picker makes you
  * count that on your fingers. So the days that cost are solid and the ones you had off anyway are pale, and if the
  * days next to it are free as well, it says so: two more days, for nothing.
  */
@@ -63,7 +63,7 @@ export function weighRange(range: DateRange, holidays: Holiday[] = [], workdays 
   return { days: b - a + 1, cost, better: best && { from: toIso(best.from), to: toIso(best.to), more: best.more, cost: best.cost } };
 }
 
-export function LeaveRange({ value: valueProp, defaultValue = null, onValueChange, leave, holidays = [], workdays = WEEKDAYS, start: startIso, weeks = 8, locale = "en-GB", label = "Days away", className }: LeaveRangeProps) {
+export function LeaveRange({ value: valueProp, defaultValue = null, onValueChange, leave, holidays = [], workdays = WEEKDAYS, start: startIso, weeks = 8, locale = "en-GB", label = "Days off", className }: LeaveRangeProps) {
   const start = useMemo(() => (startIso ? toDay(startIso) : today()), [startIso]);
   const [own, setOwn] = useState(defaultValue);
   const value = valueProp === undefined ? own : valueProp;
@@ -106,7 +106,7 @@ export function LeaveRange({ value: valueProp, defaultValue = null, onValueChang
           <p aria-live="polite">
             {now && span ? (
               <>
-                <b>{days(now.days)} away</b>
+                <b>{days(now.days)} off</b>
                 <span>{now.cost ? `for ${now.cost} of your leave` : "and none of your leave"}</span>
               </>
             ) : (

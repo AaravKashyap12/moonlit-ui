@@ -6,7 +6,7 @@ export const part: PartMeta = {
   kind: "Component",
   purpose: "Chooses a stretch of days, and says how much leave it really costs.",
   behaviour:
-    "Solid days cost leave, and pale ones you had off anyway. It counts as you draw: ten days away, for four. If the days next to it are free as well it shows them, and one press adds them.",
+    "Solid days cost leave, and pale ones you had off anyway. It counts as you draw: ten days off, for four. If the days next to it are free as well it shows them, and one press adds them.",
   file: "registry/moonlit/leave-range.tsx",
   deps: ["lucide-react"],
   states: [
@@ -15,7 +15,7 @@ export const part: PartMeta = {
     { id: "over", label: "More than is left" },
   ],
   checklist: [
-    "“10 days away for 4 of your leave”, counted as you go",
+    "“10 days off for 4 of your leave”, counted as you go",
     "“5 days more cost you nothing”, when the days beside it are weekends and holidays",
     "Or “4 days more for one more of leave”, when that is a good bargain",
     "Draw it in one go, or press the first day and then the last",

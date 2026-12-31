@@ -177,11 +177,11 @@ export function DurationField({ value: valueProp, defaultValue = 45, onValueChan
             "No other times to go by yet"
           ) : done === past.length ? (
             <>
-              <Check aria-hidden /> <b>All {past.length}</b> of the last ones were done in that
+              <Check aria-hidden /> <b>All {past.length}</b> of the last ones were done in that time
             </>
           ) : (
             <>
-              <b>{done ? `${done} of the last ${past.length}` : `None of the last ${past.length}`}</b> {done === 1 ? "was" : done ? "were" : "was"} done in that
+              <b>{done ? `${done} of the last ${past.length}` : `None of the last ${past.length}`}</b> {done > 1 ? "were" : "was"} done in that time
             </>
           )}
         </p>

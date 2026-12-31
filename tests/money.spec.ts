@@ -40,7 +40,7 @@ test("yen has no small coins", async ({ page }) => {
   await open(page, "/preview/money?state=yen");
   const field = page.getByRole("textbox");
   await field.fill("5000.75");
-  await expect(field).toHaveValue(/^[¥￥]500,075$/);
+  await expect(field).toHaveValue("¥500,075");
   await field.press("ArrowUp");
   await expect(page.locator(".moon-money-words")).toHaveText("Five hundred thousand and seventy-six yen");
 });
