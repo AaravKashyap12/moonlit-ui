@@ -102,7 +102,7 @@ export type CopyButtonProps = Omit<React.ComponentProps<typeof BaseButton>, "val
   children?: string;
   /** The text to copy, or a function that returns it (it may throw or reject; that shows the failed state). */
   value: string | (() => string | Promise<string>);
-  /** `icon` is a 32 px icon button; "Copied" turns in beside it. `label` shows words that turn over into "Copied". */
+  /** `icon` is a 32 px icon button, and its tick is the answer. `label` shows words that turn over into "Copied". */
   variant?: "icon" | "label";
   /** Accessible name. Defaults to "Copy". On the label variant it should start with the visible word. */
   label?: string;
@@ -142,9 +142,6 @@ export function inkEdge(surface: HTMLElement | null | undefined): Animation | nu
  * Put `data-copy-surface` on the bar or block that holds the value (an
  * install command, a code block): on each successful copy its edge darkens
  * once and dries slowly. Failure never pulses.
- *
- * The icon's "Copied" lies over whatever is before it, on `--copy-tag-surface`
- * (the card colour unless you set it).
  */
 export function CopyButton({
   value,
@@ -228,13 +225,7 @@ export function CopyButton({
         {...props}
       >
         <CopyMark state={state} />
-        {iconOnly ? (
-          <span aria-hidden data-shown={state !== "idle" || undefined} className="moon-copy-tag">
-            <Turn to={words[outcome]} turned={state !== "idle"}>
-              {""}
-            </Turn>
-          </span>
-        ) : (
+        {!iconOnly && (
           <Turn to={words[outcome]} turned={state !== "idle"}>
             {children}
           </Turn>

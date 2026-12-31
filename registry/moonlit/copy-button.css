@@ -79,34 +79,6 @@
   }
 }
 
-/* the icon button's "Copied": it turns in on a strip of the surface's own colour, which fades out
-   toward whatever it covers */
-.moon-copy-tag {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 100%;
-  z-index: 1;
-  width: max-content;
-  display: flex;
-  align-items: center;
-  padding-inline: 22px 7px;
-  background: linear-gradient(to right, transparent, var(--copy-tag-surface, var(--card)) 18px);
-  color: var(--foreground);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--moon-tempo-mark) var(--moon-ease-quiet) 160ms;
-}
-[dir="rtl"] .moon-copy-tag {
-  background: linear-gradient(to left, transparent, var(--copy-tag-surface, var(--card)) 18px);
-}
-.moon-copy-tag[data-shown] {
-  opacity: 1;
-  transition-delay: 0ms;
-}
-[data-state="failed"] > .moon-copy-tag {
-  color: var(--moon-destructive-text);
-}
-
 /* ---- The mark: two sheets ---- */
 .moon-copy-mark .moon-copy-mark-top {
   transform: translate(0, 0);
@@ -163,9 +135,5 @@
   }
   .moon-copy-mark[data-state] .moon-copy-mark-top {
     transform: none;
-  }
-  .moon-copy-tag,
-  .moon-copy-tag[data-shown] {
-    transition: opacity 100ms linear;
   }
 }

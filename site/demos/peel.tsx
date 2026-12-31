@@ -16,7 +16,7 @@ const fetchKey = (signal: AbortSignal) =>
         resolve(
           <span className="flex items-center justify-between gap-2">
             <span className="min-w-0 truncate font-mono text-[13px] text-foreground sm:text-[14px]">{KEY}</span>
-            <CopyButton value={KEY} label="Copy key" className="-mr-1 shrink-0 [--copy-tag-surface:var(--card)]" />
+            <CopyButton value={KEY} label="Copy key" className="-mr-1 shrink-0" />
           </span>,
         ),
       180,
