@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { clamp, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./network.css";
@@ -309,6 +310,7 @@ function hang(count: number, anchors: number[], next: number[][], widths: number
  * What is joined to what, hung from what holds it up. Press one to take it away and see what falls.
  */
 export function Network({ nodes, links, label, taken: takenProp, defaultTaken, onTakenChange, hideWords, className, ...props }: NetworkProps) {
+  const keep = useKeepFocus<HTMLElement>();
   const still = useStill();
   const [stage, w] = useWidth<HTMLDivElement>();
   const n = nodes.length;
@@ -553,7 +555,7 @@ export function Network({ nodes, links, label, taken: takenProp, defaultTaken, o
 
   const at = (i: number): Body => bodies.current[i] ?? { x: plan?.homes[i]?.x ?? 0, y: plan?.homes[i]?.y ?? 0, vx: 0, vy: 0, turn: 0, spin: 0 };
   return (
-    <figure data-slot="moon-network" className={cn("moon-plot moon-network m-0 min-w-0", className)} aria-label={label} {...props}>
+    <figure ref={keep} data-slot="moon-network" className={cn("moon-plot moon-network m-0 min-w-0", className)} aria-label={label} {...props}>
       <div ref={stage} dir="ltr" className="moon-network-stage" style={{ height: cut.length ? height : height - FLOOR + FOOT }} onPointerLeave={() => setOver(null)}>
         {!n && <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Nothing is joined up yet</p>}
         {plan && (

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { Switch } from "./switch";
 import "./moonlit.css";
 import "./consent.css";
@@ -66,6 +67,8 @@ export function Consent({
   const [saving, setSaving] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // once it is answered it goes, and the keyboard goes back to where it was
+  const keep = useKeepFocus<HTMLElement>();
   const some = kinds.some((k) => choice[k.id]);
   const ends = useMemo(() => kinds.flatMap((k) => k.hears.map((name) => ({ name, kind: k.id }))), [kinds]);
   const heard = ends.filter((e) => choice[e.kind]).length;
@@ -81,7 +84,7 @@ export function Consent({
   const every = (on: boolean) => Object.fromEntries(kinds.map((k) => [k.id, on]));
 
   return (
-    <section role="dialog" aria-labelledby={`${id}t`} aria-describedby={`${id}s`} data-slot="moon-consent" className={cn("moon-consent", className)} {...props}>
+    <section ref={keep} role="dialog" aria-labelledby={`${id}t`} aria-describedby={`${id}s`} data-slot="moon-consent" className={cn("moon-consent", className)} {...props}>
       <div className="moon-consent-words">
         <h2 id={`${id}t`}>{title}</h2>
         <p id={`${id}s`} aria-live="polite">

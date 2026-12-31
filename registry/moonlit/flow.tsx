@@ -4,6 +4,7 @@ import { animate, useInView } from "motion/react";
 import type { Format } from "@number-flow/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { clamp, PlotTable, useGlide, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./flow.css";
@@ -118,6 +119,7 @@ export function Flow({
 }: FlowProps) {
   const still = useStill();
   const figure = useRef<HTMLElement>(null);
+  const keep = useKeepFocus<HTMLElement>(undefined, figure);
   const seen = useInView(figure, { once: true, amount: 0.3 });
   const [stage, w] = useWidth<HTMLDivElement>();
   const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
@@ -278,7 +280,7 @@ export function Flow({
   const table = useMemo(() => links.map((l) => [nodes[ids.get(l.from)!]!.label, nodes[ids.get(l.to)!]!.label, written.format(l.value)]), [links, nodes, ids, written]);
 
   return (
-    <figure ref={figure} data-slot="moon-flow" data-tight={tight || undefined} className={cn("moon-plot moon-flow m-0 min-w-0", className)} aria-label={label} {...props}>
+    <figure ref={keep} data-slot="moon-flow" data-tight={tight || undefined} className={cn("moon-plot moon-flow m-0 min-w-0", className)} aria-label={label} {...props}>
       <div ref={stage} dir="ltr" className="moon-flow-stage" style={{ height }} onPointerLeave={() => setOver(null)}>
         {w > 0 && (
           <svg className="absolute inset-0 block" width={w} height={height} aria-hidden focusable="false" style={{ clipPath: shown < 1 ? `inset(-8px ${((1 - shown) * 100).toFixed(2)}% -8px 0)` : undefined }}>

@@ -4,6 +4,7 @@ import NumberFlow, { type Format } from "@number-flow/react";
 import { animate, useInView } from "motion/react";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { clamp, compact, has, LANE, PAD, PlotAxis, PlotGrid, PlotReading, PlotTable, PlotTicks, roundScale, thin, useGlide, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./bar-chart.css";
@@ -116,6 +117,7 @@ export function BarChart({
   const still = useStill();
   const uid = `bc${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const figure = useRef<HTMLElement>(null);
+  const keep = useKeepFocus<HTMLElement>(undefined, figure);
   const seen = useInView(figure, { once: true, amount: 0.3 });
   const [stage, w] = useWidth<HTMLDivElement>();
   const n = data.length;
@@ -350,7 +352,7 @@ export function BarChart({
   const labels = thin(data.flatMap((d, i) => (d.axisLabel ? [i] : [])), w, 52).map((i) => ({ key: data[i]!.key, x: band * (i + 0.5), text: data[i]!.axisLabel }));
 
   return (
-    <figure ref={figure} data-slot="moon-bar-chart" className={cn("moon-plot moon-bar-chart m-0 grid min-w-0 gap-2", className)} aria-label={label} {...props}>
+    <figure ref={keep} data-slot="moon-bar-chart" className={cn("moon-plot moon-bar-chart m-0 grid min-w-0 gap-2", className)} aria-label={label} {...props}>
       {(series.length > 1 || hint !== false) && (
         <div className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1 text-[13px]/[18px] text-muted-foreground">
           {series.length > 1 &&

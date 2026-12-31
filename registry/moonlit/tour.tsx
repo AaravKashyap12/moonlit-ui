@@ -325,6 +325,16 @@ function Running({ steps, step, setStep, leave, end, inside, className }: { step
       window.removeEventListener("pointerdown", point, true);
     };
   }, [leave]);
+  // whoever leaves by keyboard is left at what was being pointed at
+  const last = useRef(target);
+  last.current = target;
+  useEffect(
+    () => () => {
+      const to = last.current;
+      if (keys.current && (document.activeElement === document.body || !document.activeElement)) to?.focus({ preventScroll: true });
+    },
+    [],
+  );
   // on the keyboard, the focus goes where the window goes
   useEffect(() => {
     if (keys.current || (target && step > 0 && typed)) target?.focus({ preventScroll: true });

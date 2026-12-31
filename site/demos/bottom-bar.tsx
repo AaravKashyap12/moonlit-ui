@@ -127,11 +127,22 @@ function Phone({ from }: { from: Record<string, string[]> }) {
   const [moved, setMoved] = useState(false);
   const put = (id: string, depth: number) => setBeen((b) => ({ ...b, [id]: { ...b[id], depth } }));
   const see = peek?.id ?? tab;
+  const screens = useRef<HTMLDivElement>(null);
+  const depth = been[tab].depth;
+  const wasAt = useRef(depth);
+  // the page that was pressed has slid away: the keyboard goes on to the one that came
+  useEffect(() => {
+    if (wasAt.current === depth) return;
+    wasAt.current = depth;
+    const now = document.activeElement;
+    if (now && now !== document.body && !screens.current?.contains(now)) return;
+    screens.current?.querySelector<HTMLElement>(":scope > div:not([inert]) button")?.focus({ preventScroll: true });
+  }, [depth]);
   return (
     <div className="mx-auto w-full max-w-[372px]">
       <div className="h-[600px] rounded-[38px] bg-[#0c0d10] p-[7px] shadow-[0_0_0_1px_rgb(0_0_0/0.4),inset_0_0_0_1.5px_rgb(255_255_255/0.14)] dark:bg-black dark:shadow-[0_0_0_1px_rgb(255_255_255/0.2)]">
         <div className="flex h-full flex-col overflow-clip rounded-[31px] bg-background text-foreground">
-          <div className="relative min-h-0 flex-1 overflow-clip">
+          <div ref={screens} className="relative min-h-0 flex-1 overflow-clip">
             <Pages
               key={see}
               list={been[see].list}

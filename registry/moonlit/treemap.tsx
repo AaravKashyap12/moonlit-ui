@@ -4,6 +4,7 @@ import { Check, Lock } from "lucide-react";
 import type { Format } from "@number-flow/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { clamp, PlotTable, useGlideMap, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./treemap.css";
@@ -169,6 +170,7 @@ export function Treemap({
   className,
   ...props
 }: TreemapProps) {
+  const keep = useKeepFocus<HTMLElement>();
   const still = useStill();
   const [stage, w] = useWidth<HTMLDivElement>();
   const written = useMemo(() => new Intl.NumberFormat(locale, format as Intl.NumberFormatOptions), [locale, format]);
@@ -275,7 +277,7 @@ export function Treemap({
   const table = useMemo(() => sorted.map((i) => [i.label, say(i.value), i.keep ? "has to stay" : isOut(i.id) ? "taken out" : "in"]), [items, out.join(), written]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <figure data-slot="moon-treemap" className={cn("moon-plot moon-treemap m-0 min-w-0", className)} aria-label={label} {...props}>
+    <figure ref={keep} data-slot="moon-treemap" className={cn("moon-plot moon-treemap m-0 min-w-0", className)} aria-label={label} {...props}>
       {limit !== undefined && (
         <p className="moon-treemap-sum">
           <span>

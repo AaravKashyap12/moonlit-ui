@@ -3,6 +3,7 @@
 import { useInView } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { Avatar } from "./avatar";
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem } from "./combobox";
 import { clamp, useGlideMap, useStill, useWidth } from "./plot";
@@ -83,6 +84,7 @@ function say(up: OrgPerson[], down: OrgPerson[]) {
 export function OrgChart({ people, label, me, selected: selectedProp, defaultSelected, onSelectedChange, hideSearch, className, ...props }: OrgChartProps) {
   const still = useStill();
   const root = useRef<HTMLElement>(null);
+  const holds = useKeepFocus<HTMLElement>(undefined, root);
   const seen = useInView(root, { once: true, amount: 0.2 });
   const [frame, w] = useWidth<HTMLDivElement>();
   const byId = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
@@ -241,7 +243,7 @@ export function OrgChart({ people, label, me, selected: selectedProp, defaultSel
   };
 
   return (
-    <section ref={root} data-slot="moon-org-chart" aria-label={label} data-seen={seen || undefined} className={cn("moon-plot moon-org min-w-0", className)} {...props}>
+    <section ref={holds} data-slot="moon-org-chart" aria-label={label} data-seen={seen || undefined} className={cn("moon-plot moon-org min-w-0", className)} {...props}>
       <div className="moon-org-bar">
         <p aria-live="polite">{words}</p>
         {!hideSearch && people.length > 6 && (

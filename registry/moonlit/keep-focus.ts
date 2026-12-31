@@ -30,25 +30,29 @@ export function useKeepFocus<T extends HTMLElement>(to?: (root: T) => HTMLElemen
     let keys = false;
     /** What has the focus in here, which one of them it is, and where they were before. */
     let at: HTMLElement | null = null;
+    let stop = false;
     let place = 0;
     let from: HTMLElement | null = null;
-    const all = () => [...root.querySelectorAll<HTMLElement>(CAN)].filter(able);
+    const all = () => [...root.querySelectorAll<HTMLElement>(CAN)].filter((e) => able(e) && e.tabIndex >= 0 && !e.closest('[aria-hidden="true"]'));
     const key = () => void (keys = true);
     const pointer = () => void (keys = false);
     const click = (e: MouseEvent) => e.detail === 0 && (keys = true);
     const came = (e: FocusEvent) => {
       at = e.target as HTMLElement;
-      place = Math.max(0, all().indexOf(at));
+      stop = at.tabIndex >= 0;
+      place = Math.max(0, [...root.querySelectorAll<HTMLElement>(CAN)].filter((c) => able(c) && (c === at || (c.tabIndex >= 0 && !c.closest('[aria-hidden="true"]')))).indexOf(at));
       const before = e.relatedTarget as HTMLElement | null;
       if (before && !root.contains(before)) from = before;
     };
     const went = (e: FocusEvent) => {
       if (e.relatedTarget && !root.contains(e.relatedTarget as Node)) at = null;
     };
+    /** Gone, or on its way out: what fades is still to be seen when it can no longer be used. */
+    const gone = (e: HTMLElement) => !able(e) || (stop && e.tabIndex < 0) || !!e.closest('[aria-hidden="true"]');
     let frame = 0;
     const look = (tries = 24) => {
       cancelAnimationFrame(frame);
-      if (!keys || !at || able(at)) return;
+      if (!keys || !at || !gone(at)) return;
       const now = document.activeElement;
       if (now && now !== document.body && now !== at) return;
       const left = all();
@@ -64,7 +68,7 @@ export function useKeepFocus<T extends HTMLElement>(to?: (root: T) => HTMLElemen
       root.focus({ preventScroll: true });
     };
     const watch = new MutationObserver(() => look());
-    watch.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled", "inert", "hidden"] });
+    watch.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled", "inert", "hidden", "tabindex", "aria-hidden"] });
     document.addEventListener("keydown", key, true);
     document.addEventListener("pointerdown", pointer, true);
     root.addEventListener("click", click, true);

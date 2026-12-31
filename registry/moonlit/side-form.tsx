@@ -4,6 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { PencilLine, Undo2, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import "./moonlit.css";
 import "./side-form.css";
 
@@ -64,6 +65,7 @@ export function SideForm({ title, children, onSave, open: openProp, defaultOpen 
   const [phase, setPhase] = useState<"rest" | "busy" | "failed">("rest");
   const form = useRef<HTMLFormElement>(null);
   const tab = useRef<HTMLButtonElement>(null);
+  const keep = useKeepFocus<HTMLFormElement>(undefined, form);
   const shut = useCallback(
     (next: boolean) => {
       setOwn(next);
@@ -114,7 +116,7 @@ export function SideForm({ title, children, onSave, open: openProp, defaultOpen 
         <Dialog.Portal keepMounted container={container ?? undefined}>
           <Dialog.Popup data-slot="moon-side" data-inside={container ? "" : undefined} className={cn("moon-side", className)}>
             <form
-              ref={form}
+              ref={keep}
               className="moon-side-form"
               onInput={() => {
                 look();

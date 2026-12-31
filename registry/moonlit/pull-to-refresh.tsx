@@ -221,7 +221,7 @@ export function PullToRefresh({ check, onRefresh, words = ["new thing", "new thi
       {...props}
     >
       {/* for everybody who doesn’t pull */}
-      <button type="button" className="moon-pull-button" disabled={phase !== "rest"} onClick={() => void go()}>
+      <button type="button" className="moon-pull-button" aria-disabled={phase !== "rest" || undefined} onClick={() => phase === "rest" && void go()}>
         Look for new ones
       </button>
       <div aria-hidden className="moon-pull-band">

@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { useInView } from "motion/react";
 import { useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useKeepFocus } from "./keep-focus";
 import { clamp, PlotTable, thin, useGlide, useStill, useWidth } from "./plot";
 import "./moonlit.css";
 import "./gantt.css";
@@ -94,6 +95,7 @@ export function Gantt({
   const still = useStill();
   const help = useId();
   const figure = useRef<HTMLElement>(null);
+  const holds = useKeepFocus<HTMLElement>(undefined, figure);
   const seen = useInView(figure, { once: true, amount: 0.25 });
   const [stage, w] = useWidth<HTMLDivElement>();
   const [own, setOwn] = useState<GanttTask[]>(defaultTasks ?? []);
@@ -244,7 +246,7 @@ export function Gantt({
   );
 
   return (
-    <figure ref={figure} data-slot="moon-gantt" data-seen={seen || undefined} className={cn("moon-plot moon-gantt m-0 min-w-0", className)} aria-label={label} {...props}>
+    <figure ref={holds} data-slot="moon-gantt" data-seen={seen || undefined} className={cn("moon-plot moon-gantt m-0 min-w-0", className)} aria-label={label} {...props}>
       <div ref={stage} dir="ltr" className="moon-gantt-stage" data-pushing={drag ? "" : undefined} style={{ height: tasks.length ? height : 160 }}>
         {!tasks.length && <p className="absolute inset-0 grid place-items-center text-sm text-muted-foreground">Nothing planned yet</p>}
         {w > 0 && tasks.length > 0 && (
