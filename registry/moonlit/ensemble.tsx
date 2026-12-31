@@ -329,6 +329,14 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
     s.band = null;
   }, []);
 
+  /** Let go of, or taken away by the browser: either way it plays on, if it was playing. */
+  const letGo = (e: React.PointerEvent) => {
+    const s = m.current;
+    if (s.drag !== e.pointerId) return;
+    s.drag = null;
+    if (s.resume) s.band?.play(s.at);
+    run();
+  };
   const spot = (e: React.PointerEvent) => {
     const b = stage.current!.getBoundingClientRect();
     return ((e.clientX - b.left) / b.width) * seconds;
@@ -380,14 +388,8 @@ export function Ensemble({ title, by, parts, seconds, volume = 0.8, onPlayingCha
             setTime(Math.floor(m.current.at));
             run();
           }}
-          onPointerUp={(e) => {
-            const s = m.current;
-            if (s.drag !== e.pointerId) return;
-            s.drag = null;
-            if (s.resume) s.band?.play(s.at);
-            run();
-          }}
-          onPointerCancel={() => { m.current.drag = null; }}
+          onPointerUp={letGo}
+          onPointerCancel={letGo}
           onKeyDown={(e) => {
             const by = { ArrowRight: 2, ArrowUp: 2, ArrowLeft: -2, ArrowDown: -2, PageUp: 10, PageDown: -10 }[e.key];
             if (by) seek(m.current.at + by);
