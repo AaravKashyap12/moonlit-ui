@@ -18,7 +18,7 @@ import "./not-found.css";
  * stand dark in the water. Under it is what is really at the end, with the nearest to what was asked for first.
  */
 
-export type SitePage = { href: string; title: string; note?: string };
+export type SitePage = { href: string; title: string; note?: string; /** Other words people know it by, the likeliest first. They are looked through, not shown. */ also?: string };
 export type NotFoundProps = Omit<React.ComponentProps<"section">, "children" | "title"> & {
   /** The address that was asked for. Defaults to the one in the browser. */
   path?: string;
@@ -79,7 +79,12 @@ export function NotFound({ path: given, pages = SAMPLE, title = "This is as far 
         let same = 0;
         while (same < reach && p.steps[same]?.toLowerCase() === steps[same].toLowerCase()) same++;
         const next = p.steps[same] ?? "";
-        const off = missing ? Math.min(apart(missing.toLowerCase(), next.toLowerCase()), apart(missing.toLowerCase(), (p.steps.at(-1) ?? "").toLowerCase())) : 99;
+        // by its address, by its name (date-picker is the page called Date picker), or by another word for it
+        const asked = missing.toLowerCase();
+        const called = [next, p.steps.at(-1) ?? "", p.title.trim().replace(/\s+/g, "-")].map((w) => w.toLowerCase());
+        // the first of the other words is the one it is known by best
+        const known = ` ${p.also ?? ""} `.toLowerCase().indexOf(` ${asked.replace(/[-_]+/g, " ")} `);
+        const off = !missing ? 99 : Math.min(...called.map((w) => apart(asked, w)), known < 0 ? 99 : 0.5 + known / 1000);
         return { ...p, same, off, likely: off <= Math.max(1, Math.round(missing.length / 3)) };
       })
       .sort((a, b) => Number(b.likely) - Number(a.likely) || b.same - a.same || a.off - b.off || a.steps.length - b.steps.length);
@@ -93,7 +98,7 @@ export function NotFound({ path: given, pages = SAMPLE, title = "This is as far 
   const lamps = Math.max(1, seen.length);
   const room = lamps > 1 ? lampAt(1, lamps) - lampAt(0, lamps) : 0.4;
   const words = query.trim().toLowerCase();
-  const list = (words ? pages.filter((p) => `${p.title} ${p.href} ${p.note ?? ""}`.toLowerCase().includes(words)) : near).slice(0, 5);
+  const list = (words ? pages.filter((p) => `${p.title} ${p.href} ${p.note ?? ""} ${p.also ?? ""}`.toLowerCase().includes(words)) : near).slice(0, 5);
   const waiting = lit < lamps ? Math.min(0.72, lampAt(lit, lamps) + 0.1) : 0.7;
 
   return (
