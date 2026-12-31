@@ -35,8 +35,8 @@ function Basket() {
           </li>
         ))}
       </ul>
-      <div className="flex items-start justify-between gap-4 px-4 pt-2.5 pb-1">
-        <p className="pt-[11px] text-[14px] text-muted-foreground">Total</p>
+      <div className="flex items-baseline justify-between gap-4 px-4 pt-2.5 pb-1">
+        <p className="text-[14px] text-muted-foreground">Total</p>
         <RunningTotal value={total} format={pounds} locale="en-GB" announce className="text-[34px] font-[580] tracking-[-0.03em]" />
       </div>
     </div>
