@@ -9,34 +9,35 @@ import { part } from "@/site/parts/find-in-page";
 /** What is pinned up in the kitchen of a house people borrow. */
 function House() {
   return (
-    <article className="px-9 pb-10 text-[14.5px]/[23px] max-sm:px-5 [&_h2]:mb-1.5 [&_h2]:mt-7 [&_h2]:text-[16px]/[23px] [&_h2]:font-[590] [&_h2]:tracking-[-0.012em] [&_li]:my-1 [&_p]:my-2.5 [&_ul]:my-2.5">
-      <h1 className="pt-9 text-[30px]/[36px] font-[590] tracking-[-0.03em]">The house by the slip</h1>
+    <article className="px-9 pb-10 text-[14.5px]/[23px] max-sm:px-5 [&_h3]:mb-1.5 [&_h3]:mt-7 [&_h3]:text-[16px]/[23px] [&_h3]:font-[590] [&_h3]:tracking-[-0.012em] [&_li]:my-1 [&_p]:my-2.5 [&_ul]:my-2.5">
+      {/* an h2: this stands on a page that has an h1 of its own */}
+      <h2 className="pt-[66px] text-[30px]/[36px] font-[590] tracking-[-0.03em]">The house by the slip</h2>
       <p className="text-muted-foreground">Read this once with your coat on, and once with the kettle on.</p>
-      <h2>Getting in</h2>
+      <h3>Getting in</h3>
       <p>The key is under the third flowerpot, not the first two, which are for show. Turn it to the left and lift the door as you push. If it has rained for a week it sticks, and a shoulder does no harm.</p>
       <p>The <b>back door</b> has a bolt at the top that everybody forgets. Please bolt it at night, because the wind knows how to open it.</p>
-      <h2>Water</h2>
+      <h3>Water</h3>
       <p>The water is turned on under the sink, behind the blue bucket. Turn the red tap a quarter, no more, and wait until the pipes have finished talking.</p>
       <p>Hot water takes twenty minutes. There is enough for two baths or one long one, and then it needs an hour to think about it.</p>
-      <h2>Fire</h2>
+      <h3>Fire</h3>
       <p>Logs are in the lean-to. Take from the left, where they are dry. Open the flue before you light anything, and close it again when the ash is cold.</p>
       <p>Never put it out with water. There is a bucket of sand by the door for that, and a lid that fits.</p>
-      <h2>The boat</h2>
+      <h3>The boat</h3>
       <p>You may take the small one if two of you can swim. The oars are in the hall. Tell somebody when you mean to be back, and be back.</p>
       <p>At low water you will have to carry her down, which is a good reason to look at the tide table on the fridge before you promise anybody a trip.</p>
-      <h2>Kitchen</h2>
+      <h3>Kitchen</h3>
       <ul>
         <li>The left ring is quick and the right one is slow.</li>
         <li>Salt is in the tin that says sugar.</li>
         <li>Drinking water is from the tap in the pantry, not the one in the yard.</li>
         <li>Knives go in the block, not in the sink, where they wait for you.</li>
       </ul>
-      <h2>Quiet hours</h2>
+      <h3>Quiet hours</h3>
       <p>Sound carries over the bay. After ten the neighbours can hear a cork, and before seven they can hear you look for the coffee.</p>
-      <h2>When you leave</h2>
+      <h3>When you leave</h3>
       <p>Strip the beds, empty the fridge, and turn the water off at the red tap. Leave a window open upstairs by the width of a finger.</p>
       <p>Put the key back under the third pot, and write in the book what you saw. Somebody always reads it.</p>
-      <h2>If something goes wrong</h2>
+      <h3>If something goes wrong</h3>
       <p>Ada is at the green door, four houses up. She has the other key, a longer ladder, and no patience with people who say they did not want to trouble her.</p>
     </article>
   );

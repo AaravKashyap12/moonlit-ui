@@ -47,7 +47,7 @@ function Page({ start = 0 }: { start?: number }) {
   useEffect(() => {
     if (scroller.current && start) scroller.current.scrollTop = start;
   }, [start]);
-  const list = <Contents article={article} layout={phone ? "bar" : "list"} hash={false} offset={phone ? 72 : 28} />;
+  const list = <Contents article={article} headings="h3, h4" layout={phone ? "bar" : "list"} hash={false} offset={phone ? 72 : 28} />;
   return (
     <div className="mx-auto w-full max-w-[840px] rounded-[18px] bg-muted p-1.5 shadow-[inset_0_0_0_1px_var(--border)]">
       <div ref={scroller} tabIndex={0} role="region" aria-label="Article" className="h-[540px] overflow-y-auto overscroll-contain rounded-[13px] bg-card text-foreground shadow-(--moon-elevation-sheet) outline-none [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-ring">
@@ -55,11 +55,12 @@ function Page({ start = 0 }: { start?: number }) {
         <div className="flex justify-center gap-14 px-9 max-[700px]:px-5">
           <article ref={article} className="w-full max-w-[470px] min-w-0 pb-14 pt-10 text-[15px]/[25px]">
             <p className="text-[13px] font-medium text-(--moon-brand)">From the workshop</p>
-            <h1 className="mt-2 text-[31px]/[36px] font-[570] tracking-[-0.03em] text-balance">How to print a page, slowly</h1>
+            {/* an h2: this stands on a page that has an h1 of its own */}
+            <h2 className="mt-2 text-[31px]/[36px] font-[570] tracking-[-0.03em] text-balance">How to print a page, slowly</h2>
             <Moon />
             {text.map((s) => (
               <section key={s.id}>
-                {s.sub ? <h3 id={s.id} className="mt-7 text-[16px]/[24px] font-[580] tracking-[-0.01em] outline-none">{s.head}</h3> : <h2 id={s.id} className="mt-10 text-[20px]/[27px] font-[570] tracking-[-0.02em] outline-none">{s.head}</h2>}
+                {s.sub ? <h4 id={s.id} className="mt-7 text-[16px]/[24px] font-[580] tracking-[-0.01em] outline-none">{s.head}</h4> : <h3 id={s.id} className="mt-10 text-[20px]/[27px] font-[570] tracking-[-0.02em] outline-none">{s.head}</h3>}
                 {s.body.map((p) => <p key={p} className="mt-3 text-[color-mix(in_srgb,var(--foreground)_82%,var(--card))] text-pretty">{p}</p>)}
               </section>
             ))}
