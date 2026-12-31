@@ -396,6 +396,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
                       className="moon-week-at moon-week-event"
                       data-loose={e.fixed ? undefined : ""}
                       data-short={long < 30 ? "least" : long < 45 ? "" : undefined}
+                      data-moved={old && old.start !== e.start ? "" : undefined}
                       data-lifted={lifted?.id === e.id ? "" : undefined}
                       style={{ "--day": i, "--from": s.from - top, "--long": long, "--in": place.in, "--wide": 1 / place.of } as React.CSSProperties}
                     >
@@ -456,7 +457,7 @@ export function CalendarApp({ events: given = SAMPLE, defaultDate, onChange, hou
                           {" "}
                           {/* with seven days there is no room for both: the words stay, and the hour is at the side */}
                           {long >= 30 && !(long < 45 && shown.length > 5 && (!old || old.start === e.start)) && (
-                            <span className={cn("truncate text-[11px]/[15px] text-muted-foreground tabular-nums", long < 45 && "shrink-0")}>
+                            <span className={cn("moon-week-hour truncate text-[11px]/[15px] text-muted-foreground tabular-nums", long < 45 && "shrink-0")}>
                               {old && old.start !== e.start ? <span className="text-(--moon-brand-text)">{long < 45 ? `was ${old.start}` : `${e.start}, was ${old.start}`}</span> : e.start}
                             </span>
                           )}

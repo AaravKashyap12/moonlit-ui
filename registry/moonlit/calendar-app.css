@@ -104,6 +104,13 @@
     .moon-week-lock {
       display: none;
     }
+    /* no room to say when it was: its name is in the colour of what has changed */
+    .moon-week-event[data-short] .moon-week-hour {
+      display: none;
+    }
+    .moon-week-event[data-short][data-moved] .moon-week-name {
+      color: var(--moon-brand-text);
+    }
     .moon-week-event:not([data-short]) .moon-week-name {
       display: -webkit-box;
       -webkit-box-orient: vertical;
