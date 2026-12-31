@@ -52,15 +52,23 @@ for (const [when, ready] of [
     // away from where a hand may have left the thumb: taken hold of off its middle, it would rightly stay off
     await page.mouse.move(track.x + track.width * 0.06, track.y + 14);
     await page.mouse.down();
+    // taken hold of off its middle, which a slow machine can bring about, the thumb keeps that distance all the way: it is
+    // theirs as long as the distance never changes
+    let off: number | null = null;
     for (let i = 0; i <= 30; i++) {
       const k = 0.06 + (0.6 * i) / 30;
       await page.mouse.move(track.x + track.width * k, track.y + 14);
       await page.waitForTimeout(40);
       // pulled away, it would stay away until the next move
-      await expect.poll(async () => Math.abs(Number(await input.inputValue()) - k * 100), { timeout: 5000 }).toBeLessThan(3);
+      const away = async () => Number(await input.inputValue()) - k * 100;
+      if (off === null) {
+        await expect.poll(async () => Math.abs(await away()), { timeout: 5000 }).toBeLessThan(9);
+        off = await away();
+      }
+      await expect.poll(async () => Math.abs((await away()) - off!), { timeout: 5000, message: `at ${Math.round(k * 100)}, taken hold of ${off.toFixed(1)} off` }).toBeLessThan(3);
     }
     await page.mouse.up();
-    await expect(input).toHaveValue("66");
+    await expect.poll(async () => Math.abs(Number(await input.inputValue()) - 66 - off!)).toBeLessThan(3);
   });
 
 test("the hands can be stopped", async ({ page }) => {

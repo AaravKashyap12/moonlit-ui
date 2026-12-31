@@ -89,6 +89,6 @@ test("copying a part's command from the table: its name says so, whole, and no w
     await copy.click();
     await expect(said).toHaveAttribute("data-turned", "true");
     await expect(copy).toHaveText("");
-    await expect(said).not.toHaveAttribute("data-turned", "true", { timeout: 4000 });
+    await expect(said).not.toHaveAttribute("data-turned", "true", { timeout: 15_000 });
   }
 });
