@@ -1,9 +1,13 @@
 /*
- * Every part's stylesheet, in the page's one stylesheet. A part brings its own wherever it is used normally,
- * but this site shows a part's markup before its code arrives (site/demos/lazy-demo.tsx), so its look has to
- * be there first. tools/check-parts.mjs makes sure none is missing.
+ * Every part's stylesheet, in the one order they are always in. No page loads this file: site/sheets.ts reads it, and
+ * gives each page the sheets of the parts it shows. tools/check-parts.mjs makes sure none is missing.
  */
+/* what several parts are built on */
 @import "../registry/moonlit/moonlit.css";
+@import "../registry/moonlit/field.css";
+@import "../registry/moonlit/skeleton.css";
+@import "../registry/moonlit/block.css";
+/* the parts */
 @import "../registry/moonlit/accordion.css";
 @import "../registry/moonlit/activity-heatmap.css";
 @import "../registry/moonlit/alert.css";
@@ -26,7 +30,6 @@
 @import "../registry/moonlit/drawer.css";
 @import "../registry/moonlit/dropdown-menu.css";
 @import "../registry/moonlit/empty-state.css";
-@import "../registry/moonlit/field.css";
 @import "../registry/moonlit/file-drop.css";
 @import "../registry/moonlit/filter-bar.css";
 @import "../registry/moonlit/folder.css";
@@ -56,7 +59,6 @@
 @import "../registry/moonlit/score.css";
 @import "../registry/moonlit/select.css";
 @import "../registry/moonlit/signature-pad.css";
-@import "../registry/moonlit/skeleton.css";
 @import "../registry/moonlit/slider.css";
 @import "../registry/moonlit/dial.css";
 @import "../registry/moonlit/sortable-list.css";
@@ -79,7 +81,6 @@
 @import "../registry/moonlit/approval.css";
 @import "../registry/moonlit/code-text.css";
 @import "../registry/moonlit/run.css";
-@import "../registry/moonlit/block.css";
 @import "../registry/moonlit/changelog.css";
 @import "../registry/moonlit/dashboard.css";
 @import "../registry/moonlit/footer.css";
@@ -265,4 +266,3 @@
 @import "../registry/moonlit/thread.css";
 @import "../registry/moonlit/usage-line.css";
 @import "../registry/moonlit/what-it-read.css";
-@import "./demos/demos.css";

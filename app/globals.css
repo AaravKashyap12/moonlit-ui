@@ -1,5 +1,6 @@
-@import "tailwindcss";
-@import "../site/parts.css";
+/* all of the theme's variables, used here or not: the parts' own sheets come later and may ask for any */
+@import "tailwindcss" theme(static);
+@import "../site/frame.css";
 
 /*
  * The site's design tokens.
