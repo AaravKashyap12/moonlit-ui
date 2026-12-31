@@ -23,7 +23,7 @@ const typos: Record<string, string> = {
 function checkEmail(value: unknown) {
   const s = String(value ?? "").trim();
   if (!s) return "Enter your work email.";
-  if (!s.includes("@")) return "Add the @ and your domain, like ana@studio.com.";
+  if (!s.includes("@")) return "It needs an @, like ana@studio.com.";
   const [user, domain = ""] = s.split("@");
   if (!user) return "Add your name before the @.";
   if (!domain) return "Add your domain after the @, like studio.com.";
@@ -36,7 +36,7 @@ function checkEmail(value: unknown) {
 function checkWorkspace(value: unknown) {
   const s = String(value ?? "");
   if (!s) return "Choose an address for your workspace.";
-  if (/[^a-z0-9-]/.test(s)) return "Use lowercase letters, numbers and dashes.";
+  if (/[^a-z0-9-]/.test(s)) return "Lowercase, numbers and dashes.";
   if (s.length < 3) return "Use at least 3 characters.";
   return null;
 }
@@ -130,7 +130,7 @@ function States() {
           <InputAddon>proof.studio/</InputAddon>
           <Input defaultValue="Lindqvist Studio" />
         </InputGroup>
-        <FieldError match>Use lowercase letters, numbers and dashes.</FieldError>
+        <FieldError match>Lowercase, numbers and dashes.</FieldError>
       </Field>
       <Field>
         <FieldLabel>Search</FieldLabel>

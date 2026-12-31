@@ -32,7 +32,7 @@ function InvoiceRow({ children, status }: { children: React.ReactNode; status: s
             <span className="text-sm font-medium text-foreground">INV-2041</span>
             <span className="hidden text-[13px]/[18px] text-muted-foreground sm:inline">Due 14 Dec</span>
           </div>
-          <p className="truncate text-sm text-muted-foreground">
+          <p className="text-sm text-balance text-muted-foreground">
             Northfield Studio<span className="sm:hidden">, 14 Dec</span>
           </p>
         </div>

@@ -104,15 +104,36 @@ const deep: BreadcrumbCrumb[] = [
   { label: "INV-2041" },
 ];
 
+/** What each level says about itself. */
+const inside = ["Three people, eleven clients", "Eleven, two of them new", "Leeds, a client since 2021", "Paid by transfer, within 14 days", "Nine sent, two still open", "£4,800.00, due 14 Dec"];
+
 /** Longer than there is room for: the middle folds up. */
 function Deep() {
   const narrow = useNarrow();
+  const [at, setAt] = useState(deep.length - 1);
+  const { label } = deep[at]!;
   return (
-    <div className="mx-auto w-full max-w-[560px]" onClickCapture={(e) => (e.target as HTMLElement).closest("a") && e.preventDefault()}>
+    <div
+      className="mx-auto w-full max-w-[560px]"
+      onClickCapture={(e) => {
+        const to = (e.target as HTMLElement).closest("a")?.getAttribute("href");
+        if (!to) return;
+        e.preventDefault();
+        setAt(deep.findIndex((c) => c.href === to));
+      }}
+    >
       <div className="rounded-[14px] bg-card px-5 pt-4 pb-5 shadow-(--moon-elevation-sheet)">
-        <BreadcrumbTrail items={deep} max={narrow ? 3 : 4} />
-        <h3 className="mt-3 truncate text-[24px]/[28px] tracking-[-0.02em] text-foreground">INV-2041</h3>
-        <p className="mt-1 text-[13px]/[18px] text-muted-foreground">£4,800.00, due 14 Dec</p>
+        {/* the place one is in has no way to itself */}
+        <BreadcrumbTrail items={deep.slice(0, at + 1).map((c, i) => (i === at ? { label: c.label } : c))} max={narrow ? 3 : 4} />
+        <h3 className="mt-3 truncate text-[24px]/[28px] tracking-[-0.02em] text-foreground">{label}</h3>
+        <p className="mt-1 flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px]/[18px] text-muted-foreground">
+          {inside[at]}
+          {at < deep.length - 1 && (
+            <button type="button" className="moon-target whitespace-nowrap text-foreground underline decoration-(--moon-border-strong) underline-offset-3" onClick={() => setAt(deep.length - 1)}>
+              Back to INV-2041
+            </button>
+          )}
+        </p>
       </div>
     </div>
   );

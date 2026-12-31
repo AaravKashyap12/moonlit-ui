@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Shortcuts, type Shortcut } from "@/registry/moonlit/shortcuts";
 import type { Demo } from "./types";
-import { Tip } from "./tip";
 import { part } from "@/site/parts/shortcuts";
 
 const keys: Shortcut[] = [
@@ -55,7 +54,9 @@ function App({ start }: { start: boolean }) {
         </ul>
         <Shortcuts shortcuts={keys} open={open} onOpenChange={setOpen} container={frame} />
       </div>
-      <p className="px-3 pt-3 text-[13px]/[18px] text-muted-foreground"><Tip touch="On a phone there is no keyboard to show, so it is a list.">Press any key and it tells you what it does, without doing it. Hold ⌘ to see the rest.</Tip></p>
+      <p className="px-3 pt-3 text-[13px]/[18px] text-muted-foreground">{/* the width at which the part itself turns into a list */}
+        <span className="max-[820px]:hidden">Press any key and it tells you what it does, without doing it. Hold ⌘ to see the rest.</span>
+        <span className="min-[821px]:hidden">Where there is no room for a keyboard it is a list.</span></p>
     </div>
   );
 }
