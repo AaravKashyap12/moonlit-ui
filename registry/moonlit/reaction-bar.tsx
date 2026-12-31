@@ -30,7 +30,7 @@ export const REACTIONS: ReactionKind[] = [
   { id: "heart", label: "Love", icon: <Heart fill="currentColor" />, color: "#e0407b" },
   { id: "thumb", label: "Agree", icon: <ThumbsUp />, color: "#2f5bff" },
   { id: "laugh", label: "Funny", icon: <Laugh />, color: "#e39a00" },
-  { id: "party", label: "Well done", icon: <PartyPopper />, color: "#8b46e0" },
+  { id: "party", label: "Well done", icon: <PartyPopper />, color: "#0a7d92" },
   { id: "done", label: "Done", icon: <Check />, color: "#12925a" },
 ];
 

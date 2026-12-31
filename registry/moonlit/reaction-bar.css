@@ -93,9 +93,10 @@
     font-variant-numeric: tabular-nums;
   }
   .moon-reactions-mark svg {
-    width: 10.5px;
-    height: 10.5px;
-    stroke-width: 2.6;
+    width: 11px;
+    height: 11px;
+    /* a smaller icon has a heavier line, so that all of them are drawn alike */
+    stroke-width: 2.7;
   }
   .moon-reactions-mark b,
   .moon-reactions-whole b {
@@ -140,10 +141,10 @@
     box-shadow: inset 0 0 0 1px rgb(from var(--c) r g b / 0.5);
   }
   .moon-reactions-whole svg {
-    width: 14.5px;
-    height: 14.5px;
+    width: 14px;
+    height: 14px;
     color: var(--c);
-    stroke-width: 2.2;
+    stroke-width: 2.3;
   }
 
   .moon-reactions-foot {
@@ -186,7 +187,7 @@
   .moon-reactions-kinds button svg {
     width: 20px;
     height: 20px;
-    stroke-width: 2.1;
+    stroke-width: 1.7;
     pointer-events: none;
   }
   @media (hover: hover) {
@@ -233,9 +234,9 @@
     }
   }
   .moon-reactions-carried svg {
-    width: 19px;
-    height: 19px;
-    stroke-width: 2.3;
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.7;
   }
   .moon-reactions button:focus-visible {
     outline: 2px solid var(--ring);

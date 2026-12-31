@@ -11,7 +11,7 @@
     left: 0;
     display: flex;
     flex-direction: column;
-    border-radius: 14px;
+    border-radius: 10px;
     background: var(--card);
     color: var(--card-foreground);
     box-shadow: var(--moon-elevation-sheet);
@@ -110,7 +110,7 @@
     min-height: 0;
     flex: 1;
     overflow: auto;
-    border-radius: 0 0 14px 14px;
+    border-radius: 0 0 10px 10px;
     transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
   }
   .moon-window-body:focus-visible {
@@ -196,7 +196,7 @@
     z-index: 900;
     display: grid;
     place-items: center;
-    border-radius: 14px;
+    border-radius: 10px;
     background: rgb(from var(--moon-brand) r g b / 0.09);
     box-shadow: inset 0 0 0 2px var(--moon-brand);
     pointer-events: none;
