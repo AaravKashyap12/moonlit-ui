@@ -41,7 +41,8 @@ test("Start puts the needle on the first song, and Stop keeps its place", async 
   await page.waitForTimeout(1300);
   // it slows down to a stop, and stays there
   let kept = "";
-  await expect.poll(async () => { const was = kept; kept = (await heard(page).getAttribute("aria-valuetext"))!; return kept === was; }, { intervals: [700] }).toBe(true);
+  // on a slow machine a second of music can take two: it has stopped when nothing has changed for three
+  await expect.poll(async () => { const was = kept; kept = (await heard(page).getAttribute("aria-valuetext"))!; return kept === was; }, { intervals: [3000], timeout: 30_000 }).toBe(true);
   await page.waitForTimeout(700);
   await expect(heard(page)).toHaveAttribute("aria-valuetext", kept);
 });

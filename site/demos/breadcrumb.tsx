@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BreadcrumbTrail, type BreadcrumbCrumb } from "@/registry/moonlit/breadcrumb";
 import { cn } from "@/lib/utils";
-import { useArrival, useShown } from "./room";
+import { press, useArrival, useShown } from "./room";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/breadcrumb";
 
@@ -38,10 +38,8 @@ function Record() {
   const n = Number(no.slice(4));
   const amount = (((n * 7919) % 97) * 85 + 420).toLocaleString("en-GB", { style: "currency", currency: "GBP" });
   // opened once to be seen, round the invoice's own number
-  const theirs = useArrival(() => {
-    const slashes = box.current?.querySelectorAll<HTMLElement>("[data-slot=moon-breadcrumb-neighbours]");
-    slashes?.[slashes.length - 1]?.click();
-  }, 700);
+  const last = () => [...(box.current?.querySelectorAll<HTMLElement>("[data-slot=moon-breadcrumb-neighbours]") ?? [])].at(-1);
+  const theirs = useArrival(() => press(last()), 700, last);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const watch = new MutationObserver(() => setOpen(!!document.querySelector(".moon-breadcrumb-fold")));

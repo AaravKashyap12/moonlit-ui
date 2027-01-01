@@ -367,7 +367,7 @@ export function Kanban<T extends KanbanCard>({
   };
 
   /* ---- carrying it by hand ---- */
-  type Grab = { id: string; pointer: number; touch: boolean; x: number; y: number; dx: number; dy: number; trail: { t: number; x: number; y: number }[]; timer?: number; at: { x: number; y: number } };
+  type Grab = { id: string; pointer: number; /** Somebody's own mouse or finger, and not a script's. */ theirs: boolean; touch: boolean; x: number; y: number; dx: number; dy: number; trail: { t: number; x: number; y: number }[]; timer?: number; at: { x: number; y: number } };
   const grab = useRef<Grab | null>(null);
   const live = useRef({ cards, held, columns });
   live.current = { cards, held, columns };
@@ -448,13 +448,14 @@ export function Kanban<T extends KanbanCard>({
       const y = clamp(push(g.at.y, 40, innerHeight - 40), -12, 12);
       const before = [board.scrollLeft, scrollY];
       if (x) board.scrollLeft += x;
-      // a column under the card scrolls first; the page when it has no further to go
+      // a column under the card scrolls first; the page when it has no further to go, and only for a person: a demonstration
+      // that carries cards by itself must not pull the page from under whoever is reading it
       const under = lists.current.get(heldRef.current?.to?.column ?? "");
       const edge = under?.getBoundingClientRect();
       const pull = edge && under!.scrollHeight > under!.clientHeight + 1 ? clamp(push(g.at.y, edge.top + 34, edge.bottom - 34), -10, 10) : 0;
       const was = under?.scrollTop;
       if (pull) under!.scrollTop += pull;
-      else if (y) scrollBy(0, y);
+      else if (y && g.theirs) scrollBy(0, y);
       if (board.scrollLeft !== before[0] || scrollY !== before[1] || under?.scrollTop !== was) trackRef.current();
     });
     return () => cancelAnimationFrame(frame);
@@ -502,7 +503,7 @@ export function Kanban<T extends KanbanCard>({
     if (heldRef.current) land();
     const box = e.currentTarget.getBoundingClientRect();
     const touch = e.pointerType !== "mouse";
-    const g: Grab = { id, pointer: e.pointerId, touch, x: e.clientX, y: e.clientY, dx: e.clientX - box.left, dy: e.clientY - box.top, trail: [], at: { x: e.clientX, y: e.clientY } };
+    const g: Grab = { id, pointer: e.pointerId, theirs: e.nativeEvent.isTrusted, touch, x: e.clientX, y: e.clientY, dx: e.clientX - box.left, dy: e.clientY - box.top, trail: [], at: { x: e.clientX, y: e.clientY } };
     grab.current = g;
     if (touch)
       g.timer = window.setTimeout(() => {
