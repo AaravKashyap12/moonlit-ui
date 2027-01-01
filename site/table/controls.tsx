@@ -32,10 +32,10 @@ export function SwitchCell({ className }: { className?: string }) {
     </Cell>
   );
 }
-export function SliderCell({ className }: { className?: string }) {
+export function SliderCell() {
   const [v, setV] = useState(24);
   return (
-    <Cell id="slider" className={className} act={async (h) => {
+    <Cell id="slider" act={async (h) => {
       const track = h.find("[data-slot=moon-slider-track]");
       await h.drag(track, [v / 100, 0.6], [0.78, 0.6], 900);
       await h.wait(500);
@@ -46,7 +46,7 @@ export function SliderCell({ className }: { className?: string }) {
     </Cell>
   );
 }
-export function ButtonCell({ className }: { className?: string }) {
+export function ButtonCell() {
   const [state, setState] = useState<"rest" | "busy" | "done">("rest");
   const go = () => {
     if (state !== "rest") return;
@@ -55,7 +55,7 @@ export function ButtonCell({ className }: { className?: string }) {
     setTimeout(() => setState("rest"), 3600);
   };
   return (
-    <Cell id="button" className={className} rest={4600} act={async (h) => { await h.click(h.find("button"), 0.62, 0.66); await h.wait(1500); }}>
+    <Cell id="button" rest={4600} act={async (h) => { await h.click(h.find("button"), 0.62, 0.66); await h.wait(1500); }}>
       <Button onClick={go} loading={state === "busy"}>{state === "done" ? <><Check />Published</> : <>Publish<ArrowUpRight /></>}</Button>
     </Cell>
   );
@@ -129,9 +129,9 @@ export function StarsCell({ className }: { className?: string }) {
     </Cell>
   );
 }
-export function TasksCell({ className }: { className?: string }) {
+export function TasksCell() {
   return (
-    <Cell id="checkbox" className={className} act={async (h) => {
+    <Cell id="checkbox" act={async (h) => {
       const c = h.all("[role=checkbox]");
       await h.click(c[1], 0.6, 0.66);
       await h.wait(1300);
@@ -142,10 +142,10 @@ export function TasksCell({ className }: { className?: string }) {
     </Cell>
   );
 }
-export function CodeCell({ className }: { className?: string }) {
+export function CodeCell() {
   const [code, setCode] = useState("");
   return (
-    <Cell id="otp" className={className} rest={3600} act={async (h) => {
+    <Cell id="otp" rest={3600} act={async (h) => {
       setCode("");
       await h.wait(400);
       await h.type(h.find("input") as HTMLInputElement, "4829", 260);
@@ -156,10 +156,10 @@ export function CodeCell({ className }: { className?: string }) {
     </Cell>
   );
 }
-export function ProgressCell({ className }: { className?: string }) {
+export function ProgressCell() {
   const [n, setN] = useState(18);
   return (
-    <Cell id="progress" className={className} rest={3000} act={async (h) => {
+    <Cell id="progress" rest={3000} act={async (h) => {
       setN(0);
       await h.wait(300);
       for (const v of [4, 9, 13, 18, 21, 24]) { setN(v); await h.wait(420); }
@@ -169,9 +169,9 @@ export function ProgressCell({ className }: { className?: string }) {
     </Cell>
   );
 }
-export function TabsCell({ className }: { className?: string }) {
+export function TabsCell() {
   return (
-    <Cell id="tabs" className={className} act={async (h) => {
+    <Cell id="tabs" act={async (h) => {
       const t = h.all("[role=tab]");
       for (const i of [1, 2, 0]) { await h.click(t[i], 0.62, 0.7); await h.wait(820); }
     }}>

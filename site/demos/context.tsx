@@ -22,7 +22,7 @@ const NEXT = [
   { id: "book", label: "Every email since June", tokens: 58_000 },
 ];
 
-function Desk({ start = START, open = true }: { start?: ContextPiece[]; open?: boolean }) {
+function Desk({ start = START }: { start?: ContextPiece[] }) {
   const [pieces, setPieces] = useState(start);
   const [held, setHeld] = useState<string | null>("report");
   const next = NEXT.find((n) => n.id === held);
@@ -33,7 +33,7 @@ function Desk({ start = START, open = true }: { start?: ContextPiece[]; open?: b
   };
   return (
     <div className="grid gap-4">
-      <ContextMeter pieces={pieces} limit={LIMIT} coming={next?.tokens ?? 0} onKeep={(id, kept) => setPieces((all) => all.map((p) => (p.id === id ? { ...p, kept } : p)))} defaultOpen={open} />
+      <ContextMeter pieces={pieces} limit={LIMIT} coming={next?.tokens ?? 0} onKeep={(id, kept) => setPieces((all) => all.map((p) => (p.id === id ? { ...p, kept } : p)))} defaultOpen />
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label="What to add next" className="flex flex-wrap gap-1.5">
           {NEXT.map((n) => (

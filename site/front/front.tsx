@@ -2,7 +2,9 @@
 
 import { ArrowRight } from "lucide-react";
 import { SOURCE_URL } from "@/site/config";
+import { Dressed } from "@/site/demos/lazy-demo";
 import { SiteFooter } from "@/site/footer";
+import { HOME_PARTS } from "@/site/moon";
 import { Nav } from "@/site/nav";
 import { Table } from "@/site/table/table";
 import { Ask } from "./ask";
@@ -11,6 +13,9 @@ import { Questions } from "./questions";
 import { Screens } from "./screens";
 import s from "./front.module.css";
 
+/** Their styles come in one sheet with the page (app/page.tsx). */
+const dressed = new Set(HOME_PARTS);
+
 /*
  * The home page is a day. It opens in full light on a table of things that
  * work. At the foot of it rules draw together and thicken into dusk, and then
@@ -18,7 +23,7 @@ import s from "./front.module.css";
  */
 export function Front() {
   return (
-    <>
+    <Dressed value={dressed}>
       <Nav waits />
       <main id="main">
         <Table />
@@ -35,6 +40,6 @@ export function Front() {
         </Night>
       </main>
       <SiteFooter picture={false} />
-    </>
+    </Dressed>
   );
 }

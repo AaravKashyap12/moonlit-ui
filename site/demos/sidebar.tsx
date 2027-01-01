@@ -47,8 +47,8 @@ const about: Record<string, string> = {
 /** The two notebooks Ada has. */
 const books = ["Fieldnotes", "Harbour Press"];
 
-function App({ defaultOpen = true, page: first = "Releases" }: { defaultOpen?: boolean; page?: string }) {
-  const [page, setPage] = useState(first);
+function App({ defaultOpen }: { defaultOpen: boolean }) {
+  const [page, setPage] = useState("Releases");
   const [book, setBook] = useState(0);
   const [mine, setMine] = useState(0);
   // a page shows the notes that belong to it: all of them under Releases, some of them elsewhere

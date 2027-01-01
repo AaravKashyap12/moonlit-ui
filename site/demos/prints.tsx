@@ -58,13 +58,8 @@ const setOf = (which: readonly Picture[]): Print[] => which.map((name) => ({ id:
 const NIGHT_SET = setOf(VIEWS);
 const TEAM_SET = setOf(HEADS);
 
-/** `width` is the widest a print gets on the table. */
-export function NightAtFerrow({ width, className }: { width?: number; className?: string }) {
-  return <Prints label="One night at Ferrow" prints={NIGHT_SET} printWidth={width} className={className} />;
-}
-
 function Night() {
-  return <NightAtFerrow className="mx-auto max-w-[760px]" />;
+  return <Prints label="One night at Ferrow" prints={NIGHT_SET} className="mx-auto max-w-[760px]" />;
 }
 
 function Team() {

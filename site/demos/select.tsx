@@ -11,9 +11,9 @@ import type { Demo } from "./types";
 
 const terms = { "0": "Due on receipt", "14": "Net 14", "30": "Net 30", "60": "Net 60" };
 
-function TermsSelect({ placeholder, defaultValue }: { placeholder?: string; defaultValue?: string }) {
+function TermsSelect({ placeholder }: { placeholder: string }) {
   return (
-    <Select items={terms} defaultValue={defaultValue}>
+    <Select items={terms}>
       <SelectTrigger placeholder={placeholder} />
       <SelectContent>
         <SelectItem value="0" description="Paid the day it’s sent">

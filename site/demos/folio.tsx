@@ -71,7 +71,7 @@ const goods: [string, string, string][] = [
 // the window in the cover sits exactly over the lantern on page 3 (MOON in tools/art/folio-art.ts)
 const moon = { x: 0.37, y: 0.325, r: 0.165 };
 
-export function Catalogue(props: Partial<React.ComponentProps<typeof Folio>>) {
+function Catalogue(props: Partial<React.ComponentProps<typeof Folio>>) {
   return (
     <Folio label="Ferrow winter catalogue" {...props}>
       <FolioPage title="Cover" stock="cover" cut={moon}>

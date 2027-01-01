@@ -74,9 +74,9 @@ function match(i: Invoice, f: FilterValue, q: string) {
   );
 }
 
-function Invoices({ initial, initialQuery = "" }: { initial: FilterValue; initialQuery?: string }) {
+function Invoices({ initial }: { initial: FilterValue }) {
   const [f, setF] = useState<FilterValue>(initial);
-  const [q, setQ] = useState(initialQuery);
+  const [q, setQ] = useState("");
   const rows = invoices.filter((i) => match(i, f, q));
   const list = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
