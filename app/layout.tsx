@@ -8,16 +8,16 @@ import { SkipLink } from "@/site/skip-link";
 import "./globals.css";
 
 // Only Inter is fetched ahead: the others come when something on the page is set in them.
-// Inter with optical sizes: text cut at small sizes, display cut at headline sizes.
-// Host Grotesk by Element Type, SIL OFL 1.1: the headlines of the home page.
+// Host Grotesk by Element Type, SIL OFL 1.1: the headlines of the home page, and the name at the foot of every page.
 const host = Host_Grotesk({ subsets: ["latin"], variable: "--font-host", preload: false });
+// Inter with optical sizes: text cut at small sizes, display cut at headline sizes.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", axes: ["opsz"], style: ["normal", "italic"] });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
 // Big Shoulders, SIL OFL 1.1: the face on rubber stamps, fetched where there is one.
 const bigShoulders = Big_Shoulders({ subsets: ["latin"], variable: "--font-big-shoulders", preload: false });
-// Newsreader by Production Type, SIL OFL 1.1: every headline, and anything written rather than operated.
-// Set from its display optical size where it is large.
+// Newsreader by Production Type, SIL OFL 1.1: what is written by hand or said aloud in some of the parts, in its italic.
 const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-newsreader", preload: false });
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: `${LIBRARY_NAME} · ${TAGLINE}`,

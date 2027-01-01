@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Composer, type ComposerMessage } from "@/registry/moonlit/composer";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 import "./demos.css";
 
 type Note = { id: number; who: string; when: string; text: string; files?: string[] };
@@ -17,8 +18,6 @@ const thread: Note[] = [
 function sample(name: string, type: string, size: number) {
   return new File([new Uint8Array(size)], name, { type, lastModified: 1765800000000 });
 }
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function Thread({ initialDraft = "", initialFiles = [], failFirst = false }: { initialDraft?: string; initialFiles?: File[]; failFirst?: boolean }) {
   const reduced = !!useReducedMotion();

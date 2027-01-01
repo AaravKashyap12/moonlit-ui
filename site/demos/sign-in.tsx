@@ -5,8 +5,7 @@ import { Night } from "@/registry/moonlit/night";
 import { SignIn } from "@/registry/moonlit/sign-in";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { wait } from "./wait";
 
 function Proof({ state }: { state: string }) {
   const [round, setRound] = useState(0);

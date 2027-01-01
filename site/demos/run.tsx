@@ -4,10 +4,9 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { CalendarDays, CreditCard, Database, Mail, MessageSquare } from "lucide-react";
 import { Approval } from "@/registry/moonlit/approval";
 import { Run, type RunStep } from "@/registry/moonlit/run";
-import type { Plan } from "./agent";
 import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { useAgent } from "./use-agent";
+import { useAgent, type Plan } from "./use-agent";
 
 const books = <Database />;
 const payments = <CreditCard />;

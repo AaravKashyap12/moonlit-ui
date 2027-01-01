@@ -5,9 +5,9 @@ import { FileText } from "lucide-react";
 import { useRef, useState } from "react";
 import { ArtifactPane, mergeDraft, type ArtifactPaneProps, type DraftBlock } from "@/registry/moonlit/artifact-pane";
 import { Button } from "@/registry/moonlit/button";
-import { wait } from "./agent";
 import { useNext } from "./tile";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 /* The same letter, written three ways. Whatever is asked for, the next one comes back. */
 const VERSIONS: DraftBlock[][] = [

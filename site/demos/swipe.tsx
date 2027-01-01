@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import { SwipeConfirm } from "@/registry/moonlit/swipe-confirm";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const pay = [
   { label: "To", value: "Ines Moreau" },
   { label: "Leaves you", value: "£2,570.40" },

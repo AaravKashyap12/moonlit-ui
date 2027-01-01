@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Score, ScoreLine } from "@/registry/moonlit/score";
 import type { Demo } from "./types";
 import { hummedNote, pianoSketch, SKETCH_PASSAGES, SKETCH_PEAKS, SKETCH_SECONDS } from "./score-sound";
+import { wait } from "./wait";
 
 /** The piano sketch for the winter film, paused in its second passage. */
 function Sketch() {
@@ -26,8 +27,6 @@ function Sketch() {
     </article>
   );
 }
-
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 function Note({ who, when, text, children }: { who: string; when: string; text?: string; children?: React.ReactNode }) {
   return (

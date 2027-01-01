@@ -4,8 +4,8 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { BookOpen, Folder, PenLine } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Rewind, type RewindEvent } from "@/registry/moonlit/rewind";
-import { wait } from "./agent";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 const T = Date.UTC(2026, 11, 30, 14, 0);
 const min = (n: number) => T + n * 60_000;

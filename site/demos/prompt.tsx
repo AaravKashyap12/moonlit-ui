@@ -4,8 +4,8 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Code, Globe, Hourglass, Image as ImageIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { PromptBox, type PromptBoxProps, type PromptMessage } from "@/registry/moonlit/prompt-box";
-import { wait } from "./agent";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 const TOOLS: PromptBoxProps["tools"] = [
   { id: "search", label: "Search", icon: <Globe />, cues: ["search", "look up", "online", "the web", "reviews", "latest", "today", "news", "this week", "right now", /https?:\/\/\S+/] },

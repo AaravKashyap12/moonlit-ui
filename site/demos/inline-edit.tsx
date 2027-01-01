@@ -5,8 +5,7 @@ import { Pencil } from "lucide-react";
 import { InlineEdit } from "@/registry/moonlit/inline-edit";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { wait } from "./wait";
 
 function Proof({ state }: { state: string }) {
   const fails = state === "failed";

@@ -3,8 +3,8 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { Correction, type Corrected, type CorrectionSentence } from "@/registry/moonlit/correction";
-import { wait } from "./agent";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 /* It misread the date by ten days, and two sums rest on that. */
 const late = (day: number) => 30 - day;
