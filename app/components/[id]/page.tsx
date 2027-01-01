@@ -11,7 +11,7 @@ import { SiteHeader } from "@/site/shell";
 import { SiteFooter } from "@/site/footer";
 
 /** A part's page, or a group's: no part is called what a group is (tools/check-parts.mjs sees to it). */
-const groupById = Object.fromEntries(lightGroups.map((g) => [g.id, g]));
+const groupOf = (id: string) => lightGroups.find((g) => g.id === id);
 
 export function generateStaticParams() {
   return [...lightGroups, ...parts].map(({ id }) => ({ id }));
@@ -19,18 +19,18 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  if (groupById[id]) return pageMeta({ title: GROUPS[id].title, description: `${GROUPS[id].say} Free and open source, for shadcn and Tailwind.`, path: `/components/${id}` });
+  if (groupOf(id)) return pageMeta({ title: GROUPS[id].title, description: `${GROUPS[id].say} Free and open source, for shadcn and Tailwind.`, path: `/components/${id}` });
   return partById[id] ? partMeta(partById[id]) : {};
 }
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const part = partById[id];
-  const group = groupById[id];
+  const group = groupOf(id);
   if (!part && !group) {
     // the same address, typed with capitals
     const small = id.toLowerCase();
-    if (small !== id && (partById[small] || groupById[small])) permanentRedirect(`/components/${small}`);
+    if (small !== id && (partById[small] || groupOf(small))) permanentRedirect(`/components/${small}`);
     notFound();
   }
   const home: [string, string] = ["Components", "/components"];

@@ -59,6 +59,11 @@ test("an address that leads nowhere says so, and knows what was meant", async ({
   }
 });
 
+test("no address is taken for a part because every object in JavaScript has something by that name", async ({ request }) => {
+  for (const name of ["constructor", "toString", "__proto__"])
+    for (const path of [`/components/${name}`, `/components/${name}.md`, `/preview/${name}`, `/preview/${name}/any`, `/prompt/${name}`, `/r/${name}.json`]) expect((await request.get(path)).status(), path).toBe(404);
+});
+
 test("a part is found by its everyday name, in the catalogue and in the menu", async ({ page }) => {
   expect(lightParts.filter((p) => !finds(wordsOf(p), CALLED[p.id].called)).map((p) => p.id)).toEqual([]);
   await open(page, "/components");

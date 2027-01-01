@@ -274,4 +274,5 @@ export const partGroups = [
 ] satisfies { id: string; title: string; parts: Part[] }[];
 
 export const parts: Part[] = partGroups.flatMap((g) => g.parts);
-export const partById: Record<string, Part> = Object.fromEntries(parts.map((p) => [p.id, p]));
+/** Asked with what stands in an address, so it has the parts' names and no others: every other object knows a "constructor". */
+export const partById: Record<string, Part> = Object.assign(Object.create(null), Object.fromEntries(parts.map((p) => [p.id, p])));
