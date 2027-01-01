@@ -6,7 +6,7 @@ import { Heart, Search, Star } from "lucide-react";
 import { ThemeToggle } from "@/registry/moonlit/theme-toggle";
 import { Mark } from "@/site/logo";
 import { openCommandMenu } from "@/site/command-menu";
-import { LIBRARY_NAME, SOURCE_URL, SPONSOR_URL } from "@/site/config";
+import { LIBRARY_NAME, SOURCE_URL } from "@/site/config";
 
 type Current = "home" | "components" | "agents" | "example";
 
@@ -123,19 +123,15 @@ export function Nav({ current }: { current?: Current }) {
           <span aria-hidden>Search</span>
           <kbd aria-hidden>{mod}</kbd>
         </button>
-        {SOURCE_URL && (
-          // the repository, and what one can do there for a library that costs nothing. A phone has room for the mark only
-          <a href={SOURCE_URL} aria-label={`Star ${LIBRARY_NAME} on GitHub`} className="nav-star max-[359px]:hidden!">
-            <GitHubMark className="size-[17px]" />
-            <span className="max-sm:hidden">Star</span>
-            <Star aria-hidden className="max-sm:hidden" />
-          </a>
-        )}
-        {SPONSOR_URL && (
-          <a href="/sponsor" aria-label="Sponsor" className="nav-icon max-sm:hidden!">
-            <Heart aria-hidden />
-          </a>
-        )}
+        {/* the repository, and what one can do there for a library that costs nothing. A phone has room for the mark only */}
+        <a href={SOURCE_URL} aria-label={`Star ${LIBRARY_NAME} on GitHub`} className="nav-star max-[359px]:hidden!">
+          <GitHubMark className="size-[17px]" />
+          <span className="max-sm:hidden">Star</span>
+          <Star aria-hidden className="max-sm:hidden" />
+        </a>
+        <a href="/sponsor" aria-label="Sponsor" className="nav-icon max-sm:hidden!">
+          <Heart aria-hidden />
+        </a>
         <ThemeToggle className="text-inherit hover:bg-(--lit)" />
       </div>
     </header>

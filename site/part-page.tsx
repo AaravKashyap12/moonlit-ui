@@ -915,18 +915,16 @@ export function PartPage({ part, files, called, goes = [] }: {
           </>
         )}
 
-        {SOURCE_URL && (
-          <p className="mt-16 flex flex-wrap gap-x-6 gap-y-1 text-[14px] leading-[22px] text-muted-foreground">
-            {[
-              ["See its code on GitHub", `${SOURCE_URL}/blob/main/${part.file}`],
-              ["Something wrong with it?", tellUs(`${part.name}: `, `What happened, and what I expected:\n\n\nBrowser and device:\n`)],
-            ].map(([say, href]) => (
-              <a key={say} href={href} className={cn("rounded-[4px] py-1 underline decoration-foreground/30 underline-offset-[3px] quiet hover:text-foreground hover:decoration-foreground", focus)}>
-                {say}
-              </a>
-            ))}
-          </p>
-        )}
+        <p className="mt-16 flex flex-wrap gap-x-6 gap-y-1 text-[14px] leading-[22px] text-muted-foreground">
+          {[
+            ["See its code on GitHub", `${SOURCE_URL}/blob/main/${part.file}`],
+            ["Something wrong with it?", tellUs(`${part.name}: `, `What happened, and what I expected:\n\n\nBrowser and device:\n`)],
+          ].map(([say, href]) => (
+            <a key={say} href={href} className={cn("rounded-[4px] py-1 underline decoration-foreground/30 underline-offset-[3px] quiet hover:text-foreground hover:decoration-foreground", focus)}>
+              {say}
+            </a>
+          ))}
+        </p>
 
         <nav aria-label="Next and previous" className="mt-6 grid grid-cols-2 gap-3 border-t-[0.5px] border-foreground/12 pt-6">
           {prev ? (

@@ -1,20 +1,17 @@
 import { ThemeToggle } from "@/registry/moonlit/theme-toggle";
-import { AUTHOR, ISSUES_URL, LIBRARY_NAME, SOURCE_URL, SPONSOR_URL } from "@/site/config";
+import { AUTHOR, ISSUES_URL, LIBRARY_NAME, SOURCE_URL } from "@/site/config";
 import { Dusk } from "@/site/home/dusk";
 
-/** Only links with a real destination are drawn. */
-const links = (
-  [
-    ["Components", "/components"],
-    ["For agents", "/agents"],
-    ["About", "/about"],
-    ["GitHub", SOURCE_URL],
-    ["Sponsor", SPONSOR_URL && "/sponsor"],
-    ["Help make it", SOURCE_URL && `${SOURCE_URL}/blob/main/CONTRIBUTING.md`],
-    ["Report an issue", ISSUES_URL],
-    ["MIT licence", SOURCE_URL && `${SOURCE_URL}/blob/main/LICENSE`],
-  ] as [string, string][]
-).filter(([, href]) => href);
+const links = [
+  ["Components", "/components"],
+  ["For agents", "/agents"],
+  ["About", "/about"],
+  ["GitHub", SOURCE_URL],
+  ["Sponsor", "/sponsor"],
+  ["Help make it", `${SOURCE_URL}/blob/main/CONTRIBUTING.md`],
+  ["Report an issue", ISSUES_URL],
+  ["MIT licence", `${SOURCE_URL}/blob/main/LICENSE`],
+];
 
 /**
  * The end of the walk. The tracks that crossed the page come up out of the

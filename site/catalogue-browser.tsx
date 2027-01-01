@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
 import { newParts } from "@/site/new-parts";
 import { Catalogue, dressAll, Dressed } from "@/site/demos/lazy-demo";
-import { ISSUES_URL, tellUs } from "@/site/config";
+import { tellUs } from "@/site/config";
 import { sheet } from "@/site/moon";
 import { tileFit } from "@/site/tile-fit";
 
@@ -344,7 +344,7 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
           </p>
           <p className="text-[14px] text-muted-foreground">
             Try what the part does, like “date”, “upload” or “menu”.
-            {needle && ISSUES_URL && (
+            {needle && (
               <>
                 {" "}Or{" "}
                 <a href={tellUs(`Missing: ${q.trim()}`, `I looked for “${q.trim()}” and found nothing. I wanted to:\n\n`)} className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">
