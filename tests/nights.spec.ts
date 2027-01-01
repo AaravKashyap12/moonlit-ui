@@ -1,4 +1,4 @@
-import { expect, open, test } from "./watch";
+import { expect, open, sound, test } from "./look";
 
 test("nights: an earlier bed gives them back, and it can be put back", async ({ page }) => {
   await open(page, "/preview/nights?state=was");
@@ -29,3 +29,19 @@ test("nights: one night, and a stretch of them", async ({ page }) => {
   await page.mouse.up();
   await expect(said).toContainText(/\d+ nights, \d h \d\d each/);
 });
+
+test("nights: the line can be pulled up by hand, and the number follows it", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 800 });
+  await open(page, "/preview/nights?state=was");
+  const main = page.locator("main");
+  const field = (await main.getByRole("group", { name: /^Every night/ }).boundingBox())!;
+  const line = (await main.locator(".moon-nights-bed").boundingBox())!;
+  await page.mouse.move(field.x + 300, line.y + line.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(field.x + 300, field.y + 30, { steps: 8 });
+  await page.mouse.up();
+  await expect(main.getByRole("slider", { name: "In bed by" })).toHaveAttribute("aria-valuetext", /^2[23]:/);
+  await expect(main.getByRole("status").first()).toHaveAccessibleName(/^\d nights under seven hours/);
+});
+
+sound("nights", ["was", "eleven"]);

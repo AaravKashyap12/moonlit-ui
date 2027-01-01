@@ -1,75 +1,37 @@
-/* nights: one bar for each, from when you slept to when you woke, hanging from the hours */
+/* nights: one picture, and the hour that is pulled across it */
 @layer components {
   .moon-nights {
     position: relative;
+    isolation: isolate;
     container-type: inline-size;
-    height: 232px;
+    height: 318px;
+    border-radius: 13px;
     outline: none;
-    border-radius: 4px;
     cursor: crosshair;
     touch-action: pan-y;
     user-select: none;
+    -webkit-user-select: none;
   }
   .moon-nights:focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 6px;
+    outline-offset: 2px;
   }
-  .moon-nights-hour {
-    position: absolute;
-    inset-inline: 0;
-    top: calc(var(--y) * 100%);
-    border-top: 1px solid var(--border);
-    pointer-events: none;
+  @container (width < 480px) {
+    .moon-nights {
+      height: 288px;
+    }
   }
-  .moon-nights-night {
-    position: absolute;
-    left: calc(var(--x) * 100%);
-    top: calc(var(--a) * 100%);
-    width: clamp(2px, 0.66 * 100cqw / var(--n), 7px);
-    height: calc((var(--b) - var(--a)) * 100%);
-    translate: -50% 0;
-    border-radius: 99px;
-    background: color-mix(in oklab, var(--muted-foreground) 46%, var(--card));
-    pointer-events: none;
-    transition:
-      background-color 420ms var(--moon-ease-quiet) var(--late, 0ms),
-      opacity 200ms var(--moon-ease-quiet);
-  }
-  .moon-nights-night[data-enough] {
-    background: var(--moon-brand);
-  }
-  /* the sleep it would have been, added on at the front */
-  .moon-nights-more {
-    position: absolute;
-    left: calc(var(--x) * 100%);
-    top: calc(var(--c) * 100%);
-    width: clamp(2px, 0.66 * 100cqw / var(--n), 7px);
-    height: calc((var(--a) - var(--c)) * 100% + 6px);
-    translate: -50% 0;
-    border-radius: 99px;
-    background: color-mix(in oklab, var(--moon-brand) 36%, var(--card));
-    pointer-events: none;
-    transition:
-      top 700ms var(--moon-ease-quiet) var(--late, 0ms),
-      height 700ms var(--moon-ease-quiet) var(--late, 0ms),
-      opacity 200ms var(--moon-ease-quiet);
-  }
-  .moon-nights-more[data-none] {
-    opacity: 0;
-  }
-  .moon-nights[data-held] :is(.moon-nights-night, .moon-nights-more) {
-    transition-duration: 90ms;
-    transition-delay: 0ms;
-  }
-  .moon-nights[data-looking] :is(.moon-nights-night, .moon-nights-more):not([data-lit]):not([data-none]) {
-    opacity: 0.3;
-  }
+  /* the nights being looked at, in a frame of their own */
   .moon-nights-reach {
     position: absolute;
-    inset-block: 0;
-    border-radius: 6px;
-    background: rgb(from var(--moon-brand) r g b / 0.08);
-    box-shadow: inset 0 0 0 1px rgb(from var(--moon-brand) r g b / 0.45);
+    z-index: 1;
+    inset-block: 5px;
+    left: calc(var(--margin) + var(--a) * (100cqw - var(--margin)) - 2px);
+    width: calc((var(--b) - var(--a)) * (100cqw - var(--margin)) + 4px);
+    border-radius: 5px;
+    box-shadow:
+      inset 0 0 0 1.5px #fff,
+      0 0 0 1.5px rgb(8 14 40 / 0.5);
     pointer-events: none;
   }
   /* the hour you mean to be in bed by: take hold of it anywhere along the line */
@@ -77,34 +39,35 @@
     position: absolute;
     z-index: 3;
     width: 100%;
-    height: 22px;
+    height: 24px;
     outline: none;
     cursor: ns-resize;
     touch-action: none;
-    transition: bottom 700ms var(--moon-ease-quiet);
+    /* the same way the picture goes, so that the lamps go out as the line passes them */
+    transition: bottom 1400ms cubic-bezier(0.33, 1, 0.68, 1);
   }
   .moon-nights[data-held] .moon-nights-bed {
-    transition: none;
+    transition-duration: 130ms;
   }
   .moon-nights-bed::before {
     content: "";
     position: absolute;
-    inset-inline: 0;
+    inset-inline: var(--margin) 0;
     top: 50%;
-    height: 1.5px;
-    margin-top: -0.75px;
-    background: var(--foreground);
-    transition: opacity 300ms var(--moon-ease-quiet);
+    height: 2px;
+    margin-top: -1px;
+    background: #fff;
+    transition: opacity var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
   .moon-nights-bed > span {
     position: absolute;
     top: 50%;
-    right: 0;
+    right: 10px;
     translate: 0 -50%;
-    padding: 2px 9px 3px;
+    padding: 3px 10px 4px;
     border-radius: 8px;
-    background: var(--foreground);
-    color: var(--background);
+    background: #fff;
+    color: #0c0d10;
     font-size: 12px;
     line-height: 17px;
     font-weight: 560;
@@ -113,25 +76,28 @@
   }
   /* before it is moved it changes nothing, and says so by its look */
   .moon-nights-bed[data-rest]:not(:hover)::before {
-    opacity: 0.3;
-  }
-  .moon-nights-bed[data-rest] > span {
-    background: var(--card);
-    color: var(--foreground);
-    box-shadow:
-      0 0 0 1px var(--moon-border-strong),
-      0 1px 2px var(--moon-panel-shade);
+    opacity: 0.34;
   }
   .moon-nights-bed:has(:focus-visible) > span {
-    outline: 2px solid var(--ring);
+    outline: 2px solid #fff;
     outline-offset: 2px;
   }
   .moon-nights-say {
     position: absolute;
     z-index: 4;
-    left: clamp(0px, calc(var(--x) * 100cqw - 84px), calc(100cqw - 168px));
+    left: clamp(8px, calc(var(--margin) + var(--x) * (100cqw - var(--margin)) - 84px), calc(100cqw - 176px));
     top: calc(var(--y) * 100% + 8px);
     max-width: 200px;
+  }
+  /* a lamp that was on too long, and one that wasn’t */
+  .moon-nights-lamp {
+    width: 13px;
+    height: 12px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(#ffd75e 0 2.6px, #0a1230 2.6px 3px);
+  }
+  .moon-nights-lamp[data-low] {
+    background: repeating-linear-gradient(#ffd75e 0 0.9px, #0a1230 0.9px 3px);
   }
   /* a finger scrolls the page, unless it takes hold of the hour itself */
   @media (pointer: coarse) {
@@ -148,7 +114,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .moon-nights :is(.moon-nights-night, .moon-nights-more, .moon-nights-bed) {
+    .moon-nights-bed {
       transition: none;
     }
   }
