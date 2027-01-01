@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WheelPicker, type WheelColumn } from "@/registry/moonlit/wheel-picker";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const two = (n: number) => String(n).padStart(2, "0");
 const range = (n: number, f: (i: number) => string) => Array.from({ length: n }, (_, i) => f(i));

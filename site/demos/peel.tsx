@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { Peel } from "@/registry/moonlit/peel";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const KEY = "nf_live_9tQ4vWm2Zc7R";
@@ -205,13 +206,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the seal comes away, shows what it kept, and is rolled back down. */
 function Tile({ run }: { run: number }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setOpen(true);
-    const t = window.setTimeout(() => setOpen(false), 2600);
-    return () => window.clearTimeout(t);
-  }, [run]);
+  const open = usePressed(run, 2600);
   return (
     <Peel label="gift code" maker="Northfield Studio" open={open} className="h-[132px] w-[218px]">
       <p className="text-center font-mono text-[15px] text-foreground">{CODE}</p>

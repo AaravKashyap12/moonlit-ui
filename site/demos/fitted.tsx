@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Fitted } from "@/registry/moonlit/fitted";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const WORDS = "Good bread is mostly a matter of waiting";
@@ -75,13 +76,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the poster is made narrower, then wide again, and the words change lines. */
 function Tile({ run }: { run: number }) {
-  const [w, setW] = useState(216);
-  useEffect(() => {
-    if (!run) return;
-    setW(138);
-    const t = setTimeout(() => setW(216), 1150);
-    return () => clearTimeout(t);
-  }, [run]);
+  const w = usePressed(run, 1150) ? 138 : 216;
   return (
     <div inert className="grid h-[172px] w-[232px] place-items-center">
       <div className="rounded-[12px] bg-(--moon-brand) p-3 text-(--moon-brand-foreground) transition-[width] duration-700 ease-(--moon-ease-quiet)" style={{ width: w }}>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { ColorField, ColorPicker, contrast, parseColor } from "@/registry/moonlit/color-picker";
-import type { Demo } from "@/site/demos/types";
+import { useNext } from "./tile";
+import type { Demo } from "./types";
 
 const white = parseColor("#ffffff")!;
 /** Black or white, whichever can be read on it. */
@@ -92,13 +93,7 @@ const walk = ["#3e63dd", "#6557d9", "#c2410c", "#0f8a6a"];
 
 /** Tile: the marker walks to the next colour and the page of chips turns with it. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  const last = useRef(0);
-  useEffect(() => {
-    if (run === last.current) return;
-    last.current = run;
-    setI((n) => (n + 1) % walk.length);
-  }, [run]);
+  const i = useNext(run, walk.length);
   return (
     <div className="w-[222px]">
       <ColorPicker bare words={[]} value={walk[i]} className="[&_[data-slot=moon-color-page]~*:not([data-slot=moon-color-hue])]:hidden" />

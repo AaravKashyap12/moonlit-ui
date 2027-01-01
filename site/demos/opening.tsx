@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { OpeningHours, type Hours } from "@/registry/moonlit/opening-hours";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const day = (...t: [string, string][]) => t;
 const five = (d: [string, string][]) => Array.from({ length: 5 }, () => d);

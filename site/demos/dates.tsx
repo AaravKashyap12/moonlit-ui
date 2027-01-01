@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LeaveRange, type DateRange } from "@/registry/moonlit/leave-range";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const holidays = [
   { date: "2027-03-26", name: "Good Friday" },

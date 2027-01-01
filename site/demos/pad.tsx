@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { XYPad, type PadValue } from "@/registry/moonlit/xy-pad";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const shadow = (x: number, y: number) => `0 ${x}px ${y}px rgb(20 24 40 / ${(0.34 - y * 0.006).toFixed(3)}), 0 0 0 0.5px rgb(20 24 40 / 0.14)`;
 const card = (x: number, y: number) => <i className="block h-[21px] w-[30px] rounded-[5px] bg-white" style={{ boxShadow: shadow(x, y) }} />;

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { SwipeConfirm } from "@/registry/moonlit/swipe-confirm";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const pay = [

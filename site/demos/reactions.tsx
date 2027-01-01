@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ReactionBar, type Reaction } from "@/registry/moonlit/reaction-bar";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const text = "The proofs came back this morning. The hare in the margin is perfect, but page twelve is a shade too dark. Shall we reprint on Thursday?";
 const some: Reaction[] = [

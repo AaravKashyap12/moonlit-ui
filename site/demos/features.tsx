@@ -1,9 +1,9 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useEffect, useState } from "react";
 import { Switch } from "@/registry/moonlit/switch";
 import { Features } from "@/registry/moonlit/features";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
@@ -13,13 +13,7 @@ function Proof({ state }: { state: string }) {
 const ROWS = [["Clip light", 34], ["Candle", 100], ["Dimmer", 18], ["Lamp", 66]] as const;
 /** Tile: one switch, and what goes back when it is off. */
 function Tile({ run }: { run: number }) {
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setOn(false);
-    const t = setTimeout(() => setOn(true), 1500);
-    return () => clearTimeout(t);
-  }, [run]);
+  const on = !usePressed(run, 1500);
   const rows = on ? [...ROWS].sort((a, b) => b[1] - a[1]) : ROWS;
   return (
     <div className="moon-tray w-[252px] text-[12.5px]/[18px]">

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
 import { HoverCardGroup, HoverCardLink, type LinkPreviewData } from "@/registry/moonlit/hover-card";
 import { useArrival } from "./room";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
 
 /** Real pages and their real words, so that the link lands on the line it showed. */
@@ -139,13 +140,10 @@ const tileLinks = [
 
 function Tile({ run }: { run: number }) {
   const reduced = useReducedMotion() ?? false;
-  const [at, setAt] = useState(0);
+  const at = useNext(run, tileLinks.length);
   const links = useRef<(HTMLSpanElement | null)[]>([]);
   const x = useMotionValue(0);
   const first = useRef(true);
-  useEffect(() => {
-    if (run) setAt((a) => (a + 1) % tileLinks.length);
-  }, [run]);
   useLayoutEffect(() => {
     const l = links.current[at];
     if (!l) return;

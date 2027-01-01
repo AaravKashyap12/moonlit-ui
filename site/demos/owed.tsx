@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count } from "@/registry/moonlit/count";
 import { Owed, SAMPLE_BILLS } from "@/registry/moonlit/owed";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const PAID = SAMPLE_BILLS.filter((b) => b.paid);
@@ -22,13 +23,7 @@ const SLABS = [[0, 6, 0], [6, 9, 22], [15, 5, 4], [22, 14, 0], [31, 8, 30], [40,
 const ALL = SLABS.reduce((n, [, h]) => n + h, 0);
 /** Tile: the pile draws in. */
 function Tile({ run }: { run: number }) {
-  const [soon, setSoon] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setSoon(true);
-    const t = setTimeout(() => setSoon(false), 1900);
-    return () => clearTimeout(t);
-  }, [run]);
+  const soon = usePressed(run, 1900);
   const give = soon ? 6 : 15;
   let y = 0;
   return (

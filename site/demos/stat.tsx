@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Button } from "@/registry/moonlit/button";
 import { Sparkline, Stat } from "@/registry/moonlit/stat";
 import type { Format } from "@number-flow/react";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
 
 /** A deterministic, slightly uneven series: real data never climbs in a straight line. */
@@ -124,10 +125,7 @@ const tile = [
 
 /** Tile: the number rolls, the arrow tilts with the sign, the line draws. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (run) setI((n) => (n + 1) % tile.length);
-  }, [run]);
+  const i = useNext(run, tile.length);
   const [value, change, data] = tile[i]!;
   return (
     <div className="w-[220px]">

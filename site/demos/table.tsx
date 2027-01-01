@@ -9,6 +9,7 @@ import { EmptyState } from "@/registry/moonlit/empty-state";
 import { FilterBar, type FilterValue } from "@/registry/moonlit/filter-bar";
 import { Pagination } from "@/registry/moonlit/pagination";
 import { cn } from "@/lib/utils";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
 
 type Invoice = {
@@ -312,10 +313,7 @@ const tileTicks = [["b", "c"], ["a", "b", "c"], ["a", "c"], ["c"]];
 
 /** Tile: another row is ticked, or let go, and the pen goes with it to the sum. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (run) setI((n) => (n + 1) % tileTicks.length);
-  }, [run]);
+  const i = useNext(run, tileTicks.length);
   return (
     <DataTable
       columns={tileColumns}

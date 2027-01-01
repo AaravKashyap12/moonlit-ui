@@ -4,7 +4,7 @@ import { Minus, Plus, Undo2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TransferList, type TransferChange, type TransferItem } from "@/registry/moonlit/transfer-list";
 import { cn } from "@/lib/utils";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const people: TransferItem[] = [
   { id: "ada", label: "Ada Brandt", detail: "Printing" },

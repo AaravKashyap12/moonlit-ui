@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Checkbox } from "@/registry/moonlit/checkbox";
 import { Folio, FolioPage } from "@/registry/moonlit/folio";
 import { cn } from "@/lib/utils";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 /* ------------------------------------------------------------- engravings */
@@ -313,13 +314,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the shut catalogue. The cover opens, shows that the moon was a lantern, and falls shut. */
 function Tile({ run }: { run: number }) {
-  const [page, setPage] = useState(1);
-  useEffect(() => {
-    if (!run) return;
-    setPage(2);
-    const t = window.setTimeout(() => setPage(1), 1900);
-    return () => window.clearTimeout(t);
-  }, [run]);
+  const page = usePressed(run, 1900) ? 2 : 1;
   return (
     <div className="w-[260px]">
       <Catalogue page={page} controls={false} maxPageWidth={112} />

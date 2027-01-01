@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { CropFrame, type Box } from "@/registry/moonlit/crop-frame";
-import type { Demo } from "@/site/demos/types";
+import { useNext } from "./tile";
+import type { Demo } from "./types";
 
 const hare: Box = { x: 0.37, y: 0.52, w: 0.16, h: 0.35 };
 const both: Box = { x: 0.37, y: 0.3, w: 0.6, h: 0.64 };
@@ -21,13 +21,7 @@ const loops = [hare, tree, moon];
 
 /** Tile: the loop goes round something else, and every cut follows. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  const last = useRef(0);
-  useEffect(() => {
-    if (run === last.current) return;
-    last.current = run;
-    setI((n) => (n + 1) % loops.length);
-  }, [run]);
+  const i = useNext(run, loops.length);
   return (
     <div className="w-[400px] [&_.moon-crop-foot]:hidden [&_.moon-crop]:!pb-[5px]" style={{ zoom: 0.5 }}>
       <CropFrame src="/art/sheet-hare-small.avif" alt="" ratio={1.5} keep={loops[i]} />

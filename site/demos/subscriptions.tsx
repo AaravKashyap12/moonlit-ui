@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count, useGlide } from "@/registry/moonlit/count";
 import { SAMPLE_SUBSCRIPTIONS, Subscriptions } from "@/registry/moonlit/subscriptions";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const USED = SAMPLE_SUBSCRIPTIONS.filter((s) => s.opened);
@@ -28,14 +29,8 @@ const STREAMS = [
 const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 /** Tile: the river narrows after today. */
 function Tile({ run }: { run: number }) {
-  const [less, setLess] = useState(true);
+  const less = !usePressed(run, 950);
   const paths = useRef<(SVGPathElement | null)[]>([]);
-  useEffect(() => {
-    if (!run) return;
-    setLess(false);
-    const t = setTimeout(() => setLess(true), 950);
-    return () => clearTimeout(t);
-  }, [run]);
   useGlide(
     STREAMS.map((s) => (less && !s.blue ? 0 : 1)),
     (keep) => {

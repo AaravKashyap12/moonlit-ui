@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Checkbox, CheckboxItem } from "@/registry/moonlit/checkbox";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const clients = ["Northfield Studio", "Halden Press", "Orrery Press"];
@@ -99,13 +100,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the tick is written, then the task is crossed out. */
 function Tile({ run }: { run: number }) {
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setOn(false);
-    const t = setTimeout(() => setOn(true), 280);
-    return () => clearTimeout(t);
-  }, [run]);
+  const on = !usePressed(run, 280);
   return (
     <div className="flex w-[218px] flex-col gap-3 rounded-[14px] bg-card px-5 py-[18px] shadow-(--moon-elevation-sheet)">
       <CheckboxItem checked={on} tabIndex={-1}>

@@ -4,6 +4,7 @@ import { RotateCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Picture } from "@/registry/moonlit/picture";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 /* Both made for these examples: a path-traced still life, and a quay drawn on a canvas. */
@@ -80,13 +81,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the lemons arrive again. */
 function Tile({ run }: { run: number }) {
-  const [ready, setReady] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setReady(false);
-    const t = setTimeout(() => setReady(true), 420);
-    return () => clearTimeout(t);
-  }, [run]);
+  const ready = !usePressed(run, 420);
   return (
     <div inert className="w-[226px]">
       <Picture key={run} {...lemons} src={ready ? lemons.src : undefined} loading="eager" className="rounded-[12px] shadow-[0_0_0_1px_var(--border)]" />

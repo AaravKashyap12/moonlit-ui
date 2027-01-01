@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FileLibrary, SAMPLE_FILES } from "@/registry/moonlit/file-library";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const day = (d: number) => new Date(2026, 11, d);
@@ -22,13 +23,7 @@ const PAPERS = ["p1", "p2", "p3", "p4", "p6"].map((id) => SAMPLE_FILES.find((f) 
 const NAMES = ["poster", "poster v2", "poster FINAL", "poster FINAL (1)", "poster v3 edited"];
 /** Tile: a mess of names becomes one pile. */
 function Tile({ run }: { run: number }) {
-  const [piled, setPiled] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setPiled(false);
-    const t = setTimeout(() => setPiled(true), 1500);
-    return () => clearTimeout(t);
-  }, [run]);
+  const piled = !usePressed(run, 1500);
   return (
     <div className="relative h-[164px] w-[262px]">
       {NAMES.map((n, i) => {

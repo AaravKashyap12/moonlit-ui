@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count } from "@/registry/moonlit/count";
 import { Envelope, Newsletter } from "@/registry/moonlit/newsletter";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
@@ -20,13 +21,7 @@ function Proof({ state }: { state: string }) {
 const AT = [2, 9, 17, 27, 34, 43, 52, 60, 70, 77, 88, 96];
 /** Tile: some of them lie down, and the button counts. */
 function Tile({ run }: { run: number }) {
-  const [some, setSome] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setSome(false);
-    const t = setTimeout(() => setSome(true), 1000);
-    return () => clearTimeout(t);
-  }, [run]);
+  const some = !usePressed(run, 1000);
   return (
     <div className="w-[256px]">
       <div className="moon-post !h-[62px]">

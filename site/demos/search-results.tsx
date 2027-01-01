@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { SearchResults } from "@/registry/moonlit/search-results";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const ASKED: Record<string, string> = { few: "brass reading lamp under £60", none: "red brass lamp for the garden", many: "lamp" };
@@ -11,13 +11,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: one word is lifted out, and the rest comes back. */
 function Tile({ run }: { run: number }) {
-  const [off, setOff] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setOff(true);
-    const t = setTimeout(() => setOff(false), 1900);
-    return () => clearTimeout(t);
-  }, [run]);
+  const off = usePressed(run, 1900);
   return (
     <div className="w-[258px]">
       <div className="flex gap-1.5">

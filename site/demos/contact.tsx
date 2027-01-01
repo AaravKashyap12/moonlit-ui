@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Contact } from "@/registry/moonlit/contact";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const no = async () => {
@@ -15,13 +15,7 @@ function Proof({ state }: { state: string }) {
 const DESKS = [[[0.08, 0.34], [0.72, 0.98]], [[0.18, 0.44], [0.8, 1]], [[0.24, 0.36]]] as const;
 /** Tile: write later, and hear tomorrow. */
 function Tile({ run }: { run: number }) {
-  const [late, setLate] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setLate(true);
-    const t = setTimeout(() => setLate(false), 1700);
-    return () => clearTimeout(t);
-  }, [run]);
+  const late = usePressed(run, 1700);
   const [a, b] = late ? [0.5, 0.78] : [0.2, 0.29];
   return (
     <div className="w-[248px]">

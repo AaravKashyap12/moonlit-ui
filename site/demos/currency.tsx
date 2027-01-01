@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CurrencyField, type PayWay } from "@/registry/moonlit/currency-field";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const ways: PayWay[] = [
   { id: "travel", name: "Travel card", margin: 0.004 },

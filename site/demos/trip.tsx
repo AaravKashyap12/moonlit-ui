@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { SAMPLE_LEGS, Trip } from "@/registry/moonlit/trip";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const LAST = SAMPLE_LEGS.map((l) => (l.by === "boat" ? { ...l, later: [] } : l));
@@ -13,13 +13,7 @@ const PLAN = [[0, 0.2], [0.25, 0.44], [0.5, 0.72], [0.75, 0.82]] as const;
 const LATE = [[0, 0.2], [0.36, 0.55], [0.68, 0.9], [0.92, 0.99]] as const;
 /** Tile: the first is late, and all of it goes. */
 function Tile({ run }: { run: number }) {
-  const [late, setLate] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setLate(true);
-    const t = setTimeout(() => setLate(false), 1900);
-    return () => clearTimeout(t);
-  }, [run]);
+  const late = usePressed(run, 1900);
   const now = late ? LATE : PLAN;
   return (
     <div className="w-[250px]">

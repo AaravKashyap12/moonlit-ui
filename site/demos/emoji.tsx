@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { EmojiPicker } from "@/registry/moonlit/emoji-picker";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 function Proof() {
   const [text, setText] = useState("The proofs are in ");

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Count } from "@/registry/moonlit/count";
 import { Numbers, SAMPLE_FIGURES } from "@/registry/moonlit/numbers";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
@@ -16,13 +16,7 @@ const LINES = [
 ];
 /** Tile: one hand goes back through all of them. */
 function Tile({ run }: { run: number }) {
-  const [then, setThen] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setThen(true);
-    const t = setTimeout(() => setThen(false), 1700);
-    return () => clearTimeout(t);
-  }, [run]);
+  const then = usePressed(run, 1700);
   const at = then ? 34 : 100;
   const go = "1200ms cubic-bezier(.3,0,.1,1)";
   return (

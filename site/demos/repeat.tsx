@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RepeatField } from "@/registry/moonlit/repeat-field";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 export const holidays = [
   { date: "2027-01-01", name: "New Year’s Day" },

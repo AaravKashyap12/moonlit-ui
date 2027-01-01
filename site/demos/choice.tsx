@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChoiceCard, ChoiceCards } from "@/registry/moonlit/choice-cards";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
 
 const stocks = [
@@ -92,10 +93,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the choice moves to the next card; its edge inks and the check is written in. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (run) setI((n) => (n + 1) % 2);
-  }, [run]);
+  const i = useNext(run, 2);
   return (
     <ChoiceCards value={String(i)} aria-label="Paper stock" className="w-[228px] grid-cols-2 gap-2">
       <ChoiceCard value="0" title="Matte" meta="£0.12 a sheet" className="p-3 [&_[data-slot=moon-choice-card-mark]]:top-2.5 [&_[data-slot=moon-choice-card-mark]]:right-2.5" />

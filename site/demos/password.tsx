@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PasswordField } from "@/registry/moonlit/password-field";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const you = ["Mara Quill", "mara@quill.example"];
 

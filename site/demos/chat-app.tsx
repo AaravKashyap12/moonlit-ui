@@ -1,9 +1,9 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Avatar } from "@/registry/moonlit/avatar";
 import { ChatApp } from "@/registry/moonlit/chat-app";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const NEW = [{ id: "garden", name: "Garden", messages: [] }];
@@ -23,13 +23,7 @@ function Proof({ state }: { state: string }) {
 const SAID = [["Theo Lark", "#12925a", "Tuesday?"], ["Mei Tanaka", "#0f8a8a", "Lisbon is on Tuesday."], ["Ines Moreau", "#c02c68", "Thursday at 10, then."]];
 /** Tile: a talk folds up behind what it decided, and opens again. */
 function Tile({ run }: { run: number }) {
-  const [shut, setShut] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setShut(true);
-    const t = setTimeout(() => setShut(false), 1700);
-    return () => clearTimeout(t);
-  }, [run]);
+  const shut = usePressed(run, 1700);
   return (
     <div className="flex h-[168px] w-[256px] items-center">
       <div className="moon-tray w-full text-[13px]/[18px]">

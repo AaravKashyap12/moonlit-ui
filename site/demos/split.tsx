@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { shareOut, SplitField, type SplitPerson } from "@/registry/moonlit/split-field";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const people: SplitPerson[] = [
   { id: "ines", name: "Ines", had: 41.5 },

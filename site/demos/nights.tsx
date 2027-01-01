@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Nights } from "@/registry/moonlit/nights";
 import { Count } from "@/registry/moonlit/count";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
@@ -22,13 +23,7 @@ const ROWS = [
 ];
 /** Tile: the bedtime is pulled up, and the nights get their beginning back. */
 function Tile({ run }: { run: number }) {
-  const [bed, setBed] = useState(0.27);
-  useEffect(() => {
-    if (!run) return;
-    setBed(0.7);
-    const t = setTimeout(() => setBed(0.27), 700);
-    return () => clearTimeout(t);
-  }, [run]);
+  const bed = usePressed(run, 700) ? 0.7 : 0.27;
   const short = ROWS.filter(([a, b]) => b - Math.min(a, bed) < 0.55).length;
   return (
     <div className="w-[240px]">

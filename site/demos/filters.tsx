@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/registry/moonlit/data-table";
 import { FilterBar, type FilterGroup, type FilterValue } from "@/registry/moonlit/filter-bar";
 import { cn } from "@/lib/utils";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 type Status = "Paid" | "Due" | "Overdue" | "Draft";
@@ -135,13 +136,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: a filter is applied; its token sets in and the count rolls down. */
 function Tile({ run }: { run: number }) {
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setOn(false);
-    const t = window.setTimeout(() => setOn(true), 640);
-    return () => window.clearTimeout(t);
-  }, [run]);
+  const on = !usePressed(run, 640);
   const f: FilterValue = on ? { status: ["Overdue"] } : {};
   const count = invoices.filter((i) => match(i, f, "")).length;
   return (

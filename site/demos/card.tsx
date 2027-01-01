@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardLink, CardMedia, CardTitle } from "@/registry/moonlit/card";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 /** The project's cover: a print from the studio's own winter set. */
@@ -64,13 +65,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the card lifts off the stack, the sheet beneath shows, and it settles back. */
 function Tile({ run }: { run: number }) {
-  const [lifted, setLifted] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setLifted(true);
-    const t = setTimeout(() => setLifted(false), 1100);
-    return () => clearTimeout(t);
-  }, [run]);
+  const lifted = usePressed(run, 1100);
   return (
     <Card variant="interactive" data-lifted={lifted ? "" : undefined} className="w-[220px]">
       <CardMedia>

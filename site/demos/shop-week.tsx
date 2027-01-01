@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count } from "@/registry/moonlit/count";
 import { ShopWeek } from "@/registry/moonlit/shop-week";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
@@ -24,13 +25,7 @@ const DAYS = [
 const COST = 30;
 /** Tile: shutters come across the slow hours. */
 function Tile({ run }: { run: number }) {
-  const [shut, setShut] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setShut(true);
-    const t = setTimeout(() => setShut(false), 1900);
-    return () => clearTimeout(t);
-  }, [run]);
+  const shut = usePressed(run, 1900);
   return (
     <div className="w-[244px]">
       <p className="flex items-baseline gap-2 text-[12.5px] text-muted-foreground">

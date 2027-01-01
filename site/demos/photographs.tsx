@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count, useGlide } from "@/registry/moonlit/count";
 import { Photographs, SAMPLE_PHOTOGRAPHS } from "@/registry/moonlit/photographs";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
@@ -33,14 +34,8 @@ const S = 5.6;
 const KEPT = new Set(SAMPLE_PHOTOGRAPHS.map((p) => p.same ?? p.id)).size;
 /** Tile: the same ones go, and the rest come down. */
 function Tile({ run }: { run: number }) {
-  const [one, setOne] = useState(false);
+  const one = usePressed(run, 2000);
   const rects = useRef<(SVGRectElement | null)[][]>(COLUMNS.map(() => []));
-  useEffect(() => {
-    if (!run) return;
-    setOne(true);
-    const t = setTimeout(() => setOne(false), 2000);
-    return () => clearTimeout(t);
-  }, [run]);
   useGlide(
     [one ? 1 : 0],
     ([t]) =>

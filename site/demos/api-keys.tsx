@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ApiKeys, SAMPLE_KEYS } from "@/registry/moonlit/api-keys";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const BUSY = SAMPLE_KEYS.filter((k) => k.calls.at(-1) || k.calls.at(-2));
@@ -12,13 +12,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the ones nobody uses are switched off. */
 function Tile({ run }: { run: number }) {
-  const [off, setOff] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setOff(true);
-    const t = setTimeout(() => setOff(false), 1800);
-    return () => clearTimeout(t);
-  }, [run]);
+  const off = usePressed(run, 1800);
   return (
     <div className="grid w-[248px] gap-3">
       {[SAMPLE_KEYS[0], SAMPLE_KEYS[4], SAMPLE_KEYS[3], SAMPLE_KEYS[2]].map((k, i) => {

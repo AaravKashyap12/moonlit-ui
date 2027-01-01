@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MentionField, type Mentionable } from "@/registry/moonlit/mention-field";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const people: Mentionable[] = [
   { id: "ines", name: "Ines Moreau", detail: "Design", zone: "Europe/Paris" },

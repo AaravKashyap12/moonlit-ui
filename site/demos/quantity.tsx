@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { QuantityField } from "@/registry/moonlit/quantity-field";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const breaks = [
   { from: 6, price: 3.4 },

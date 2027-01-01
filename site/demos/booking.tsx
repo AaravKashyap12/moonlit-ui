@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Booking } from "@/registry/moonlit/booking";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const gone = async () => {
@@ -19,13 +19,7 @@ const ROWS = [
 ] as const;
 /** Tile: further away, and each of them grows at both ends. */
 function Tile({ run }: { run: number }) {
-  const [far, setFar] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setFar(true);
-    const t = setTimeout(() => setFar(false), 1500);
-    return () => clearTimeout(t);
-  }, [run]);
+  const far = usePressed(run, 1500);
   const w = far ? 0.15 : 0.08;
   return (
     <div className="w-[256px]">

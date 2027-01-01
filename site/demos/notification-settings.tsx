@@ -1,8 +1,8 @@
 "use client";
 
 import NumberFlow from "@number-flow/react";
-import { useEffect, useState } from "react";
 import { NotificationSettings } from "@/registry/moonlit/notification-settings";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const QUIET = { on: true, when: { mentions: "now", assigned: "now", replies: "daily", follows: "daily", status: "never", marks: "never" }, quiet: [8, 20] } as const;
@@ -18,13 +18,7 @@ const DAYS = [
   [0.03, 0.17, 0.28, 0.5, 0.7, 0.92],
 ];
 function Tile({ run }: { run: number }) {
-  const [quiet, setQuiet] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setQuiet(false);
-    const t = setTimeout(() => setQuiet(true), 1100);
-    return () => clearTimeout(t);
-  }, [run]);
+  const quiet = !usePressed(run, 1100);
   return (
     <div className="moon-panel w-[252px] px-4 pt-3 pb-4 text-[12px]/[17px]">
       <p className="flex items-baseline gap-2 text-muted-foreground">

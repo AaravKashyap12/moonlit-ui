@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AddressField, readAddress } from "@/registry/moonlit/address-field";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const said: Record<string, string> = {
   gap: "14 hill street bristol bs1 4dj",

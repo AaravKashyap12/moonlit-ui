@@ -3,7 +3,7 @@
 import { AlignCenter, AlignLeft, AlignRight, Columns3, List, Map as MapIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SegmentedControl } from "@/registry/moonlit/segmented-control";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 // four weeks at a small café, Monday first
 const days = [31, 28, 36, 41, 58, 92, 74, 34, 25, 39, 44, 61, 97, 80, 29, 33, 35, 47, 66, 88, 71, 38, 30, 42, 45, 70, 109, 86];

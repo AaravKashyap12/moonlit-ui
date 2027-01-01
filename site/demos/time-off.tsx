@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count } from "@/registry/moonlit/count";
 import { TimeOff } from "@/registry/moonlit/time-off";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
@@ -24,13 +25,7 @@ const TEAM = [
 ];
 /** Tile: the pile goes to the weeks that are left. */
 function Tile({ run }: { run: number }) {
-  const [spread, setSpread] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setSpread(true);
-    const t = setTimeout(() => setSpread(false), 2300);
-    return () => clearTimeout(t);
-  }, [run]);
+  const spread = usePressed(run, 2300);
   return (
     <div className="w-[250px]">
       <p className="flex items-baseline gap-2 text-[12.5px] text-muted-foreground">

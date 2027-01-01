@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Form } from "@base-ui/react/form";
 import { Badge } from "@/registry/moonlit/badge";
 import { Button } from "@/registry/moonlit/button";
@@ -10,6 +10,7 @@ import { Input } from "@/registry/moonlit/input";
 import { Radio, RadioGroup } from "@/registry/moonlit/radio-group";
 import { cn } from "@/lib/utils";
 import { elsewhere, Room, useArrival, useRoom } from "./room";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 type Client = { name: string; email: string; note: string };
@@ -297,13 +298,7 @@ const Proof = ({ state }: { state: string }) => (state === "long" ? <Terms /> : 
 
 /** Tile: the sheet goes back into its button and is drawn out again. */
 function Tile({ run }: { run: number }) {
-  const [out, setOut] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setOut(false);
-    const t = window.setTimeout(() => setOut(true), 380);
-    return () => clearTimeout(t);
-  }, [run]);
+  const out = !usePressed(run, 380);
   return (
     <div className="moon-halftone relative h-[154px] w-[252px] rounded-[12px]">
       <Button size="sm" tabIndex={-1} className="absolute top-3 right-3">

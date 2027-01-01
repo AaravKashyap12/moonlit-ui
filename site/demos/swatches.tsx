@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SwatchPicker, type Swatch } from "@/registry/moonlit/swatch-picker";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const note = "£48 for 2.5 litres";
 const paints: Swatch[] = [

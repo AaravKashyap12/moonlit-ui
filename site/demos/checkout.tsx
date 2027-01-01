@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Checkout } from "@/registry/moonlit/checkout";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const FILLED = { email: "name@example.com", name: "Sample Person", address: "1 Sample Street", town: "Bristol", postcode: "BS1 0AA", number: "4242 4242 4242 4242", expiry: "04/29", cvc: "123" };
@@ -20,13 +20,7 @@ const MARKS = [
 ];
 /** Tile: another way of sending it, and the days move. */
 function Tile({ run }: { run: number }) {
-  const [quick, setQuick] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setQuick(true);
-    const t = setTimeout(() => setQuick(false), 1700);
-    return () => clearTimeout(t);
-  }, [run]);
+  const quick = usePressed(run, 1700);
   const [door, back] = quick ? [1, 11] : [3, 13];
   return (
     <div className="moon-tray w-[262px]">

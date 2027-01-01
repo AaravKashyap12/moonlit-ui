@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GradientEditor, type Gradient } from "@/registry/moonlit/gradient-editor";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 const field: Gradient = {
   shape: "linear",

@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { SeatPicker, type SeatRow } from "@/registry/moonlit/seat-picker";
-import type { Demo } from "@/site/demos/types";
+import { useNext } from "./tile";
+import type { Demo } from "./types";
 
 const theatre: SeatRow[] = [
   { id: "A", seats: 10, price: 42 },
@@ -39,13 +39,7 @@ const seats = [["A6", "A7"], ["B1", "B2"], ["B10", "B11"], ["A1", "A2"]];
 
 /** Tile: walks to another pair of seats, and the stage is seen from there. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  const last = useRef(0);
-  useEffect(() => {
-    if (run === last.current) return;
-    last.current = run;
-    setI((n) => (n + 1) % seats.length);
-  }, [run]);
+  const i = useNext(run, seats.length);
   return (
     // the view from the seat, and the first rows under it: the rest of the house is on its page
     <div className="h-[252px] w-[330px] overflow-clip [mask-image:linear-gradient(black_calc(100%-22px),transparent)] [&_.moon-seats-name]:hidden [&_.moon-seats-view]:aspect-auto! [&_.moon-seats-view]:h-[112px]!" style={{ zoom: 0.79 }}>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count, useGlide } from "@/registry/moonlit/count";
 import { Spending } from "@/registry/moonlit/spending";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
@@ -21,14 +22,8 @@ const RUNS = [[3, 0], [96, 1], [5, 0], [14, 1], [24, 0], [4, 0], [3, 0], [19, 0]
 const COLS = 24;
 /** Tile: the small things go, the rest close up, and more is left. */
 function Tile({ run }: { run: number }) {
-  const [out, setOut] = useState(true);
+  const out = !usePressed(run, 1000);
   const paths = useRef<(SVGPathElement | null)[]>([]);
-  useEffect(() => {
-    if (!run) return;
-    setOut(false);
-    const t = setTimeout(() => setOut(true), 1000);
-    return () => clearTimeout(t);
-  }, [run]);
   useGlide(
     RUNS.map(([n]) => (out && n < 6 ? 0 : 1)),
     (w) => {

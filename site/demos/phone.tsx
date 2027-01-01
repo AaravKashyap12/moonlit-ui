@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PhoneField } from "@/registry/moonlit/phone-field";
-import type { Demo } from "@/site/demos/types";
+import type { Demo } from "./types";
 
 // a Thursday morning in London
 const now = new Date("2027-01-14T10:20:00Z");

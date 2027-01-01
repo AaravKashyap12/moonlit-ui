@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Roadmap, SAMPLE_PLAN } from "@/registry/moonlit/roadmap";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const KEPT = SAMPLE_PLAN.filter((i) => i.promises.length === 1 && !i.dropped);
@@ -12,13 +12,7 @@ function Proof({ state }: { state: string }) {
 const ROWS = [[0.12, 0.12, 1], [0.22, 0.4, 1], [0.34, 0.86, 0], [0.5, 0.48, 1], [0.6, 0.78, 0]] as const;
 /** Tile: everything goes back to where it was promised. */
 function Tile({ run }: { run: number }) {
-  const [then, setThen] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setThen(true);
-    const t = setTimeout(() => setThen(false), 1900);
-    return () => clearTimeout(t);
-  }, [run]);
+  const then = usePressed(run, 1900);
   return (
     <div className="w-[244px]">
       <div className="relative grid gap-[21px] py-2">

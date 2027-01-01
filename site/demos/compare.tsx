@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ImageCompare } from "@/registry/moonlit/image-compare";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 /*
@@ -62,13 +62,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the hairline glides across the plate, the caption it reaches fades, and it settles home. */
 function Tile({ run }: { run: number }) {
-  const [at, setAt] = useState(50);
-  useEffect(() => {
-    if (!run) return;
-    setAt(80);
-    const back = window.setTimeout(() => setAt(50), 820);
-    return () => window.clearTimeout(back);
-  }, [run]);
+  const at = usePressed(run, 820) ? 80 : 50;
   return (
     <div className="w-[228px]">
       <ImageCompare
