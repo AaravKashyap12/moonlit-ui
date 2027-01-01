@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { Logo } from "@/site/home/home-data";
+import type { Logo } from "./agents";
 
 /**
  * Someone else's logo, from their own file: never redrawn, recoloured or faded. `per`: sized by the type around it, in ems,

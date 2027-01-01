@@ -1,8 +1,3 @@
-/*
- * What the home page says about people and tools. Only true things go here:
- * no invented sponsors, quotes or numbers.
- */
-
 /** An official logo file, shown as its owner publishes it. `h` is the drawn height, set by eye so the names look one size. */
 export type Logo = {
   src: string;

@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { CopyButton } from "@/registry/moonlit/copy-button";
-import { cn } from "@/lib/utils";
 import { CopyLine } from "@/site/copy-line";
-import { AGENTS, type Agent } from "@/site/home/home-data";
-import { LogoImage } from "@/site/home/logo-image";
-import { Underline } from "@/site/home/underline";
 import { useSiteOrigin } from "@/site/origin";
+import { AGENTS, type Agent } from "./agents";
+import { LogoImage } from "./logo-image";
+import { Underline } from "./underline";
+import s from "./front.module.css";
 
 /*
  * One sentence with a gap in it. The agent's name sits in the gap, as its owner
@@ -92,7 +92,7 @@ export function Ask() {
   return (
     <section id="ask" aria-labelledby="ask-title" className="relative scroll-mt-24">
       <div className="mx-auto flex w-full max-w-[1320px] flex-col items-center px-6 text-center sm:px-10">
-        <h2 id="ask-title" ref={line} className="display text-[clamp(44px,7.4vw,112px)]">
+        <h2 id="ask-title" ref={line} className={s.title}>
           <span className="sr-only">Ask your agent for one.</span>
           <span aria-hidden className="flex flex-wrap items-center justify-center gap-x-[0.24em] gap-y-[0.1em]">
             <span>Ask</span>
@@ -145,11 +145,11 @@ export function Ask() {
           ))}
         </fieldset>
 
-        <p className="lede mt-14 italic sm:mt-16">“Read agents.md, then {WISH}”</p>
+        <p className={`${s.lede} mt-14 sm:mt-16`}>“Read agents.md, then {WISH}”</p>
         <div className="mt-7 flex min-h-[104px] w-full justify-center max-sm:min-h-[156px]">
           <Send agent={agent} request={request} />
         </div>
-        <p className={cn("mt-10 text-[13px] leading-5 text-muted-foreground")}>
+        <p className="mt-10 text-[13px] leading-5 text-muted-foreground">
           Logos belong to their owners, who have not endorsed this library.{" "}
           <a href="/agents" className="link-ink">
             More for agents

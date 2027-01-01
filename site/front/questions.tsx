@@ -1,7 +1,8 @@
 "use client";
 
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/registry/moonlit/accordion";
-import { AGENTS } from "@/site/home/home-data";
+import { AGENTS } from "./agents";
+import s from "./front.module.css";
 
 const QUESTIONS: [id: string, question: string, answer: string][] = [
   ["free", "Is it free?", "Yes, all of it, under the MIT licence. Copy it, change it, and use it in your own work or a client’s."],
@@ -21,17 +22,17 @@ export function Questions() {
   return (
     <section id="questions" aria-labelledby="questions-title" className="relative scroll-mt-16">
       <div className="mx-auto w-full max-w-[840px] px-6 pt-20 pb-24 sm:px-10 lg:pt-28 lg:pb-32">
-        <h2 id="questions-title" className="display text-center text-[clamp(44px,6vw,88px)]">
+        <h2 id="questions-title" className={`${s.title} text-center text-balance`}>
           Before you ask
         </h2>
         <Accordion variant="flush" defaultValue={["free"]} className="mt-12 border-transparent lg:mt-16">
           {QUESTIONS.map(([id, question, a]) => (
             <AccordionItem key={id} value={id} className="border-foreground/14">
-              <AccordionTrigger className="font-editorial font-normal group-data-[variant=flush]/accordion:py-5 group-data-[variant=flush]/accordion:text-[23px] group-data-[variant=flush]/accordion:leading-8 group-data-[variant=flush]/accordion:tracking-[-0.012em] sm:group-data-[variant=flush]/accordion:text-[27px]">
+              <AccordionTrigger className="font-[520] group-data-[variant=flush]/accordion:py-5 group-data-[variant=flush]/accordion:text-[19px] group-data-[variant=flush]/accordion:leading-8 group-data-[variant=flush]/accordion:tracking-[-0.016em]">
                 {question}
               </AccordionTrigger>
               <AccordionPanel>
-                <p className="lede max-w-[52ch] pb-4 text-muted-foreground">{a}</p>
+                <p className={`${s.lede} max-w-[52ch] pb-4 text-muted-foreground`}>{a}</p>
               </AccordionPanel>
             </AccordionItem>
           ))}
