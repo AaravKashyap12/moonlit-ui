@@ -15,7 +15,6 @@ type Plate = "cover" | "back" | "lantern" | "table-left" | "table-right" | "blan
 /** One plate in the ink that suits the stock. The stock not in use is never fetched: a lazy picture that isn't shown stays where it is. */
 function Impression({ name, night }: { name: Plate; night: boolean }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`/art/folio-${name}${night ? "-night" : ""}.avif`}
       loading="lazy"

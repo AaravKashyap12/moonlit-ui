@@ -16,7 +16,6 @@ function Front({ children }: { children: React.ReactNode }) {
       </div>
       <div className="relative aspect-[16/9] bg-foreground/[0.035]">
         {[false, true].map((night) => (
-          // eslint-disable-next-line @next/next/no-img-element
           <img key={String(night)} src={`/art/shop-lantern${night ? "-night" : ""}.avif`} alt="" draggable={false} className={cn("absolute inset-0 size-full object-cover", night ? "hidden dark:block" : "dark:hidden")} />
         ))}
       </div>

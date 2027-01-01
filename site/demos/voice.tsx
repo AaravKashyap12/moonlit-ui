@@ -73,7 +73,6 @@ function Talk({ start = "idle", heard = [] }: { start?: State_; heard?: VoiceWor
     if (start === "listening") talk();
     if (start === "speaking") reply();
     // once, for the state it starts in
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <Voice

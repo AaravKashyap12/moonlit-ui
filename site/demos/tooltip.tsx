@@ -116,7 +116,6 @@ function Rail() {
             {rows[at].map(([title, sub, when, face]) => (
               <li key={title} className="flex items-center gap-3 py-2">
                 {face && (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={`/art/face-${face}.avif`} alt="" className="size-8 shrink-0 rounded-full object-cover" />
                 )}
                 <span className="min-w-0 flex-1">

@@ -16,7 +16,6 @@ const ALT: Record<Grade, string> = {
 };
 
 function Plate({ grade, small, className }: { grade: Grade; small?: boolean; className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
   return <img src={`/art/plate-${grade}${small ? "-small" : ""}.avif`} width={960} height={768} alt={ALT[grade]} draggable={false} className={className} />;
 }
 

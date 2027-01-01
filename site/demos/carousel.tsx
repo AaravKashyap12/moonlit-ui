@@ -21,7 +21,6 @@ function Plate({ p, size = "lg" }: { p: (typeof goods)[number]; size?: "lg" | "s
     <div className={cn("overflow-hidden bg-card shadow-[inset_0_0_0_1px_var(--moon-border-strong)]", sm ? "rounded-[10px]" : "rounded-[14px]")}>
       <div className="relative aspect-[8/5] bg-foreground/[0.035]">
         {[false, true].map((night) => (
-          // eslint-disable-next-line @next/next/no-img-element
           <img key={String(night)} src={src(night)} alt="" loading="lazy" draggable={false} className={cn("absolute inset-0 size-full object-cover", night ? "hidden dark:block" : "dark:hidden")} />
         ))}
       </div>

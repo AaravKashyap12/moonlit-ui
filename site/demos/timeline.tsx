@@ -98,7 +98,6 @@ function Tile({ run }: { run: number }) {
     const e = tilePool[(run - 1) % tilePool.length];
     setEvents((list) => [list[0], { ...e, id: `t-run-${run}`, at: base + run * 60_000 }, ...list.slice(1, 2)]);
     // base is a constant
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run]);
   return (
     <div className="h-[150px] w-[236px] overflow-hidden pt-1 [mask-image:linear-gradient(to_bottom,black_80%,transparent)]">

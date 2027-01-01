@@ -32,9 +32,7 @@ export function Night({ children }: { children: React.ReactNode }) {
       <div data-night-edge className={s.dusk}><Dusk className="size-full" /></div>
       <section className={s.night}>
         <div className={s.scene}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/art/night.avif" width={2560} height={1312} alt="" loading="lazy" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/art/night.avif" width={2560} height={1312} alt="" loading="lazy" className={s.stars} />
         </div>
         <div className="mx-auto max-w-[1240px] px-4 sm:px-8">

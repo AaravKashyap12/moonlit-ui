@@ -8,7 +8,6 @@ import type { Demo } from "./types";
 
 /** The project's cover: a print from the studio's own winter set. */
 function Cover({ src, small = false }: { src: string; small?: boolean }) {
-  // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt="" width={500} height={232} className={small ? "block h-[84px] w-full object-cover" : "block h-[132px] w-full object-cover"} />;
 }
 

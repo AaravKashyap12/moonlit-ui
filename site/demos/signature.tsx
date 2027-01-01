@@ -41,7 +41,6 @@ function Approve({ typed }: { typed: boolean }) {
           {approved ? (
             <>
               {/* the exported data URL, filed */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={approved.dataUrl} alt="" className="h-7 w-auto max-w-[96px] object-contain dark:invert" />
               <span>Approved and filed</span>
             </>
