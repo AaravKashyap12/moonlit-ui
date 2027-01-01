@@ -8,7 +8,7 @@ import { PartPage } from "@/site/part-page";
 import { filesOf } from "@/site/registry";
 import { alsoCalled, Facts, GROUPS, pageMeta, partMeta, wayFacts } from "@/site/seo";
 import { SiteHeader } from "@/site/shell";
-import { HomeFooter } from "@/site/home/footer";
+import { SiteFooter } from "@/site/footer";
 
 /** A part's page, or a group's: no part is called what a group is (tools/check-parts.mjs sees to it). */
 const groupById = Object.fromEntries(lightGroups.map((g) => [g.id, g]));
@@ -38,11 +38,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     return (
       <>
         <Facts of={wayFacts([home, [group.title, `/components/${id}`]])} />
-        <SiteHeader current="components" />
+        <SiteHeader />
         <main>
           <CatalogueBrowser initial={{ q: "", group: id, view: "grid" }} says={Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, g.say]))} />
         </main>
-        <HomeFooter />
+        <SiteFooter />
       </>
     );
   const { files } = await filesOf(part);
@@ -50,11 +50,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <>
       <Facts of={wayFacts([home, [of.title, `/components/${of.id}`], [part.name, `/components/${id}`]])} />
-      <SiteHeader current="components" />
+      <SiteHeader />
       <main>
         <PartPage part={part} files={files} called={alsoCalled(part)} goes={GOES[id].map((g) => ({ id: g, name: lightById[g].name, purpose: lightById[g].purpose }))} />
       </main>
-      <HomeFooter />
+      <SiteFooter />
     </>
   );
 }

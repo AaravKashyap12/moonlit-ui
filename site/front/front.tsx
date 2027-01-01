@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SOURCE_URL } from "@/site/config";
 import { Ask } from "@/site/home/ask";
-import { HomeFooter } from "@/site/home/footer";
+import { SiteFooter } from "@/site/footer";
 import { Questions } from "@/site/home/questions";
 import { Nav } from "@/site/nav";
 import { Table } from "@/site/table/table";
@@ -20,7 +20,7 @@ import s from "./front.module.css";
 export function Front() {
   return (
     <>
-      <Nav current="home" />
+      <Nav waits />
       <main id="main">
         <Table />
         <Screens />
@@ -38,7 +38,7 @@ export function Front() {
         </Night>
       </main>
       <div className={cn(s.rest, s.end)}>
-        <HomeFooter dusk={false} picture={false} />
+        <SiteFooter picture={false} />
       </div>
     </>
   );

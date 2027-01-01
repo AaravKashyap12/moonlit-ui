@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/site/shell";
 import { CatalogueBrowser, type CatalogueState } from "@/site/catalogue-browser";
-import { HomeFooter } from "@/site/home/footer";
+import { SiteFooter } from "@/site/footer";
 import { partGroups } from "@/site/parts";
 import { GROUPS, pageMeta } from "@/site/seo";
 
@@ -33,11 +33,11 @@ export default async function Found({ searchParams }: { searchParams: Promise<{ 
   };
   return (
     <>
-      <SiteHeader current="components" />
+      <SiteHeader />
       <main>
         <CatalogueBrowser initial={initial} says={Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, g.say]))} />
       </main>
-      <HomeFooter />
+      <SiteFooter />
     </>
   );
 }

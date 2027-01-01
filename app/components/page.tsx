@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/site/shell";
 import { CatalogueBrowser } from "@/site/catalogue-browser";
-import { HomeFooter } from "@/site/home/footer";
+import { SiteFooter } from "@/site/footer";
 import { GROUPS, pageMeta } from "@/site/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -14,11 +14,11 @@ export const metadata: Metadata = pageMeta({
 export default function Components() {
   return (
     <>
-      <SiteHeader current="components" />
+      <SiteHeader />
       <main>
         <CatalogueBrowser initial={{ q: "", group: "all", view: "grid" }} says={Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, g.say]))} />
       </main>
-      <HomeFooter />
+      <SiteFooter />
     </>
   );
 }

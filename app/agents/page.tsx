@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/site/shell";
-import { HomeFooter } from "@/site/home/footer";
+import { SiteFooter } from "@/site/footer";
 import { AgentsMdLine, CopyAgentsMd, HandoffDesk } from "@/site/handoff";
 import { partById } from "@/site/catalogue";
 import { agentPrompt, landsIn } from "@/site/prompt";
@@ -16,7 +16,7 @@ export const metadata: Metadata = pageMeta({
 export default function AgentsPage() {
   return (
     <>
-      <SiteHeader current="agents" />
+      <SiteHeader />
       <main className="mx-auto w-full max-w-[1320px] px-6 sm:px-10">
         <header className="flex flex-col gap-4 pt-16 sm:pt-20">
           <h1 className="text-[40px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[48px]">
@@ -58,7 +58,7 @@ export default function AgentsPage() {
           </ul>
         </section>
       </main>
-      <HomeFooter />
+      <SiteFooter />
     </>
   );
 }

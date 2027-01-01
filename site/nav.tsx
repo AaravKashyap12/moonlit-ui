@@ -8,11 +8,9 @@ import { Mark } from "@/site/logo";
 import { openCommandMenu } from "@/site/command-menu";
 import { LIBRARY_NAME, SOURCE_URL } from "@/site/config";
 
-type Current = "home" | "components" | "agents" | "example";
-
-const links: { id: Current; label: string; href: string }[] = [
-  { id: "components", label: "Components", href: "/components" },
-  { id: "agents", label: "For agents", href: "/agents" },
+const links = [
+  { label: "Components", href: "/components" },
+  { label: "For agents", href: "/agents" },
 ];
 
 /** GitHub's mark, drawn inline so it takes the ink colour. */
@@ -38,17 +36,16 @@ function useModKey() {
  * One small bar, floating at the top. It steps out of the way as the reader goes
  * down a page, and is back at the first move up, or for the keyboard. What else
  * sticks to the top of a page reads --nav-room, the height it takes at the moment.
- * The home page opens without it: the sheet has the whole window
- * to itself, and the bar unrolls out of the hare as the reader sets off down
- * the page. It rolls up again at the top. A key press on it brings it out
+ * `waits`: the home page opens without it, so that the table has the whole
+ * window to itself. The bar unrolls out of the hare as the reader sets off down
+ * the page, and rolls up again at the top. A key press on it brings it out
  * wherever the page is.
  */
-export function Nav({ current }: { current?: Current }) {
+export function Nav({ waits = false }: { waits?: boolean }) {
   const root = useRef<HTMLElement>(null);
   const plate = useRef<HTMLSpanElement>(null);
   const pathname = usePathname();
   const mod = useModKey();
-  const waits = current === "home";
 
   useEffect(() => {
     const el = root.current!;
@@ -100,8 +97,7 @@ export function Nav({ current }: { current?: Current }) {
   };
 
   // the exact route is the page; a part under /components is in that section
-  const where = (l: (typeof links)[number]) =>
-    pathname === l.href ? ("page" as const) : pathname?.startsWith(`${l.href}/`) || (!pathname && current === l.id) ? ("true" as const) : undefined;
+  const where = (href: string) => (pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "true" : undefined);
 
   return (
     <header ref={root} data-away={waits || undefined} className="site-nav text-foreground">
@@ -113,7 +109,7 @@ export function Nav({ current }: { current?: Current }) {
         <nav aria-label="Main" className="nav-links" onPointerLeave={() => plate.current?.removeAttribute("data-on")}>
           <span ref={plate} aria-hidden className="nav-plate" />
           {links.map((l) => (
-            <a key={l.id} href={l.href} aria-current={where(l)} onPointerEnter={lie} className="nav-link">
+            <a key={l.href} href={l.href} aria-current={where(l.href)} onPointerEnter={lie} className="nav-link">
               {l.label}
             </a>
           ))}
