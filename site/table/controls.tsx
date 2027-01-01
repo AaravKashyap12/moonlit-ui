@@ -1,25 +1,19 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { AlignCenter, AlignLeft, AlignRight, ArrowUpRight, Check } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { AvatarGroup } from "@/registry/moonlit/avatar";
 import { Button } from "@/registry/moonlit/button";
 import { CheckboxItem } from "@/registry/moonlit/checkbox";
 import { Dial } from "@/registry/moonlit/dial";
-import { KbdShortcut } from "@/registry/moonlit/kbd";
 import { NumberStepper } from "@/registry/moonlit/number-stepper";
 import { OtpInput } from "@/registry/moonlit/otp-input";
 import { Progress } from "@/registry/moonlit/progress";
-import { Radio, RadioGroup } from "@/registry/moonlit/radio-group";
 import { Rating } from "@/registry/moonlit/rating";
 import { Slider } from "@/registry/moonlit/slider";
-import { Stat } from "@/registry/moonlit/stat";
 import { Switch } from "@/registry/moonlit/switch";
 import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
-import { TagInput } from "@/registry/moonlit/tag-input";
 import { ThemeToggle } from "@/registry/moonlit/theme-toggle";
-import { TrashButton } from "@/registry/moonlit/trash-button";
-import { TooltipToolbar, TooltipToolbarButton } from "@/registry/moonlit/tooltip";
 import { cn } from "@/lib/utils";
 import { Cell } from "./cell";
 import styles from "./table.module.css";
@@ -83,20 +77,6 @@ export function TeamCell({ className }: { className?: string }) {
     </Cell>
   );
 }
-export function ToolbarCell({ className }: { className?: string }) {
-  const [side, setSide] = useState("left");
-  const all = [["left", "Left", AlignLeft], ["centre", "Centre", AlignCenter], ["right", "Right", AlignRight]] as const;
-  return (
-    <Cell id="tooltip" className={className} name="Toolbar" act={async (h) => {
-      const b = h.all("button[aria-pressed]");
-      for (const i of [1, 2, 0]) { await h.click(b[i], 0.6, 0.62); await h.wait(700); }
-    }}>
-      <TooltipToolbar aria-label="Line up the text">
-        {all.map(([id, label, Icon]) => <TooltipToolbarButton key={id} label={label} pressed={side === id} onClick={() => setSide(id)}><Icon /></TooltipToolbarButton>)}
-      </TooltipToolbar>
-    </Cell>
-  );
-}
 export function DialCell({ className }: { className?: string }) {
   return (
     <Cell id="dial" className={className} act={async (h) => {
@@ -129,18 +109,6 @@ export function StepperCell({ className }: { className?: string }) {
       for (let i = 0; i < 2; i++) { await h.click(b[0], 0.6, 0.62); await h.wait(260); }
     }}>
       <NumberStepper aria-label="Copies" defaultValue={2} min={0} max={99} />
-    </Cell>
-  );
-}
-export function RadioCell({ className }: { className?: string }) {
-  return (
-    <Cell id="radio" className={className} act={async (h) => {
-      const r = h.all("[role=radio]");
-      for (const i of [1, 2, 0]) { await h.click(r[i], 0.62, 0.66); await h.wait(780); }
-    }}>
-      <RadioGroup aria-label="How often" defaultValue="daily" className="gap-2.5 text-[13.5px]/[20px] font-[500]">
-        {[["daily", "Every day"], ["weekly", "Every week"], ["never", "Not at all"]].map(([v, t]) => <label key={v} className="flex items-center gap-2.5"><Radio value={v} />{t}</label>)}
-      </RadioGroup>
     </Cell>
   );
 }
@@ -188,21 +156,6 @@ export function CodeCell({ className }: { className?: string }) {
     </Cell>
   );
 }
-export function TagsCell({ className }: { className?: string }) {
-  const [tags, setTags] = useState(["Paper", "Type"]);
-  const next = useRef(["Colour", "Print", "Ink"]);
-  return (
-    <Cell id="tags" className={className} rest={3400} act={async (h) => {
-      await h.to(h.find("input"), 0.4, 0.6);
-      const word = next.current.shift()!;
-      next.current.push(word);
-      setTags((t) => [...t.filter((x) => x !== word).slice(-1), word]);
-      await h.wait(1500);
-    }}>
-      <div className="w-[224px]"><TagInput aria-label="Subjects" value={tags} onValueChange={setTags} placeholder="" max={4} /></div>
-    </Cell>
-  );
-}
 export function ProgressCell({ className }: { className?: string }) {
   const [n, setN] = useState(18);
   return (
@@ -223,30 +176,6 @@ export function TabsCell({ className }: { className?: string }) {
       for (const i of [1, 2, 0]) { await h.click(t[i], 0.62, 0.7); await h.wait(820); }
     }}>
       <Tabs defaultValue="week"><TabsList aria-label="Show">{["Day", "Week", "Year"].map((t) => <TabsTab key={t} value={t.toLowerCase()}>{t}</TabsTab>)}</TabsList></Tabs>
-    </Cell>
-  );
-}
-export function StatCell({ className }: { className?: string }) {
-  const [n, setN] = useState(0);
-  const data = [31, 34, 33, 39, 42, 41, 47, 52, 58].map((v, i) => v + ((n * 7 + i * 3) % 9));
-  return (
-    <Cell id="stat" className={className} rest={5200} act={async (h) => { setN((x) => x + 1); await h.wait(900); }}>
-      <div className="w-[250px] [zoom:0.8]"><Stat label="Orders today" value={318 + n * 7} change={0.082} data={data} live /></div>
-    </Cell>
-  );
-}
-export function KeysCell({ className }: { className?: string }) {
-  const [down, setDown] = useState(false);
-  return (
-    <Cell id="kbd" className={className} act={async (h) => { setDown(true); await h.wait(220); setDown(false); await h.wait(900); }}>
-      <div className="flex items-center gap-3 text-[13.5px]/[20px] font-[520]"><KbdShortcut keys={["mod", "K"]} pressed={down} />Search</div>
-    </Cell>
-  );
-}
-export function BinCell({ className }: { className?: string }) {
-  return (
-    <Cell id="bin" className={className} rest={4200} act={async (h) => { await h.click(h.find("button"), 0.6, 0.66); await h.wait(1700); }}>
-      <TrashButton variant="secondary" row={false}>Throw away</TrashButton>
     </Cell>
   );
 }
