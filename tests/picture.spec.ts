@@ -1,3 +1,4 @@
+import { graphicsCard } from "./cards";
 import { expect, open, test } from "./watch";
 
 test("it waits as dots, then becomes the photograph, and nothing moves", async ({ page }) => {
@@ -6,7 +7,7 @@ test("it waits as dots, then becomes the photograph, and nothing moves", async (
   await expect(pic).toHaveAttribute("data-look", "waiting");
   const before = await pic.boundingBox();
   // the dots are drawn by the graphics card; without one the picture fades in by itself
-  if (await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))) {
+  if (await graphicsCard(page)) {
     // the dots are in the picture's colours: some of them are yellow
     const yellow = await pic.locator("canvas").evaluate((c: HTMLCanvasElement) => {
       const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;

@@ -1,3 +1,4 @@
+import { graphicsCard } from "./cards";
 import { expect, open, test } from "./watch";
 
 const yellow = (page: import("@playwright/test").Page) =>
@@ -14,7 +15,7 @@ const yellow = (page: import("@playwright/test").Page) =>
  */
 const canPrint = async (page: import("@playwright/test").Page) => {
   await page.goto("/preview/woodblock?state=bare");
-  return page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
+  return graphicsCard(page);
 };
 
 test("an ink lifts by itself, once, and any can be lifted and put back", async ({ page }) => {
