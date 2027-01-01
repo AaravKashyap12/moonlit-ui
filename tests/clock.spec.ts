@@ -1,4 +1,4 @@
-import { expect, open, test } from "./watch";
+import { expect, test } from "./watch";
 
 /** Whether there is a graphics card to draw with. Without one these are plain, on purpose. */
 const card = (page: import("@playwright/test").Page) => page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"));
