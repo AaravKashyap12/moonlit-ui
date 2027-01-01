@@ -38,10 +38,8 @@ function Record() {
   const n = Number(no.slice(4));
   const amount = (((n * 7919) % 97) * 85 + 420).toLocaleString("en-GB", { style: "currency", currency: "GBP" });
   // opened once to be seen, round the invoice's own number
-  const theirs = useArrival(() => {
-    const slashes = box.current?.querySelectorAll<HTMLElement>("[data-slot=moon-breadcrumb-neighbours]");
-    slashes?.[slashes.length - 1]?.click();
-  }, 700);
+  const last = () => [...(box.current?.querySelectorAll<HTMLElement>("[data-slot=moon-breadcrumb-neighbours]") ?? [])].at(-1);
+  const theirs = useArrival(() => last()?.click(), 700, last);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const watch = new MutationObserver(() => setOpen(!!document.querySelector(".moon-breadcrumb-fold")));

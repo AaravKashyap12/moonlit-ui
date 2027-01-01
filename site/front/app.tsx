@@ -187,7 +187,7 @@ export function App({ className }: { className?: string }) {
   );
   const reach = (e: { nativeEvent: Event }) => e.nativeEvent.isTrusted && !theirs && setTheirs(true);
   return (
-    <div ref={frame} data-example className={cn(s.window, className)} data-theirs={theirs || undefined} onPointerEnter={reach} onPointerDownCapture={reach} onKeyDownCapture={reach}>
+    <div ref={frame} className={cn(s.window, className)} data-theirs={theirs || undefined} onPointerEnter={reach} onPointerDownCapture={reach} onKeyDownCapture={reach}>
       <div ref={inside}>
         <SidebarLayout shortcut={null} className="h-[580px] w-full rounded-[20px] bg-(--window) text-foreground">
           <Sidebar label="Fieldnotes" defaultWidth={226}>

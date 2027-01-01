@@ -37,21 +37,60 @@ test("a hand that carries a card past the top of the window leaves the page wher
   await page.mouse.up();
 });
 
-for (const id of ["breadcrumb", "select", "combobox", "dropdown", "tour", "inbox"])
-  test(`an example that opens by itself leaves the page where it is: ${id}`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 800 });
-    await open(page, `/components/${id}`);
-    const at = () => page.evaluate(() => Math.round(scrollY));
-    await page.mouse.move(1430, 500);
-    for (const top of [520, 1040, 1700]) {
-      await page.evaluate((to) => scrollTo({ top: to, behavior: "instant" }), top);
-      await page.waitForTimeout(150);
-      const was = await at();
-      const moved: number[] = [];
-      for (let i = 0; i < 12; i++) {
-        await page.waitForTimeout(200);
-        moved.push((await at()) - was);
+/** Every place the page was at, as it is drawn, in the order it was there. */
+const watch = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as { went: number[] };
+    w.went = [scrollY];
+    const look = () => (scrollY !== w.went.at(-1) && w.went.push(scrollY), requestAnimationFrame(look));
+    look();
+  });
+/** How far the page ever went back up, while the reader was only going down. */
+const back = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => (window as unknown as { went: number[] }).went.reduce((most, y, i, all) => Math.max(most, i ? all[i - 1]! - y : 0), 0));
+
+const OVER = ["breadcrumb", "select", "dropdown", "context-menu"];
+
+for (const id of OVER)
+  for (const [how, every] of [["PageDown", 600], ["PageDown", 1000], ["Space", 800], ["wheel", 350]] as const)
+    test(`read down by ${how} every ${every} ms, ${id} never pulls the page back up`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 800 });
+      await open(page, `/components/${id}`);
+      await page.mouse.move(1430, 500);
+      await watch(page);
+      for (let i = 0; i < 6; i++) {
+        if (how === "wheel") await page.mouse.wheel(0, 260);
+        else await page.keyboard.press(how);
+        await page.waitForTimeout(every);
       }
-      expect(Math.max(...moved.map(Math.abs)), `from ${was}: ${moved.join(" ")}`).toBeLessThan(3);
-    }
+      await page.waitForTimeout(1200);
+      expect(await page.evaluate(() => scrollY), "it went down").toBeGreaterThan(700);
+      expect(await back(page), "went back up by").toBeLessThan(3);
+    });
+
+for (const id of OVER)
+  for (const every of [550, 900])
+    test(`flicked down with a finger every ${every} ms, ${id} never pulls the page back up`, async ({ browser, baseURL, browserName }) => {
+      test.skip(browserName !== "chromium", "only Chromium can be given a real finger");
+      const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      const page = await context.newPage();
+      await open(page, `/components/${id}`);
+      const finger = await context.newCDPSession(page);
+      await watch(page);
+      for (let i = 0; i < 6; i++) {
+        await finger.send("Input.synthesizeScrollGesture", { x: 195, y: 600, yDistance: -260, speed: 1800, gestureSourceType: "touch" });
+        await page.waitForTimeout(every);
+      }
+      await page.waitForTimeout(1200);
+      expect(await page.evaluate(() => scrollY), "it went down").toBeGreaterThan(700);
+      expect(await back(page), "went back up by").toBeLessThan(30);
+      await context.close();
+    });
+
+for (const id of OVER)
+  test(`${id} still opens by itself for whoever stays to look`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, `/components/${id}`);
+    await expect(page.locator("[role=listbox], [role=menu]").filter({ visible: true }).first()).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
   });

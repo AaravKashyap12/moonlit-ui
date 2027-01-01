@@ -70,7 +70,8 @@ function Order() {
   const [paperSeen, seePaper] = useState<Paper | undefined>();
   const [speedSeen, seeSpeed] = useState<Speed | undefined>();
   const [open, setOpen] = useState(false);
-  const theirs = useArrival(() => setOpen(true), 700);
+  const card = useRef<HTMLDivElement>(null);
+  const theirs = useArrival(() => setOpen(true), 700, () => card.current?.querySelector("[data-slot=moon-select-trigger]"));
   useShown(open, theirs, () => setOpen(false), () => document.querySelectorAll("[data-slot=moon-select-item]")[1]);
   const mine = () => (theirs.current = true);
 
@@ -80,7 +81,7 @@ function Order() {
   const pencil = !!(paperSeen || speedSeen);
   return (
     <div className="min-h-[340px] px-3 pt-2">
-      <div onPointerDownCapture={mine} onKeyDownCapture={mine} className="mx-auto grid w-full max-w-[600px] rounded-[14px] bg-card shadow-(--moon-elevation-sheet) sm:grid-cols-[1fr_1.05fr]">
+      <div ref={card} onPointerDownCapture={mine} onKeyDownCapture={mine} className="mx-auto grid w-full max-w-[600px] rounded-[14px] bg-card shadow-(--moon-elevation-sheet) sm:grid-cols-[1fr_1.05fr]">
         <div className="flex flex-col gap-5 p-6 max-sm:order-2 max-sm:pt-2">
           <Field>
             <FieldLabel>Paper</FieldLabel>

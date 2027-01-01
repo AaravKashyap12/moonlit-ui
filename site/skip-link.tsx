@@ -1,8 +1,5 @@
 "use client";
 
-// on every page, before any example has come
-import "@/site/still";
-
 /**
  * The first stop for a keyboard: straight past the nav to the page's content.
  * It lands on <main>, or on the first heading where a page has no <main>,

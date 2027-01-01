@@ -12,13 +12,54 @@ export function Room({ className, roomRef, ...props }: React.ComponentProps<"div
   return <div ref={roomRef} data-room className={cn("relative w-full overflow-clip rounded-[14px] [contain:layout]", className)} {...props} />;
 }
 
-/** Opens once, a moment after the reader arrives. `shown` says that they, and not the page, opened it. */
-export function useArrival(open: () => void, delay = 500) {
+/** How far under its trigger a list may reach. */
+const REACH = 300;
+
+/**
+ * Opens once, a moment after the reader arrives. The ref it gives back says that they, and not the page, opened it.
+ *
+ * What opens over the page takes the keyboard, and the browser brings whatever has the keyboard into view. So give
+ * those `over`, the trigger: they wait until it is on the screen with room under it, and the page has been still.
+ */
+export function useArrival(open: () => void, delay = 500, over?: () => Element | null | undefined) {
   const theirs = useRef(false);
-  const run = useRef(open);
+  const run = useRef({ open, over });
   useEffect(() => {
-    const t = window.setTimeout(() => !theirs.current && run.current(), delay);
-    return () => clearTimeout(t);
+    const at = run.current.over?.();
+    if (!at) {
+      if (run.current.over) return;
+      const t = window.setTimeout(() => !theirs.current && run.current.open(), delay);
+      return () => clearTimeout(t);
+    }
+    let here = false, held = false, t = 0;
+    const wait = () => {
+      clearTimeout(t);
+      if (here && !held) t = window.setTimeout(() => (stop(), !theirs.current && run.current.open()), delay);
+    };
+    const touch = (e: Event) => ((held = e.type === "touchstart"), wait());
+    // a preview in a frame is moved by the page round it
+    const pages = [window, ...(window.parent === window ? [] : [window.parent])];
+    const eye = new IntersectionObserver(([e]) => ((here = e.isIntersecting), wait()), { threshold: 1, rootMargin: `-70px 0px -${REACH}px 0px` });
+    const stop = () => {
+      clearTimeout(t);
+      eye.disconnect();
+      for (const p of pages) {
+        for (const type of ["scroll", "wheel", "keydown"]) p.removeEventListener(type, wait);
+        for (const type of ["touchstart", "touchend", "touchcancel"]) p.removeEventListener(type, touch);
+      }
+    };
+    try {
+      for (const p of pages) {
+        for (const type of ["scroll", "wheel", "keydown"]) p.addEventListener(type, wait, { passive: true });
+        for (const type of ["touchstart", "touchend", "touchcancel"]) p.addEventListener(type, touch, { passive: true });
+      }
+    } catch {
+      // framed by another site: it can't be asked, and what can't be known isn't opened
+      pages.length = 1;
+      return stop();
+    }
+    eye.observe(at);
+    return stop;
   }, [delay]);
   return theirs;
 }

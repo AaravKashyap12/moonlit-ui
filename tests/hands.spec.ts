@@ -43,12 +43,7 @@ for (const [when, ready] of [
     await page.setViewportSize({ width: 1470, height: 804 });
     await open(page, "/");
     // down the table, where the slider and the tape of the day lie side by side
-    const centre = () => page.locator("[data-cell=slider]").evaluate((e) => {
-      // by the window: what is in an example can't bring itself into view (site/still.ts)
-      const at = e.getBoundingClientRect();
-      scrollBy({ top: at.top + at.height / 2 - innerHeight / 2, behavior: "instant" });
-      return Math.round(scrollY);
-    });
+    const centre = () => page.locator("[data-cell=slider]").evaluate((e) => (e.scrollIntoView({ block: "center", behavior: "instant" }), scrollY));
     await expect(async () => expect(await centre()).toBe((await page.waitForTimeout(400), await centre()))).toPass();
     if (ready) await page.waitForSelector(ready, { state: "attached", timeout: 60_000 });
     else await page.waitForTimeout(3500);
