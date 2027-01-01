@@ -39,7 +39,7 @@ New here? Issues marked [good first issue](https://github.com/AaravKashyap12/moo
 | `tests` | A file for each part that does something, with the name in its address, and some for the whole site. `parts.spec.ts` opens every example of every part. |
 | `tools` | Checks, and the code that draws the pictures. |
 
-Tools write `site/light.ts`, `site/frame.css` and `site/tile-fit.ts`. Each says at the top which one to run.
+The parts are listed by hand in one place, `site/parts/index.ts`. `node tools/light.mjs` makes the other lists from it. Files that a tool writes say so at the top, and say which.
 
 ## Rules for a part
 
