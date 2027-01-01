@@ -1,4 +1,4 @@
-/* Made by tools/frame.mjs: the parts the site itself is built from, in the order of site/parts.css. Don't change it by hand. */
+/* Made by tools/frame.mjs: the parts the site itself is built from, in the order of site/sheets.css. Don't change it by hand. */
 @import "../registry/moonlit/moonlit.css";
 @import "../registry/moonlit/field.css";
 @import "../registry/moonlit/block.css";

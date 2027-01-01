@@ -32,8 +32,8 @@ for (const [f, t] of code) {
 }
 // builders turn :dir(rtl) into a list of languages, so a page that only says dir="rtl" would get nothing
 for (const [f, t] of css) if (/:dir\(/.test(t)) problems.push(`${f}: write :is([dir="rtl"], [dir="rtl"] *) for :dir(rtl)`);
-const loaded = fs.readFileSync("site/parts.css", "utf8");
-for (const [f] of css) if (!loaded.includes(`/${f}"`)) problems.push(`${f}: not in site/parts.css, so the site would show it bare`);
+const loaded = fs.readFileSync("site/sheets.css", "utf8");
+for (const [f] of css) if (!loaded.includes(`/${f}"`)) problems.push(`${f}: not in site/sheets.css, so the site would show it bare`);
 // tokens: defined here, given by every shadcn theme, or set by the part itself or by Base UI
 const THEME = new Set("background foreground card card-foreground popover popover-foreground primary primary-foreground secondary secondary-foreground muted muted-foreground accent accent-foreground destructive border input ring".split(" ").map((n) => `--${n}`));
 const BASE = /^--(accordion-panel-height|active-tab-\w+|anchor-(width|height)|available-(width|height)|positioner-\w+|popup-\w+|transform-origin|toast-[\w-]+|drawer-[\w-]+|tw-[\w-]+)$/;
