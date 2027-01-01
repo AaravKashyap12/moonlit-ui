@@ -1,6 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
-import { CatalogueBrowser } from "@/site/catalogue-browser";
+import { CataloguePage } from "@/site/catalogue-page";
 import { partById, parts } from "@/site/parts";
 import { GOES } from "@/site/goes";
 import { lightById, lightGroupOf, lightGroups } from "@/site/light";
@@ -38,11 +38,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     return (
       <>
         <Facts of={wayFacts([home, [group.title, `/components/${id}`]])} />
-        <SiteHeader />
-        <main>
-          <CatalogueBrowser initial={{ q: "", group: id, view: "grid" }} says={Object.fromEntries(Object.entries(GROUPS).map(([k, g]) => [k, g.say]))} />
-        </main>
-        <SiteFooter />
+        <CataloguePage group={id} />
       </>
     );
   const { files } = await filesOf(part);
