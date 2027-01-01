@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/registry/moonlit/accordion";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/accordion";
 
 /** The question, the answer at a glance, and the rest of it. */
 const faqs: [q: string, glance: string, a: string][] = [
@@ -64,8 +63,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

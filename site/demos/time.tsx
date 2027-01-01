@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { TimeField, TimePicker, type TimeEvent } from "@/registry/moonlit/time-picker";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/time";
 
 const day: TimeEvent[] = [
   { from: "09:00", to: "09:20", label: "Standup" },
@@ -64,4 +63,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

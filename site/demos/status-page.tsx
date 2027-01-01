@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { SAMPLE_FAULTS, StatusPage, type StatusFault } from "@/registry/moonlit/status-page";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/status-page";
 
 const at = (h: number, m: number) => new Date(2026, 11, 31, h, m);
 const NOW: StatusFault = { id: "0", what: "Letters are slow", from: at(9, 54), everybody: 12600, why: "We’ve found it, and it’s being mended.", yours: [{ at: at(9, 31), what: "a note" }, { at: at(9, 47), what: "an answer to Pia" }, { at: at(9, 58), what: "a letter to Ines" }, { at: at(10, 9), what: "the December bill" }] };
@@ -54,4 +53,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -10,7 +10,6 @@ import { FilterBar, type FilterValue } from "@/registry/moonlit/filter-bar";
 import { Pagination } from "@/registry/moonlit/pagination";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/table";
 
 type Invoice = {
   id: string;
@@ -331,8 +330,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

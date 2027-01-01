@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { ImageCompare } from "@/registry/moonlit/image-compare";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/compare";
 
 /*
  * The house by the mere, twice: as it was printed, and as the print came out
@@ -84,8 +83,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

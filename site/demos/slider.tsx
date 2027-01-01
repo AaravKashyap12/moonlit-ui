@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Slider } from "@/registry/moonlit/slider";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/slider";
 
 function Proof({ state }: { state: string }) {
   const [leading, setLeading] = useState(22);
@@ -71,8 +70,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

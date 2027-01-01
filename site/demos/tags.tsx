@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { TagInput } from "@/registry/moonlit/tag-input";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/tags";
 
 const subjects = ["Typography", "Letterpress", "Bookbinding", "Paper", "Risograph", "Editorial", "Photography", "Illustration", "Archive", "Type specimen"];
 
@@ -71,8 +70,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

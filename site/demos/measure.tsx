@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Measure, type MeasureValue } from "@/registry/moonlit/measure";
 import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/measure";
 
 const foreword = (
   <>
@@ -154,4 +153,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -5,7 +5,6 @@ import { BookOpen, FileText, Mail, Printer, Table2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TaskQueue, type QueueTask, type TaskQueueProps } from "@/registry/moonlit/task-queue";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/task-queue";
 
 const NOW = Date.UTC(2026, 11, 30, 14, 0);
 const min = (n: number) => NOW + n * 60_000;
@@ -86,4 +85,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

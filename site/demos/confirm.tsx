@@ -5,7 +5,6 @@ import { Button } from "@/registry/moonlit/button";
 import { animate, useMotionValue } from "motion/react";
 import { ConfirmDialog, FillingBin } from "@/registry/moonlit/confirm-dialog";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/confirm";
 
 const project = "Northfield rebrand";
 
@@ -126,8 +125,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

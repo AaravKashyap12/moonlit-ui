@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Pagination } from "@/registry/moonlit/pagination";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/pagination";
 
 const NAMES = ["Atlas Survey", "Bell & Rowe", "Cinder Lane Bakery", "Dovetail Joinery", "Ferrow & Co.", "Garrick Lighting", "Halden Press", "Harbour & Lane", "Juniper Health", "Kiln Studio", "Lowtide Books", "Marlow Type Foundry", "Northfield Studio", "Okafor Studio", "Orrery Press", "Pell Instruments", "Quay Architects", "Rosen Ceramics", "Sable Print Works", "Tarn Outdoor", "Vellum Studio", "Wren Books", "Yarrow Farm"];
 /** 184 invoices, filed by client. */
@@ -77,8 +76,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

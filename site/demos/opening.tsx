@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { OpeningHours, type Hours } from "@/registry/moonlit/opening-hours";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/opening";
 
 const day = (...t: [string, string][]) => t;
 const five = (d: [string, string][]) => Array.from({ length: 5 }, () => d);
@@ -44,4 +43,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

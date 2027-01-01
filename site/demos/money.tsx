@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MoneyField } from "@/registry/moonlit/money-field";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/money";
 
 function Proof({ state }: { state: string }) {
   return (
@@ -39,4 +38,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

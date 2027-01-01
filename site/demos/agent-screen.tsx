@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { AgentScreen, type AgentScreenProps, type ScreenStep } from "@/registry/moonlit/agent-screen";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/agent-screen";
 
 type Booking = { people: number | null; time: string | null; name: string; booked: boolean };
 const PRICE: Record<number, number> = { 4: 60, 6: 85, 10: 140 };
@@ -168,4 +167,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

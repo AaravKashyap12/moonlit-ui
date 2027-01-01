@@ -6,7 +6,6 @@ import { Button } from "@/registry/moonlit/button";
 import { LivePill, LivePillAction, type LiveStatus } from "@/registry/moonlit/live-pill";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/live-pill";
 
 const ALL = 2310;
 const BAD = 12;
@@ -162,4 +161,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

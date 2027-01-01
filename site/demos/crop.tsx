@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CropFrame, type Box } from "@/registry/moonlit/crop-frame";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/crop";
 
 const hare: Box = { x: 0.37, y: 0.52, w: 0.16, h: 0.35 };
 const both: Box = { x: 0.37, y: 0.3, w: 0.6, h: 0.64 };
@@ -36,4 +35,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

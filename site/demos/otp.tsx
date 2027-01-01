@@ -5,7 +5,6 @@ import { OtpInput } from "@/registry/moonlit/otp-input";
 import { Button } from "@/registry/moonlit/button";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/otp";
 
 type Status = "idle" | "checking" | "wrong" | "ok";
 
@@ -129,8 +128,4 @@ function Tile({ run }: { run: number }) {
   return <OtpInput inert value={value} aria-label="Sign-in code" className="[--otp-cell-w:30px] [--otp-cell-h:38px] [--otp-gap:5px] [&_.moon-otp-cell]:text-[18px]" />;
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

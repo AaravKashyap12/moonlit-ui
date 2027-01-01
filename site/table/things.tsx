@@ -113,7 +113,7 @@ export function Thing({ id, state, w, z = 1, className }: { id: string; state?: 
   return (
     <Cell id={id} act={ACTS[id]} rest={4200} className={className}>
       <div className={styles.thing} style={{ "--w": `${w}px`, "--z": z } as React.CSSProperties}>
-        <Proof state={state ?? partById[id].states[0].id} />
+        <Proof state={state ?? partById[id].first} />
       </div>
     </Cell>
   );

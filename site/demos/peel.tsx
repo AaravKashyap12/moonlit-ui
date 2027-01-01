@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { Peel } from "@/registry/moonlit/peel";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/peel";
 
 const KEY = "nf_live_9tQ4vWm2Zc7R";
 
@@ -220,8 +219,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

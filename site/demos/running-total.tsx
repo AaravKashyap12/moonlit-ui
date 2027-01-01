@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { RunningTotal } from "@/registry/moonlit/running-total";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/running-total";
 
 const pounds = { style: "currency", currency: "GBP" } as const;
 const shop = [
@@ -106,4 +105,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

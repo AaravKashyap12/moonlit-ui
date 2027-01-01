@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Archive, BellOff, Check, Copy } from "lucide-react";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/kbd";
 
 const actions = [
   { id: "paid", label: "Mark as paid", keys: ["mod", "enter"], icon: Check, done: "Marked INV-2041 as paid" },
@@ -124,8 +123,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

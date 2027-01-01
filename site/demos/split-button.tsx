@@ -7,7 +7,6 @@ import { DropdownMenuItem } from "@/registry/moonlit/dropdown-menu";
 import { SplitButton, SplitButtonAction, SplitButtonMenu } from "@/registry/moonlit/split-button";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/split-button";
 
 function Proof({ state }: { state: string }) {
   const [status, setStatus] = useState("");
@@ -116,8 +115,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

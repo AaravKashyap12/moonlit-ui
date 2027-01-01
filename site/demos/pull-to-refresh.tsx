@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { PullToRefresh } from "@/registry/moonlit/pull-to-refresh";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/pull-to-refresh";
 
 type Word = { id: number; who: string; tone: string; when: string; text: string };
 const tones = { Priya: "#c92c6c", Tom: "#12805a", Kofi: "#a35c00", Ada: "#2f5bff", Harbour: "#26407f" };
@@ -98,4 +97,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

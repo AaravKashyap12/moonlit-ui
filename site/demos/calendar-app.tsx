@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { CalendarApp } from "@/registry/moonlit/calendar-app";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/calendar-app";
 
 const NONE: [] = [];
 function Proof({ state }: { state: string }) {
@@ -42,4 +41,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

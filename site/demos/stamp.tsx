@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Stamp, type StampInk } from "@/registry/moonlit/stamp";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/stamp";
 
 const LINES = [
   ["Litho print, 400 copies", "3,200.00"],
@@ -182,8 +181,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Meter, type MeterSegment } from "@/registry/moonlit/meter";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/meter";
 
 const before: MeterSegment[] = [
   { label: "Print-ready PDFs", value: 96.4, pattern: "solid" },
@@ -84,8 +83,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

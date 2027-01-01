@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useRef, useState } from "react";
 import { pageState, WhatItRead, type PageRange, type ReadFile, type WhatItReadProps } from "@/registry/moonlit/what-it-read";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/what-it-read";
 
 const LEASE: ReadFile = {
   id: "lease",
@@ -126,4 +125,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

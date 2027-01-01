@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { OrderTracking, SAMPLE_PROMISES, type OrderPromise } from "@/registry/moonlit/order-tracking";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/order-tracking";
 
 const at = (h: number, m = 0) => new Date(2027, 0, 15, h, m);
 const NEW: OrderPromise = { said: at(12, 34), from: at(14), to: at(16), when: "When the van broke down", why: "The van stopped at Keynsham, and another has gone to meet it." };
@@ -52,4 +51,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Contact } from "@/registry/moonlit/contact";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/contact";
 
 const no = async () => {
   await new Promise((r) => setTimeout(r, 300));
@@ -47,4 +46,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Count } from "@/registry/moonlit/count";
 import { Owed, SAMPLE_BILLS } from "@/registry/moonlit/owed";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/owed";
 
 const PAID = SAMPLE_BILLS.filter((b) => b.paid);
 function Proof({ state }: { state: string }) {
@@ -57,4 +56,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

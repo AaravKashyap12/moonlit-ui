@@ -3,7 +3,6 @@
 import { ActivityHeatmap, type HeatmapDay } from "@/registry/moonlit/activity-heatmap";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/heatmap";
 
 /* A small press's year: busy weekdays, quiet weekends, two seasons of catalogue work and a summer shutdown. */
 function rng(seed: number) {
@@ -106,8 +105,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

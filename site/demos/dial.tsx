@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Dial } from "@/registry/moonlit/dial";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/dial";
 
 const db = (v: number) => (v === 0 ? "0 dB" : `${v > 0 ? "+" : "−"}${Math.abs(v)} dB`);
 
@@ -50,4 +49,4 @@ function Tile({ run }: { run: number }) {
   return <Dial aria-label="Volume" size={104} value={v} format={(n) => `${n}%`} />;
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

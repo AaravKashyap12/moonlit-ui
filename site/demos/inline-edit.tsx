@@ -5,7 +5,6 @@ import { Pencil } from "lucide-react";
 import { InlineEdit } from "@/registry/moonlit/inline-edit";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/inline-edit";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -99,8 +98,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

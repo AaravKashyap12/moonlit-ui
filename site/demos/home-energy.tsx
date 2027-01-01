@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Count, useGlide } from "@/registry/moonlit/count";
 import { HomeEnergy, SAMPLE_FLOOR } from "@/registry/moonlit/home-energy";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/home-energy";
 
 const LOST = SAMPLE_FLOOR.filter((a) => a.id !== "rail");
 function Proof({ state }: { state: string }) {
@@ -68,4 +67,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

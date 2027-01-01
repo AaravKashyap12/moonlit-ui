@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Bookshelf, SAMPLE_BOOKS } from "@/registry/moonlit/bookshelf";
 import { Count } from "@/registry/moonlit/count";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/bookshelf";
 
 const FEW = SAMPLE_BOOKS.slice(0, 6);
 function Proof({ state }: { state: string }) {
@@ -49,4 +48,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

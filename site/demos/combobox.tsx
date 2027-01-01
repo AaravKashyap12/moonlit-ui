@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { Room, typeInto, useArrival, useRoom } from "./room";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/combobox";
 
 type Client = { value: string; label: string; city: string };
 
@@ -128,8 +127,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

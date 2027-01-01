@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SizeField } from "@/registry/moonlit/size-field";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/size";
 
 function Proof({ state }: { state: string }) {
   return (
@@ -37,4 +36,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

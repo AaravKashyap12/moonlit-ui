@@ -5,7 +5,6 @@ import { Plus, RotateCcw } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { Timeline, type TimelineEvent } from "@/registry/moonlit/timeline";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/timeline";
 
 /** The invoice's own week: day 14 is 30 November. */
 const at = (day: number, h: number, m: number) => Date.UTC(2026, 10, day + 16, h, m);
@@ -108,8 +107,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

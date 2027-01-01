@@ -5,7 +5,6 @@ import { Button } from "@/registry/moonlit/button";
 import { Checkbox } from "@/registry/moonlit/checkbox";
 import { Folio, FolioPage } from "@/registry/moonlit/folio";
 import { cn } from "@/lib/utils";
-import { part } from "@/site/parts/folio";
 import type { Demo } from "./types";
 
 /* ------------------------------------------------------------- engravings */
@@ -329,4 +328,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

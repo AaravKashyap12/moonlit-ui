@@ -6,7 +6,6 @@ import { Button } from "@/registry/moonlit/button";
 import { EmptyState, type EmptyReason } from "@/registry/moonlit/empty-state";
 import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/empty";
 
 /** The first proof is one press away, and can be taken out again to see the page empty. */
 function FirstUse() {
@@ -152,8 +151,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

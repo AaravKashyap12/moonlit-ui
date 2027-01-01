@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Count, useGlide } from "@/registry/moonlit/count";
 import { Spending } from "@/registry/moonlit/spending";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/spending";
 
 function Proof({ state }: { state: string }) {
   const box = useRef<HTMLDivElement>(null);
@@ -68,4 +67,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

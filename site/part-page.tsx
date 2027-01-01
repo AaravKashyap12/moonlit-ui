@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/registry/moonlit/tabs";
 import { Code } from "@/site/code";
-import { demoList, demos, groups } from "@/site/demos";
+import { demos } from "@/site/demos";
+import { lightGroups, lightParts } from "@/site/light";
 import { agentPrompt, installCommand, FOLDER } from "@/site/prompt";
 import type { PartFile } from "@/site/registry";
 import { REGISTRY_LIVE, SOURCE_URL, tellUs } from "@/site/config";
@@ -264,7 +265,7 @@ function PreviewCode({
   const { resolvedTheme } = useTheme();
   const [own, setOwn] = useState<Stock | null>(null);
   const stock: Stock = own ?? (resolvedTheme === "dark" ? "ink" : "paper");
-  const state = part.states[0]?.id ?? "default";
+  const state = part.states[0].id;
   return (
     <Tabs variant="underline" value={tab} onValueChange={(v) => setTab(String(v))} className={cn("flex min-w-0 flex-col gap-2 sm:gap-3", className)}>
       <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
@@ -595,17 +596,17 @@ export function Sidebar({ current, className }: { current: string; className?: s
             </a>
           ))}
         </div>
-        {groups.map((g) => (
+        {lightGroups.map((g) => (
           <div key={g.id} className="flex flex-col gap-0.5">
             <p className="px-2.5 pb-1.5 text-[12px] font-medium text-muted-foreground">{g.title}</p>
-            {g.demos.map((d) => (
+            {g.parts.map((p) => (
               <a
-                key={d.part.id}
-                href={`/components/${d.part.id}`}
-                aria-current={d.part.id === current ? "page" : undefined}
+                key={p.id}
+                href={`/components/${p.id}`}
+                aria-current={p.id === current ? "page" : undefined}
                 className={cn(link, "aria-[current=page]:bg-foreground/[0.05] aria-[current=page]:font-medium aria-[current=page]:text-foreground")}
               >
-                {d.part.name}
+                {p.name}
               </a>
             ))}
           </div>
@@ -741,11 +742,10 @@ export function PartPage({ part, files, called, goes = [] }: {
   goes?: { id: string; name: string; purpose: string }[];
 }) {
   const id = part.id;
-  const demo = demos[id];
-  const i = demoList.indexOf(demo);
+  const i = lightParts.findIndex((p) => p.id === id);
   const usage = part.usage;
-  const prev = demoList[i - 1];
-  const next = demoList[i + 1];
+  const prev = lightParts[i - 1];
+  const next = lightParts[i + 1];
   const examples = part.states.slice(1);
   const [pm, choosePm] = usePm();
 
@@ -765,7 +765,7 @@ export function PartPage({ part, files, called, goes = [] }: {
     return t;
   }, [part, usage, goes]);
 
-  const group = groups.find((g) => g.demos.includes(demo));
+  const group = lightGroups.find((g) => g.parts.includes(lightParts[i]));
   const [width, setWidth] = useState<Width>("wide");
   // broad specimens, and the 768 px frame, borrow the margin on a wide screen
   const spread = fitOf(id) === "broad" || width === "tablet";
@@ -807,12 +807,12 @@ export function PartPage({ part, files, called, goes = [] }: {
                 <ArrowDown aria-hidden className="size-3.5" />
               </a>
               {prev && (
-                <a href={`/components/${prev.part.id}`} aria-label={`Previous: ${prev.part.name}`} className={cn(arrow, "hidden sm:flex")}>
+                <a href={`/components/${prev.id}`} aria-label={`Previous: ${prev.name}`} className={cn(arrow, "hidden sm:flex")}>
                   <ArrowLeft className="size-3.5" />
                 </a>
               )}
               {next && (
-                <a href={`/components/${next.part.id}`} aria-label={`Next: ${next.part.name}`} className={cn(arrow, "hidden sm:flex")}>
+                <a href={`/components/${next.id}`} aria-label={`Next: ${next.name}`} className={cn(arrow, "hidden sm:flex")}>
                   <ArrowRight className="size-3.5" />
                 </a>
               )}
@@ -930,21 +930,21 @@ export function PartPage({ part, files, called, goes = [] }: {
 
         <nav aria-label="Next and previous" className="mt-6 grid grid-cols-2 gap-3 border-t-[0.5px] border-foreground/12 pt-6">
           {prev ? (
-            <a href={`/components/${prev.part.id}`} className={cn("flex flex-col gap-1 rounded-[14px] p-3 quiet hover:bg-foreground/[0.03]", focus)}>
+            <a href={`/components/${prev.id}`} className={cn("flex flex-col gap-1 rounded-[14px] p-3 quiet hover:bg-foreground/[0.03]", focus)}>
               <span className="flex items-center gap-1 text-[12.5px] text-muted-foreground">
                 <ArrowLeft className="size-3" aria-hidden /> Previous
               </span>
-              <span className="text-[14.5px] font-medium">{prev.part.name}</span>
+              <span className="text-[14.5px] font-medium">{prev.name}</span>
             </a>
           ) : (
             <span />
           )}
           {next && (
-            <a href={`/components/${next.part.id}`} className={cn("flex flex-col items-end gap-1 rounded-[14px] p-3 text-right quiet hover:bg-foreground/[0.03]", focus)}>
+            <a href={`/components/${next.id}`} className={cn("flex flex-col items-end gap-1 rounded-[14px] p-3 text-right quiet hover:bg-foreground/[0.03]", focus)}>
               <span className="flex items-center gap-1 text-[12.5px] text-muted-foreground">
                 Next <ArrowRight className="size-3" aria-hidden />
               </span>
-              <span className="text-[14.5px] font-medium">{next.part.name}</span>
+              <span className="text-[14.5px] font-medium">{next.name}</span>
             </a>
           )}
         </nav>

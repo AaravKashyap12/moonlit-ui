@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { ContextMeter, fitContext, type ContextMeterProps, type ContextPiece } from "@/registry/moonlit/context-meter";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/context";
 
 const LIMIT = 128_000;
 const START: ContextPiece[] = [
@@ -117,4 +116,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

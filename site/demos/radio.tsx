@@ -5,7 +5,6 @@ import { NumberStepper } from "@/registry/moonlit/number-stepper";
 import { Radio, RadioCard, RadioDetail, RadioGroup } from "@/registry/moonlit/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/registry/moonlit/select";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/radio";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 const never = () => () => {};
@@ -124,8 +123,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

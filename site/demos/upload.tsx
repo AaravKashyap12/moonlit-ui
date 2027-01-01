@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { UploadQueue, type UploadItem } from "@/registry/moonlit/upload-queue";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/upload";
 
 /*
  * A simulated transfer: two files at a time, uneven speeds, and one file that
@@ -132,8 +131,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

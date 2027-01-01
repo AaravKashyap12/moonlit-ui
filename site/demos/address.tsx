@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AddressField, readAddress } from "@/registry/moonlit/address-field";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/address";
 
 const said: Record<string, string> = {
   gap: "14 hill street bristol bs1 4dj",
@@ -47,4 +46,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

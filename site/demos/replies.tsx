@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Count, useGlide } from "@/registry/moonlit/count";
 import { Replies, SAMPLE_REPLIES } from "@/registry/moonlit/replies";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/replies";
 
 const NONE = SAMPLE_REPLIES.filter((r) => r.answered);
 function Proof({ state }: { state: string }) {
@@ -55,4 +54,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

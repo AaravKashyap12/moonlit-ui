@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { LineChart, type LineChartDatum } from "@/registry/moonlit/line-chart";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/chart";
 
 /** Deterministic noise, so server and client draw the same lines. */
 function noise(seed: number) {
@@ -142,8 +141,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

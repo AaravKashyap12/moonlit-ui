@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { NumberStepper } from "@/registry/moonlit/number-stepper";
 import { typeInto, useArrival } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/stepper";
 
 function Proof({ state }: { state: string }) {
   const [rate, setRate] = useState<number | null>(85);
@@ -101,8 +100,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

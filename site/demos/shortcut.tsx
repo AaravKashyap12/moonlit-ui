@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ShortcutRecorder, type ShortcutUse } from "@/registry/moonlit/shortcut-recorder";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/shortcut";
 
 const used: ShortcutUse[] = [
   ["mod+s", "Save"], ["mod+c", "Copy"], ["mod+v", "Paste"], ["mod+x", "Cut"], ["mod+z", "Undo"], ["mod+a", "Select all"], ["mod+f", "Find"], ["mod+p", "Print"], ["mod+b", "Bold"], ["mod+i", "Italic"], ["mod+u", "Underline"], ["mod+d", "Duplicate"], ["mod+,", "Settings"], ["mod+/", "Show all shortcuts"], ["mod+[", "Back"], ["mod+]", "Forward"], ["mod+1", "Letters"], ["mod+2", "Calendar"], ["mod+3", "People"], ["mod+enter", "Send"],
@@ -37,4 +36,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

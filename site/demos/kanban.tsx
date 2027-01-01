@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Kanban, type KanbanCard, type KanbanColumn } from "@/registry/moonlit/kanban";
-import { part } from "@/site/parts/kanban";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 
@@ -122,4 +121,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

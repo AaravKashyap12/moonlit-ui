@@ -5,7 +5,6 @@ import { BreadcrumbTrail, type BreadcrumbCrumb } from "@/registry/moonlit/breadc
 import { cn } from "@/lib/utils";
 import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/breadcrumb";
 
 const list = (labels: string[]) => labels.map((label) => ({ label, href: `#${label.toLowerCase().replace(/\W+/g, "-")}` }));
 const CLIENTS = list(["Ferrow & Co.", "Harbour & Lane", "Northfield Studio", "Okafor Studio", "Quay Architects"]);
@@ -181,8 +180,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

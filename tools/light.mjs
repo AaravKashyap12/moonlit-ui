@@ -17,8 +17,8 @@ ${groups.map(([id, title, parts]) => `  [${JSON.stringify(id)}, ${JSON.stringify
 ];
 
 /** What every page may know about a part. The whole of it is in site/catalogue, which is for the server. */
-export type LightPart = { id: string; name: string; purpose: string; /** What people call it. */ called: string; states: { id: string; label: string }[] };
-export const lightGroups = rows.map(([id, title, parts]) => ({ id, title, parts: parts.map(([id, name, purpose, first, called]): LightPart => ({ id, name, purpose, called, states: [{ id: first, label: "" }] })) }));
+export type LightPart = { id: string; name: string; purpose: string; /** What people call it. */ called: string; /** The state its examples open in. */ first: string };
+export const lightGroups = rows.map(([id, title, parts]) => ({ id, title, parts: parts.map(([id, name, purpose, first, called]): LightPart => ({ id, name, purpose, first, called })) }));
 export const lightParts: LightPart[] = lightGroups.flatMap((g) => g.parts);
 export const lightById: Record<string, LightPart> = Object.fromEntries(lightParts.map((p) => [p.id, p]));
 export const lightGroupOf: Record<string, string> = Object.fromEntries(lightGroups.flatMap((g) => g.parts.map((p) => [p.id, g.title])));

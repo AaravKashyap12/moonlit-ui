@@ -5,7 +5,6 @@ import { Plus } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { Sampler } from "@/registry/moonlit/sampler";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/sampler";
 import { crowd, thanks, wools } from "./sampler-pattern";
 
 const everyone = crowd(2400);
@@ -39,4 +38,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

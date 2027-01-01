@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
+import { lightById } from "@/site/light";
 
 /**
  * How much room a specimen's job needs. The docs stage and the measured frame
@@ -297,13 +298,12 @@ export function PreviewStage({ id, state }: { id: string; state?: string }) {
       ro.disconnect();
     };
   }, [id]);
-  if (!demo) return null;
   const fit = fitOf(id);
   return (
     <main ref={main} className={cn("relative flex justify-center bg-card", fitArea[fit], fit === "broad" ? "px-3 py-6 sm:px-4" : "pt-10")}>
       <div aria-hidden className="dot-ground pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
       <div className="relative w-full min-w-0">
-        <demo.Proof state={state ?? demo.part.states[0]?.id ?? "default"} />
+        <demo.Proof state={state ?? lightById[id].first} />
       </div>
     </main>
   );

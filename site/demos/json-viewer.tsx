@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { JsonViewer } from "@/registry/moonlit/json-viewer";
-import { part } from "@/site/parts/json-viewer";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -66,4 +65,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

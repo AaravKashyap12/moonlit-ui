@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useRef, useState } from "react";
 import { ResearchPlan, type ResearchPlanProps, type ResearchQuestion } from "@/registry/moonlit/research-plan";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/research";
 
 const QUESTIONS: ResearchQuestion[] = [
   { id: "price", text: "What has uncoated paper cost since 2024?", minutes: 5 },
@@ -122,4 +121,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

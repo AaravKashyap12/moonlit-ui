@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Checkout } from "@/registry/moonlit/checkout";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/checkout";
 
 const FILLED = { email: "name@example.com", name: "Sample Person", address: "1 Sample Street", town: "Bristol", postcode: "BS1 0AA", number: "4242 4242 4242 4242", expiry: "04/29", cvc: "123" };
 const no = async () => {
@@ -50,4 +49,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

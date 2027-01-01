@@ -8,7 +8,6 @@ import { Run, type RunStep } from "@/registry/moonlit/run";
 import type { Plan } from "./agent";
 import type { Demo } from "./types";
 import { useAgent } from "./use-agent";
-import { part } from "@/site/parts/run";
 
 const books = <Database />;
 const payments = <CreditCard />;
@@ -140,4 +139,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

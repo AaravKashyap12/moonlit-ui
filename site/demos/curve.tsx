@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Mail } from "lucide-react";
 import { CurveEditor, curveCss, type Curve } from "@/registry/moonlit/curve-editor";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/curve";
 
 /** Something real that moves with it: a note coming up in the corner of a small window. */
 function Piece({ piece }: { piece: React.RefObject<HTMLDivElement | null> }) {
@@ -58,4 +57,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

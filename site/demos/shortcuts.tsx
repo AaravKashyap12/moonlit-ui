@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Shortcuts, type Shortcut } from "@/registry/moonlit/shortcuts";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/shortcuts";
 
 const keys: Shortcut[] = [
   { keys: ["N"], label: "New note" },
@@ -96,4 +95,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -5,7 +5,6 @@ import { SideField, SideForm } from "@/registry/moonlit/side-form";
 import { cn } from "@/lib/utils";
 import { Ware, wares } from "./snaps";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/side-form";
 
 const more = { pears: { paper: "Rough", left: "11", note: "The green one is a little darker than in the book." }, swifts: { paper: "Smooth", left: "4", note: "" }, fern: { paper: "Smooth", left: "0", note: "Print again in March." } };
 type Id = (typeof wares)[number]["id"];
@@ -105,4 +104,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

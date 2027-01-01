@@ -3,7 +3,6 @@
 import { ThemeToggle } from "@/registry/moonlit/theme-toggle";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/theme-toggle";
 
 /** A small shop front with the toggle where it belongs. The engraving is printed twice, once for each ink. */
 function Front({ children }: { children: React.ReactNode }) {
@@ -70,8 +69,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

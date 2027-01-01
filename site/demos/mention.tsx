@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MentionField, type Mentionable } from "@/registry/moonlit/mention-field";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/mention";
 
 const people: Mentionable[] = [
   { id: "ines", name: "Ines Moreau", detail: "Design", zone: "Europe/Paris" },
@@ -59,4 +58,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

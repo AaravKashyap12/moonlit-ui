@@ -4,7 +4,6 @@ import NumberFlow from "@number-flow/react";
 import { useEffect, useState } from "react";
 import { NotificationSettings } from "@/registry/moonlit/notification-settings";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/notification-settings";
 
 const QUIET = { on: true, when: { mentions: "now", assigned: "now", replies: "daily", follows: "daily", status: "never", marks: "never" }, quiet: [8, 20] } as const;
 
@@ -52,4 +51,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

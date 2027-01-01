@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { ScrollArea } from "@/registry/moonlit/scroll-area";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/scroll-area";
 
 type Order = { id: number; who: string; what: string; when: string; state?: "late" | "asks" };
 const names = ["Priya Nair", "Tom Lowe", "Kofi Mensah", "Ada Lindqvist", "Ines Moreau", "Ravi Shah", "Mei Tan", "Sara Holm", "Jonas Berg", "Leila Aziz"];
@@ -63,4 +62,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

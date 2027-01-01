@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { PromptBox, type PromptBoxProps, type PromptMessage } from "@/registry/moonlit/prompt-box";
 import { wait } from "./agent";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/prompt";
 
 const TOOLS: PromptBoxProps["tools"] = [
   { id: "search", label: "Search", icon: <Globe />, cues: ["search", "look up", "online", "the web", "reviews", "latest", "today", "news", "this week", "right now", /https?:\/\/\S+/] },
@@ -119,4 +118,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { QuantityField } from "@/registry/moonlit/quantity-field";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/quantity";
 
 const breaks = [
   { from: 6, price: 3.4 },
@@ -39,4 +38,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

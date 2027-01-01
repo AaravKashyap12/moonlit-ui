@@ -8,7 +8,6 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/registry/moon
 import { Input, InputAddon, InputGroup, Textarea } from "@/registry/moonlit/input";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/field";
 
 const typos: Record<string, string> = {
   "gmial.com": "gmail.com",
@@ -183,8 +182,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

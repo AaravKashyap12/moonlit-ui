@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Avatar, AvatarGroup, type AvatarPerson } from "@/registry/moonlit/avatar";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/avatar";
 
 const team: AvatarPerson[] = [
   { name: "Ines Duarte", src: "/art/face-ines.avif", status: "online" },
@@ -86,8 +85,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

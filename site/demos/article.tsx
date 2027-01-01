@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Article } from "@/registry/moonlit/article";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/article";
 
 function Proof({ state }: { state: string }) {
   return <Article key={state} defaultMinutes={state === "short" ? 0 : undefined} className="mx-auto max-w-[660px]" />;
@@ -41,4 +40,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

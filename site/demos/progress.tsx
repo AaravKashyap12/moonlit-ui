@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Progress, ProgressRing } from "@/registry/moonlit/progress";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/progress";
 
 /** Sheets arrive from the press in uneven batches, the way real work reports in. */
 const RUN = [0, 180, 420, 610, 960, 1240, 1500, 1720, 2110, 2380, 2600, 2980, 3260, 3540, 3800, 4000];
@@ -155,8 +154,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

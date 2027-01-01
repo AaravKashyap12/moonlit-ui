@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Booking } from "@/registry/moonlit/booking";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/booking";
 
 const gone = async () => {
   await new Promise((r) => setTimeout(r, 400));
@@ -48,4 +47,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

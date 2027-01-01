@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Roadmap, SAMPLE_PLAN } from "@/registry/moonlit/roadmap";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/roadmap";
 
 const KEPT = SAMPLE_PLAN.filter((i) => i.promises.length === 1 && !i.dropped);
 function Proof({ state }: { state: string }) {
@@ -39,4 +38,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

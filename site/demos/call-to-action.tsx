@@ -4,7 +4,6 @@ import NumberFlow from "@number-flow/react";
 import { useEffect, useState } from "react";
 import { CallToAction } from "@/registry/moonlit/call-to-action";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/call-to-action";
 
 const TWENTY_PAST_TWO = new Date(2026, 11, 17, 14, 20);
 function Proof({ state }: { state: string }) {
@@ -41,4 +40,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { ModelChoices, ModelPicker, type ModelChoice } from "@/registry/moonlit/model-picker";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/model-picker";
 
 const MODELS: ModelChoice[] = [
   { id: "quick", name: "Quick", note: "Short answers and tidying up", price: { in: 0.2, out: 0.8 }, first: 0.4, speed: 260, room: 128_000, record: "Enough for 3 of your last 10 like this" },
@@ -105,4 +104,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

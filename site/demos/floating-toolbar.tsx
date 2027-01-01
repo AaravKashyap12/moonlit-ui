@@ -5,7 +5,6 @@ import { memo, useEffect, useRef, useState } from "react";
 import { FloatingToolbar, FloatingToolbarButton, FloatingToolbarGap } from "@/registry/moonlit/floating-toolbar";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/floating-toolbar";
 
 const strong = (el: HTMLElement) => Number(getComputedStyle(el).fontWeight) >= 600;
 const slanted = (el: HTMLElement) => getComputedStyle(el).fontStyle === "italic";
@@ -117,4 +116,4 @@ function Tile({ run: n }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

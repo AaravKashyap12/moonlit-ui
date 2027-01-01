@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { ApiKeys, SAMPLE_KEYS } from "@/registry/moonlit/api-keys";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/api-keys";
 
 const BUSY = SAMPLE_KEYS.filter((k) => k.calls.at(-1) || k.calls.at(-2));
 const NONE: typeof SAMPLE_KEYS = [];
@@ -48,4 +47,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

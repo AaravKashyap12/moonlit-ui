@@ -5,7 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Composer, type ComposerMessage } from "@/registry/moonlit/composer";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/composer";
 import "./demos.css";
 
 type Note = { id: number; who: string; when: string; text: string; files?: string[] };
@@ -147,8 +146,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

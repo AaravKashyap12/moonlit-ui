@@ -21,7 +21,6 @@ import { cn } from "@/lib/utils";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
 import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/dropdown";
 
 function InvoiceRow({ children, status }: { children: React.ReactNode; status: string }) {
   return (
@@ -192,8 +191,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { SearchResults } from "@/registry/moonlit/search-results";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/search-results";
 
 const ASKED: Record<string, string> = { few: "brass reading lamp under £60", none: "red brass lamp for the garden", many: "lamp" };
 function Proof({ state }: { state: string }) {
@@ -42,4 +41,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

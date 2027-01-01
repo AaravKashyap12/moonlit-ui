@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Notification, NotificationGroup, Notifications, laterFrom, type Later } from "@/registry/moonlit/notifications";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/notifications";
 
 /** A Wednesday afternoon. Yours is `new Date()`. */
 const NOW = new Date(2026, 11, 30, 15, 20);
@@ -129,4 +128,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

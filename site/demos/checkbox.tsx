@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Checkbox, CheckboxItem } from "@/registry/moonlit/checkbox";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/checkbox";
 
 const clients = ["Northfield Studio", "Halden Press", "Orrery Press"];
 
@@ -119,8 +118,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

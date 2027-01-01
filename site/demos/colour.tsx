@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { ColorField, ColorPicker, contrast, parseColor } from "@/registry/moonlit/color-picker";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/colour";
 
 const white = parseColor("#ffffff")!;
 /** Black or white, whichever can be read on it. */
@@ -107,4 +106,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

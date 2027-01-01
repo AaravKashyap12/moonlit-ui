@@ -5,7 +5,6 @@ import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } fr
 import { HoverCardGroup, HoverCardLink, type LinkPreviewData } from "@/registry/moonlit/hover-card";
 import { useArrival } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/hovercard";
 
 /** Real pages and their real words, so that the link lands on the line it showed. */
 const WIKI = { domain: "en.wikipedia.org", meta: "Wikipedia, CC BY-SA 4.0" };
@@ -198,4 +197,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

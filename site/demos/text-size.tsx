@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { TextSize } from "@/registry/moonlit/text-size";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/text-size";
 
 const words = <p>The first ferry leaves at ten past seven, and there is another at nine. If the wind is over force six neither goes, and the café by the slipway opens early for whoever is left standing about. Bring something warm. The crossing takes forty minutes, and the best of it is on the left-hand side.</p>;
 
@@ -50,4 +49,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

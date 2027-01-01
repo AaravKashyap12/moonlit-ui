@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { Avatar } from "@/registry/moonlit/avatar";
 import { ChatApp } from "@/registry/moonlit/chat-app";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/chat-app";
 
 const NEW = [{ id: "garden", name: "Garden", messages: [] }];
 /** The same people with their pictures, and two who haven't given one. */
@@ -59,4 +58,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

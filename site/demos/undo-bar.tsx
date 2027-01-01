@@ -7,7 +7,6 @@ import { UndoBar, useUndo } from "@/registry/moonlit/undo-bar";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/undo-bar";
 
 type Letter = { id: string; who: string; tone: string; what: string; when: string };
 const letters: Letter[] = [
@@ -89,4 +88,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

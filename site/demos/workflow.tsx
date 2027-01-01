@@ -4,7 +4,6 @@ import { Gift, Mail, Package, Phone, Plane, Split, Truck, UserCheck } from "luci
 import { useEffect, useState } from "react";
 import { Workflow, type WorkflowField, type WorkflowLink, type WorkflowStep } from "@/registry/moonlit/workflow";
 import { cn } from "@/lib/utils";
-import { part } from "@/site/parts/workflow";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -97,4 +96,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

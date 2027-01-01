@@ -4,7 +4,6 @@ import { Bell, ChevronsUpDown, GitPullRequest, Inbox, LayoutGrid, LifeBuoy, Plus
 import { useEffect, useState } from "react";
 import { Sidebar, SidebarBody, SidebarFooter, SidebarGroup, SidebarHeader, SidebarItem, SidebarLayout, SidebarPage, SidebarToggle } from "@/registry/moonlit/sidebar";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/sidebar";
 
 const dot = (c: string) => <span className="size-2 rounded-full" style={{ background: c }} />;
 const blue = "#2f5bff", green = "#12935c", pink = "#e0407f", amber = "#d98200";
@@ -158,4 +157,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

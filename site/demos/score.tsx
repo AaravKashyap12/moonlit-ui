@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Score, ScoreLine } from "@/registry/moonlit/score";
 import type { Demo } from "./types";
 import { hummedNote, pianoSketch, SKETCH_PASSAGES, SKETCH_PEAKS, SKETCH_SECONDS } from "./score-sound";
-import { part } from "@/site/parts/score";
 
 /** The piano sketch for the winter film, paused in its second passage. */
 function Sketch() {
@@ -115,8 +114,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

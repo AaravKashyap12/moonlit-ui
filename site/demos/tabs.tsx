@@ -6,7 +6,6 @@ import { Field, FieldDescription, FieldLabel } from "@/registry/moonlit/field";
 import { Input } from "@/registry/moonlit/input";
 import { Tabs, TabsList, TabsPages, TabsPanel, TabsTab } from "@/registry/moonlit/tabs";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/tabs";
 
 const panels: [value: string, label: string, body: React.ReactNode][] = [
   [
@@ -185,8 +184,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

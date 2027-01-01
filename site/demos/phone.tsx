@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { PhoneField } from "@/registry/moonlit/phone-field";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/phone";
 
 // a Thursday morning in London
 const now = new Date("2027-01-14T10:20:00Z");
@@ -46,4 +45,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

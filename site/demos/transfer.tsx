@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { TransferList, type TransferChange, type TransferItem } from "@/registry/moonlit/transfer-list";
 import { cn } from "@/lib/utils";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/transfer";
 
 const people: TransferItem[] = [
   { id: "ada", label: "Ada Brandt", detail: "Printing" },
@@ -81,4 +80,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

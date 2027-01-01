@@ -6,7 +6,6 @@ import { RadialMenu, type RadialItem } from "@/registry/moonlit/radial-menu";
 import { cn } from "@/lib/utils";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/radial-menu";
 
 type Tool = "pen" | "marker" | "rubber";
 type Ink = "black" | "blue";
@@ -168,4 +167,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

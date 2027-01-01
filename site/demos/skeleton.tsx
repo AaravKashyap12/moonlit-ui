@@ -5,7 +5,6 @@ import { Button } from "@/registry/moonlit/button";
 import { Skeleton, SkeletonSwap, SkeletonText } from "@/registry/moonlit/skeleton";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/skeleton";
 
 /** Loads on mount and again on `reload()`, taking a realistic, slightly uneven time. */
 function useLoad(ms: number) {
@@ -177,4 +176,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

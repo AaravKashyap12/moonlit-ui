@@ -6,7 +6,6 @@ import { BottomBar } from "@/registry/moonlit/bottom-bar";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/bottom-bar";
 
 type Page = { title: string; note?: string; art?: "coast" | "cliffs" | "ferry" | "map"; rows: [name: string, aside: string, to?: string][] };
 /** A small app for walkers: four tabs, and pages inside pages. */
@@ -205,4 +204,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Count } from "@/registry/moonlit/count";
 import { Numbers, SAMPLE_FIGURES } from "@/registry/moonlit/numbers";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/numbers";
 
 function Proof({ state }: { state: string }) {
   return <Numbers key={state} figures={state === "two" ? [SAMPLE_FIGURES[0], SAMPLE_FIGURES[3]] : undefined} title={state === "two" ? "Two numbers, and one is a bad one" : undefined} className="mx-auto max-w-[1000px]" />;
@@ -53,4 +52,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

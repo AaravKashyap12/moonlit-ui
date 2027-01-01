@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Picture } from "@/registry/moonlit/picture";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/picture";
 
 /* Both made for these examples: a path-traced still life, and a quay drawn on a canvas. */
 const lemons = {
@@ -95,4 +94,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Hours, HoursPaper, type HoursMeeting, type HoursPerson } from "@/registry/moonlit/hours";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/hours";
 
 /** The winter catalogue goes to press, and the four people who sign it off are in four cities. */
 const PRESS: HoursPerson[] = [
@@ -81,8 +80,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

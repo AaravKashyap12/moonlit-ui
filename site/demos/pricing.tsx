@@ -4,7 +4,6 @@ import NumberFlow from "@number-flow/react";
 import { useEffect, useState } from "react";
 import { Pricing, type PricingPlan } from "@/registry/moonlit/pricing";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/pricing";
 
 const USE: PricingPlan[] = [
   { id: "go", name: "As you go", note: "For the odd letter", each: 3, action: "Start now", features: ["£3 for every thousand", "Nothing in a quiet month", "One address to send from"] },
@@ -50,4 +49,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

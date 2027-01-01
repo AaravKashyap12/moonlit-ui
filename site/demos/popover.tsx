@@ -10,7 +10,6 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 import { cn } from "@/lib/utils";
 import { elsewhere, Room, useArrival, useRoom } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/popover";
 
 /* ---- Settings: a print job's margins and bleed, drawn live on the page ---- */
 
@@ -273,4 +272,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

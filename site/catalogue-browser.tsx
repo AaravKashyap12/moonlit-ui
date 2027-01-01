@@ -1,16 +1,16 @@
 "use client";
 
-import { lightById } from "@/site/light";
+import { lightGroups, lightParts, type LightPart } from "@/site/light";
 import { finds, wordsOf } from "@/site/search";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, LayoutGrid, List, Search, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
-import { demoList, groups, newParts } from "@/site/demos";
+import { demos } from "@/site/demos";
+import { newParts } from "@/site/new-parts";
 import { Catalogue, dressAll, Dressed } from "@/site/demos/lazy-demo";
 import { ISSUES_URL, tellUs } from "@/site/config";
 import { sheet } from "@/site/moon";
-import type { Demo } from "@/site/demos/types";
 import { tileFit } from "@/site/tile-fit";
 
 type View = "grid" | "list";
@@ -61,7 +61,7 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
   useEffect(() => {
     const p = new URLSearchParams(location.search), asked = (p.get("q") ?? "").slice(0, 80), of = p.get("group");
     if (asked && asked !== initial.q) setQ(asked);
-    if (of && of !== initial.group && groups.some((g) => g.id === of)) setGroup(of);
+    if (of && of !== initial.group && lightGroups.some((g) => g.id === of)) setGroup(of);
     if (p.get("view") === "list" && initial.view !== "list") setView("list");
   }, [initial]);
 
@@ -175,16 +175,14 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
 
   const needle = q.trim().toLowerCase();
   const matching = useMemo(() => {
-    const match = (d: Demo) =>
-      !needle || finds(wordsOf(lightById[d.part.id]), needle);
-    return groups.map((g) => ({ ...g, demos: g.demos.filter(match) }));
+    return lightGroups.map((g) => ({ ...g, parts: g.parts.filter((p) => !needle || finds(wordsOf(p), needle)) }));
   }, [needle]);
-  const sections = matching.filter((g) => (group === "all" || g.id === group) && g.demos.length > 0);
-  const count = sections.reduce((n, s) => n + s.demos.length, 0);
+  const sections = matching.filter((g) => (group === "all" || g.id === group) && g.parts.length > 0);
+  const count = sections.reduce((n, s) => n + s.parts.length, 0);
   // each chip says what choosing it would show for the current search
-  const counts = Object.fromEntries(matching.map((g) => [g.id, g.demos.length]));
-  const everywhere = matching.reduce((n, g) => n + g.demos.length, 0);
-  const groupTitle = groups.find((g) => g.id === group)?.title;
+  const counts = Object.fromEntries(matching.map((g) => [g.id, g.parts.length]));
+  const everywhere = matching.reduce((n, g) => n + g.parts.length, 0);
+  const groupTitle = lightGroups.find((g) => g.id === group)?.title;
 
   useLayoutEffect(() => {
     const p = pending.current;
@@ -212,8 +210,8 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
   }, [count]);
 
   // the first group comes with its styles; the rest of them follow once the page is there, and their previews with them
-  const start = groups.find((g) => g.id === initial.group) ?? groups[0];
-  const [early] = useState(() => new Set(start.demos.map((d) => d.part.id)));
+  const start = lightGroups.find((g) => g.id === initial.group) ?? lightGroups[0];
+  const [early] = useState(() => new Set(start.parts.map((p) => p.id)));
   const [dressed, setDressed] = useState(false);
   useEffect(() => {
     let here = true;
@@ -226,11 +224,11 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
     };
   }, []);
 
-  const showing = count === demoList.length ? `${count} components` : `${count} of ${demoList.length}`;
+  const showing = count === lightParts.length ? `${count} components` : `${count} of ${lightParts.length}`;
   const chips = (where: string) => (
     <>
       <Chip where={where} on={group === "all"} onPick={() => ask(() => setGroup("all"))} label="All" n={everywhere} />
-      {groups.map((g) => (
+      {lightGroups.map((g) => (
         <Chip where={where} key={g.id} on={group === g.id} onPick={() => ask(() => setGroup(g.id))} label={g.title} n={counts[g.id]} />
       ))}
     </>
@@ -304,7 +302,7 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
           <span className="sr-only">Group</span>
           <select value={group} onChange={(e) => ask(() => setGroup(e.target.value))} className="h-full w-full appearance-none truncate rounded-full bg-transparent pr-8 pl-4 text-[14px] outline-none pointer-coarse:text-[16px]">
             <option value="all">All</option>
-            {groups.map((g) => (
+            {lightGroups.map((g) => (
               <option key={g.id} value={g.id}>{g.title}</option>
             ))}
           </select>
@@ -375,34 +373,34 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
             <div key={s.id} className="flex flex-col gap-5">
               <h2 className="flex items-baseline gap-2 border-b-[0.5px] border-foreground/15 pb-3 text-[13px] font-medium text-muted-foreground">
                 {s.title}
-                <span className="text-subtle-foreground tabular">{s.demos.length}</span>
+                <span className="text-subtle-foreground tabular">{s.parts.length}</span>
               </h2>
               {view === "grid" ? (
                 <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {s.demos.map((d) => (
+                  {s.parts.map((p) => (
                     // what is far off the screen is neither styled nor laid out until it is near
-                    <li key={d.part.id} className="[contain-intrinsic-size:auto_332px] [content-visibility:auto]">
-                      <TileCard demo={d} seen={dressed || early.has(d.part.id)} onOpen={(el) => remember(d.part.id, el)} />
+                    <li key={p.id} className="[contain-intrinsic-size:auto_332px] [content-visibility:auto]">
+                      <TileCard part={p} seen={dressed || early.has(p.id)} onOpen={(el) => remember(p.id, el)} />
                     </li>
                   ))}
                 </ul>
               ) : (
                 <ul className="grid grid-cols-1 gap-x-10 md:grid-cols-2">
-                  {s.demos.map((d) => (
-                    <li key={d.part.id}>
+                  {s.parts.map((p) => (
+                    <li key={p.id}>
                       <a
-                        href={`/components/${d.part.id}`}
-                        data-part-link={d.part.id}
+                        href={`/components/${p.id}`}
+                        data-part-link={p.id}
                         style={{ scrollMarginTop: "var(--controls-inset, 120px)" }}
-                        onClick={(e) => remember(d.part.id, e.currentTarget)}
+                        onClick={(e) => remember(p.id, e.currentTarget)}
                         className="group/row flex items-baseline gap-4 rounded-md border-b-[0.5px] border-foreground/10 py-3 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
                       >
                         <span className="flex w-[160px] shrink-0 items-center gap-2 text-[14.5px] font-medium text-foreground">
-                          {d.part.name}
-                          {newParts.has(d.part.id) && <NewTag />}
+                          {p.name}
+                          {newParts.has(p.id) && <NewTag />}
                         </span>
                         <span className="min-w-0 truncate text-[13.5px] text-muted-foreground quiet group-hover/row:text-foreground">
-                          {d.part.purpose}
+                          {p.purpose}
                         </span>
                       </a>
                     </li>
@@ -420,9 +418,9 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
 }
 
 /** One live tile. Pointing at it plays the part's moment once; the whole card opens the part. */
-function TileCard({ demo, seen, onOpen }: { demo: Demo; /** It has its styles. */ seen: boolean; onOpen: (el: HTMLElement) => void }) {
+function TileCard({ part, seen, onOpen }: { part: LightPart; /** It has its styles. */ seen: boolean; onOpen: (el: HTMLElement) => void }) {
   const [run, setRun] = useState(0);
-  const { Tile, part } = demo;
+  const { Tile } = demos[part.id];
   return (
     <a
       href={`/components/${part.id}`}

@@ -1,10 +1,7 @@
 "use client";
 
-import { lightById, lightGroups } from "@/site/light";
 import { lazyDemo } from "./lazy-demo";
 import type { Demo } from "./types";
-
-export { newParts } from "@/site/new-parts";
 
 /** Where each part's demo lives. The code is fetched when the part comes near: see lazy-demo. */
 const files: Record<string, () => Promise<{ demo: Demo }>> = {
@@ -266,9 +263,4 @@ const files: Record<string, () => Promise<{ demo: Demo }>> = {
   thread: () => import("./thread"),
 };
 
-export const demos: Record<string, Demo> = Object.fromEntries(Object.entries(files).map(([id, load]) => [id, lazyDemo(lightById[id], load)]));
-
-/** The live demos, grouped and ordered like the catalogue. */
-export const groups = lightGroups.map((g) => ({ id: g.id, title: g.title, demos: g.parts.map((p) => demos[p.id]) }));
-
-export const demoList: Demo[] = groups.flatMap((g) => g.demos);
+export const demos: Record<string, Demo> = Object.fromEntries(Object.entries(files).map(([id, load]) => [id, lazyDemo(id, load)]));

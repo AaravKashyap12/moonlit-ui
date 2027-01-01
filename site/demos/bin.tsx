@@ -6,7 +6,6 @@ import { Button } from "@/registry/moonlit/button";
 import { restoreFromBin, tossIntoBin, TrashButton, useBin } from "@/registry/moonlit/trash-button";
 import { useToast } from "@/registry/moonlit/toast";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/bin";
 
 type File = { id: string; name: string; meta: string };
 
@@ -188,8 +187,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

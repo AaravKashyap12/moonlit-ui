@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Invoice, type InvoiceLine } from "@/registry/moonlit/invoice";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/invoice";
 
 const SAME: InvoiceLine[] = [
   { id: "people", name: "People", detail: "15 at £12", now: 180, was: 180 },
@@ -51,4 +50,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

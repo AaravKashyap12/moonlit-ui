@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Donut, type DonutDatum } from "@/registry/moonlit/donut";
-import { part } from "@/site/parts/donut";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -48,4 +47,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

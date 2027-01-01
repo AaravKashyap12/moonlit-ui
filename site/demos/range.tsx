@@ -5,7 +5,6 @@ import { Check } from "lucide-react";
 import { RangeDots } from "@/registry/moonlit/range-dots";
 import { cn } from "@/lib/utils";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/range";
 
 /** The same made-up places every time. */
 function made(count: number, seed = 7) {
@@ -88,4 +87,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

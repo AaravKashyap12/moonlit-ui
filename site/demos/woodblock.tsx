@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Woodblock } from "@/registry/moonlit/woodblock";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/woodblock";
 
 /* Made for these examples, in code. */
 const lemons = { src: new URL("../art/lemons.avif", import.meta.url).href, alt: "Four lemons in a blue and white bowl, another beside it and half of one, on a striped cloth", width: 1800, height: 1200 };
@@ -43,4 +42,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Availability, SAMPLE_PEOPLE } from "@/registry/moonlit/availability";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/availability";
 
 const NEAR = [SAMPLE_PEOPLE[0], SAMPLE_PEOPLE[1], SAMPLE_PEOPLE[4]];
 function Proof({ state }: { state: string }) {
@@ -46,4 +45,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

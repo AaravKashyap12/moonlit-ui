@@ -5,7 +5,6 @@ import { CloudSun, CreditCard, FileSearch } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ToolCall, type ToolCallProps } from "@/registry/moonlit/tool-call";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/tool-call";
 
 const day = (v: unknown) => new Date(`${String(v)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 const PAYMENTS: Record<string, { result: string; output: ToolCallProps["output"] }> = {
@@ -113,4 +112,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

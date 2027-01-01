@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { FileLibrary, SAMPLE_FILES } from "@/registry/moonlit/file-library";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/file-library";
 
 const day = (d: number) => new Date(2026, 11, d);
 const TIDY = ["guest list.csv", "map of the quay.png", "speech.txt", "IMG_2041.jpg", "IMG_2042.jpg"].map((name, i) => ({ id: name, name, modified: day(10 + i) }));
@@ -51,4 +50,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

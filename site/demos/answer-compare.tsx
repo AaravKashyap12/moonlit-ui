@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { AnswerCompare, type AnswerCompareProps, type ComparedAnswer } from "@/registry/moonlit/answer-compare";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/answer-compare";
 
 const QUICK: ComparedAnswer = {
   id: "quick",
@@ -93,4 +92,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

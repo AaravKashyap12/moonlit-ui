@@ -8,7 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/registry/moo
 import { cn } from "@/lib/utils";
 import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/select";
 
 const terms = { "0": "Due on receipt", "14": "Net 14", "30": "Net 30", "60": "Net 60" };
 
@@ -276,8 +275,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

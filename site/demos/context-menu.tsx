@@ -15,7 +15,6 @@ import { Kbd } from "@/registry/moonlit/kbd";
 import { cn } from "@/lib/utils";
 import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/context-menu";
 
 type Proofsheet = { id: number; name: string; meta: string };
 
@@ -173,8 +172,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

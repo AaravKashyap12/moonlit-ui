@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Count, useGlide } from "@/registry/moonlit/count";
 import { SAMPLE_SUBSCRIPTIONS, Subscriptions } from "@/registry/moonlit/subscriptions";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/subscriptions";
 
 const USED = SAMPLE_SUBSCRIPTIONS.filter((s) => s.opened);
 function Proof({ state }: { state: string }) {
@@ -71,4 +70,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

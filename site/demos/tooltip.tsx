@@ -6,7 +6,6 @@ import { Bold, Calendar, FileText, Inbox, Italic, Link2, Quote, Redo2, Search, S
 import { TooltipKeys, TooltipProvider, TooltipToolbar, TooltipToolbarButton, TooltipToolbarSeparator } from "@/registry/moonlit/tooltip";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/tooltip";
 
 function Editor() {
   const [marks, setMarks] = useState({ bold: true, italic: false, underline: false });
@@ -207,4 +206,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

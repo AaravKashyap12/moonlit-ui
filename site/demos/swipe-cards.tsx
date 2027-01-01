@@ -5,7 +5,6 @@ import { SwipeCards } from "@/registry/moonlit/swipe-cards";
 import type { Demo } from "./types";
 import { Snap, snaps } from "./snaps";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/swipe-cards";
 
 function Print({ of }: { of: (typeof snaps)[number] }) {
   return (
@@ -63,4 +62,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

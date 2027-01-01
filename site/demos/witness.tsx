@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Claim, Witness, type WitnessSource } from "@/registry/moonlit/witness";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/witness";
 
 /*
  * Job 1187 again, a month on: Ferrow's winter catalogue has been posted, paid
@@ -182,8 +181,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

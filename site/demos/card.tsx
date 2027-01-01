@@ -5,7 +5,6 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardLink, CardMedia, CardTitle } from "@/registry/moonlit/card";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/card";
 
 /** The project's cover: a print from the studio's own winter set. */
 function Cover({ src, small = false }: { src: string; small?: boolean }) {
@@ -86,8 +85,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

@@ -6,7 +6,6 @@ import { Drawer, DrawerContent, DrawerStage, DrawerTrigger } from "@/registry/mo
 import { Button } from "@/registry/moonlit/button";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/drawer";
 import "./demos.css";
 
 type Invoice = {
@@ -283,4 +282,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

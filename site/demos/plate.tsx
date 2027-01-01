@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Plate, type PlatePart } from "@/registry/moonlit/plate";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/plate";
 
 const candle = { src: "/art/folio-candle.avif", night: "/art/folio-candle-night.avif", alt: "An engraving of a lit candle in a turned candlestick", width: 800, height: 1111 };
 const parts: PlatePart[] = [
@@ -47,4 +46,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

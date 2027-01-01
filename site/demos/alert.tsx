@@ -5,7 +5,6 @@ import { TriangleAlert, X } from "lucide-react";
 import { Alert } from "@/registry/moonlit/alert";
 import { Button } from "@/registry/moonlit/button";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/alert";
 
 function JobHeader() {
   return (
@@ -180,8 +179,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

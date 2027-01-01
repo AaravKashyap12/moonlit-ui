@@ -7,7 +7,6 @@ import { Button } from "@/registry/moonlit/button";
 import { Sparkline, Stat } from "@/registry/moonlit/stat";
 import type { Format } from "@number-flow/react";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/stat";
 
 /** A deterministic, slightly uneven series: real data never climbs in a straight line. */
 function series(seed: number, n: number, start: number, drift: number) {
@@ -139,4 +138,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

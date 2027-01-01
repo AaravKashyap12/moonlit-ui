@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { Switch } from "@/registry/moonlit/switch";
 import { Features } from "@/registry/moonlit/features";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/features";
 
 function Proof({ state }: { state: string }) {
   return <Features key={state} play={state === "play"} defaultOn={state === "none" ? [] : undefined} className="mx-auto max-w-[1080px]" />;
@@ -42,4 +41,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

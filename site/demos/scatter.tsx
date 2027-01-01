@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Scatter, type ScatterAxis, type ScatterPoint } from "@/registry/moonlit/scatter";
-import { part } from "@/site/parts/scatter";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -43,4 +42,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

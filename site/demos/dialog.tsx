@@ -11,7 +11,6 @@ import { Radio, RadioGroup } from "@/registry/moonlit/radio-group";
 import { cn } from "@/lib/utils";
 import { elsewhere, Room, useArrival, useRoom } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/dialog";
 
 type Client = { name: string; email: string; note: string };
 const CLIENTS: Client[] = [
@@ -330,4 +329,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

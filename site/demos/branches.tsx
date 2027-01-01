@@ -6,7 +6,6 @@ import { Answer } from "@/registry/moonlit/answer";
 import { Branches, type BranchVersion } from "@/registry/moonlit/branches";
 import type { Demo } from "./types";
 import { useStream } from "./use-stream";
-import { part } from "@/site/parts/branches";
 
 type Turn = BranchVersion & { answer: string };
 const MONTH: Turn = { id: "month", text: "Which invoices are late this month?", answer: "**Three**, for £8,185 in all. Halden Press owes most of it: £4,800, now 21 days over." };
@@ -112,4 +111,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

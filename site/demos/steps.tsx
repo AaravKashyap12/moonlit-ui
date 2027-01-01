@@ -6,7 +6,6 @@ import { Steps } from "@/registry/moonlit/steps";
 import { Button } from "@/registry/moonlit/button";
 import { useKeepFocus } from "@/registry/moonlit/keep-focus";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/steps";
 
 const job = [
   { id: "art", label: "Upload artwork", body: "Two PDFs received: cover and inner pages, with 3 mm bleed." },
@@ -120,4 +119,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

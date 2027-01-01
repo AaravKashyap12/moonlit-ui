@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { NotFound } from "@/registry/moonlit/not-found";
 import { Pier } from "@/registry/moonlit/pier";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/not-found";
 
 function Proof({ state }: { state: string }) {
   return (
@@ -27,4 +26,4 @@ function Tile({ run }: { run: number }) {
   return <Pier lamps={3} lit={2} boat={boat} className="h-[164px] w-[256px] rounded-[13px]" />;
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

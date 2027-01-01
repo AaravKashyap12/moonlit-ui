@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Fitted } from "@/registry/moonlit/fitted";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/fitted";
 
 const WORDS = "Good bread is mostly a matter of waiting";
 
@@ -92,4 +91,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

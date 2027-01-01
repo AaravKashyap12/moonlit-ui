@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
 import { Town, around, keep, spot, way } from "./town";
-import { part } from "@/site/parts/bottom-sheet";
 
 /** The walk, corner by corner, on the town's own grid. */
 const corners: [number, number][] = [[4, 11], [4, 8], [7, 8], [7, 10], [10, 10], [10, 6], [12, 6]];
@@ -144,4 +143,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -5,7 +5,6 @@ import { DataTable, type DataTableColumn } from "@/registry/moonlit/data-table";
 import { FilterBar, type FilterGroup, type FilterValue } from "@/registry/moonlit/filter-bar";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/filters";
 
 type Status = "Paid" | "Due" | "Overdue" | "Draft";
 type Invoice = { id: string; client: string; status: Status; month: "Dec" | "Nov" | "Oct"; amount: number };
@@ -152,8 +151,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

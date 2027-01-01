@@ -4,7 +4,6 @@ import { Camera, Clock, Link2, MapPin, Share, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ShareSheet, ShareTags, type ShareExtra, type ShareTo } from "@/registry/moonlit/share-sheet";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/share-sheet";
 
 const Moonrise = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 150 180" preserveAspectRatio="xMidYMid slice" aria-hidden className={className}>
@@ -88,4 +87,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

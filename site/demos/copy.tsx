@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { CopyButton, CopyMark, Turn, type CopyState } from "@/registry/moonlit/copy-button";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/copy";
 
 const install = "npx create-next-app@latest winter-shop";
 const snippet = `import { CopyButton } from "./copy-button";
@@ -113,8 +112,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

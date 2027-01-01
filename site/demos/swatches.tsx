@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SwatchPicker, type Swatch } from "@/registry/moonlit/swatch-picker";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/swatches";
 
 const note = "£48 for 2.5 litres";
 const paints: Swatch[] = [
@@ -62,4 +61,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

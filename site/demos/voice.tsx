@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { useMicrophone } from "@/registry/moonlit/use-microphone";
 import { Voice, type VoiceWord } from "@/registry/moonlit/voice";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/voice";
 
 /* No microphone here: a voice is drawn for each word, always the same one for the same word. */
 function sound(text: string, seed = 0): number[] {
@@ -174,4 +173,4 @@ function Tile({ run }: { run: number }) {
   return <div className="w-[262px] [&_.moon-voice-foot]:hidden [&_.moon-voice-line]:!min-h-0">{<Voice state={at < 0 ? "done" : "speaking"} at={at} words={SMALL} />}</div>;
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

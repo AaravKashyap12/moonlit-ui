@@ -4,7 +4,6 @@ import { useEffect, useId, useState } from "react";
 import { Rating, RatingDisplay } from "@/registry/moonlit/rating";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/rating";
 
 const words: Record<number, string> = {
   0.5: "Unusable",
@@ -100,8 +99,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

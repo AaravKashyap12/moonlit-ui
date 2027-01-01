@@ -4,7 +4,6 @@ import { useId, useMemo, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { SignaturePad, strokeOutline, type SignaturePoint, type SignatureValue } from "@/registry/moonlit/signature-pad";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/signature";
 import "./demos.css";
 
 function Approve({ typed }: { typed: boolean }) {
@@ -121,8 +120,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

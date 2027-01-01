@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Folder, LoosePaper, type FolderPaper } from "@/registry/moonlit/folder";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/folder";
 
 /*
  * Job 1187: Northfield Studio prints Ferrow's winter catalogue. Every paper is
@@ -339,4 +338,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

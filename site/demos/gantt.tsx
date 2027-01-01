@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Gantt, type GanttTask } from "@/registry/moonlit/gantt";
-import { part } from "@/site/parts/gantt";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -53,4 +52,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

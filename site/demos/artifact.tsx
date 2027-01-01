@@ -7,7 +7,6 @@ import { ArtifactPane, mergeDraft, type ArtifactPaneProps, type DraftBlock } fro
 import { Button } from "@/registry/moonlit/button";
 import { wait } from "./agent";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/artifact";
 
 /* The same letter, written three ways. Whatever is asked for, the next one comes back. */
 const VERSIONS: DraftBlock[][] = [
@@ -146,4 +145,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

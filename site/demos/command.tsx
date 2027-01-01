@@ -6,7 +6,6 @@ import { Button } from "@/registry/moonlit/button";
 import { CommandMenu, CommandPanel, type CommandItem, type CommandPanelHandle } from "@/registry/moonlit/command-menu";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/command";
 
 function useItems(say: (s: string) => void): CommandItem[] {
   return useMemo(
@@ -85,8 +84,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

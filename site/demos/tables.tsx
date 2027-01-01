@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { TablePicker, type DiningTable, type Noise } from "@/registry/moonlit/table-picker";
 import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/tables";
 
 const tables: DiningTable[] = [
   { id: "1", x: 58, y: 48, seats: 2, taken: [["18:00", "19:30"], ["21:00", "22:45"]] },
@@ -53,4 +52,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

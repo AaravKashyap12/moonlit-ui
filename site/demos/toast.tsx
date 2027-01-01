@@ -6,7 +6,6 @@ import { Button } from "@/registry/moonlit/button";
 import { useToast } from "@/registry/moonlit/toast";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/toast";
 
 function Proof() {
   const toast = useToast();
@@ -116,8 +115,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-};
+export const demo: Demo = { Proof, Tile };

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Prints, type Print, type PrintPlace, type PrintsArrangement } from "@/registry/moonlit/prints";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/prints";
 
 /* Drawn in code by tools/art, and filed as pictures so they are on the page with it. */
 type View = "gate" | "pines" | "mere" | "house" | "fog" | "morning";
@@ -118,4 +117,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

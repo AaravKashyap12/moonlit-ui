@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LoopDisc } from "@/registry/moonlit/loop-disc";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/loop-disc";
 
 const TAU = Math.PI * 2;
 /** Drawn as the old ones were: twelve hares, each a twelfth of a bound on, and twelve moons, each a twelfth of a month. By tools/art/hare-disc.ts. */
@@ -62,4 +61,4 @@ function Tile({ run }: { run: number }) {
   return <div ref={box} inert className="w-[196px]"><Hares push={false} controls={false} /></div>;
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };
