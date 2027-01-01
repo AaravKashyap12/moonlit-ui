@@ -44,6 +44,7 @@ for (const part of parts)
       await page.setViewportSize({ width: 360, height: 740 });
       await expect.poll(() => page.evaluate(sideways), { message: `${state.label} on a phone` }).toBeLessThanOrEqual(0);
       await page.setViewportSize({ width: 320, height: 740 });
+      await expect.poll(() => page.evaluate(sideways), { message: `${state.label} on a small phone` }).toBeLessThanOrEqual(0);
       await expect.poll(() => page.evaluate(broken), { message: `${state.label}: words broken in two on a small phone` }).toEqual([]);
     }
   });

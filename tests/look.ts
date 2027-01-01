@@ -8,7 +8,10 @@ async function see(page: Page, url: string) {
   await expect(page.locator("main > div > *").first()).toBeVisible();
 }
 
-/** Every state named, in light and dark: nothing for axe to find, and nothing past the edge at 320 px. */
+/**
+ * Every state named, in light and dark: nothing for axe to find. That each of them fits 320 px is seen to in
+ * parts.spec.ts; what only comes after a press (`ready`) is seen to here.
+ */
 export function sound(id: string, states: string[], ready?: (page: Page, state: string) => Promise<unknown>) {
   for (const colorScheme of ["light", "dark"] as const)
     test(`${id}: axe finds nothing, ${colorScheme}`, async ({ page }) => {
@@ -33,14 +36,15 @@ export function sound(id: string, states: string[], ready?: (page: Page, state: 
         expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`), state).toEqual([]);
       }
     });
-  test(`${id}: fits 320 px`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 760 });
-    for (const state of states) {
-      await see(page, `/preview/${id}?state=${state}`);
-      await ready?.(page, state);
-      await page.waitForTimeout(300);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth), state).toBeLessThanOrEqual(320);
-    }
-  });
+  if (ready)
+    test(`${id}: fits 320 px`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 760 });
+      for (const state of states) {
+        await see(page, `/preview/${id}?state=${state}`);
+        await ready(page, state);
+        await page.waitForTimeout(300);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), state).toBeLessThanOrEqual(320);
+      }
+    });
 }
 export { expect, open, test };
