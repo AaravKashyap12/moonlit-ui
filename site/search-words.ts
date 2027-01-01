@@ -1,4 +1,4 @@
-/** What people call a part when they don't know our name for it, the closest word first. Both searches read this. */
+/** What people call a part when they don't know our name for it, the closest word first. Every search on the site reads this (search.ts). */
 export const SEARCH_WORDS: Record<string, string> = {
   accordion: "collapse disclosure faq expand details",
   alert: "callout banner notice message inline warning",

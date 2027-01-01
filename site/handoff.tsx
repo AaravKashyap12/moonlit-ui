@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
 import { lightById, lightGroups } from "@/site/light";
 import { installCommand } from "@/site/prompt";
+import { finds, wordsOf } from "@/site/search";
 import { CopyLine } from "@/site/copy-line";
 import { isLocalOrigin, useSiteOrigin } from "@/site/origin";
 
@@ -72,7 +73,7 @@ export function HandoffDesk({ first }: { first: Brief }) {
   }, [id]);
   const needle = q.trim().toLowerCase();
   const groups = lightGroups
-    .map((g) => ({ ...g, parts: g.parts.filter((p) => !needle || `${p.name} ${p.purpose}`.toLowerCase().includes(needle)) }))
+    .map((g) => ({ ...g, parts: g.parts.filter((p) => !needle || finds(wordsOf(p), needle)) }))
     .filter((g) => g.parts.length);
   // up and down go through the list, from the search as well
   const onKeyDown = (e: React.KeyboardEvent) => {

@@ -102,7 +102,11 @@ for (const part of [0, 1, 2, 3])
 
 test("an agent's desk: find a part, read its prompt, see it land", async ({ page }) => {
   await open(page, "/agents");
-  await page.getByRole("searchbox", { name: "Find a part" }).fill("restaurant");
+  const find = page.getByRole("searchbox", { name: "Find a part" });
+  // by a name it has nowhere on the page, as in the catalogue and the menu
+  await find.fill("autocomplete");
+  await expect(page.getByRole("button", { name: "Combobox", exact: true })).toBeVisible();
+  await find.fill("restaurant");
   await page.getByRole("button", { name: "Table picker" }).click();
   await expect(page.getByLabel("The Table picker prompt")).toContainText("Add the Table picker from");
   await page.getByRole("tab", { name: "What lands" }).click();
