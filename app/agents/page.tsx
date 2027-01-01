@@ -6,7 +6,6 @@ import { partById } from "@/site/catalogue";
 import { agentPrompt, landsIn } from "@/site/prompt";
 import { pageMeta } from "@/site/seo";
 import { AGENT_RULES } from "@/site/agents-doc";
-import { LIBRARY_NAME, REGISTRY_LIVE, SITE_URL } from "@/site/config";
 
 export const metadata: Metadata = pageMeta({
   title: "React components your coding agent can install",
@@ -24,8 +23,8 @@ export default function AgentsPage() {
             Made for your agent, too.
           </h1>
           <p className="max-w-[560px] text-[16px] leading-[25px] text-muted-foreground text-pretty">
-            Tell your coding agent to read one file. It has every part in it: {REGISTRY_LIVE ? "the install command" : "where its source is"}, what the part is
-            for, and the rules to keep. So it {REGISTRY_LIVE ? "installs" : "uses"} the real thing and doesn&apos;t invent its own.
+            Tell your coding agent to read one file. It has every part in it: the install command, what the part is for, and the rules to keep. So it installs the
+            real thing and doesn&apos;t invent its own.
           </p>
           <div className="mt-3 flex max-w-[720px] flex-col gap-3">
             <AgentsMdLine className="w-full" />
@@ -45,7 +44,7 @@ export default function AgentsPage() {
           <p className="mt-3 max-w-[560px] text-[15px] leading-[23px] text-muted-foreground text-pretty">
             Choose one and copy its prompt. Then look at what it will put on your page.
           </p>
-          <HandoffDesk first={{ id: "stamp", prompt: agentPrompt(partById.stamp, SITE_URL), lands: landsIn(partById.stamp) }} />
+          <HandoffDesk first={{ id: "stamp", prompt: agentPrompt(partById.stamp), lands: landsIn(partById.stamp) }} />
         </section>
 
         <section aria-labelledby="rules" className="mt-20 max-w-[720px] pb-32 sm:pb-40">

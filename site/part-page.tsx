@@ -11,8 +11,7 @@ import { demos } from "@/site/demos";
 import { lightGroups, lightParts } from "@/site/light";
 import { agentPrompt, installCommand, FOLDER } from "@/site/prompt";
 import type { PartFile } from "@/site/registry";
-import { REGISTRY_LIVE, SOURCE_URL, tellUs } from "@/site/config";
-import { InstallChip, RegistryPending } from "@/site/install";
+import { SOURCE_URL, tellUs } from "@/site/config";
 import type { Part } from "@/site/catalogue";
 import { useTheme } from "@/registry/moonlit/use-theme";
 import { fitArea, fitOf, type Fit } from "@/site/preview-stage";
@@ -21,8 +20,6 @@ type Usage = { imports: string; code: string };
 const PMS = ["pnpm", "npm", "yarn", "bun"] as const;
 export type PM = (typeof PMS)[number];
 
-// one source for every install command on the site (site/prompt.ts)
-const addCmd = (pm: PM, id: string) => installCommand(id, pm);
 const depCmd = (pm: PM, deps: string[]) =>
   ({ pnpm: `pnpm add ${deps.join(" ")}`, npm: `npm install ${deps.join(" ")}`, yarn: `yarn add ${deps.join(" ")}`, bun: `bun add ${deps.join(" ")}` })[pm];
 
@@ -361,10 +358,17 @@ function PreviewCode({
  * jump away, linked from the top of the page.
  */
 function TakeIt({ part, pm, className }: { part: Part; pm: PM; className?: string }) {
+  const install = installCommand(part.id, pm);
   return (
     <div className={cn("flex flex-wrap items-center gap-2", className)}>
       {/* the install command, beside the thing it installs */}
-      <InstallChip id={part.id} pm={pm} />
+      <div data-copy-surface className="flex h-8 max-w-full min-w-0 items-center gap-1 rounded-[10px] pr-0.5 pl-3 font-mono sm:max-w-[520px] text-[12px] text-muted-foreground shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.18)]">
+        <span aria-hidden>$</span>
+        <span className="truncate" title={install}>
+          {install}
+        </span>
+        <CopyButton value={install} label={`Copy: ${install}`} />
+      </div>
       <CopyButton
         value={agentPrompt(part)}
         variant="label"
@@ -442,25 +446,21 @@ const Mono = ({ children }: { children: React.ReactNode }) => <code className="r
 function Installation({ part, files, pm, setPm }: { part: Part; files: PartFile[]; pm: PM; setPm: (p: PM) => void }) {
   let n = 0;
   return (
-    <Tabs variant="underline" defaultValue={REGISTRY_LIVE ? "cli" : "manual"} className="flex flex-col gap-3">
+    <Tabs variant="underline" defaultValue="cli" className="flex flex-col gap-3">
       <TabsList aria-label="Installation method">
         <TabsTab value="cli">CLI</TabsTab>
         <TabsTab value="manual">Manual</TabsTab>
       </TabsList>
       <TabsPanel value="cli">
-        {REGISTRY_LIVE ? (
-          <div className="flex flex-col gap-3">
-            <Command cmd={addCmd(pm, part.id)} pm={pm} setPm={setPm} />
-            {part.setup && (
-              <>
-                <p className="mt-2 text-[14px] font-medium">{part.setup.say}</p>
-                <CodeBlock code={part.setup.code} label="Copy setup" />
-              </>
-            )}
-          </div>
-        ) : (
-          <RegistryPending />
-        )}
+        <div className="flex flex-col gap-3">
+          <Command cmd={installCommand(part.id, pm)} pm={pm} setPm={setPm} />
+          {part.setup && (
+            <>
+              <p className="mt-2 text-[14px] font-medium">{part.setup.say}</p>
+              <CodeBlock code={part.setup.code} label="Copy setup" />
+            </>
+          )}
+        </div>
       </TabsPanel>
       <TabsPanel value="manual">
         <ol className="ml-2.5 flex flex-col gap-7 border-l-[0.5px] border-foreground/15 pl-6">

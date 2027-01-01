@@ -6,13 +6,8 @@ export const TAGLINE = "Small things, made beautifully";
 /** Where the site is served. In the browser the page's own origin wins (see useSiteOrigin in site/origin.ts). */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://moonlit-ui.me").replace(/\/$/, "");
 
-/**
- * The shadcn registry the install commands point at: this site's own /r. Set
- * REGISTRY_LIVE to false if it ever has to come down. Every command then steps
- * aside for the source and a line saying why (site/prompt.ts, site/install.tsx).
- */
+/** The shadcn registry the install commands point at: this site's own /r. */
 export const REGISTRY_URL = `${SITE_URL}/r`;
-export const REGISTRY_LIVE: boolean = true;
 
 /**
  * The project's own links. Empty until each has a real destination; a link is

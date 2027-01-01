@@ -1,8 +1,8 @@
 import { partGroups } from "@/site/parts";
 import type { PartMeta } from "@/site/parts/types";
 import { parts, type Part } from "@/site/catalogue";
-import { agentPrompt, installCommand, landsIn, REGISTRY_MISSING, sourceHref } from "@/site/prompt";
-import { LIBRARY_NAME, REGISTRY_LIVE, SOURCE_URL } from "@/site/config";
+import { agentPrompt, installCommand, landsIn } from "@/site/prompt";
+import { LIBRARY_NAME, SOURCE_URL } from "@/site/config";
 
 /*
  * What a coding agent reads. A short index first (llms.txt and agents.md), then
@@ -12,9 +12,7 @@ import { LIBRARY_NAME, REGISTRY_LIVE, SOURCE_URL } from "@/site/config";
  */
 
 export const AGENT_RULES = [
-  REGISTRY_LIVE
-    ? "Install a part with the shadcn CLI rather than rewriting it from memory."
-    : "Use a part's real source rather than rewriting it from memory. The registry is not published yet, so the shadcn CLI cannot install these parts.",
+  "Install a part with the shadcn CLI rather than rewriting it from memory.",
   "Keep each part's one considered behaviour; that is the point of the part.",
   "Use the semantic tokens (bg-card, text-muted-foreground, border). Never hard-code colours.",
   "Keep the reduced-motion paths and the focus-visible styles.",
@@ -40,7 +38,9 @@ export function partDoc(part: Part, origin?: string) {
     ``,
     `## Install`,
     ``,
-    ...(REGISTRY_LIVE ? ["```sh", installCommand(part), "```"] : [`${REGISTRY_MISSING} The source is at ${at}${sourceHref(part)}.`]),
+    "```sh",
+    installCommand(part.id),
+    "```",
     ``,
     `It lands in \`${landsIn(part)}\`${part.deps.length ? ` and needs ${part.deps.map((d) => `\`${d}\``).join(", ")}` : ""}.`,
     ...(part.setup ? [``, `Once: ${part.setup.say}.`, ``, "```tsx", part.setup.code, "```"] : []),
@@ -90,11 +90,10 @@ export function agentsDoc(origin = "") {
     ``,
     ABOUT,
     ``,
-    ...(REGISTRY_LIVE ? [] : [`## Before you start`, ``, `${REGISTRY_MISSING} The shadcn registry for ${LIBRARY_NAME} is not published, so there are no install commands. Each part's source is on its page, under Installation, Manual.`, ``]),
     `## How to use a part`,
     ``,
     `1. Find it in the list below and open its page. The page has an example, its props and when to use something else.`,
-    `2. ${REGISTRY_LIVE ? "Run its install command in the project." : "Copy its source into the project."}`,
+    `2. Run its install command in the project.`,
     `3. Start from the example on its page.`,
     ``,
     `## Rules for every part`,
@@ -103,10 +102,10 @@ export function agentsDoc(origin = "") {
     ``,
     `## Parts`,
     ``,
-    ...parts.map((p) => `- ${p.name}: ${p.purpose} Read ${partDocHref(p, origin)}${REGISTRY_LIVE ? ` Install: \`${installCommand(p)}\`` : ` Source: ${origin}${sourceHref(p)}`}`),
+    ...parts.map((p) => `- ${p.name}: ${p.purpose} Read ${partDocHref(p, origin)} Install: \`${installCommand(p.id)}\``),
     ``,
   ].join("\n");
 }
 
 /** Every part's request in one file, for an agent that can't open links. */
-export const wholeDoc = (origin: string) => [agentsDoc(origin), ...parts.flatMap((p) => [`## ${p.name}`, ``, "```text", agentPrompt(p, origin), "```", ``])].join("\n");
+export const wholeDoc = (origin: string) => [agentsDoc(origin), ...parts.flatMap((p) => [`## ${p.name}`, ``, "```text", agentPrompt(p), "```", ``])].join("\n");

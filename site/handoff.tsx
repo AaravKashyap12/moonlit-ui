@@ -9,8 +9,7 @@ import { CopyButton } from "@/registry/moonlit/copy-button";
 import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
 import { lightById, lightGroups } from "@/site/light";
-import { installCommand, sourceHref } from "@/site/prompt";
-import { LIBRARY_NAME, REGISTRY_LIVE } from "@/site/config";
+import { installCommand } from "@/site/prompt";
 import { NudgeArrow, WELL } from "@/site/surface";
 import { CopyLine } from "@/site/copy-line";
 import { isLocalOrigin, useSiteOrigin } from "@/site/origin";
@@ -102,35 +101,24 @@ function Handoff({ brief, className }: { brief: Brief; className?: string }) {
 
   return (
     <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-card", hair, className)}>
-      {/* 1. the instruction: the command, steady in both states. With no registry yet, it says so instead. */}
+      {/* 1. the instruction: the command, steady in both states */}
       <div className="flex flex-col gap-2 border-b-[0.5px] border-foreground/12 px-5 pt-4 pb-4">
         <p className="text-[14.5px] font-medium">{part.name}</p>
-        {REGISTRY_LIVE ? (
-          <div className="flex items-start gap-3">
-            <span aria-hidden className="pt-[7px] font-mono text-[12.5px] text-muted-foreground select-none">
-              $
-            </span>
-            <code className="min-w-0 flex-1 pt-[7px] font-mono text-[12.5px] leading-[19px] text-foreground select-all [overflow-wrap:anywhere]">
-              {/* wrap after a slash or a space, never mid-word unless it must */}
-              {command.split(/(?<=\/)/).map((piece, i) => (
-                <Fragment key={i}>
-                  {i > 0 && <wbr />}
-                  {piece}
-                </Fragment>
-              ))}
-            </code>
-            <CopyButton value={command} label={`Copy: ${command}`} />
-          </div>
-        ) : (
-          <p className="text-[13.5px] leading-[21px] text-muted-foreground text-pretty">
-            <span className="text-foreground">No install command yet.</span> The {LIBRARY_NAME} registry is not published, so the prompt
-            sends your agent to the{" "}
-            <a href={sourceHref(part.id)} className="link-ink">
-              {part.name} source
-            </a>{" "}
-            instead.
-          </p>
-        )}
+        <div className="flex items-start gap-3">
+          <span aria-hidden className="pt-[7px] font-mono text-[12.5px] text-muted-foreground select-none">
+            $
+          </span>
+          <code className="min-w-0 flex-1 pt-[7px] font-mono text-[12.5px] leading-[19px] text-foreground select-all [overflow-wrap:anywhere]">
+            {/* wrap after a slash or a space, never mid-word unless it must */}
+            {command.split(/(?<=\/)/).map((piece, i) => (
+              <Fragment key={i}>
+                {i > 0 && <wbr />}
+                {piece}
+              </Fragment>
+            ))}
+          </code>
+          <CopyButton value={command} label={`Copy: ${command}`} />
+        </div>
       </div>
 
       {/* 2. the action, 3. the result */}

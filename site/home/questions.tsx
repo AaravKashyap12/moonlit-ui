@@ -1,19 +1,12 @@
 "use client";
 
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/registry/moonlit/accordion";
-import { REGISTRY_LIVE } from "@/site/config";
 import { AGENTS } from "@/site/home/home-data";
 
 const QUESTIONS: [id: string, question: string, answer: string][] = [
   ["free", "Is it free?", "Yes, all of it, under the MIT licence. Copy it, change it, and use it in your own work or a client’s."],
   ["phone", "Does it work on a phone?", "Yes. Every part is laid out for a small screen and sized for a thumb, not squeezed down from a desktop."],
-  [
-    "install",
-    "How do I add a part?",
-    REGISTRY_LIVE
-      ? "Run its install command, or copy the source from its page. Either way the code lands in your project."
-      : "Copy the source from its page, which also lists anything else it needs. An install command will follow once the registry is published.",
-  ],
+  ["install", "How do I add a part?", "Run its install command, or copy the source from its page. Either way the code lands in your project."],
   [
     "agents",
     "Which coding agents can use it?",
