@@ -74,37 +74,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[480px]">
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
-        {goods.map((p) => (
-          <div
-            key={p.name}
-            className="flex aspect-[16/10] w-full shrink-0 snap-start items-center justify-center rounded-lg border border-gray-200 bg-white text-6xl text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
-          >
-            {p.name}
-          </div>
-        ))}
-      </div>
-      <div className="mt-3 flex items-center justify-center gap-2">
-        <button type="button" className="rounded-full bg-gray-200 px-3 py-1 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-          ‹
-        </button>
-        {goods.map((p, i) => (
-          <span key={p.name} className={i === 0 ? "size-2 rounded-full bg-blue-600" : "size-2 rounded-full bg-gray-300 dark:bg-gray-700"} />
-        ))}
-        <button type="button" className="rounded-full bg-gray-200 px-3 py-1 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-          ›
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

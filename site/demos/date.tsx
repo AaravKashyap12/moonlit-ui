@@ -117,23 +117,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[300px] flex-col gap-2">
-      <label className="text-sm font-medium text-gray-700 dark:text-gray-300">{state === "range" ? "Dates" : "Publish on"}</label>
-      <div className="flex gap-2">
-        <input type="date" defaultValue="2027-01-11" className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100" />
-        {state === "range" && (
-          <input type="date" defaultValue="2027-01-15" className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100" />
-        )}
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

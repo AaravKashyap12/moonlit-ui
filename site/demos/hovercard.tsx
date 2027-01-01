@@ -198,23 +198,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "list" ? reading : [papers.uncoated, papers.registration, papers.grain];
-  return (
-    <div className="mx-auto flex w-full max-w-[420px] flex-col gap-3 rounded-lg border border-gray-200 bg-white p-5 text-sm text-gray-700 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
-      {items.map((n) => (
-        <span key={n.domain} className="group relative w-fit">
-          <a href={`#${n.domain}`} className="text-blue-600 underline dark:text-blue-400">
-            {n.title}
-          </a>
-          <span className="pointer-events-none absolute bottom-full left-0 z-10 mb-2 hidden w-64 rounded-md border border-gray-200 bg-white p-3 shadow-lg group-hover:block dark:border-gray-800 dark:bg-gray-900">
-            <span className="block font-medium">{n.title}</span>
-            <span className="mt-1 block text-xs text-gray-500">{n.excerpt}</span>
-          </span>
-        </span>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = { part, Proof, Tile, Default };
+export const demo: Demo = { part, Proof, Tile };

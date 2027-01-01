@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleAlert, Info, TriangleAlert, X } from "lucide-react";
+import { TriangleAlert, X } from "lucide-react";
 import { Alert } from "@/registry/moonlit/alert";
 import { Button } from "@/registry/moonlit/button";
 import type { Demo } from "./types";
@@ -180,31 +180,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const rows =
-    state === "dismiss"
-      ? [{ Icon: Info, c: "border-blue-200 bg-blue-50 text-blue-800", t: "The studio is closed from 24 December to 2 January" }]
-      : [
-          { Icon: CircleAlert, c: "border-red-200 bg-red-50 text-red-800", t: "The card for this job was declined" },
-          { Icon: TriangleAlert, c: "border-yellow-200 bg-yellow-50 text-yellow-800", t: "Plate 3 is below 300 ppi" },
-          { Icon: Info, c: "border-blue-200 bg-blue-50 text-blue-800", t: "Proofs are kept for 14 days" },
-        ];
-  return (
-    <div className="mx-auto grid w-full max-w-[520px] gap-3">
-      {rows.map(({ Icon, c, t }) => (
-        <div key={t} className={`flex items-start gap-3 rounded-md border p-4 text-sm ${c}`}>
-          <Icon className="mt-0.5 size-4 shrink-0" />
-          <span className="flex-1">{t}</span>
-          {state === "dismiss" && <X className="size-4 shrink-0" />}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

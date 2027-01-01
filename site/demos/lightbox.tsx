@@ -89,19 +89,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto grid w-full max-w-[640px] grid-cols-2 gap-2 sm:grid-cols-4">
-      {images.map((img, i) => (
-        <img key={i} src={img.src} alt={img.alt} className="aspect-square w-full cursor-pointer rounded border border-gray-200 object-cover hover:opacity-80 dark:border-gray-800" />
-      ))}
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

@@ -207,20 +207,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "rail" ? railItems.map(([l, , I]) => [l, I] as const) : tileItems.map(([l, , I]) => [l, I] as const);
-  return (
-    <div className={cn("mx-auto flex w-fit gap-1 rounded-md border border-gray-200 bg-white p-1 dark:border-gray-800 dark:bg-gray-950", state === "rail" && "flex-col")}>
-      {items.map(([l, Icon]) => (
-        <button key={l} aria-label={l} className="group relative rounded p-2 text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
-          <Icon className="size-4" />
-          <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded bg-gray-900 px-2 py-1 text-xs whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100">
-            {l}
-          </span>
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = { part, Proof, Tile, Default };
+export const demo: Demo = { part, Proof, Tile };

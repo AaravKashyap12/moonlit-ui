@@ -86,21 +86,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const b = "rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900";
-  const b2 = "rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200";
-  return (
-    <Row>
-      <button className={b}>{state === "loading" ? "Loading..." : "Send invoice"}</button>
-      <button className={b2}>Save draft</button>
-      <button className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">Void</button>
-    </Row>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

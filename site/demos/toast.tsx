@@ -116,24 +116,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="flex w-[340px] items-start gap-3 rounded-lg border border-gray-200 bg-white p-4 shadow-lg dark:border-gray-800 dark:bg-gray-900">
-      <CircleCheck className="mt-0.5 size-5 text-green-500" />
-      <div className="flex-1">
-        <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Invoice sent</p>
-        <p className="text-sm text-gray-500">INV-2041 to Northfield Studio</p>
-      </div>
-      <button className="text-gray-400 hover:text-gray-600" aria-label="Close">
-        <X className="size-4" />
-      </button>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

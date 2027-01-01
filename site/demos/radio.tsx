@@ -124,23 +124,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "cards" ? ["Card payments", "Bank transfer"] : tile;
-  return (
-    <div className="mx-auto flex w-full max-w-[300px] flex-col gap-3">
-      {items.map((l, i) => (
-        <label key={l} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-          <input type="radio" name="default-radio" defaultChecked={i === 1} className="size-4 accent-blue-600" />
-          {l}
-        </label>
-      ))}
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

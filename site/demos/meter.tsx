@@ -84,30 +84,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[400px]">
-      <div className="mb-2 flex justify-between text-sm text-gray-700 dark:text-gray-300">
-        <span>Storage</span>
-        <span>172.4 / 200 GB</span>
-      </div>
-      <div className="flex h-2.5 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
-        <div className="bg-blue-600" style={{ width: "48%" }} />
-        <div className="bg-purple-500" style={{ width: "24%" }} />
-        <div className="bg-amber-400" style={{ width: "14%" }} />
-      </div>
-      <div className="mt-3 flex gap-4 text-xs text-gray-500">
-        <span>● PDFs</span>
-        <span>● Scans</span>
-        <span>● Archive</span>
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

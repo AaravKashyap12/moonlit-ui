@@ -108,27 +108,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[460px] rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-      <ul className="space-y-4 border-l-2 border-gray-200 pl-4 dark:border-gray-700">
-        {[reminder, ...history].map((e) => (
-          <li key={e.id} className="relative">
-            <span className="absolute top-1.5 -left-[23px] size-3 rounded-full bg-blue-500" />
-            <p className="text-sm text-gray-900 dark:text-gray-100">
-              {e.actor} {e.title}
-            </p>
-            <p className="text-xs text-gray-500">{new Date(e.at).toUTCString()}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Checkbox, CheckboxItem } from "@/registry/moonlit/checkbox";
-import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/checkbox";
 
@@ -120,23 +119,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "tasks" ? close : ["Attach the invoice as a PDF", "Copy me on every send", "Send payment reminders"];
-  return (
-    <div className="mx-auto flex w-full max-w-[340px] flex-col gap-3">
-      {items.map((t, i) => (
-        <label key={t} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-          <input type="checkbox" defaultChecked={i === 0} className="size-4 rounded border-gray-300 accent-blue-600" />
-          <span className={cn(state === "tasks" && i === 0 && "text-gray-400 line-through")}>{t}</span>
-        </label>
-      ))}
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

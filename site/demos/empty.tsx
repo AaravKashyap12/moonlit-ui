@@ -152,20 +152,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[400px] flex-col items-center gap-3 rounded-lg border border-gray-200 bg-white px-6 py-10 text-center dark:border-gray-800 dark:bg-gray-900">
-      <div className="flex size-12 items-center justify-center rounded-full bg-gray-100 text-xl text-gray-400 dark:bg-gray-800">?</div>
-      <p className="font-semibold text-gray-900 dark:text-gray-100">{state === "reasons" ? "No results found" : "No items"}</p>
-      <p className="text-sm text-gray-500">Get started by creating a new item.</p>
-      <button className="rounded-md bg-blue-600 px-4 py-2 text-sm text-white">Create item</button>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

@@ -71,23 +71,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const tags = state === "plain" ? ["mara@studio.com"] : ["Letterpress", "Paper"];
-  return (
-    <div className="mx-auto flex w-full max-w-[380px] flex-wrap items-center gap-1 rounded-md border border-gray-300 bg-white p-1.5 dark:border-gray-700 dark:bg-gray-900">
-      {tags.map((t) => (
-        <span key={t} className="flex items-center gap-1 rounded bg-gray-100 px-2 py-0.5 text-sm text-gray-800 dark:bg-gray-800 dark:text-gray-200">
-          {t} <button className="text-gray-500">×</button>
-        </span>
-      ))}
-      <input className="min-w-20 flex-1 bg-transparent px-1 text-sm text-gray-900 outline-none dark:text-gray-100" placeholder="Add a tag" />
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { GripVertical } from "lucide-react";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/registry/moonlit/resizable";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
@@ -198,21 +197,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto flex h-[240px] w-full max-w-[560px] overflow-hidden rounded-lg border border-gray-200 bg-white text-sm dark:border-gray-800 dark:bg-gray-900">
-      <div className="w-1/3 p-4 text-gray-600 dark:text-gray-300">Sidebar</div>
-      <div className="flex w-3 items-center justify-center border-x border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-800">
-        <GripVertical className="size-3 text-gray-400" />
-      </div>
-      <div className="flex-1 p-4 text-gray-600 dark:text-gray-300">Content</div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BarChart3, Copy, FilePlus2, Lock, Send, Settings, User } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { CommandMenu, CommandPanel, type CommandItem, type CommandPanelHandle } from "@/registry/moonlit/command-menu";
-import { cn } from "@/lib/utils";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/command";
@@ -86,25 +85,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  return (
-    <div className={cn("mx-auto w-full max-w-[480px] overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-900", state === "dialog" && "shadow-2xl")}>
-      <input placeholder="Type a command or search..." className="w-full border-b border-gray-200 px-4 py-3 text-sm outline-none dark:border-gray-800 dark:bg-gray-900" />
-      <div className="p-2">
-        <p className="px-2 py-1.5 text-xs font-medium text-gray-500">Suggestions</p>
-        {["New invoice", "Send due reminders", "Northfield Studio", "Settings"].map((l, i) => (
-          <div key={l} className={cn("rounded-md px-2 py-2 text-sm", i === 0 && "bg-gray-100 dark:bg-gray-800")}>
-            {l}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

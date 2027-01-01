@@ -77,44 +77,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const total = state === "few" ? 5 : 19;
-  const [page, setPage] = useState(5);
-  const shown = total <= 7 ? Array.from({ length: total }, (_, i) => i + 1) : [1, "…", page - 1, page, page + 1, "…", total];
-  return (
-    <nav aria-label="Pagination" className="mx-auto flex w-full max-w-[420px] items-center justify-center gap-1 text-sm">
-      <button onClick={() => setPage((p) => Math.max(1, p - 1))} className="rounded-md px-3 py-1.5 text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">
-        Previous
-      </button>
-      {shown.map((p, i) =>
-        typeof p === "number" ? (
-          <button
-            key={i}
-            onClick={() => setPage(p)}
-            className={
-              p === page
-                ? "rounded-md bg-gray-900 px-3 py-1.5 text-white dark:bg-gray-100 dark:text-gray-900"
-                : "rounded-md px-3 py-1.5 text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-            }
-          >
-            {p}
-          </button>
-        ) : (
-          <span key={i} className="px-2 text-gray-400">
-            {p}
-          </span>
-        ),
-      )}
-      <button onClick={() => setPage((p) => Math.min(total, p + 1))} className="rounded-md px-3 py-1.5 text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">
-        Next
-      </button>
-    </nav>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

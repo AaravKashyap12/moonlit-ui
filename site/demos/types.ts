@@ -19,6 +19,4 @@ export type Demo = {
    * run = 0 means the resting state, which must already look finished.
    */
   Tile: (props: { run: number }) => React.ReactNode;
-  /** Optional: what a generic agent would ship, plain Tailwind gray, for the compare toggle. */
-  Default?: (props: { state: string }) => React.ReactNode;
 };

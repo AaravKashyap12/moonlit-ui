@@ -126,24 +126,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="w-[380px] rounded-lg bg-white p-6 shadow-xl dark:bg-gray-900">
-      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Are you absolutely sure?</h2>
-      <p className="mt-2 text-sm text-gray-500">This action cannot be undone. This will permanently delete your project.</p>
-      <div className="mt-6 flex justify-end gap-2">
-        <button className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-200">
-          Cancel
-        </button>
-        <button className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white">Continue</button>
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

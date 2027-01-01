@@ -81,31 +81,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[420px] rounded-lg border border-gray-200 bg-white p-4 text-sm dark:border-gray-800 dark:bg-gray-900">
-      <p className="mb-3 font-semibold text-gray-900 dark:text-gray-100">Find a time</p>
-      {[
-        ["London", "14:30"],
-        ["Lagos", "15:30"],
-        ["New York", "09:30"],
-        ["Mumbai", "20:00"],
-      ].map(([city, t]) => (
-        <div key={city} className="flex items-center justify-between border-t border-gray-100 py-2 dark:border-gray-800">
-          <span className="text-gray-600 dark:text-gray-400">{city}</span>
-          <span className="text-gray-900 tabular-nums dark:text-gray-100">{t}</span>
-        </div>
-      ))}
-      <div className="mt-3 h-1.5 rounded-full bg-gray-200 dark:bg-gray-700">
-        <div className="h-full w-3/5 rounded-full bg-gray-900 dark:bg-white" />
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

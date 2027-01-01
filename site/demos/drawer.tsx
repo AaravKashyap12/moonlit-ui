@@ -283,39 +283,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className={cn("relative mx-auto overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950", state === "phone" ? "h-[560px] w-[320px]" : "h-[420px] w-full max-w-[680px]")}>
-      <div className="p-4">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Invoices</h3>
-        <ul className="mt-3 divide-y divide-gray-200 dark:divide-gray-800">
-          {invoices.map((i) => (
-            <li key={i.id}>
-              <button onClick={() => setOpen(true)} className="flex w-full justify-between py-2 text-left text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-900">
-                <span>{i.client}</span>
-                <span>{i.amount}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {open && (
-        <>
-          <div className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 right-0 w-80 max-w-full border-l border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950">
-            <div className="flex items-center justify-between">
-              <h4 className="font-semibold text-gray-900 dark:text-gray-100">Invoice</h4>
-              <button onClick={() => setOpen(false)} className="text-gray-500">
-                ✕
-              </button>
-            </div>
-            <p className="mt-4 text-sm text-gray-600 dark:text-gray-400">Invoice details go here.</p>
-          </div>
-        </>
-      )}
-    </div>
-  );
-}
-
-export const demo: Demo = { part, Proof, Tile, Default };
+export const demo: Demo = { part, Proof, Tile };

@@ -192,30 +192,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "options" ? ["✓ Line items", "Tax breakdown", "• Due date", "Amount", "Client"] : ["Send reminder", "Download PDF", "Duplicate", "Email a copy", "Void invoice"];
-  return (
-    <div className="mx-auto w-56 rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-800 dark:bg-gray-900">
-      {items.map((l, i) => (
-        <div
-          key={l}
-          className={cn(
-            "flex justify-between px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800",
-            i === 1 && "bg-gray-100 dark:bg-gray-800",
-            state !== "options" && i === 4 && "text-red-600",
-          )}
-        >
-          {l}
-          {state !== "options" && i < 3 && <span className="text-xs text-gray-400">{["R", "⌘D", "⌘J"][i]}</span>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

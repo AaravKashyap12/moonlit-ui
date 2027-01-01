@@ -100,28 +100,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const [value, setValue] = useState(state === "display" ? 5 : 3);
-  return (
-    <div className="mx-auto flex w-full max-w-[300px] items-center gap-1">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <button
-          key={n}
-          aria-label={`${n} stars`}
-          onClick={() => state !== "display" && setValue(n)}
-          className={n <= value ? "text-2xl text-gray-800 dark:text-gray-200" : "text-2xl text-gray-300 dark:text-gray-600"}
-        >
-          ★
-        </button>
-      ))}
-      <span className="ml-2 text-sm text-gray-600 dark:text-gray-400">{value}/5</span>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

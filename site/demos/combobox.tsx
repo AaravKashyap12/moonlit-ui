@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import { Combobox, ComboboxContent, ComboboxInput, ComboboxItem } from "@/registry/moonlit/combobox";
 import { Field, FieldDescription, FieldLabel } from "@/registry/moonlit/field";
 import { Pencil } from "@/registry/moonlit/pencil";
@@ -128,30 +128,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const rows = state === "empty" ? [] : clients.slice(0, 4);
-  return (
-    <div className="mx-auto flex w-full max-w-[280px] flex-col gap-1.5">
-      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Client</span>
-      <div className="flex h-9 items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">
-        {state === "empty" ? "Brightwater" : "Northfield Studio"}
-        <ChevronDown className="size-4 text-gray-400" />
-      </div>
-      <div className="rounded-md border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-800 dark:bg-gray-900">
-        {rows.length === 0 && <div className="px-2 py-1.5 text-sm text-gray-500">No results</div>}
-        {rows.map((c, i) => (
-          <div key={c.value} className={cn("rounded px-2 py-1.5 text-sm text-gray-700 dark:text-gray-200", i === 0 && "bg-gray-100 dark:bg-gray-800")}>
-            {c.label}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

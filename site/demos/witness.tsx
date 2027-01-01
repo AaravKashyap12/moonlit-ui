@@ -182,21 +182,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[560px] rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-800 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200">
-      <p>
-        The winter catalogue went to 400 people. Four in five of those who wrote back still had it <span className="align-super text-xs text-blue-600">[1]</span>, and orders were up by a third{" "}
-        <span className="align-super text-xs text-blue-600">[2]</span>.
-      </p>
-      <p className="mt-3 border-t border-gray-200 pt-2 text-xs text-gray-500 dark:border-gray-800">Sources: [1] Reply cards, [2] Order book</p>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

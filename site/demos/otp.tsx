@@ -129,30 +129,8 @@ function Tile({ run }: { run: number }) {
   return <OtpInput inert value={value} aria-label="Sign-in code" className="[--otp-cell-w:30px] [--otp-cell-h:38px] [--otp-gap:5px] [&_.moon-otp-cell]:text-[18px]" />;
 }
 
-function Default({ state }: { state: string }) {
-  const n = 6;
-  return (
-    <div className="mx-auto w-full max-w-[360px]">
-      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{state === "invite" ? "Invite code" : "Verification code"}</p>
-      <div className="mt-2 flex gap-2">
-        {Array.from({ length: n }, (_, i) => (
-          <input
-            key={i}
-            maxLength={1}
-            inputMode={state === "invite" ? "text" : "numeric"}
-            aria-label={`Character ${i + 1}`}
-            className="size-11 rounded-md border border-gray-300 bg-white text-center text-lg text-gray-900 focus:border-gray-500 focus:ring-2 focus:ring-gray-400 focus:outline-none dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
-          />
-        ))}
-      </div>
-      <button className="mt-4 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900">Verify</button>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

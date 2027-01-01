@@ -177,21 +177,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const rows = state === "list" ? 4 : 1;
-  return (
-    <div className="mx-auto flex w-full max-w-[400px] flex-col gap-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950">
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex animate-pulse items-center gap-3">
-          <div className="size-10 rounded-full bg-gray-200 dark:bg-gray-800" />
-          <div className="flex-1 space-y-2">
-            <div className="h-4 w-1/3 rounded bg-gray-200 dark:bg-gray-800" />
-            <div className="h-4 w-2/3 rounded bg-gray-200 dark:bg-gray-800" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = { part, Proof, Tile, Default };
+export const demo: Demo = { part, Proof, Tile };

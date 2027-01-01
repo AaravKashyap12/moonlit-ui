@@ -220,29 +220,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="mx-auto w-full max-w-sm">
-      <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">API Key</label>
-      <div className="flex gap-2">
-        <input
-          readOnly
-          type={show ? "text" : "password"}
-          value={KEY}
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm dark:border-gray-700 dark:bg-gray-900"
-        />
-        <button type="button" onClick={() => setShow(!show)} className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-gray-900">
-          {show ? "Hide" : "Show"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

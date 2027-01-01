@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Avatar, AvatarGroup, initials, type AvatarPerson } from "@/registry/moonlit/avatar";
+import { Avatar, AvatarGroup, type AvatarPerson } from "@/registry/moonlit/avatar";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/avatar";
@@ -86,29 +86,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const people = state === "group" || !state ? team.slice(0, 4) : team.slice(0, 5);
-  return (
-    <div className="flex -space-x-2">
-      {people.map((p) => (
-        <span
-          key={p.name}
-          className="relative inline-flex size-10 items-center justify-center rounded-full bg-gray-200 text-sm font-medium text-gray-600 ring-2 ring-white dark:bg-gray-700 dark:text-gray-200 dark:ring-gray-900"
-        >
-          {initials(p.name)}
-          <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-green-500 ring-2 ring-white dark:ring-gray-900" />
-        </span>
-      ))}
-      <span className="inline-flex size-10 items-center justify-center rounded-full bg-gray-100 text-sm text-gray-600 ring-2 ring-white dark:bg-gray-800 dark:text-gray-300 dark:ring-gray-900">
-        +3
-      </span>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

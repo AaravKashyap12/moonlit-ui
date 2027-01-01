@@ -121,23 +121,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[400px]">
-      <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Signature</p>
-      <div className="h-36 rounded-md border-2 border-dashed border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-900" />
-      <div className="mt-2 flex justify-end">
-        <button type="button" className="rounded-md bg-gray-100 px-3 py-1.5 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-          Clear
-        </button>
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

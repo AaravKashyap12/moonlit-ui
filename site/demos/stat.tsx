@@ -139,19 +139,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "single" ? [["Refund rate", "1.7%", "-0.4%"]] : [["Revenue", "£48,210", "+12.4%"], ["Orders", "342", "+5.7%"], ["Average order", "£140.96", "+6.3%"]];
-  return (
-    <div className="mx-auto grid w-full max-w-[640px] grid-cols-1 gap-4 sm:grid-cols-3">
-      {items.map(([l, v, c]) => (
-        <div key={l} className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950">
-          <p className="text-sm text-gray-500">{l}</p>
-          <p className="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">{v}</p>
-          <p className={c!.startsWith("-") ? "text-sm text-red-600" : "text-sm text-green-600"}>{c}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = { part, Proof, Tile, Default };
+export const demo: Demo = { part, Proof, Tile };

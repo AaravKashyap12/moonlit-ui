@@ -152,26 +152,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[560px]">
-      <div className="flex flex-wrap gap-2">
-        <input placeholder="Search..." className="h-9 flex-1 rounded-md border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900" />
-        <select className="h-9 rounded-md border border-gray-300 bg-white px-2 text-sm dark:border-gray-700 dark:bg-gray-900">
-          <option>All statuses</option>
-        </select>
-        <button type="button" className="h-9 rounded-md bg-blue-600 px-3 text-sm text-white">
-          Apply
-        </button>
-      </div>
-      <p className="mt-3 text-sm text-gray-500">Showing 6 results</p>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

@@ -86,37 +86,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  if (state === "stat")
-    return (
-      <div className="mx-auto w-full max-w-xs rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <p className="text-sm text-gray-500">Outstanding</p>
-        <p className="mt-1 text-3xl font-bold text-gray-900 dark:text-gray-100">$18,240</p>
-        <p className="mt-2 text-sm text-gray-500">12 invoices, 3 overdue</p>
-      </div>
-    );
-  return (
-    <div className="mx-auto grid w-full max-w-[520px] gap-5 sm:grid-cols-2">
-      {["Northfield rebrand", "Q4 retainer"].map((t) => (
-        <a
-          key={t}
-          href="#"
-          className="block overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-gray-800 dark:bg-gray-900"
-        >
-          <div className="h-24 bg-gray-100 dark:bg-gray-800" />
-          <div className="p-4">
-            <p className="font-semibold text-gray-900 dark:text-gray-100">{t}</p>
-            <p className="text-sm text-gray-500">Updated today</p>
-          </div>
-        </a>
-      ))}
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

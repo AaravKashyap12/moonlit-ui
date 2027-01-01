@@ -64,24 +64,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  return (
-    <div className={cn("mx-auto max-w-md divide-y divide-gray-200 dark:divide-gray-800", state !== "flush" && "rounded-lg border border-gray-200 dark:border-gray-800")}>
-      {faqs.map(([q, glance, a], i) => (
-        <div key={q} className="p-4">
-          <div className="flex justify-between text-sm font-medium">
-            {q} <span>{i === 1 ? "−" : "+"}</span>
-          </div>
-          {i === 1 && <p className="mt-2 text-sm text-gray-500">{glance} {a}</p>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

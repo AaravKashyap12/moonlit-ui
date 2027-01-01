@@ -115,26 +115,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[420px] rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-      <p className="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">piano-sketch-2.wav</p>
-      <div className="flex items-center gap-3">
-        <button type="button" aria-label="Play" className="flex size-9 items-center justify-center rounded-full bg-gray-900 text-xs text-white dark:bg-white dark:text-gray-900">
-          ▶
-        </button>
-        <div className="h-1.5 flex-1 rounded-full bg-gray-200 dark:bg-gray-700">
-          <div className="h-full w-1/2 rounded-full bg-gray-900 dark:bg-white" />
-        </div>
-        <span className="text-xs text-gray-500 tabular-nums">0:10 / 0:21</span>
-      </div>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

@@ -132,32 +132,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  const rows = [
-    { name: "cover-final.tif", pct: 100 },
-    { name: "plates-cmyk.pdf", pct: 62, error: true },
-    { name: "second-proof.pdf", pct: 35 },
-  ];
-  return (
-    <ul className="mx-auto flex w-full max-w-[380px] flex-col gap-3 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-      {rows.map((r) => (
-        <li key={r.name} className="text-sm text-gray-700 dark:text-gray-300">
-          <div className="mb-1 flex justify-between">
-            <span>{r.name}</span>
-            <span className={r.error ? "text-red-600" : ""}>{r.error ? "Error" : `${r.pct}%`}</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-            <div className={`h-full rounded-full ${r.error ? "bg-red-500" : "bg-blue-600"}`} style={{ width: `${r.pct}%` }} />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

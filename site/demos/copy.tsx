@@ -113,28 +113,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[460px] flex-col gap-3">
-      <div className="flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-800 dark:bg-gray-900">
-        <code className="flex-1 truncate font-mono text-xs text-gray-700 dark:text-gray-300">{install}</code>
-        <button
-          onClick={() => navigator.clipboard.writeText(install)}
-          className="rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
-        >
-          Copy
-        </button>
-      </div>
-      {state !== "variants" && (
-        <pre className="rounded-md bg-gray-900 p-3 font-mono text-xs text-gray-100">{snippet}</pre>
-      )}
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };

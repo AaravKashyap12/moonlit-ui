@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Stamp, type StampInk } from "@/registry/moonlit/stamp";
-import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/stamp";
 
@@ -183,38 +182,8 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  const [paid, setPaid] = useState(false);
-  return (
-    <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-4">
-      <div className="w-full rounded-lg border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold">Invoice #2041</p>
-          <span
-            className={cn(
-              "rounded-full px-2.5 py-0.5 text-xs font-medium",
-              paid ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800",
-            )}
-          >
-            {paid ? "Paid" : "Pending"}
-          </span>
-        </div>
-        <p className="mt-3 text-2xl font-bold">£4,800.00</p>
-        <p className="text-sm text-gray-500">Due Dec 14, 2026</p>
-      </div>
-      <button
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900"
-        onClick={() => setPaid(!paid)}
-      >
-        {paid ? "Mark as unpaid" : "Mark as paid"}
-      </button>
-    </div>
-  );
-}
-
 export const demo: Demo = {
   part,
   Proof,
   Tile,
-  Default,
 };
