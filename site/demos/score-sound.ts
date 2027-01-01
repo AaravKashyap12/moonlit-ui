@@ -1,28 +1,12 @@
 /*
  * The two recordings the Score demo plays, written and performed here: a short
- * felt-piano sketch in G, in three-four, and the same tune hummed. Nothing is
- * downloaded and nothing is made until someone reaches for Play; the browser
- * renders the sound off the main thread (OfflineAudioContext) into a WAV.
+ * felt-piano sketch in G, in three-four, and the same tune hummed.
  *
  * SKETCH_PEAKS and its length are the `measurePeaks` reading of the piano
  * sketch, kept here so the drawing is there from the first paint.
  */
 
-/** The piano has almost nothing above 8 kHz, so a lighter rate is enough, and quicker to render. */
-const RATE = 32000;
-
-/** A small steady random source, so a take is the same take every time. */
-function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+import { hz, noise, RATE, recording, seeded } from "./sound";
 
 /* ---------- the piano sketch ---------- */
 
@@ -78,13 +62,6 @@ function partials(ctx: BaseAudioContext, from: number, to: number, soft: number)
   // the hammer strikes about an eighth along the string, which thins every eighth partial
   for (let n = from; n <= to; n++) imag[n] = Math.exp(-soft * (n - 1)) * Math.abs(Math.sin((Math.PI * n) / 7.6)) * 2.2;
   return ctx.createPeriodicWave(real, imag, { disableNormalization: true });
-}
-
-function noise(ctx: BaseAudioContext, seconds: number, rand: () => number) {
-  const buffer = ctx.createBuffer(1, Math.ceil(seconds * RATE), RATE);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = rand() * 2 - 1;
-  return buffer;
 }
 
 /** A small wooden room: darkening, decaying noise. */
@@ -276,50 +253,7 @@ async function renderHum() {
   return ctx.startRendering();
 }
 
-/* ---------- files ---------- */
-
-/** 16-bit WAV, brought to a quiet, even level, with its very ends faded so it can't click. */
-function wav(buffer: AudioBuffer, peak: number) {
-  const channels = buffer.numberOfChannels;
-  const data = Array.from({ length: channels }, (_, c) => buffer.getChannelData(c));
-  const length = buffer.length;
-  let max = 0;
-  for (const d of data) for (let i = 0; i < length; i++) max = Math.max(max, Math.abs(d[i]));
-  const gain = peak / (max || 1);
-  const view = new DataView(new ArrayBuffer(44 + length * channels * 2));
-  const text = (o: number, s: string) => [...s].forEach((ch, i) => view.setUint8(o + i, ch.charCodeAt(0)));
-  text(0, "RIFF");
-  view.setUint32(4, 36 + length * channels * 2, true);
-  text(8, "WAVEfmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, channels, true);
-  view.setUint32(24, buffer.sampleRate, true);
-  view.setUint32(28, buffer.sampleRate * channels * 2, true);
-  view.setUint16(32, channels * 2, true);
-  view.setUint16(34, 16, true);
-  text(36, "data");
-  view.setUint32(40, length * channels * 2, true);
-  const tail = buffer.sampleRate * 0.5;
-  for (let i = 0, o = 44; i < length; i++) {
-    const fade = Math.min(1, i / 200, (length - i) / tail);
-    for (let c = 0; c < channels; c++, o += 2) view.setInt16(o, Math.max(-1, Math.min(1, data[c][i] * gain * fade)) * 32767, true);
-  }
-  return new Blob([view], { type: "audio/wav" });
-}
-
-const made = new Map<string, Promise<string>>();
-function once(key: string, make: () => Promise<Blob>) {
-  let url = made.get(key);
-  if (!url) {
-    url = make().then((blob) => URL.createObjectURL(blob));
-    url.catch(() => made.delete(key));
-    made.set(key, url);
-  }
-  return url;
-}
-
-/** The piano sketch, as a URL. Made on the first call. */
-export const pianoSketch = () => once("sketch", async () => wav(await renderSketch(), 0.62));
-/** The tune hummed into a phone, as a URL. Made on the first call. */
-export const hummedNote = () => once("hum", async () => wav(await renderHum(), 0.3));
+/** The piano sketch, as an address. */
+export const pianoSketch = recording(renderSketch, { peak: 0.62, fade: true });
+/** The tune hummed into a phone, as an address. */
+export const hummedNote = recording(renderHum, { peak: 0.3, fade: true });

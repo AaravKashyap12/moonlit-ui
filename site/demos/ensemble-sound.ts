@@ -1,23 +1,14 @@
 /*
- * One short piece in four parts, each made as its own recording so that they can be heard alone. Written
- * and played here, in the browser, when somebody asks for it: a felt piano, a bass, a brushed kit and a
- * small bell over the top. Ninety-six beats a minute, eight bars, twenty seconds.
+ * One short piece in four parts, each made as its own recording so that they can be heard alone: a felt
+ * piano, a bass, a brushed kit and a small bell over the top. Ninety-six beats a minute, eight bars,
+ * twenty seconds.
  */
 
-const RATE = 32000;
+import { hz, RATE, recording, seeded } from "./sound";
+
 const BEAT = 60 / 96;
 export const TOGETHER_SECONDS = 21;
-const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
-function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 type Play = (ctx: OfflineAudioContext, out: AudioNode, rand: () => number) => void;
 
 /** A struck string with felt on the hammer. */
@@ -167,30 +158,9 @@ async function render(play: Play, seed: number, level: number) {
   play(ctx, out, seeded(seed));
   return ctx.startRendering();
 }
-function wav(buffer: AudioBuffer) {
-  const d = buffer.getChannelData(0);
-  const out = new DataView(new ArrayBuffer(44 + d.length * 2));
-  const word = (at: number, s: string) => [...s].forEach((c, i) => out.setUint8(at + i, c.charCodeAt(0)));
-  word(0, "RIFF");
-  out.setUint32(4, 36 + d.length * 2, true);
-  word(8, "WAVEfmt ");
-  out.setUint32(16, 16, true);
-  out.setUint16(20, 1, true);
-  out.setUint16(22, 1, true);
-  out.setUint32(24, RATE, true);
-  out.setUint32(28, RATE * 2, true);
-  out.setUint16(32, 2, true);
-  out.setUint16(34, 16, true);
-  word(36, "data");
-  out.setUint32(40, d.length * 2, true);
-  for (let i = 0; i < d.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
-  return URL.createObjectURL(new Blob([out], { type: "audio/wav" }));
-}
-const made = new Map<string, Promise<string>>();
-const once = (name: string, make: () => Promise<AudioBuffer>) => () => made.get(name) ?? made.set(name, make().then(wav)).get(name)!;
 export const parts = {
-  piano: once("piano", () => render(piano, 3, 0.5)),
-  bass: once("bass", () => render(bassPart, 5, 0.5)),
-  kit: once("kit", () => render(kit, 9, 0.42)),
-  bell: once("bell", () => render(bell, 11, 0.34)),
+  piano: recording(() => render(piano, 3, 0.5)),
+  bass: recording(() => render(bassPart, 5, 0.5)),
+  kit: recording(() => render(kit, 9, 0.42)),
+  bell: recording(() => render(bell, 11, 0.34)),
 };
