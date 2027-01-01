@@ -2,7 +2,6 @@
 @layer components {
   .moon-better {
     --cols: 3;
-    --label: 0px;
   }
   .moon-better-row {
     display: grid;

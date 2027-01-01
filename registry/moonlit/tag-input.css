@@ -9,7 +9,6 @@
     cursor: text;
   }
   .moon-tag-field[data-disabled] {
-    --field-rule: rgb(from var(--foreground) r g b / 0.16);
     color: var(--muted-foreground);
     cursor: not-allowed;
   }

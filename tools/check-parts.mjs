@@ -45,6 +45,13 @@ for (const [f, t] of [...css, ...code])
     if (THEME.has(n) || BASE.test(n) || defined.has(n) || m[2]) continue;
     problems.push(`${f}: ${n} is not defined`);
   }
+// and the other way round: what is set is read, by a part or by whoever its page or its own comments tell about it
+const told = [...fs.readdirSync("site/parts").map((f) => fs.readFileSync(`site/parts/${f}`, "utf8")), ...Object.values(files).flatMap((t) => t.match(/\/\*\*[\s\S]*?\*\//g) ?? [])].join("\n");
+const tally = (re) => { const n = new Map(); for (const [, a, b, c] of text.matchAll(re)) n.set(a ?? b ?? c, (n.get(a ?? b ?? c) ?? 0) + 1); return n; };
+const said = tally(/(--[\w-]+)/g), set = tally(/(--[\w-]+)["']?(?: as \w+)?\]?\s*:|setProperty\(\s*["'`](--[\w-]+)|@property\s+(--[\w-]+)/g);
+const readAs = [...text.matchAll(/`(--[\w-]+-)\$\{/g)].map((m) => m[1]);
+for (const [n, times] of set)
+  if (said.get(n) === times && !BASE.test(n) && !n.startsWith("--number-flow-") && !told.includes(n) && !readAs.some((r) => n.startsWith(r))) problems.push(`${[...css, ...code].find(([, t]) => t.includes(n))[0]}: sets ${n}, and nothing reads it`);
 // what people are told about a part has to hold where they install it: a variable something reads, and no class that only this site has
 const globals = fs.readFileSync("app/globals.css", "utf8");
 const ours = [...globals.matchAll(/@utility ([\w-]+)|^  \.([a-z][\w-]*) \{/gm)].map((m) => m[1] ?? m[2]);

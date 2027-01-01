@@ -258,7 +258,6 @@ export function BreadcrumbNeighbours({ crumb, linkRender, ...menu }: BreadcrumbN
           {
             "--fold-top": `${4 + slot * line}px`,
             "--fold-bottom": `${4 + (visible - 1 - slot) * line}px`,
-            "--fold-line": `${line}px`,
             maxHeight: `min(var(--available-height), ${visible * line + 8}px)`,
           } as React.CSSProperties
         }

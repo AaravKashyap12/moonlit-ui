@@ -20,7 +20,6 @@
 }
 
 .moon-witness {
-  --witness-ink: var(--foreground);
   --witness-graphite: color-mix(in oklab, var(--foreground) 88%, var(--card));
   container-type: inline-size;
   width: 100%;

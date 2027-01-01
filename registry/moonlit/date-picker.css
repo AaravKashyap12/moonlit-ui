@@ -336,9 +336,6 @@
     color: var(--placeholder);
     opacity: 1;
   }
-  .moon-date-field:has([aria-invalid="true"]) {
-    --field-rule: var(--destructive);
-  }
   .moon-date-field:has([aria-invalid="true"]) > [data-slot="moon-input-rule"] {
     background: var(--destructive);
   }

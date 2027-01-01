@@ -382,7 +382,7 @@ export function ActivityHeatmap({
   const cells = useMemo(
     () =>
       Array.from({ length: 7 }, (_, row) => (
-        <div key={row} role="row" className="moon-heatmap-row" style={{ "--r-row": row } as CSSProperties}>
+        <div key={row} role="row" className="moon-heatmap-row">
           {Array.from({ length: model.weeks }, (_, col) => {
             const i = col * 7 + row - model.lead;
             if (i < 0 || i >= model.length) return <span key={col} aria-hidden className="moon-heatmap-cell" data-out="" />;
