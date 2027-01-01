@@ -122,16 +122,31 @@ for (const id of OVER)
     expect(await page.evaluate(() => scrollY)).toBe(0);
   });
 
-test("an example keeps out of the way of somebody who is typing in the site's search", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 800 });
-  await open(page, "/components/select");
-  await page.mouse.move(1430, 500);
-  await page.mouse.wheel(0, 40);
-  await page.keyboard.press("ControlOrMeta+k");
-  const search = page.getByRole("dialog").getByRole("combobox").or(page.getByRole("dialog").getByRole("searchbox")).or(page.getByRole("dialog").locator("input")).first();
-  await expect(search).toBeFocused();
-  await page.keyboard.type("but");
-  await page.waitForTimeout(1600);
-  await page.keyboard.type("ton");
-  await expect(search).toHaveValue("button");
-});
+// before it would have opened, as it opens, and after
+for (const after of [100, 750, 900, 1400])
+  test(`search opened ${after} ms after the last scroll keeps every letter`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await open(page, "/components/select");
+    await page.mouse.move(1430, 500);
+    await page.mouse.wheel(0, 40);
+    await page.waitForTimeout(after);
+    await page.keyboard.press("ControlOrMeta+k");
+    const search = page.getByRole("dialog").locator("input").first();
+    await expect(search).toBeFocused();
+    await page.keyboard.type("but");
+    await page.waitForTimeout(1600);
+    await page.keyboard.type("ton");
+    await expect(search).toHaveValue("button");
+  });
+
+for (const id of OVER)
+  test(`Replay, pressed with the mouse, opens ${id} again`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, `/components/${id}`);
+    const list = page.locator("[role=listbox], [role=menu]").filter({ visible: true }).first();
+    await expect(list).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+    await page.getByRole("button", { name: "Replay" }).first().click();
+    await expect(list).toBeVisible();
+  });

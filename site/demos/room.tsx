@@ -35,7 +35,8 @@ export function useArrival(open: () => void, delay = 500, over?: () => Element |
     const wait = () => {
       clearTimeout(t);
       if (here && !held) t = window.setTimeout(() => {
-        // somebody is typing somewhere, or on their way by keyboard: it asks again when they have left
+        // somebody is typing somewhere, or on their way by keyboard: it asks again when they have left. A button that was
+        // pressed with the mouse keeps the focus too, and isn't that
         if (busy()) return;
         stop();
         if (!theirs.current) run.current.open();
@@ -44,7 +45,7 @@ export function useArrival(open: () => void, delay = 500, over?: () => Element |
     const touch = (e: Event) => ((held = e.type === "touchstart"), wait());
     // a preview in a frame is moved by the page round it
     const pages = [window, ...(window.parent === window ? [] : [window.parent])];
-    const busy = () => pages.some((p) => { const on = p.document.activeElement; return on && on !== p.document.body && on !== window.frameElement; });
+    const busy = () => pages.some((p) => { const on = p.document.activeElement; return !!on?.matches(":focus-visible") && on !== window.frameElement; });
     // the room a page keeps at its top is where the browser puts what it brings into view. A bare preview keeps none
     const top = document.querySelector("header") ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;
     const eye = new IntersectionObserver(([e]) => ((here = e.isIntersecting), wait()), { threshold: 1, rootMargin: `-${top}px 0px -${REACH}px 0px` });
@@ -125,15 +126,17 @@ export function useShown(open: boolean, theirs: React.RefObject<boolean>, close:
   useEffect(() => {
     if (!open || theirs.current) return;
     const y = window.scrollY;
-    // only what the list itself took: the reader may be typing in the search by now
+    /** The reader's own place by now: a field, or wherever their keys have taken them, and not this list or its trigger. */
+    const taken = (on: Element | null) => !!on?.matches(":focus-visible") && (!!on.closest("[role=dialog]") || !on.closest("[role=listbox], [role=menu], [aria-expanded=true]"));
+    // it gives back what the list took, and nothing else
     const back = () => {
       const on = document.activeElement as HTMLElement | null;
-      if (!theirs.current && on?.closest("[role=listbox], [role=menu], [aria-expanded=true]")) on.blur();
+      if (!theirs.current && on && !taken(on)) on.blur();
     };
     const steps = [30, 90, 200, 320].map((ms) => window.setTimeout(back, ms));
     // a pointer comes to rest on one of the rows
     const rest = window.setTimeout(() => {
-      if (theirs.current) return;
+      if (theirs.current || taken(document.activeElement)) return;
       const row = run.current.point?.();
       for (const type of ["pointermove", "mousemove"]) row?.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "mouse", movementX: 1, movementY: 1 }));
       requestAnimationFrame(back);
