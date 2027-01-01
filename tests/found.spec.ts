@@ -59,6 +59,15 @@ test("an address that leads nowhere says so, and knows what was meant", async ({
   }
 });
 
+test("an address from before leads to the home page", async ({ request }) => {
+  for (const old of ["/winter", "/art/moonlight.avif", "/art/moonlight-small.avif", "/art/boughs.avif"]) {
+    const answer = await request.get(old, { maxRedirects: 0 });
+    expect([answer.status(), answer.headers().location], old).toEqual([308, "/"]);
+  }
+  // and nothing that is there is taken for one of them
+  expect((await request.get("/art/night.avif", { maxRedirects: 0 })).status()).toBe(200);
+});
+
 test("no address is taken for a part because every object in JavaScript has something by that name", async ({ request }) => {
   for (const name of ["constructor", "toString", "__proto__"])
     for (const path of [`/components/${name}`, `/components/${name}.md`, `/preview/${name}`, `/preview/${name}/any`, `/prompt/${name}`, `/r/${name}.json`]) expect((await request.get(path)).status(), path).toBe(404);

@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
   redirects: async () => [
     // one page has one address, and it isn't the one the host gave it
     { source: "/:path*", has: [{ type: "host", value: "moonlit-ui.vercel.app" }], destination: "https://moonlit-ui.me/:path*", permanent: true },
-    // the home page before this one
-    { source: "/winter", destination: "/", permanent: true },
+    // the home page before this one, and the pictures that went with it
+    ...["/winter", "/art/:old(boughs|moon-disc|moonlight|moonlight-small|snowfield|snowfield-bare|snowfield-small).avif"].map((source) => ({ source, destination: "/", permanent: true })),
   ],
   rewrites: async () => ({ beforeFiles: [
     // each part also comes as plain text, at its own address with .md on the end
