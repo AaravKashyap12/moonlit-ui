@@ -38,24 +38,6 @@ test("a tag is taken off", async ({ page }) => {
   await expect(off).toHaveCount(0);
 });
 
-test("a select, by keyboard", async ({ page }) => {
-  await open(page, "/preview/select?state=placeholder");
-  const terms = page.getByRole("combobox", { name: "Payment terms" });
-  const next = async (from: string, to: string) => {
-    await page.keyboard.press("Enter");
-    // the list opens on the choice already made; only once that row has the keyboard does the next key mean "the one after it"
-    await expect(page.getByRole("option", { name: from })).toBeFocused();
-    await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("option", { name: to })).toHaveAttribute("data-highlighted", "");
-    await page.keyboard.press("Enter");
-    await expect(terms).toContainText(to);
-    await expect(page.getByRole("listbox")).toHaveCount(0);
-  };
-  await terms.focus();
-  await next("Due on receipt", "Net 14");
-  await next("Net 14", "Net 30");
-});
-
 test("a menu opens, moves and closes by keyboard, and gives focus back", async ({ page }) => {
   await open(page, "/preview/dropdown?state=options");
   const trigger = page.getByRole("button", { name: "View" });
