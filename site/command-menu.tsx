@@ -8,7 +8,7 @@ import { CommandMenu as Menu, type CommandItem } from "@/registry/moonlit/comman
 import { lightGroupOf as groupOf, lightParts as parts } from "@/site/light";
 import { wordsOf } from "@/site/search";
 
-export const OPEN_COMMAND_MENU = "open-command-menu";
+const OPEN_COMMAND_MENU = "open-command-menu";
 export const openCommandMenu = () => window.dispatchEvent(new Event(OPEN_COMMAND_MENU));
 
 /** Phones: a shorter placeholder, and Pages before the parts while nothing is typed. */
@@ -135,14 +135,5 @@ export function CommandMenu() {
       placeholder={narrow ? "Search" : "Search components and pages"}
       className="max-[559px]:top-3 max-[559px]:w-[calc(100vw-1.5rem)] max-[559px]:max-h-[min(560px,calc(var(--command-vh,100dvh)-24px))]"
     />
-  );
-}
-
-/** A plain button that opens the menu, for pages that offer search as a way out (the 404). */
-export function SearchButton({ className, children = "Search" }: { className?: string; children?: React.ReactNode }) {
-  return (
-    <button type="button" aria-haspopup="dialog" onClick={openCommandMenu} className={className}>
-      {children}
-    </button>
   );
 }

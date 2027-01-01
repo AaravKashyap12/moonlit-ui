@@ -6,9 +6,9 @@ import { ArrowUpRight } from "lucide-react";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { cn } from "@/lib/utils";
 import { CopyLine } from "@/site/copy-line";
-import { HandUnderline } from "@/site/hand";
 import { AGENTS, type Agent } from "@/site/home/home-data";
 import { LogoImage } from "@/site/home/logo-image";
+import { Underline } from "@/site/home/underline";
 import { useSiteOrigin } from "@/site/origin";
 
 /*
@@ -113,7 +113,7 @@ export function Ask() {
                   <LogoImage logo={agent.logo} name="" per={PER} />
                 </motion.span>
               </AnimatePresence>
-              <HandUnderline inView delay={300} className="absolute -bottom-[0.1em] left-[-1%] h-[0.16em] w-[102%] text-foreground/45" />
+              <Underline className="absolute -bottom-[0.1em] left-[-1%] h-[0.16em] w-[102%] text-foreground/45" />
             </motion.span>
             {/* on a phone the names differ too much to share a line with what follows: it always starts a new one */}
             <span className="max-sm:w-full">for one.</span>
