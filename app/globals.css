@@ -102,6 +102,9 @@
   --destructive-soft: rgb(255 123 123 / 0.12);
 
   --selection-tint: 0.24;
+
+  /* the slider's smaller ticks, a shade fainter than the part has them */
+  --moon-plate-m: rgb(241 242 246 / 0.22);
 }
 
 /* The parts' own tokens (registry/moonlit/moonlit.css) mix a few colours from the theme; the site sets those to its exact values. */
@@ -115,9 +118,6 @@
   --moon-brand-soft: var(--brand-soft);
   --moon-destructive-foreground: var(--destructive-foreground);
   --moon-destructive-soft: var(--destructive-soft);
-}
-.dark {
-  --moon-plate-m: rgb(241 242 246 / 0.22);
 }
 
 @theme inline {
