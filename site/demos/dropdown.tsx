@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Copy, Ellipsis, Link2, Send, Trash2 } from "lucide-react";
 import { Badge } from "@/registry/moonlit/badge";
 import { Button } from "@/registry/moonlit/button";
@@ -59,13 +59,14 @@ function Invoices() {
   const [open, setOpen] = useState<string | null>(null);
   /** Voided a moment ago: its row is still saying so. */
   const [just, setJust] = useState("");
-  const theirs = useArrival(() => setOpen(ROWS[0].no), 700);
+  const list = useRef<HTMLUListElement>(null);
+  const theirs = useArrival(() => setOpen(ROWS[0].no), 700, () => list.current?.querySelector("button[aria-haspopup=menu]"));
   useShown(open !== null, theirs, () => setOpen(null), () => document.querySelectorAll("[data-slot=moon-dropdown-menu-item]")[1]);
   const mine = () => (theirs.current = true);
   const change = (no: string, to: Partial<Row>) => setRows((all) => all.map((r) => (r.no === no ? { ...r, ...to } : r)));
   return (
     <div className="min-h-[340px]">
-      <ul onPointerDownCapture={mine} onKeyDownCapture={mine} className="mx-auto w-full max-w-[540px] rounded-[14px] bg-card px-5 py-1 shadow-(--moon-elevation-sheet)">
+      <ul ref={list} onPointerDownCapture={mine} onKeyDownCapture={mine} className="mx-auto w-full max-w-[540px] rounded-[14px] bg-card px-5 py-1 shadow-(--moon-elevation-sheet)">
         {rows.map((r) => (
           <li key={r.no} className="flex h-14 items-center gap-4 border-b text-sm last:border-b-0">
             <span className="min-w-0 flex-1">
