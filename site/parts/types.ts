@@ -22,5 +22,5 @@ export type Part = {
   /** Anything to do once, besides copying the files. Shown on the page and by the CLI after installing. */
   setup?: { say: string; code: string };
   /** The example on the part's page. Whatever it imports is installed with the part, so it runs as it is. */
-  usage?: { imports: string; code: string };
+  usage: { imports: string; code: string };
 };

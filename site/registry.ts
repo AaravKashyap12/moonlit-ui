@@ -41,7 +41,7 @@ export async function filesOf(part: Part): Promise<{ files: PartFile[]; packages
     }
   }
   await add(path.basename(part.file));
-  for (const from of imports(part.usage?.imports ?? "")) if (from.startsWith(MINE)) await add(await resolve(from.slice(MINE.length)));
+  for (const from of imports(part.usage.imports)) if (from.startsWith(MINE)) await add(await resolve(from.slice(MINE.length)));
   const own = path.basename(part.file).replace(/\.tsx?$/, "");
   const rank = (n: string) => (n.startsWith(`${own}.`) ? (n.endsWith(".css") ? 1 : 0) : n === "moonlit.css" ? 4 : n.endsWith(".css") ? 3 : 2);
   const list = [...files].map(([name, code]) => ({ name, code })).sort((a, b) => rank(a.name) - rank(b.name));

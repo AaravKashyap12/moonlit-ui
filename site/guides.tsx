@@ -11,12 +11,13 @@ import { Switch } from "@/registry/moonlit/switch";
 import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
 import { useTheme } from "@/registry/moonlit/use-theme";
 import { cn } from "@/lib/utils";
-import { CodeBlock, Command, focus, hair, Heading, OnThisPage, Sidebar, Table, usePm, type PM } from "@/site/part-page";
-import { FOLDER } from "@/site/prompt";
+import { CodeBlock, Command, focus, hair, Heading, OnThisPage, Sidebar, Table, usePm } from "@/site/docs";
+import { A } from "@/site/letter";
+import { FOLDER, installCommand, shadcn } from "@/site/prompt";
 import { LIBRARY_NAME, REGISTRY_URL } from "@/site/config";
 import { cssOf, THEMES } from "@/site/themes";
 
-/* The two guides: getting a part into a project, and making it look like yours. They share the part pages' frame. */
+/* The two guides: getting a part into a project, and making it look like yours. They share the part pages' frame (site/docs.tsx). */
 
 function Guide({ id, title, lede, toc, children }: { id: string; title: string; lede: string; toc: [string, string][]; children: React.ReactNode }) {
   return (
@@ -37,13 +38,6 @@ function Guide({ id, title, lede, toc, children }: { id: string; title: string; 
 
 const P = ({ children, className }: { children: React.ReactNode; className?: string }) => <p className={cn("max-w-[680px] text-[15px] leading-[24px] text-pretty text-muted-foreground [&:not(:first-child,h2+*)]:mt-4 [&+:not(h2)]:mt-4", className)}>{children}</p>;
 const C = ({ children }: { children: React.ReactNode }) => <code className="rounded-[5px] bg-muted px-1.5 py-0.5 font-mono text-[12.5px] text-foreground">{children}</code>;
-const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a href={href} className={cn("rounded-[4px] text-foreground underline decoration-foreground/40 underline-offset-[3px] quiet hover:decoration-foreground", focus)}>
-    {children}
-  </a>
-);
-
-const cli = (pm: PM, rest: string) => `${{ pnpm: "pnpm dlx", npm: "npx", yarn: "yarn dlx", bun: "bunx --bun" }[pm]} shadcn@latest ${rest}`;
 
 /* ---------- installation ---------- */
 
@@ -85,11 +79,11 @@ export function InstallationGuide() {
       <P>
         You need a React 19 project with Tailwind CSS 4 and shadcn set up: Next.js, Vite, or any other that shadcn supports. If you already use shadcn components, you’re ready. If not, run this in the project’s folder and answer its questions:
       </P>
-      <Command cmd={cli(pm, "init")} pm={pm} setPm={setPm} />
+      <Command cmd={shadcn("init", pm)} pm={pm} setPm={setPm} />
 
       <Heading id="add">Add a part</Heading>
       <P>Every part’s page has its own command. This one adds the button:</P>
-      <Command cmd={cli(pm, `add ${REGISTRY_URL}/button.json`)} pm={pm} setPm={setPm} />
+      <Command cmd={installCommand("button", pm)} pm={pm} setPm={setPm} />
       <P>
         It puts the button’s files in <C>{FOLDER}</C>, with a small stylesheet the parts share, and installs the packages they need. Nothing else in your project is changed, and your own <C>components/ui</C> is left alone.
       </P>
@@ -106,7 +100,7 @@ export function InstallationGuide() {
       </P>
       <CodeBlock code={NAMED} label="Copy registry" />
       <P>Then ask for as many as you like at once:</P>
-      <Command cmd={cli(pm, "add @moonlit-ui/dialog @moonlit-ui/field @moonlit-ui/table")} pm={pm} setPm={setPm} />
+      <Command cmd={shadcn("add @moonlit-ui/dialog @moonlit-ui/field @moonlit-ui/table", pm)} pm={pm} setPm={setPm} />
       <P>
         A part’s name is the last word of its page’s address: the page at <C>/components/date</C> is <C>@moonlit-ui/date</C>.
       </P>
@@ -134,7 +128,7 @@ export function InstallationGuide() {
       <P>
         The files are yours to edit, so nothing updates by itself. To take the latest version, commit your work, then add the part again:
       </P>
-      <Command cmd={cli(pm, `add ${REGISTRY_URL}/button.json --overwrite`)} pm={pm} setPm={setPm} />
+      <Command cmd={`${installCommand("button", pm)} --overwrite`} pm={pm} setPm={setPm} />
       <P>That replaces your copy, changes and all. Look at the difference in Git, and keep what you want from each.</P>
 
       <Heading id="trouble">If something looks wrong</Heading>

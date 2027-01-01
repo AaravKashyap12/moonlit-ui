@@ -10,11 +10,11 @@ import { LIBRARY_NAME, REGISTRY_URL } from "@/site/config";
 export const PMS = ["pnpm", "npm", "yarn", "bun"] as const;
 export type PM = (typeof PMS)[number];
 
+/** A shadcn command, as each package manager runs one. */
+export const shadcn = (rest: string, pm: PM = "npm") => `${{ pnpm: "pnpm dlx", npm: "npx", yarn: "yarn dlx", bun: "bunx --bun" }[pm]} shadcn@latest ${rest}`;
+
 /** The command that installs a part, by its id. */
-export function installCommand(id: string, pm: PM = "npm") {
-  const url = `${REGISTRY_URL}/${id}.json`;
-  return { pnpm: `pnpm dlx shadcn@latest add ${url}`, npm: `npx shadcn@latest add ${url}`, yarn: `yarn dlx shadcn@latest add ${url}`, bun: `bunx --bun shadcn@latest add ${url}` }[pm];
-}
+export const installCommand = (id: string, pm?: PM) => shadcn(`add ${REGISTRY_URL}/${id}.json`, pm);
 
 /** The one folder every part goes into, in the project's own components folder. */
 export const FOLDER = "components/moonlit";
