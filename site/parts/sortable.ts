@@ -58,7 +58,7 @@ import { SortableList } from "@/components/moonlit/sortable-list";`,
   {(job) => (
     <div>
       <p className="text-sm">{job.title}</p>
-      <p className="text-meta text-muted-foreground">{job.client}</p>
+      <p className="text-[13px] text-muted-foreground">{job.client}</p>
     </div>
   )}
 </SortableList>`,

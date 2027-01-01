@@ -50,7 +50,7 @@ export const part: PartMeta = {
       <Skeleton className="size-10 rounded-full" />
       <div className="flex-1">
         <SkeletonText className="text-sm" widths={["40%"]} />
-        <SkeletonText className="text-meta" widths={["64%"]} />
+        <SkeletonText className="text-[13px]" widths={["64%"]} />
       </div>
     </div>
   }

@@ -45,6 +45,16 @@ for (const [f, t] of [...css, ...code])
     if (THEME.has(n) || BASE.test(n) || defined.has(n) || m[2]) continue;
     problems.push(`${f}: ${n} is not defined`);
   }
+// what people are told about a part has to hold where they install it: a variable something reads, and no class that only this site has
+const globals = fs.readFileSync("app/globals.css", "utf8");
+const ours = [...globals.matchAll(/@utility ([\w-]+)|^  \.([a-z][\w-]*) \{/gm)].map((m) => m[1] ?? m[2]);
+const themed = [...globals.matchAll(/^  --(color|font|text)-([a-z-]+?)(?:--[\w-]+)?:/gm)].filter(([, kind, n]) => !(kind === "color" ? THEME.has(`--${n}`) : /^(sans|mono|xs|sm|base|lg)$/.test(n))).map((m) => m[2]);
+const onlyHere = new RegExp(`(?:^|[\\s:])(?:${ours.join("|")}|(?:bg|text|border|font|fill|stroke)-(?:${themed.join("|")}))(?=$|[\\s/])`);
+for (const f of fs.readdirSync("site/parts")) {
+  const t = fs.readFileSync(`site/parts/${f}`, "utf8");
+  for (const [n] of t.matchAll(/--[a-z][\w-]+/g)) if (!THEME.has(n) && !BASE.test(n) && n !== "--radius" && !text.includes(n)) problems.push(`site/parts/${f}: tells people of ${n}, which no part reads`);
+  for (const [, c] of t.slice(t.indexOf("usage: {")).matchAll(/className=\{?["'`]([^"'`]*)/g)) if (onlyHere.test(c)) problems.push(`site/parts/${f}: its example has "${onlyHere.exec(c)[0].trim()}", which only this site has`);
+}
 // a page in the browser may know every part's name, but only its own part's documentation (site/light.ts)
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 for (const f of [...walk("site"), ...walk("app")]) {

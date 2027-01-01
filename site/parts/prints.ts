@@ -65,7 +65,7 @@ export const part: PartMeta = {
     "Don’t put anything on the back that people need. It’s for a note, a date, a credit.",
     "Pictures of one shape sit best together. Set ratio to suit them, and keep faces away from the edges.",
     "Give images at about twice the size they’re held up at; on a wide table that is around 900 px.",
-    "Needs --font-editorial (Newsreader italic here) for the pencil; it falls back to your serif.",
+    "Load Newsreader, with its italic, as --font-newsreader for the pencil. Without it, a serif such as Georgia stands in.",
   ],
   usage: {
     imports: `import { Prints } from "@/components/moonlit/prints";`,

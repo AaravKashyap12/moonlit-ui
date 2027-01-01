@@ -65,7 +65,7 @@ export const part: PartMeta = {
     "Name passages in a word or three. Put descriptions beside the player, not in the name.",
     "Use size=\"sm\" in threads and lists, and give passages only at size=\"md\", where they are named.",
     "Give a transcript beside spoken recordings; the drawing shows loudness, not words.",
-    "Needs --font-editorial (Newsreader italic here) for passage names; it falls back to your serif.",
+    "Load Newsreader, with its italic, as --font-newsreader for passage names. Without it, a serif such as Georgia stands in.",
   ],
   usage: {
     imports: `import { Score } from "@/components/moonlit/score";`,

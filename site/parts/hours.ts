@@ -67,7 +67,7 @@ export const part: PartMeta = {
     "Two to six people read best. Past that, group by city.",
     "Set each person’s real hours and days when you know them; the answer is only as kind as what you tell it.",
     "Say how long the meeting is near the title. The ribbon shows it, but doesn’t print it.",
-    "Needs --font-editorial (Newsreader italic here) for the answer; it falls back to your serif.",
+    "Load Newsreader, with its italic, as --font-newsreader for the answer. Without it, a serif such as Georgia stands in.",
   ],
   usage: {
     imports: `import { Button } from "@/components/moonlit/button";
