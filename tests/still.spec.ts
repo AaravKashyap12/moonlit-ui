@@ -121,3 +121,17 @@ for (const id of OVER)
     await expect(page.locator("[role=listbox], [role=menu]").filter({ visible: true }).first()).toBeVisible();
     expect(await page.evaluate(() => scrollY)).toBe(0);
   });
+
+test("an example keeps out of the way of somebody who is typing in the site's search", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await open(page, "/components/select");
+  await page.mouse.move(1430, 500);
+  await page.mouse.wheel(0, 40);
+  await page.keyboard.press("ControlOrMeta+k");
+  const search = page.getByRole("dialog").getByRole("combobox").or(page.getByRole("dialog").getByRole("searchbox")).or(page.getByRole("dialog").locator("input")).first();
+  await expect(search).toBeFocused();
+  await page.keyboard.type("but");
+  await page.waitForTimeout(1600);
+  await page.keyboard.type("ton");
+  await expect(search).toHaveValue("button");
+});

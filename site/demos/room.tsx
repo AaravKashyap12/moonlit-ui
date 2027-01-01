@@ -34,11 +34,17 @@ export function useArrival(open: () => void, delay = 500, over?: () => Element |
     let here = false, held = false, t = 0;
     const wait = () => {
       clearTimeout(t);
-      if (here && !held) t = window.setTimeout(() => (stop(), !theirs.current && run.current.open()), delay);
+      if (here && !held) t = window.setTimeout(() => {
+        // somebody is typing somewhere, or on their way by keyboard: it asks again when they have left
+        if (busy()) return;
+        stop();
+        if (!theirs.current) run.current.open();
+      }, delay);
     };
     const touch = (e: Event) => ((held = e.type === "touchstart"), wait());
     // a preview in a frame is moved by the page round it
     const pages = [window, ...(window.parent === window ? [] : [window.parent])];
+    const busy = () => pages.some((p) => { const on = p.document.activeElement; return on && on !== p.document.body && on !== window.frameElement; });
     // the room a page keeps at its top is where the browser puts what it brings into view. A bare preview keeps none
     const top = document.querySelector("header") ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;
     const eye = new IntersectionObserver(([e]) => ((here = e.isIntersecting), wait()), { threshold: 1, rootMargin: `-${top}px 0px -${REACH}px 0px` });
@@ -46,13 +52,13 @@ export function useArrival(open: () => void, delay = 500, over?: () => Element |
       clearTimeout(t);
       eye.disconnect();
       for (const p of pages) {
-        for (const type of ["scroll", "wheel", "keydown"]) p.removeEventListener(type, wait);
+        for (const type of ["scroll", "wheel", "keydown", "focusout"]) p.removeEventListener(type, wait);
         for (const type of ["touchstart", "touchend", "touchcancel"]) p.removeEventListener(type, touch);
       }
     };
     try {
       for (const p of pages) {
-        for (const type of ["scroll", "wheel", "keydown"]) p.addEventListener(type, wait, { passive: true });
+        for (const type of ["scroll", "wheel", "keydown", "focusout"]) p.addEventListener(type, wait, { passive: true });
         for (const type of ["touchstart", "touchend", "touchcancel"]) p.addEventListener(type, touch, { passive: true });
       }
     } catch {
@@ -60,8 +66,10 @@ export function useArrival(open: () => void, delay = 500, over?: () => Element |
       pages.length = 1;
       return stop();
     }
+    // a frame that is taken away never hears of it from React, and the page round it would keep all of it
+    window.addEventListener("pagehide", stop);
     eye.observe(at);
-    return stop;
+    return () => (window.removeEventListener("pagehide", stop), stop());
   }, [delay]);
   return theirs;
 }
@@ -117,7 +125,11 @@ export function useShown(open: boolean, theirs: React.RefObject<boolean>, close:
   useEffect(() => {
     if (!open || theirs.current) return;
     const y = window.scrollY;
-    const back = () => !theirs.current && (document.activeElement as HTMLElement | null)?.blur?.();
+    // only what the list itself took: the reader may be typing in the search by now
+    const back = () => {
+      const on = document.activeElement as HTMLElement | null;
+      if (!theirs.current && on?.closest("[role=listbox], [role=menu], [aria-expanded=true]")) on.blur();
+    };
     const steps = [30, 90, 200, 320].map((ms) => window.setTimeout(back, ms));
     // a pointer comes to rest on one of the rows
     const rest = window.setTimeout(() => {

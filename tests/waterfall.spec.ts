@@ -2,10 +2,12 @@ import { expect, open, test } from "./watch";
 
 test("pulling the end to a goal says what it would take, and a press tries it", async ({ page }) => {
   await open(page, "/preview/waterfall?state=year");
-  await page.waitForTimeout(1200);
   const goal = page.getByRole("slider", { name: "Goal" });
   const words = page.locator(".moon-waterfall-foot p");
-  const at = (await page.locator(".moon-waterfall-pull > i").boundingBox())!;
+  // the bars grow into their places first, and a slow machine takes its time over that
+  const knob = async () => (await page.locator(".moon-waterfall-pull > i").boundingBox())!;
+  let at = await knob();
+  await expect.poll(async () => { const was = at; await page.waitForTimeout(700); at = await knob(); return Math.abs(at.x - was.x) + Math.abs(at.y - was.y); }, { timeout: 20_000 }).toBe(0);
   await page.mouse.move(at.x + 5, at.y + 10);
   await page.mouse.down();
   await page.mouse.move(at.x + 65, at.y + 10, { steps: 6 });
