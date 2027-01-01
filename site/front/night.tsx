@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { App } from "./app";
-import { Dawn } from "./dawn";
+import { Dusk } from "./dusk";
 import s from "./front.module.css";
 
 /** Dusk, and then the night with the app in it. The window comes up lit as the day was, and goes dark when it is well into view. */
@@ -29,7 +29,7 @@ export function Night({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <>
-      <div data-night-edge className={s.dusk}><Dawn dusk className="size-full" /></div>
+      <div data-night-edge className={s.dusk}><Dusk className="size-full" /></div>
       <section className={s.night}>
         <div className={s.scene}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

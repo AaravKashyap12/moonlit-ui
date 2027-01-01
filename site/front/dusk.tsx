@@ -3,16 +3,18 @@
 import { useEffect, useRef } from "react";
 
 /*
- * Morning, by the hand that engraved the night. A night is made of rules so
- * thick that they meet; here they thin out and draw apart until the paper shows
- * through, and the last of them are the rules of the sheet below. Where they
- * swell there is cloud. Scrolling brings it on: the light climbs the page as
- * the reader goes down it.
+ * Dusk, by the hand that engraved the night. A night is made of rules so thick
+ * that they meet; here thin ones, far apart on the paper, thicken and draw
+ * together until it is dark. Where they swell there is cloud. Scrolling brings
+ * it on: the dark climbs the page as the reader goes down it.
  *
- * On an ink page the night stays, and only its pale hairlines draw apart.
+ * On an ink page it is dark already, and only pale hairlines draw together.
+ *
+ * It is worked out from the night upwards, as a morning would be, and drawn the
+ * other way up: `y` is how far a rule is from the night.
  */
 
-/** The night's ink, and what it turns to as it thins. */
+/** The night's ink, and what it thins to. */
 const INKS: [number, number, number][] = [[9, 14, 28], [17, 26, 52], [48, 60, 94], [138, 146, 168], [226, 227, 231]];
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => ((t = clamp(t)), t * t * (3 - 2 * t));
@@ -31,8 +33,10 @@ const cloud = (x: number, y: number) => {
   return top + (foot - top) * v;
 };
 
-/** `dusk`: the same the other way up, for where the page gets dark again. */
-export function Dawn({ className, last = 96, dusk = false }: { className?: string; dusk?: boolean; /** the gap before the last rule, in px: the sheet's own */ last?: number }) {
+/** The widest gap between two rules, in px: the one by the paper. */
+const WIDEST = 96;
+
+export function Dusk({ className }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current!, pen = el.getContext("2d")!, root = document.documentElement;
@@ -47,10 +51,10 @@ export function Dawn({ className, last = 96, dusk = false }: { className?: strin
       W = box.width; H = box.height;
       el.width = Math.round(W * k); el.height = Math.round(H * k);
       pen.setTransform(k, 0, 0, k, 0, 0);
-      // close together through the night, then further and further apart, the last gap as deep as one square of the sheet
+      // close together by the night, then further and further apart
       const lines: { y: number; gap: number }[] = [];
-      for (let y = 0; y < H - last * 0.45; ) { const gap = 6.5 + (last - 6.5) * clamp((y / H - 0.5) / 0.5) ** 2.6; lines.push({ y, gap }); y += gap; }
-      // the last one lies along the top of the sheet
+      for (let y = 0; y < H - WIDEST * 0.45; ) { const gap = 6.5 + (WIDEST - 6.5) * clamp((y / H - 0.5) / 0.5) ** 2.6; lines.push({ y, gap }); y += gap; }
+      // the last one lies along the edge of the paper
       const foot = lines.at(-1)!, over = (H - 0.5) / (foot.y + foot.gap / 2);
       rules = lines.map((r) => {
         const y = r.y * over, gap = r.gap * over, mid = y + gap / 2, cloudy = new Float32Array(Math.ceil(W / step) + 1);
@@ -64,11 +68,12 @@ export function Dawn({ className, last = 96, dusk = false }: { className?: strin
       frame = 0;
       if (!W) return;
       const top = el.getBoundingClientRect().top, view = innerHeight;
-      // 0 when the strip is about to come into the window, 1 when its foot is a third of the way up
+      // 0 when the strip is about to come into the window, 1 when its foot is well up it
       const come = calm.matches ? 0.7 : clamp((view - top) / (H + view * 0.4));
       pen.clearRect(0, 0, W, H);
       pen.save();
-      if (dusk) { pen.translate(0, H); pen.scale(1, -1); }
+      pen.translate(0, H);
+      pen.scale(1, -1);
       if (dark) {
         // the night's own blue goes down into the ink of the page
         const down = pen.createLinearGradient(0, 0, 0, H);
@@ -77,10 +82,10 @@ export function Dawn({ className, last = 96, dusk = false }: { className?: strin
         pen.fillStyle = down;
         pen.fillRect(0, 0, W, H);
       }
-      const edge = H * (dusk ? 0.3 + 0.24 * come : 0.86 - 0.42 * come), soft = H * 0.34;
+      const edge = H * (0.3 + 0.24 * come), soft = H * 0.34;
       for (const { y, gap, cloud: lies } of rules) {
         // only what is in the window, or about to be
-        const at = top + (dusk ? H - y - gap : y);
+        const at = top + H - y - gap;
         if (at + gap < -260 || at > view + 260) continue;
         const night = 1 - smooth((y - (edge - soft)) / (2 * soft));
         const mid = y + gap / 2;
@@ -114,6 +119,6 @@ export function Dawn({ className, last = 96, dusk = false }: { className?: strin
     ro.observe(el); io.observe(el); mo.observe(root, { attributes: true, attributeFilter: ["class"] });
     addEventListener("scroll", ask, { passive: true });
     return () => { ro.disconnect(); io.disconnect(); mo.disconnect(); removeEventListener("scroll", ask); cancelAnimationFrame(frame); };
-  }, [last, dusk]);
+  }, []);
   return <canvas ref={ref} aria-hidden className={className} />;
 }
