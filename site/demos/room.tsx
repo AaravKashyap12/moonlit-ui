@@ -39,7 +39,9 @@ export function useArrival(open: () => void, delay = 500, over?: () => Element |
     const touch = (e: Event) => ((held = e.type === "touchstart"), wait());
     // a preview in a frame is moved by the page round it
     const pages = [window, ...(window.parent === window ? [] : [window.parent])];
-    const eye = new IntersectionObserver(([e]) => ((here = e.isIntersecting), wait()), { threshold: 1, rootMargin: `-70px 0px -${REACH}px 0px` });
+    // the room a page keeps at its top is where the browser puts what it brings into view. A bare preview keeps none
+    const top = document.querySelector("header") ? parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0 : 0;
+    const eye = new IntersectionObserver(([e]) => ((here = e.isIntersecting), wait()), { threshold: 1, rootMargin: `-${top}px 0px -${REACH}px 0px` });
     const stop = () => {
       clearTimeout(t);
       eye.disconnect();
@@ -62,6 +64,18 @@ export function useArrival(open: () => void, delay = 500, over?: () => Element |
     return stop;
   }, [delay]);
   return theirs;
+}
+
+/** Presses a trigger as a mouse does. A bare click() counts as a key: the list would take the keyboard before it has its place. */
+export function press(el: Element | null | undefined) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const o = { bubbles: true, cancelable: true, detail: 1, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
+  for (const way of ["down", "up"]) {
+    el.dispatchEvent(new PointerEvent(`pointer${way}`, { ...o, pointerType: "mouse" }));
+    el.dispatchEvent(new MouseEvent(`mouse${way}`, o));
+  }
+  el.dispatchEvent(new MouseEvent("click", o));
 }
 
 /** Leaves the sheet alone when a press or the focus went to some other part of the page. */

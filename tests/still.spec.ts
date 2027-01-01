@@ -1,3 +1,4 @@
+import { phone } from "./finger";
 import { expect, open, test } from "./watch";
 
 /* The page belongs to whoever is reading it: nothing on it may move it by itself. */
@@ -72,20 +73,46 @@ for (const id of OVER)
   for (const every of [550, 900])
     test(`flicked down with a finger every ${every} ms, ${id} never pulls the page back up`, async ({ browser, baseURL, browserName }) => {
       test.skip(browserName !== "chromium", "only Chromium can be given a real finger");
-      const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-      const page = await context.newPage();
-      await open(page, `/components/${id}`);
-      const finger = await context.newCDPSession(page);
+      const { page, finger, close } = await phone(browser, baseURL, `/components/${id}`);
       await watch(page);
       for (let i = 0; i < 6; i++) {
-        await finger.send("Input.synthesizeScrollGesture", { x: 195, y: 600, yDistance: -260, speed: 1800, gestureSourceType: "touch" });
+        await finger.down([376, 640]);
+        await finger.to([376, 300], 12);
+        await finger.up();
         await page.waitForTimeout(every);
       }
       await page.waitForTimeout(1200);
       expect(await page.evaluate(() => scrollY), "it went down").toBeGreaterThan(700);
       expect(await back(page), "went back up by").toBeLessThan(30);
-      await context.close();
+      await close();
     });
+
+// the trigger at every height of the window, the menu bar over the top of it among them
+for (const id of OVER)
+  test(`wherever on the screen ${id} is when the reader stops, the page stays there`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 1440, height: 800 });
+    for (const top of [-20, 10, 40, 70, 100, 430, 470, 520, 700]) {
+      await open(page, `/components/${id}`);
+      await page.mouse.move(1430, 500);
+      await page.evaluate(([to]) => {
+        const e = document.querySelector("[data-slot=moon-select-trigger], main article button[aria-haspopup=menu], main section button[aria-haspopup=menu], [data-slot=moon-context-menu-trigger], [data-slot=moon-breadcrumb]")!;
+        scrollBy({ top: e.getBoundingClientRect().top - to!, behavior: "instant" });
+      }, [top]);
+      const was = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(1700);
+      expect(Math.abs((await page.evaluate(() => scrollY)) - was), `with it at ${top}`).toBeLessThan(3);
+    }
+  });
+
+for (const id of OVER)
+  test(`${id} opens by itself in its bare preview as well, and on a phone`, async ({ page }) => {
+    for (const [width, height] of [[1280, 720], [390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      await open(page, `/preview/${id}`);
+      await expect(page.locator("[role=listbox], [role=menu]").filter({ visible: true }).first()).toBeVisible();
+    }
+  });
 
 for (const id of OVER)
   test(`${id} still opens by itself for whoever stays to look`, async ({ page }) => {
