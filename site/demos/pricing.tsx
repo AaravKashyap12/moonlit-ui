@@ -2,6 +2,7 @@
 
 import NumberFlow from "@number-flow/react";
 import { useEffect, useState } from "react";
+import { Crowd } from "@/registry/moonlit/crowd";
 import { Pricing, type PricingPlan } from "@/registry/moonlit/pricing";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/pricing";
@@ -19,33 +20,35 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const x = (n: number) => 4 + ((n - 1) / 59) * 212;
-const y = (c: number) => 78 - (c / 490) * 78;
-/** Tile: the mark runs along the cheapest line, from one plan on to the next. */
+/** Tile: more people come, and at fifteen another plan is the better one. */
 function Tile({ run }: { run: number }) {
-  const [n, setN] = useState(14);
+  const [n, setN] = useState(9);
   useEffect(() => {
     if (!run) return;
-    const ts = [44, 14].map((v, i) => setTimeout(() => setN(v), 80 + i * 1500));
+    const ts = [19, 9].map((v, i) => setTimeout(() => setN(v), 120 + i * 2600));
     return () => ts.forEach(clearTimeout);
   }, [run]);
-  const cost = Math.min(8 * n, 120 + 4 * n);
+  const house = n > 14;
   return (
-    <div className="moon-panel w-[252px] px-4 pt-3 pb-3.5 text-[12px]/[17px]">
-      <p className="flex items-baseline justify-between text-muted-foreground">
-        <span>
-          <span className="text-[22px]/[28px] font-[580] tracking-[-0.03em] text-foreground tabular-nums">
-            <NumberFlow value={cost} format={{ style: "currency", currency: "GBP", maximumFractionDigits: 0 }} locales="en-GB" />
-          </span>{" "}
-          a month
-        </span>
-        <span className="font-[560] text-(--moon-brand-text)">{n < 30 ? "Team" : "House"}</span>
-      </p>
-      <svg viewBox="0 0 220 82" className="mt-2 w-full overflow-visible" fill="none" aria-hidden>
-        <path d={`M${x(1)} ${y(8)}L${x(60)} ${y(480)}M${x(1)} ${y(124)}L${x(60)} ${y(360)}`} stroke="var(--foreground)" strokeOpacity=".2" strokeWidth="1.4" />
-        <path d={`M${x(1)} ${y(8)}L${x(30)} ${y(240)}L${x(60)} ${y(360)}`} stroke="var(--moon-brand)" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
-        <circle r="4.4" fill="var(--moon-brand)" stroke="var(--card)" strokeWidth="2" style={{ offsetPath: `path("M${x(1)} ${y(8)}L${x(30)} ${y(240)}L${x(60)} ${y(360)}")`, offsetDistance: n < 30 ? "22.7%" : "74.5%", transition: "offset-distance 1100ms cubic-bezier(.42,0,.1,1)" }} />
-      </svg>
+    <div className="moon-tray w-[248px] !rounded-[17px] !p-1">
+      <div className="moon-panel overflow-hidden pt-3 pb-1.5 text-[12.5px]/[17px]">
+        <p className="flex items-baseline gap-1.5 px-3.5 text-muted-foreground">
+          <span className="text-[27px]/[30px] font-[580] tracking-[-0.04em] text-foreground tabular-nums">
+            <NumberFlow value={house ? 60 + 4 * n : 8 * n} format={{ style: "currency", currency: "GBP", maximumFractionDigits: 0 }} locales="en-GB" />
+          </span>
+          a month for {n}
+        </p>
+        <Crowd className="mt-2.5 h-[86px]" here={n} room={24} margin={14} tall={72} />
+        <div className="moon-pricing-ground" style={{ "--edge": "14px", "--cells": 24 } as React.CSSProperties}>
+          {[["Team", 0, 14], ["House", 14, 24]].map(([name, a, b]) => (
+            <span key={name} className="moon-pricing-stretch" data-on={(name === "House") === house ? "" : undefined} style={{ "--a": a, "--b": b, "--name": "40px" } as React.CSSProperties}>
+              <span>
+                <b>{name}</b>
+              </span>
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
