@@ -38,3 +38,10 @@ test("by keyboard", async ({ page }) => {
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("treeitem", { name: "settings" })).toBeFocused();
 });
+
+test("a date is never broken", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open(page, "/preview/json-viewer?state=orders");
+  const day = page.locator(".moon-json-text", { hasText: /^2026-12-28T/ }).first();
+  expect(await day.evaluate((e) => e.getClientRects().length)).toBe(1);
+});

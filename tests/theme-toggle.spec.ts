@@ -57,3 +57,11 @@ test("under a finger the sky keeps its edge round it, and there are 44 px to pre
   await expect(page.locator(dark)).toHaveCount(1);
   await close();
 });
+
+test("the theme changes and is remembered", async ({ page }) => {
+  await open(page, "/components");
+  await page.locator("[data-slot=moon-theme-toggle]").first().click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});

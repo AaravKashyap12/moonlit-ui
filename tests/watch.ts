@@ -2,7 +2,16 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 /** A page that fails the test if anything on it goes wrong out of sight. */
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page, browserName }, use) => {
+    // Safari's engine, driven by a test, says the mouse never moves; the parts rightly ignore a mouse that is still
+    if (browserName === "webkit")
+      await page.addInitScript(() => {
+        let now = { x: 0, y: 0 };
+        let last = now;
+        addEventListener("mousemove", (e) => ([last, now] = [now, { x: e.clientX, y: e.clientY }]), true);
+        Object.defineProperty(MouseEvent.prototype, "movementX", { get(this: MouseEvent) { return this.clientX - last.x; } });
+        Object.defineProperty(MouseEvent.prototype, "movementY", { get(this: MouseEvent) { return this.clientY - last.y; } });
+      });
     const wrong: string[] = [];
     // a note some browsers write when a resize takes two passes; nothing has gone wrong
     // and Safari's engine blames "access control" for a sound still loading when the test goes on to the next page
@@ -14,6 +23,7 @@ export const test = base.extend({
     expect(wrong, "errors on the page").toEqual([]);
   },
 });
+
 /** Opens a page and waits until React has taken it over, so the first key pressed is not lost. */
 export async function open(page: Page, url: string) {
   await page.goto(url);
@@ -21,6 +31,38 @@ export async function open(page: Page, url: string) {
     const el = document.querySelector("main button, main input, main a, main [tabindex]");
     return !!el && Object.keys(el).some((k) => k.startsWith("__react"));
   });
+}
+
+/** Some parts open once by themselves, to be seen: that must never take the keyboard. */
+export const keyboardIsFree = (page: Page) => page.evaluate(() => document.activeElement === document.body);
+
+/** Presses there, and says what got the press: it must be what lies there, not something that was being dragged before. */
+export async function whatIsPressed(page: Page, x: number, y: number) {
+  await page.evaluate(() => {
+    const heard: string[] = [];
+    Object.assign(window, { heard });
+    addEventListener("pointerup", (e) => heard.push((e.target as HTMLElement).dataset?.slot ?? (e.target as HTMLElement).className), true);
+  });
+  await page.mouse.click(x, y);
+  return page.evaluate(() => (window as unknown as { heard: string[] }).heard);
+}
+
+/** As on a busy machine: what a page puts off until straight afterwards comes late. Said before the page is opened. */
+export const busy = (page: Page) =>
+  page.addInitScript(() => {
+    const real = window.setTimeout.bind(window);
+    window.setTimeout = ((what: TimerHandler, ms?: number, ...rest: unknown[]) => real(what, ms === 0 ? 260 : ms, ...rest)) as typeof window.setTimeout;
+  });
+
+/** Drags from one place to another with the mouse, in eight moves, and waits this long after each. */
+export async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, wait = 0) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) {
+    await page.mouse.move(from.x + ((to.x - from.x) * i) / 8, from.y + ((to.y - from.y) * i) / 8);
+    if (wait) await page.waitForTimeout(wait);
+  }
+  await page.mouse.up();
 }
 
 export { expect };

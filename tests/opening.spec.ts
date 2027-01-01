@@ -43,3 +43,14 @@ test("by keyboard, and a day shut and opened again", async ({ page }) => {
   await day.click();
   await expect(opens).toHaveAttribute("aria-valuetext", "08:15");
 });
+
+test("a day whose hours are taken away keeps the keyboard, and Enter brings them back", async ({ page }) => {
+  await open(page, "/preview/opening?state=week");
+  await page.getByRole("slider", { name: "Tuesday opens" }).focus();
+  await page.keyboard.press("Delete");
+  const tuesday = page.getByRole("button", { name: /^Tue/ });
+  await expect(tuesday).toBeFocused();
+  await expect(tuesday).toHaveAccessibleName(/closed/);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("slider", { name: "Tuesday opens" })).toHaveAttribute("aria-valuetext", "09:00");
+});
