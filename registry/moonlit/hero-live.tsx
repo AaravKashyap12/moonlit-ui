@@ -171,7 +171,7 @@ function ShopApp({ step, go }: { step: number; go: (step: number) => void }) {
     <div ref={el} className="moon-tray grid gap-[5px] text-[13px]/[19px] tracking-[-0.006em] @[820px]:grid-cols-[minmax(0,1fr)_258px]">
       <div className="overflow-hidden rounded-[13px]">
         {/* until somebody is looking, it is all still on the shelf */}
-        <PackingBench picked={seen ? order : []} step={seen ? step : 0} onPick={turn} className="h-full [object-fit:cover]" preserveAspectRatio="xMidYMax slice" />
+        <PackingBench picked={seen ? order : []} step={seen ? step : 0} onPick={turn} className="h-full" />
       </div>
       <div className="moon-panel flex flex-col px-4 pt-3.5 pb-4">
         <p className="font-[560]">Order 1042</p>

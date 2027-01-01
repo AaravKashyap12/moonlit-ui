@@ -35,6 +35,36 @@ test("one more thing while it’s packed goes in, and the box is the smallest it
   await expect(page.getByRole("button", { name: /^Pack all/ })).toBeDisabled();
 });
 
+test("no pot is ever cut, at any width, wherever it stands", async ({ page }) => {
+  test.setTimeout(60_000);
+  // its own page shows it twice, in two states: the first is the one at the top
+  const hero = page.locator("main [data-slot=moon-hero-live]").first();
+  /** Every pot that isn’t wholly inside the picture, and by how much. */
+  const cut = () =>
+    hero.evaluate((el) => {
+      const view = el.querySelector(".moon-packing")!.getBoundingClientRect();
+      return [...el.querySelectorAll(".moon-packing-pot")].flatMap((e, i) => {
+        const r = e.getBoundingClientRect();
+        const out = Math.max(view.left - r.left, r.right - view.right, view.top - r.top, r.bottom - view.bottom);
+        return out > 1 ? [`pot ${i} by ${Math.round(out)} px at ${innerWidth}`] : [];
+      });
+    });
+  for (const url of ["/preview/hero-live?state=still", "/components/hero-live"]) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await open(page, url);
+    await hero.locator(".moon-packing").scrollIntoViewIfNeeded();
+    for (const word of ["Pick it.", "Pack it."]) {
+      await hero.getByRole("button", { name: word, exact: true }).click();
+      await page.waitForTimeout(1900);
+      for (const width of [1440, 1280, 1160, 1024, 900, 768, 560, 390, 320]) {
+        await page.setViewportSize({ width, height: 1000 });
+        expect(await cut(), `${url}, ${word}`).toEqual([]);
+      }
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    }
+  }
+});
+
 test("it plays through once, and stops when it is touched", async ({ page }) => {
   await open(page, "/preview/hero-live");
   await expect(page.getByRole("button", { name: "Pack it.", exact: true })).toHaveAttribute("aria-pressed", "true", { timeout: 6000 });

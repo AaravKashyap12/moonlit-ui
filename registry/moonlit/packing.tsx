@@ -144,9 +144,9 @@ export function PackingBench({ picked, step, onPick, address = ["Ines Duarte", "
 
   const box = (x: number, y: number, w: number, h: number) => ({ x: `${x}px`, y: `${y}px`, width: `${w}px`, height: `${h}px` }) as React.CSSProperties;
   return (
-    <svg viewBox="0 0 860 430" aria-hidden data-slot="moon-packing" data-step={step} data-shut={shut ? "" : undefined} className={cn("moon-packing block w-full", className)} {...props}>
+    <svg viewBox="0 0 860 430" preserveAspectRatio="xMidYMax meet" aria-hidden data-slot="moon-packing" data-step={step} data-shut={shut ? "" : undefined} className={cn("moon-packing block w-full", className)} {...props}>
       <defs>
-        <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={`${id}-wall`} gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="860" y2="430">
           <stop offset="0" stopColor="#e3eafa" />
           <stop offset="1" stopColor="#c8d5f2" />
         </linearGradient>
@@ -159,9 +159,10 @@ export function PackingBench({ picked, step, onPick, address = ["Ines Duarte", "
           <stop offset="1" stopColor="#cbae83" />
         </linearGradient>
       </defs>
-      <rect width={860} height={430} fill={`url(#${id}-wall)`} />
+      {/* the room goes on past the edges of the picture, so that a place of another shape shows more wall and never less pot */}
+      <rect x={-600} y={-900} width={2060} height={1400} fill={`url(#${id}-wall)`} />
       {/* what comes in at the window */}
-      <path d="M252 0L372 0L338 204L218 204ZM384 0L504 0L470 204L350 204ZM216 216L336 216L312 372L192 372ZM348 216L468 216L444 372L324 372Z" fill="#fff" opacity={0.4} />
+      <path d="M402 -900L522 -900L338 204L218 204ZM534 -900L654 -900L470 204L350 204ZM216 216L336 216L312 372L192 372ZM348 216L468 216L444 372L324 372Z" fill="#fff" opacity={0.4} />
       {/* the four sizes, marked where the box will stand */}
       {BOXES.map((b, i) => (
         <g key={i} className="moon-packing-size" data-on={packed?.box === i ? "" : undefined}>
@@ -174,8 +175,8 @@ export function PackingBench({ picked, step, onPick, address = ["Ines Duarte", "
       <path d="M118 180v26M742 180v26" stroke="#b79d78" strokeWidth={7} />
       <rect x={22} y={SHELF + 11} width={816} height={4} fill="#1a2550" opacity={0.13} />
       <rect x={22} y={SHELF} width={816} height={11} rx={2} fill={`url(#${id}-wood)`} />
-      <rect y={BENCH - 2} width={860} height={58} fill={`url(#${id}-wood)`} />
-      <rect y={BENCH - 2} width={860} height={2.5} fill="#fff" opacity={0.65} />
+      <rect x={-600} y={BENCH - 2} width={2060} height={58} fill={`url(#${id}-wood)`} />
+      <rect x={-600} y={BENCH - 2} width={2060} height={2.5} fill="#fff" opacity={0.65} />
 
       {/* the box: its back, and the paper it is lined with */}
       <g className="moon-packing-box" data-here={packed ? "" : undefined} style={{ transformOrigin: `${MIDDLE}px ${BENCH}px` }}>

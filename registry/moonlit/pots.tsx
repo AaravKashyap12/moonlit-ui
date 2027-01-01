@@ -214,7 +214,7 @@ export const POTS: Record<PotKind, Drawn> = {
 export function Pot({ kind }: { kind: PotKind }) {
   const id = `pot-${useId().replace(/[^\w-]/g, "")}`;
   const p = POTS[kind];
-  const w = 66;
+  const half = Math.min(66, p.w / 2 + 4);
   return (
     <>
       <defs>
@@ -233,9 +233,9 @@ export function Pot({ kind }: { kind: PotKind }) {
       <path d={p.d} fill={p.glaze ?? WHITE} />
       <g clipPath={`url(#${id}-c)`}>
         {p.art?.()}
-        <rect x={-Math.min(w, p.w / 2 + 4)} y={-170} width={Math.min(w, p.w / 2 + 4) * 2} height={180} fill={`url(#${id}-l)`} />
+        <rect x={-half} y={-170} width={half * 2} height={180} fill={`url(#${id}-l)`} />
         {/* where it was not dipped in the glaze */}
-        {kind !== "plate" && <rect x={-w} y={-3.4} width={w * 2} height={4} fill="#e9dfd0" />}
+        {kind !== "plate" && <rect x={-half} y={-3.4} width={half * 2} height={4} fill="#e9dfd0" />}
       </g>
       {p.lip && <ellipse cy={p.lip[0]} rx={p.lip[1]} ry={Math.max(1.8, p.lip[1] * 0.085)} fill={p.glaze ? "#16286f" : "#dfe5f5"} stroke={p.glaze ?? INK} strokeWidth={1.4} />}
       {p.over}
