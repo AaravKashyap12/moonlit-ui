@@ -4,7 +4,6 @@ import { useId, useMemo, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { SignaturePad, strokeOutline, type SignaturePoint, type SignatureValue } from "@/registry/moonlit/signature-pad";
 import type { Demo } from "./types";
-import "./demos.css";
 
 function Approve({ typed }: { typed: boolean }) {
   const [signature, setSignature] = useState<SignatureValue | null>(null);

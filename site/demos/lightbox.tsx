@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Lightbox, type LightboxImage } from "@/registry/moonlit/lightbox";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import "./demos.css";
 
 /*
  * Prints from the winter list, drawn in code (see tools/art). A print looks

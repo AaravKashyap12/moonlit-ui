@@ -1,4 +1,4 @@
-/* Only the examples use these; none of it is installed with a part. */
+/* Only the examples use these; none of it is installed with a part. It comes with the site's own sheet (site/frame.css). */
 
 /* a line in a ledger that opens something */
 @layer components {

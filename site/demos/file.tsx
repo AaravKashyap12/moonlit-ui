@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { FileDrop } from "@/registry/moonlit/file-drop";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import "./demos.css";
 
 /** A placeholder file of a given size, for the specimen. */
 function sample(name: string, type: string, size: number) {

@@ -6,7 +6,6 @@ import { Drawer, DrawerContent, DrawerStage, DrawerTrigger } from "@/registry/mo
 import { Button } from "@/registry/moonlit/button";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import "./demos.css";
 
 type Invoice = {
   id: string;

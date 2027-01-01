@@ -6,7 +6,6 @@ import { Composer, type ComposerMessage } from "@/registry/moonlit/composer";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { wait } from "./wait";
-import "./demos.css";
 
 type Note = { id: number; who: string; when: string; text: string; files?: string[] };
 
