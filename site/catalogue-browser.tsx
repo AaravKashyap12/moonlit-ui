@@ -7,7 +7,6 @@ import { ChevronDown, LayoutGrid, List, Search, X } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
-import { newParts } from "@/site/new-parts";
 import { Catalogue, dressAll, Dressed } from "@/site/demos/lazy-demo";
 import { tellUs } from "@/site/config";
 import { sheet } from "@/site/moon";
@@ -395,10 +394,7 @@ export function CatalogueBrowser({ initial, says }: { initial: CatalogueState; /
                         onClick={(e) => remember(p.id, e.currentTarget)}
                         className="group/row flex items-baseline gap-4 rounded-md border-b-[0.5px] border-foreground/10 py-3 outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring"
                       >
-                        <span className="flex w-[160px] shrink-0 items-center gap-2 text-[14.5px] font-medium text-foreground">
-                          {p.name}
-                          {newParts.has(p.id) && <NewTag />}
-                        </span>
+                        <span className="w-[160px] shrink-0 text-[14.5px] font-medium text-foreground">{p.name}</span>
                         <span className="min-w-0 truncate text-[13.5px] text-muted-foreground quiet group-hover/row:text-foreground">
                           {p.purpose}
                         </span>
@@ -439,10 +435,7 @@ function TileCard({ part, seen, onOpen }: { part: LightPart; /** It has its styl
         </div>
       </div>
       <div className="flex flex-col gap-0.5 border-t-[0.5px] border-foreground/10 px-5 py-4">
-        <span className="flex items-center gap-2 text-[14px] font-medium text-foreground">
-          {part.name}
-          {newParts.has(part.id) && <NewTag />}
-        </span>
+        <span className="text-[14px] font-medium text-foreground">{part.name}</span>
         <span className="line-clamp-2 text-[13px] leading-[19px] text-muted-foreground">{part.purpose}</span>
       </div>
     </a>
@@ -553,14 +546,5 @@ function ViewButton({ on, onPick, label, children }: { on: boolean; onPick: () =
     >
       {children}
     </button>
-  );
-}
-
-/** A quiet "New" mark: small caps in ink, not a coloured badge. */
-function NewTag() {
-  return (
-    <span className="rounded-full px-1.5 py-px text-[10.5px] font-medium tracking-[0.02em] text-muted-foreground shadow-[inset_0_0_0_0.5px_var(--border-strong)]">
-      New
-    </span>
   );
 }
