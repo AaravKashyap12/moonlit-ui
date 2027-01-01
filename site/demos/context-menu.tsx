@@ -34,11 +34,12 @@ function Proof() {
   const rows = useRef<HTMLUListElement>(null);
   const close = useRef<{ close: () => void; unmount: () => void } | null>(null);
   const next = useRef(5);
+  const second = () => rows.current?.querySelectorAll("[data-slot=moon-context-menu-trigger]")[1];
   const theirs = useArrival(() => {
-    const row = rows.current?.querySelectorAll("[data-slot=moon-context-menu-trigger]")[1];
+    const row = second();
     const r = row?.getBoundingClientRect();
     if (r) row!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left + r.width * 0.42, clientY: r.top + r.height / 2 }));
-  }, 700);
+  }, 700, second);
   useShown(open !== null, theirs, () => close.current?.close(), () => document.querySelectorAll("[data-slot=moon-context-menu-item]")[2]);
   const mine = () => (theirs.current = true);
   return (
