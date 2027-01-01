@@ -18,7 +18,6 @@ import type { Part } from "@/site/parts/types";
 import { useTheme } from "@/registry/moonlit/use-theme";
 import { fitArea, fitOf, type Fit } from "@/site/preview-stage";
 
-/** One framed specimen with a replay control; the same frame serves the main preview and every example. */
 type Width = "wide" | "tablet" | "phone";
 const WIDTHS: { id: Width; label: string; px?: number; Icon: typeof Monitor }[] = [
   { id: "wide", label: "Full width", Icon: Monitor },
@@ -143,20 +142,20 @@ function Frame({ part, state, stock }: { part: Part; state: string; stock?: Stoc
       <div aria-hidden className="dot-ground pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
       <StageRow onReplay={() => setReplay((r) => r + 1)} />
       <div className={cn("relative flex justify-center", fitArea[fitOf(part.id)])}>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.div
-          key={replay}
-          className="relative w-full min-w-0"
-          // an example's links lead nowhere: pressing one must not throw the reader to the top of the page
-          onClickCapture={(e) => (e.target as Element).closest("a")?.getAttribute("href") === "#" && e.preventDefault()}
-          // reduced motion: the replayed specimen is simply there, final frame first
-          initial={reduce ? false : { opacity: 0, scale: 0.985, y: 6, filter: "blur(2px)" }}
-          animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)", transition: reduce ? { duration: 0 } : { type: "spring", bounce: 0, visualDuration: 0.5 } }}
-          exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.99, filter: "blur(2px)", transition: { duration: 0.22, ease: [0.2, 0.8, 0.12, 1] } }}
-        >
-          <demo.Proof state={state} />
-        </motion.div>
-      </AnimatePresence>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div
+            key={replay}
+            className="relative w-full min-w-0"
+            // an example's links lead nowhere: pressing one must not throw the reader to the top of the page
+            onClickCapture={(e) => (e.target as Element).closest("a")?.getAttribute("href") === "#" && e.preventDefault()}
+            // reduced motion: the replayed specimen is simply there, final frame first
+            initial={reduce ? false : { opacity: 0, scale: 0.985, y: 6, filter: "blur(2px)" }}
+            animate={{ opacity: 1, scale: 1, y: 0, filter: "blur(0px)", transition: reduce ? { duration: 0 } : { type: "spring", bounce: 0, visualDuration: 0.5 } }}
+            exit={reduce ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.99, filter: "blur(2px)", transition: { duration: 0.22, ease: [0.2, 0.8, 0.12, 1] } }}
+          >
+            <demo.Proof state={state} />
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
