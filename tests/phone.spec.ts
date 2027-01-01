@@ -104,7 +104,7 @@ test("the home page keeps still while it is read", async ({ page, browserName })
 });
 
 test("the first headline takes the same lines before its typeface arrives", async ({ page }) => {
-  test.skip(process.platform !== "darwin", "it is about Times, which a phone and a Mac have and a Linux machine may not");
+  test.skip(process.platform !== "darwin", "the stand-in is cut from Arial, which a phone and a Mac have and a Linux machine may not");
   await page.setViewportSize({ width: 390, height: 844 });
   const height = () => page.locator("h1").evaluate((h) => h.getBoundingClientRect().height);
   await open(page, "/");
