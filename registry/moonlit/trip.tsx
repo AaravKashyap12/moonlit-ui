@@ -114,7 +114,7 @@ export function Trip({ legs: given, earlier: sooner, defaultLate = 0, most = 90,
   const all = legs.flatMap((l) => [l.arrives, ...(l.later ?? []).map((o) => o.arrives)].map((d) => hour(d, day)));
   const [start, end] = [hour(legs[0].leaves, day), Math.max(...all)];
   const from = Math.min(start - (end - start) * 0.075, earlier ? hour(earlier.leaves, day) - 0.2 : Infinity);
-  const to = end + (end - from) * 0.085;
+  const to = end + (end - from) * 0.104;
   const light = sun ? { rises: hour(sun.rises, day), sets: hour(sun.sets, day) } : sunOn(day);
   const step = to - from > 30 ? 6 : 3;
   const hours = Array.from({ length: Math.floor(to / step) - Math.ceil(from / step) + 1 }, (_, i) => (Math.ceil(from / step) + i) * step).map((at) => ({ at, text: time.format(new Date(day.getFullYear(), day.getMonth(), day.getDate(), at)) }));
