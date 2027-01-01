@@ -32,7 +32,7 @@ export function Screens() {
             const Proof = demos[v].Proof;
             return (
               <TabsPanel key={v} value={v} className="mt-7">
-                <div className={s.screen} tabIndex={-1}>
+                <div data-example className={s.screen} tabIndex={-1}>
                   <div className="m-auto w-full"><Proof state={partById[v].states[0].id} /></div>
                 </div>
               </TabsPanel>

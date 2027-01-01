@@ -219,7 +219,7 @@ function Frame({ part, state, stock }: { part: Part; state: string; stock?: Stoc
   const reduce = useReducedMotion();
   const [replay, setReplay] = useState(0);
   return (
-    <div className={cn(stageSurface, hair, stockClass(stock))}>
+    <div data-example className={cn(stageSurface, hair, stockClass(stock))}>
       <div aria-hidden className="dot-ground pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
       <StageRow onReplay={() => setReplay((r) => r + 1)} />
       <div className={cn("relative flex justify-center", fitArea[fitOf(part.id)])}>

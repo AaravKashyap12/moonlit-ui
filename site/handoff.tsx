@@ -156,7 +156,7 @@ function Handoff({ brief, className }: { brief: Brief; className?: string }) {
             </pre>
           </BaseTabs.Panel>
           <BaseTabs.Panel value="result" tabIndex={-1} className={cn(panel, "gap-3 p-1.5")}>
-            <div className={cn(WELL, "flex min-h-0 flex-1 overflow-auto px-4 py-5 [scrollbar-width:thin]")}>
+            <div data-example className={cn(WELL, "flex min-h-0 flex-1 overflow-auto px-4 py-5 [scrollbar-width:thin]")}>
               <div className="relative m-auto w-full max-w-[640px]">
                 <demo.Proof key={part.id} state={part.states[0]?.id ?? "default"} />
               </div>
