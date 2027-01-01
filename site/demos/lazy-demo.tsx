@@ -19,10 +19,7 @@ import type { Demo } from "./types";
  * below it.
  */
 
-const server: Record<string, Demo> | null =
-  typeof window === "undefined"
-    ? { ...(require("./all") as typeof import("./all")).all, "small-things": (require("@/site/home/small-things") as typeof import("@/site/home/small-things")).demo }
-    : null;
+const server = typeof window === "undefined" ? (require("./all") as typeof import("./all")).all : null;
 const loaded = new Map<string, Demo>();
 
 /** On a page that shows only a few parts, true: each comes to life in a quiet moment soon after the page has loaded, one at a time, so none has to while the reader is scrolling. */

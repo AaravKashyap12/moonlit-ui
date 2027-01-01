@@ -43,10 +43,11 @@ test("a turning leaf keeps slivers of its pages, not a whole page for every stri
   expect(kept, "pages' worth of picture held by one leaf").toBeLessThan(16);
 });
 
-test("the winter page lets go of its graphics once it is still", async ({ page }) => {
+test("the home page lets go of the graphics the reader has left behind", async ({ page }) => {
   const contexts = await countContexts(page);
-  await open(page, "/winter");
-  await page.waitForTimeout(1500); // the seal has been printed once by then, or is about to be
+  await open(page, "/");
+  await page.waitForTimeout(1500); // the globe has been drawn by then, or is about to be
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
   await expect.poll(contexts, { timeout: 15_000 }).toBe(0);
 });
 
@@ -72,14 +73,14 @@ test.describe("before any script has run", () => {
 
 test("a seal is ready when it comes into view, and puts its press away when it leaves", async ({ page }) => {
   const contexts = await countContexts(page);
-  await open(page, "/winter");
-  const seal = page.locator('#pieces [data-slot="moon-peel"]').first();
+  await open(page, "/components/peel");
+  const seal = page.locator('[data-slot="moon-peel"]').first();
   // the live seal takes the place of the printed one as the page wakes, so look again if it changes under us
   await expect(async () => {
     await seal.evaluate((e) => e.scrollIntoView({ block: "center" }));
     await expect(seal).toHaveAttribute("data-ready", "", { timeout: 1000 });
   }).toPass({ timeout: 20_000 });
-  await page.evaluate(() => scrollTo(0, 0));
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect.poll(contexts, { timeout: 15_000 }).toBe(0);
 });
 

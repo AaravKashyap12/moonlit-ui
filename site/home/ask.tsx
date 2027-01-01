@@ -9,7 +9,6 @@ import { CopyLine } from "@/site/copy-line";
 import { HandUnderline } from "@/site/hand";
 import { AGENTS, type Agent } from "@/site/home/home-data";
 import { LogoImage } from "@/site/home/logo-image";
-import { Way } from "@/site/home/tracks";
 import { useSiteOrigin } from "@/site/origin";
 
 /*
@@ -92,9 +91,6 @@ export function Ask() {
   const wide = `${((agent.logo.h * agent.logo.ratio) / PER).toFixed(4)}em`;
   return (
     <section id="ask" aria-labelledby="ask-title" className="relative scroll-mt-24">
-      <Way at={[0.9, 0.02]} phone="leap" />
-      <Way at={[0.955, 0.4]} phone="out" />
-      <Way at={[0.93, 0.86]} phone="out" />
       <div className="mx-auto flex w-full max-w-[1320px] flex-col items-center px-6 text-center sm:px-10">
         <h2 id="ask-title" ref={line} className="display text-[clamp(44px,7.4vw,112px)]">
           <span className="sr-only">Ask your agent for one.</span>

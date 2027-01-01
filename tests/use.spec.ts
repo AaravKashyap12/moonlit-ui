@@ -1,52 +1,59 @@
 import { expect, open, test } from "./watch";
 
-/* Parts used the way people use them. The first group keep their own value, as in each part's example. */
+/* Parts used the way people use them. The small ones come first, and most of those keep their own value. */
 
-test.describe("the small parts on the winter page", () => {
-  // the ink behind the headline is drawn once and left alone
-  test.use({ contextOptions: { reducedMotion: "reduce" } });
+test("the stepper prints the number it holds", async ({ page }) => {
+  await open(page, "/preview/stepper?state=default");
+  const sheets = page.getByRole("textbox", { name: "Sheets" });
+  const stepper = page.locator("[data-slot=moon-number-stepper]").filter({ has: sheets });
+  const printed = stepper.locator("[data-slot=moon-number-stepper-counter]");
+  await stepper.getByRole("button", { name: "Increase" }).click();
+  await expect(sheets).toHaveValue("13");
+  await expect(printed).toContainText("3");
+  await sheets.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(sheets).toHaveValue("11");
+  await expect(printed).toHaveText(/^\D*1\D*1\D*$/);
+});
 
-  test.beforeEach(async ({ page }) => {
-    await open(page, "/winter");
-    await page.getByRole("heading", { name: "Start small." }).scrollIntoViewIfNeeded();
-    // the page sends them as markup and wakes them in a quiet moment
-    await expect(page.locator("[data-slot=moon-tabs-list][aria-label=Period][data-ready]")).toBeVisible();
-  });
+test("a switch turns off", async ({ page }) => {
+  await open(page, "/preview/switch?state=settings");
+  const remind = page.getByRole("switch", { name: /Payment reminders/ });
+  await remind.click();
+  await expect(remind).not.toBeChecked();
+});
 
-  test("the stepper prints the number it holds", async ({ page }) => {
-    const seats = page.getByRole("textbox", { name: "Seats" });
-    const printed = page.locator("[data-slot=moon-number-stepper-counter]").first();
-    await page.getByRole("button", { name: "Increase" }).first().click();
-    await expect(seats).toHaveValue("13");
-    await expect(printed).toContainText("3");
-    await seats.focus();
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await expect(seats).toHaveValue("11");
-    await expect(printed).toHaveText(/^\D*1\D*1\D*$/);
-  });
+test("a tab is chosen, and its page is shown", async ({ page }) => {
+  await open(page, "/preview/tabs?state=block");
+  await page.getByRole("tab", { name: "Paid" }).click();
+  await expect(page.getByRole("tab", { name: "Paid" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("INV-2028")).toBeVisible();
+});
 
-  test("a switch, a tab, a star and a tag", async ({ page }) => {
-    const remind = page.getByRole("switch", { name: "Payment reminders" });
-    await remind.click();
-    await expect(remind).not.toBeChecked();
-    await page.getByRole("tab", { name: "Year" }).click();
-    await expect(page.getByRole("tab", { name: "Year" })).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("button", { name: "Remove Paper" }).click();
-    await expect(page.getByRole("button", { name: "Remove Paper" })).toHaveCount(0);
-  });
+test("a tag is taken off", async ({ page }) => {
+  await open(page, "/preview/tags?state=plain");
+  const off = page.getByRole("button", { name: "Remove mara@studio.com" });
+  await off.click();
+  await expect(off).toHaveCount(0);
+});
 
-  test("a select, by keyboard", async ({ page }) => {
-    const terms = page.getByRole("combobox", { name: "Payment terms" });
-    await terms.focus();
+test("a select, by keyboard", async ({ page }) => {
+  await open(page, "/preview/select?state=placeholder");
+  const terms = page.getByRole("combobox", { name: "Payment terms" });
+  const next = async (from: string, to: string) => {
     await page.keyboard.press("Enter");
-    // the list opens on the choice already made; only then does the next key mean "the one after it"
-    await expect(page.getByRole("option", { name: "Net 30" })).toHaveAttribute("data-highlighted", "");
+    // the list opens on the choice already made; only once that row has the keyboard does the next key mean "the one after it"
+    await expect(page.getByRole("option", { name: from })).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("option", { name: "Net 60" })).toHaveAttribute("data-highlighted", "");
+    await expect(page.getByRole("option", { name: to })).toHaveAttribute("data-highlighted", "");
     await page.keyboard.press("Enter");
-    await expect(terms).toContainText("Net 60");
-  });
+    await expect(terms).toContainText(to);
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+  };
+  await terms.focus();
+  await next("Due on receipt", "Net 14");
+  await next("Net 14", "Net 30");
 });
 
 test("a menu opens, moves and closes by keyboard, and gives focus back", async ({ page }) => {
@@ -84,17 +91,6 @@ test("the theme changes and is remembered", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
-});
-
-test("night falls on the winter page, and lifts again", async ({ page }) => {
-  await open(page, "/winter");
-  const night = page.getByText("Drawn again for the dark.");
-  const top = await page.locator("#everyday").evaluate((e) => e.getBoundingClientRect().top + scrollY);
-  const covered = () => night.evaluate((e) => getComputedStyle(e.closest(".dark")!).clipPath);
-  await page.evaluate((y) => scrollTo(0, y), top + 10);
-  await expect.poll(covered).not.toMatch(/^inset\(0(px|svh|%)/);
-  await page.evaluate((y) => scrollTo(0, y + innerHeight * 0.85), top);
-  await expect.poll(covered).toMatch(/^inset\(0(px|svh|%)/);
 });
 
 test("a dialog is open to look at, takes a new client, and becomes its row", async ({ page }) => {

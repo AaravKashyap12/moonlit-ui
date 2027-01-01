@@ -42,11 +42,3 @@ export const AGENTS: Agent[] = [
   { id: "opencode", name: "OpenCode", logo: { src: "/logos/opencode.svg", dark: "/logos/opencode-dark.svg", ratio: 5.565, h: 21 }, open: { command: (r) => `opencode mini --prompt "${r}"` } },
   { id: "zed", name: "Zed", logo: { src: "/logos/zed.svg", ratio: 2.969, h: 27 }, open: { link: (r) => `zed://agent?prompt=${q(r)}` } },
 ];
-
-export type Review = { quote: string; name: string; role: string; href?: string };
-/** Real quotes, with permission. The first is set largest. With none, the guest book is simply open for signing. */
-export const REVIEWS: Review[] = [];
-
-export type Sponsor = { name: string; href: string; logo?: Logo; tier: "lead" | "friend" };
-/** The section is not on the page until there is one. Add the first here and it appears. */
-export const SPONSORS: Sponsor[] = [];
