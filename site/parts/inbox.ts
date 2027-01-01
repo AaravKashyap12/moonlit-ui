@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "inbox",
   name: "Inbox",
-  kind: "Section",
-  wide: true,
   purpose: "A whole mail screen: places, letters, the letter in hand and its reply.",
   behaviour:
     "Every question in a letter is marked where it stands and lifted out beside the reply with its likely answers. Press one and its sentence is written into the reply on a line of its own. A moon beside the letter in the list fills as its questions are answered.",

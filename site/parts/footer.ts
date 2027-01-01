@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "footer",
   name: "Footer",
-  kind: "Section",
-  wide: true,
   purpose: "The foot of a site: the links, and whether anyone is there to answer.",
   behaviour:
     "It says what time it is where you work and what you are doing, and along the bottom is your street at that hour: smoke at breakfast, windows dark by midnight, and one house lit while somebody is at work. Take hold of the day and run it along, and the sun and the moon come with you, to find an hour that suits you both.",

@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "team-members",
   name: "Team members",
-  kind: "Section",
-  wide: true,
   purpose: "Who is in a workspace, and what each of them can open.",
   behaviour:
     "Your product is drawn as a floor plan. Choose a person and the doors they can open swing open, the ones they may only look through stand ajar, and the rest stay shut. Look down the list of roles and the doors move before you choose. Choose a room and the list shows who has the key.",

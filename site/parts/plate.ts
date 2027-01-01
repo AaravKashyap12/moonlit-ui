@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "plate",
   name: "Plate",
-  kind: "Component",
   purpose: "A picture with its parts named in the margins, each with a fine line to it, as in an old encyclopaedia.",
   behaviour:
     "Say where each part is, and the names are set out down both sides, near what they name. No two lines cross, whatever the picture. Choose a name and its note opens under it; the others make room, and their lines go with them.",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "quantity",
   name: "Quantity field",
-  kind: "Component",
   purpose: "Takes how many, and says when one more would cost less.",
   behaviour:
     "Every quantity stands beside the next with what it comes to. Where the price drops, a larger one can cost less than a smaller one: those not worth buying are hollow, and if you are on one it says so and offers the better.",

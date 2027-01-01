@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "witness",
   name: "Witness",
-  kind: "Component",
   purpose: "Shows what each claim on a page rests on: for AI answers, reports and decision memos.",
   behaviour:
     "Choose a sourced phrase and its source opens in the margin at once, while a single pencil line runs under the words, turns through the gutter and closes a bracket round the sentence that proves it. If the words aren’t there, the line ends in a question mark.",

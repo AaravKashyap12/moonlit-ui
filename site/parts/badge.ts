@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "badge",
   name: "Badge",
-  kind: "Component",
   purpose: "Says where something stands, in a word.",
   behaviour: "The moon says how things stand by its shape. It waxes as the work goes on, is full when it’s done and wanes when time is running out. While something is being done, it turns.",
   file: "registry/moonlit/badge.tsx",

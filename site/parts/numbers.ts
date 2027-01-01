@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "numbers",
   name: "Numbers",
-  kind: "Section",
-  wide: true,
   purpose: "A band of figures that can be pulled back to the day they began.",
   behaviour:
     "Four numbers, each with the line it took to get there, from nothing to its most, all on one length of time. One hand goes through the four of them: pull it back through the years and they go back together, past the days when something happened, and one of them is a number nobody would be proud of. One press goes to the first day, and one comes back.",

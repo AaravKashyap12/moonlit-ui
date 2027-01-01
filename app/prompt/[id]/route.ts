@@ -1,4 +1,4 @@
-import { partById } from "@/site/catalogue";
+import { partById } from "@/site/parts";
 import { agentPrompt, landsIn } from "@/site/prompt";
 
 /** What an agent is told about one part, for the desk on /agents: the browser asks for the one it wants instead of carrying them all. */

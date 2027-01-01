@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "canvas",
   name: "Canvas",
-  kind: "Component",
   purpose: "A sheet larger than the screen, to move about on and look at closely or from far off.",
   behaviour:
     "Whatever is out of sight keeps its name at the edge of the screen, on the side it lies, with an arrow and how far. Press it and you are taken there. You can’t get lost.",
   file: "registry/moonlit/canvas.tsx",
   deps: ["lucide-react"],
-  wide: true,
   states: [
     { id: "start", label: "At the cover" },
     { id: "lost", label: "Looking at nothing" },

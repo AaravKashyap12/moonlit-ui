@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "split",
   name: "Split field",
-  kind: "Component",
   purpose: "Splits a bill, and shows who is paying for whom.",
   behaviour:
     "What each one had is along the top, and what each one pays along the bottom. Where they differ a ribbon goes across, from whoever is paying to whoever is being paid for. It always adds up, to the last penny.",

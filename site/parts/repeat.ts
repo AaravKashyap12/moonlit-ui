@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "repeat",
   name: "Repeat field",
-  kind: "Component",
   purpose: "Takes a repeating rule in words, and shows the days it comes to.",
   behaviour:
     "Say it as you would to somebody. It says it back so that it can mean only one thing, offers what else it could have meant, and lays the days on a sheet of weeks. The ones it will miss, and the ones that fall on a holiday, are said at once.",

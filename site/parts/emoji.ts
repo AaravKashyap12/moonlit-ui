@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "emoji",
   name: "Emoji picker",
-  kind: "Component",
   purpose: "Finds a face by what it feels like, and says how it is often taken.",
   behaviour:
     "Faces lie on a map: happier to the right, stronger towards the top. Go to the feeling and the ones around it are a shade more or less so. Each says how it is often read, which isn’t always how it was meant.",

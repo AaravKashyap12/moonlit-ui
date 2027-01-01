@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "duration",
   name: "Duration field",
-  kind: "Component",
   purpose: "Takes how long something will take, beside how long it took before.",
   behaviour:
     "The last few times stand as dots along the same line. Those that would have been done in the time you typed are filled, and the rest are out beyond it. One press makes it long enough for three times in four.",

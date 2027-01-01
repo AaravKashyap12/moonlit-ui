@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "branches",
   name: "Branches",
-  kind: "Component",
   purpose: "Keeps every way a question was asked, and the answer to each.",
   behaviour:
     "Change a question and ask again, and both are kept. The words you changed become the switch between them: they stand in the sentence with a catch beside them, and pressing them puts the other words there and the other answer below.",

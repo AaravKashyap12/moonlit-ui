@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "agent-screen",
   name: "Agent screen",
-  kind: "Component",
   purpose: "Shows an agent using a page, each press before it’s made, and lets someone take over.",
   behaviour:
     "Its pointer goes to the thing, an outline is drawn round it, and only when the outline closes is it pressed. Catch its hand, or press anywhere on the page, and it’s yours. What can’t be taken back it doesn’t press at all: the outline stays open, and it asks.",

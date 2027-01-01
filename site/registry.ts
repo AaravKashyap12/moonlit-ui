@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import type { Part } from "@/site/catalogue";
-import { parts } from "@/site/catalogue";
+import { parts } from "@/site/parts";
+import type { Part } from "@/site/parts/types";
 import { LIBRARY_NAME, SITE_URL, TAGLINE } from "@/site/config";
 
 /*

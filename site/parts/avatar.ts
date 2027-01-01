@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "avatar",
   name: "Avatar",
-  kind: "Component",
   purpose: "Represents a person, their presence, and who else is here.",
   behaviour: "A contact sheet: the portrait under the pointer or focus lifts 2 px and one shared name label glides to it; presence is a dot cut out of the portrait, solid for online and hollow for away.",
   file: "registry/moonlit/avatar.tsx",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "steps",
   name: "Steps",
-  kind: "Component",
   purpose: "Shows where someone is in a short process.",
   behaviour:
     "One ink line fills to the current step on a spring, and each step it passes is inked in and gets a drawn tick. Going back drains it the same way.",

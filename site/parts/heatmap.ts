@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "heatmap",
   name: "Activity heatmap",
-  kind: "Component",
   purpose: "Shows a year of daily activity at a glance.",
   behaviour:
     "Each day is a square of paper; busier days carry a denser halftone of dots, printed from the first paint and settling to size when the grid scrolls into view.",

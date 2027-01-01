@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "swipe-list",
   name: "Swipe list",
-  kind: "Component",
   purpose: "Rows you pull aside to act on, one at a time or many at once.",
   behaviour:
     "Pull a row aside, keep hold, and move down: the rows you pass come too, and it counts them. Move back and they let go. You know how many before you lift your hand.",

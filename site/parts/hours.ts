@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "hours",
   name: "Hours",
-  kind: "Component",
   purpose: "Finds a time for a call between people in different time zones, and says what it asks of each of them.",
   behaviour:
     "Everyone is a strip cut from one marbled sheet, with their working hours cut out of it. Where every opening meets, light comes through. Slide the ribbon along the day and each clock follows; it goes under the paper of anyone who isn’t at work.",

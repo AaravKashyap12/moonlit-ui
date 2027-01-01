@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "resizable",
   name: "Resizable",
-  kind: "Component",
   purpose: "Lets people share space between two or three panels.",
   behaviour: "A ruled seam with a wide invisible grip: the panels follow the pointer 1:1 and stop at their limits, and the rule thickens a hair while it is held.",
   file: "registry/moonlit/resizable.tsx",

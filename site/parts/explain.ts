@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "explain",
   name: "Explain",
-  kind: "Component",
   purpose: "Shows how a figure was worked out, from the numbers already on the page.",
   behaviour:
     "Press the figure and each number it is made of comes down from where it stands and takes its line in the sum. Point at a line and its place on the page is marked. If the parts don’t come to the whole, it says by how much.",
   file: "registry/moonlit/explain.tsx",
   deps: ["@base-ui/react"],
-  wide: true,
   states: [
     { id: "open", label: "The sum" },
     { id: "page", label: "Before" },

@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "quotes",
   name: "What people say",
-  kind: "Section",
-  wide: true,
   purpose: "Quotations that begin with the worst, and own up to how many there are.",
   behaviour:
     "It starts with the harshest thing anyone has said, and what was done about it. All of them are on one line from there to the kindest, to be drawn along. It says how many there have been and whether any are missing. With three it shows three, and with none it says so.",

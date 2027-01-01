@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "tool-call",
   name: "Tool call",
-  kind: "Component",
   purpose: "Shows what an agent asked a tool to do, and what came back.",
   behaviour:
     "The call is a sentence with its values standing in it. Press the braces and those values travel to their places in the call itself, so it’s plain the two are the same, and anything left unlit is what the sentence didn’t say. Press a value in the sentence to change it and run it again.",

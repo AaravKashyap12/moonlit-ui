@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "stamp",
   name: "Stamp",
-  kind: "Component",
   purpose: "Marks a final status on a document: Paid, Approved, Received, Void.",
   behaviour: "Struck like a postmark: its shadow gathers as it comes down, the ink lands wet and slowly dries, and the moon above the word is in the phase it had on that date.",
   file: "registry/moonlit/stamp.tsx",

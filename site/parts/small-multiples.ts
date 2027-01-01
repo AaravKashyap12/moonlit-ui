@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "small-multiples",
   name: "Small multiples",
-  kind: "Component",
   purpose: "Many small charts, and which of them moved together.",
   behaviour:
     "Press one. Its line is laid over the others and slides along each until it fits, and how far it had to go is the answer: three days after, or two days before. What moved with it comes to the front; what didn’t goes pale.",

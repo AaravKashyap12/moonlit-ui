@@ -285,7 +285,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
   ]],
 ];
 
-/** What every page may know about a part. The whole of it is in site/catalogue, which is for the server. */
+/** What every page may know about a part. The whole of it is in site/parts, which is for the server. */
 export type LightPart = { id: string; name: string; purpose: string; /** What people call it. */ called: string; /** The state its examples open in. */ first: string };
 export const lightGroups = rows.map(([id, title, parts]) => ({ id, title, parts: parts.map(([id, name, purpose, first, called]): LightPart => ({ id, name, purpose, first, called })) }));
 export const lightParts: LightPart[] = lightGroups.flatMap((g) => g.parts);

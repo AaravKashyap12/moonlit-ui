@@ -1,4 +1,4 @@
-import { partList } from "@/site/parts";
+import { parts } from "@/site/parts";
 import { expect, test } from "./watch";
 
 /* Every state of every part: it shows, nothing fails, and it fits a phone. */
@@ -33,7 +33,7 @@ const sideways = () => {
   return x;
 };
 
-for (const part of partList)
+for (const part of parts)
   test(part.name, async ({ page }) => {
     for (const state of part.states) {
       await page.setViewportSize({ width: 1100, height: 800 });

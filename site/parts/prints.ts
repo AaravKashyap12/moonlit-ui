@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "prints",
   name: "Prints",
-  kind: "Component",
   purpose: "A handful of pictures on a table: for a gallery, a moodboard, a team page or the photographs in a message.",
   behaviour:
     "They lie crooked, where they were put down. The one under your hand lifts, squares up and comes forward, and the prints it was lying against give way a little. Gather them and they are knocked into a pile, or lay them out in rows; every print remembers its place.",

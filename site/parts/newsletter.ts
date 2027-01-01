@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "newsletter",
   name: "Newsletter",
-  kind: "Section",
-  wide: true,
   purpose: "Somewhere to sign up for letters, with a year of them to look at first.",
   behaviour:
     "Every letter that was sent last year stands where it was sent, and can be pressed to read how it began. Choose what you want to hear about and the others lie down, while the button counts how many that leaves. So nobody has to be promised that there won’t be too many.",

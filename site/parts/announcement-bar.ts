@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "announcement-bar",
   name: "Announcement bar",
-  kind: "Component",
   purpose: "Tells everybody that something will happen, when, and for how long.",
   behaviour:
     "The wait, the length and now itself are drawn to scale on one line, in the reader’s own hours. The words change by themselves when it begins and when it is over. Put the words away and the line stays.",
   file: "registry/moonlit/announcement-bar.tsx",
   deps: ["lucide-react"],
-  wide: true,
   states: [
     { id: "before", label: "Before" },
     { id: "during", label: "While it lasts" },

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "highlighter",
   name: "Highlighter",
-  kind: "Component",
   purpose: "Lets readers go over your text with a felt-tip pen and keep what they marked. Or marks one phrase for them.",
   behaviour:
     "Pick up a pen and the ink follows your hand along the line, then settles to the ends of the words. The marks belong to the words, not the page, so they stay put when the text is set in another width. Two inks over one another mix.",

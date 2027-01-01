@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "date",
   name: "Date picker",
-  kind: "Component",
   purpose: "Picks one date or a start and end, typed or from a calendar.",
   behaviour:
     "Type it the way you’d say it: “next friday”, “in 2 weeks”, “the 15th”. The calendar turns to the day as you type, a pencil ring is drawn round it, and the full date is written underneath. Enter inks it.",

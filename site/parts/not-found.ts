@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "not-found",
   name: "404",
-  kind: "Section",
-  wide: true,
   purpose: "A page that isn’t there, how much of the way was, and what is near it.",
   behaviour:
     "The address is drawn as a pier. Each part of it has a lamp: the parts that exist are lit and can be pressed, and past the end of the boards the rest stand dark in the water. Under it is what is really at the end, with the nearest to what was asked for first. The boat goes where you point.",

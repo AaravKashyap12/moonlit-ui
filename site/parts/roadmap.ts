@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "roadmap",
   name: "Roadmap",
-  kind: "Section",
-  wide: true,
   purpose: "What is coming, what came, and what you said about it at the time.",
   behaviour:
     "Each thing has a trail from where it was first promised to where it is now. One hand goes through all of them: pull it back to any day, and the plan is as it was then, with things that slipped still where you said they’d be. The number is how many came when you first said.",

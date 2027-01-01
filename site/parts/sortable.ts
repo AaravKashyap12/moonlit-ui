@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "sortable",
   name: "Sortable list",
-  kind: "Component",
   purpose: "Puts a short list in the order you choose.",
   behaviour:
     "A slip lifts by its handle and follows your hand; its neighbours step aside as it passes, so the space it will land in is always open. Let go and it drops in, and focus stays with it.",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "trend-table",
   name: "Trend table",
-  kind: "Component",
   purpose: "Rows with a small line each, ranked by how they have changed since a day you choose.",
   behaviour:
     "Drag the day across the table. Every change is counted from there, each line is drawn strong from there on, and the rows take their new order as you go. The words say when another day would put somebody else on top.",

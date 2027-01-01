@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "onboarding",
   name: "Onboarding",
-  kind: "Section",
-  wide: true,
   purpose: "A first screen with one box in it: paste anything, and it becomes a workspace.",
   behaviour:
     "It opens half done: a mess on the left, some of it already in its place on the right. Paste an email, a list or last week’s notes as they are, and each line goes to its place while you watch: people to people, dates to dates in the order they come, jobs to whoever they were given to. What it couldn’t read is kept as a note, and anything it got wrong is moved with one press.",

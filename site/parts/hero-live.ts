@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "hero-live",
   name: "Hero with a live app",
-  kind: "Section",
-  wide: true,
   purpose: "The top of a page: a headline whose words work the product under it.",
   behaviour:
     "Each phrase of the headline is a button, and the app beneath does what it says. Work the app instead and the headline follows. It plays through once by itself the first time it is seen, with a line under each phrase to show how long is left; touch anything and it is yours.",

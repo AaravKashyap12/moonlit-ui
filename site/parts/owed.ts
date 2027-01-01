@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "owed",
   name: "What you are owed",
-  kind: "Section",
-  wide: true,
   purpose: "A year of bills by how long each was kept, for anybody who works for themselves.",
   behaviour:
     "Each bill is a slab as thick as the money and as long as the customer held on to it, lying on the one before. The pale part is the time you gave them, the amber is what they took. Give them fewer days, and the pile draws in, with everybody as late as they always are. Underneath are the ones still out, and when to expect them.",

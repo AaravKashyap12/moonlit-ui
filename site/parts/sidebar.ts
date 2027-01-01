@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "sidebar",
   name: "Sidebar",
-  kind: "Component",
   purpose: "The way about an app: pages, groups and people, from full width down to a strip of icons.",
   behaviour:
     "Drag its edge. The words fade where the edge meets them, counts shrink to dots on their icons and titles turn into lines, and the icons keep their column. It is right at every width, not only at two.",
   file: "registry/moonlit/sidebar.tsx",
   deps: ["@base-ui/react", "lucide-react"],
-  wide: true,
   states: [
     { id: "open", label: "Open" },
     { id: "icons", label: "Icons" },

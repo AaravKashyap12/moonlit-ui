@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "treemap",
   name: "Treemap",
-  kind: "Component",
   purpose: "Shows what takes up the room, and what would have to go for it to fit.",
   behaviour:
     "The limit is a line across the map. Press a tile and it moves below, at just the size it was, and the rest closes up; when the top part ends above the line, it fits. The least that would have to go is already marked.",

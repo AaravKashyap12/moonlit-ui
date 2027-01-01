@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "mention",
   name: "Mention field",
-  kind: "Component",
   purpose: "Names people in a message, and says who will see it and when.",
   behaviour:
     "Type @ and choose somebody. Under the message it says who sees it now, who sees it when their morning comes, and who won’t see it at all, so nothing about it is a surprise after you press Send.",

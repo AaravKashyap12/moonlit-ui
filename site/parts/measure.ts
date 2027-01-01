@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "measure",
   name: "Measure",
-  kind: "Component",
   purpose: "Sets the line length and leading of real text by its corner, for reading settings, newsletter editors and design tools.",
   behaviour:
     "A page ruled by hand. Take the corner: sideways sets the line, up and down the leading, and the words reflow on the pencil lines. A loop rings what’s easy to read; outside it the pencil goes faint.",

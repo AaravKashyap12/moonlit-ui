@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "workflow",
   name: "Workflow canvas",
-  kind: "Component",
   purpose: "Steps and the ways between them, with one thing always going through.",
   behaviour:
     "Change the thing and the way it takes changes under your hand, with each choice saying what it saw and what it decided. The strip under each amount marks where it would turn before you get there.",

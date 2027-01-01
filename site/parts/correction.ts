@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "correction",
   name: "Correction",
-  kind: "Component",
   purpose: "Lets someone say exactly what was wrong in an answer, and what’s right.",
   behaviour:
     "Draw through the wrong words, as you would on paper, and write the right ones over them. Whatever else in the answer rested on those words is marked at once, since a wrong date is never wrong by itself, and only that is written again.",

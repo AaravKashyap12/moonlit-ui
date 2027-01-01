@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "skeleton",
   name: "Skeleton",
-  kind: "Component",
   purpose: "Holds a region’s exact layout while its content loads.",
   behaviour:
     "No shimmer: the placeholders deepen to their tone once, slowly, like a print developing, then hold still. When the content arrives it crossfades into the same place under a 2 px blur.",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "progress",
   name: "Progress",
-  kind: "Component",
   purpose: "Shows measured work, or a wait with no known end.",
   behaviour: "An ink hairline fills on a spring and the figure counts with it; batch ticks take ink as it passes, and a tick is drawn only when the job is truly done.",
   file: "registry/moonlit/progress.tsx",

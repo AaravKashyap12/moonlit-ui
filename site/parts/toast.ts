@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "toast",
   name: "Toast",
-  kind: "Component",
   purpose: "Brief feedback that does not block, with Undo where it helps.",
   behaviour: "Settles onto its stack on a spring; older slips step back into two paper edges and fan out on hover; dismissing tears the slip away from its corner.",
   file: "registry/moonlit/toast.tsx",

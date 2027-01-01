@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "gift-card",
   name: "Gift card",
-  kind: "Component",
   purpose: "A card engraved like a banknote from its own number. Tilt it and the amount appears.",
   behaviour:
     "The lacework is worked out from the code, so no two cards are alike. The amount is hidden in a panel of fine lines, level ones around it and upright ones in it: straight on they are one grey, and as the card tilts the figures stand out.",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "countdown",
   name: "Countdown",
-  kind: "Component",
   purpose: "Counts down to a day with a picture that is engraved a line at a time, and finished when it comes.",
   behaviour:
     "The picture is cut from the top in level lines, thick where it is dark. How many have been cut is how much of the wait is over, so there is a little more to see every day. When the moment comes the last line is finished and the picture is printed in its own colours.",

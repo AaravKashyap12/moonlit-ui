@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "pricing",
   name: "Pricing",
-  kind: "Section",
-  wide: true,
   purpose: "Plans, what each would really cost at your size, and where one overtakes another.",
   behaviour:
     "Every plan is a line on one chart, and the thick line is the cheapest way along the bottom of them all. Slide the ruler to your size and each plan says what it would come to. The cheapest steps forward, and a sentence says at what size that changes.",

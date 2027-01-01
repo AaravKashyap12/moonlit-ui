@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "radar",
   name: "Radar",
-  kind: "Component",
   purpose: "Draw what you want, and it finds what comes closest.",
   behaviour:
     "Pull the corners to say how much, how light, how dear. The one that comes closest is laid over your shape, red where it falls short, with the rest in order beside it. Press a corner’s name if it doesn’t matter to you.",

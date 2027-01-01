@@ -60,7 +60,7 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 for (const f of [...walk("site"), ...walk("app")]) {
   if (!/\.tsx?$/.test(f)) continue;
   const t = fs.readFileSync(f, "utf8");
-  if (/^\s*["']use client["']/.test(t) && /^import (?!type)[^;]*from "@\/site\/(catalogue|parts)";/m.test(t)) problems.push(`${f}: brings the documentation of every part into the browser. Use site/light`);
+  if (/^\s*["']use client["']/.test(t) && /^import (?!type)[^;]*from "@\/site\/parts";/m.test(t)) problems.push(`${f}: brings the documentation of every part into the browser. Use site/light`);
 }
 // a group and a part share the addresses under /components, so none may be called the same (site/seo.tsx has each group's words)
 const index = fs.readFileSync("site/parts/index.ts", "utf8"), seo = fs.readFileSync("site/seo.tsx", "utf8");

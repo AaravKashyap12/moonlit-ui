@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "popover",
   name: "Popover",
-  kind: "Component",
   purpose: "Edits a few settings in a panel beside the control that opened it.",
   behaviour:
     "A panel often opens over the very thing it changes. So take it by the grip and pull it aside: it stays open while you work, tied to its button by a line. Drop it near the button and it takes its place again.",

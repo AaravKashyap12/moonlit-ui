@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "loop-disc",
   name: "Loop disc",
-  kind: "Component",
   purpose: "A short loop printed round a disc. Give it a push, and at the right speed it comes alive.",
   behaviour:
     "Turned slowly it is a disc of drawings. Past about six a second each lands exactly where the last one was, and they move: the harder the push, the faster they go. As it slows they slip out of step, and it comes to rest on a drawing.",

@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "photographs",
   name: "A year of photographs",
-  kind: "Section",
-  wide: true,
   purpose: "Every photograph of a year in its own colour, and how many of them are the same one.",
   behaviour:
     "Each is a small square in the colour it mostly is, stood in the week it was taken, so that a year goes from grey to green to a fortnight of blue. Point at one and it says what it was, and how many more there are of it. Keep one of each, and the tall weeks come down to what there was to see.",

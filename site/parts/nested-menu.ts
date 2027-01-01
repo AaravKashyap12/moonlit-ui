@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "nested-menu",
   name: "Nested menu",
-  kind: "Component",
   purpose: "A menu with menus inside it, as deep as it has to be.",
   behaviour:
     "It goes in, never out to the side. The level you came from closes to a spine with its name on it, like a book on a shelf, so you see how you got there and can go straight back. A branch says what is chosen inside before you open it.",

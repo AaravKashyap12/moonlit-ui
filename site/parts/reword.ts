@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "reword",
   name: "Reword",
-  kind: "Component",
   purpose: "Changes one word in a headline: it thins to lines, and they slide along into the next word.",
   behaviour:
     "The word becomes level lines, as in an engraving. They slide, stretch and part until they are where the next word needs them, and thicken into it, while the rest of the sentence makes room. Then it is ordinary text again, and one line stays under it.",

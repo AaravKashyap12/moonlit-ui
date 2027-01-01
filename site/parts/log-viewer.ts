@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "log-viewer",
   name: "Log viewer",
-  kind: "Component",
   purpose: "Follows a log, and folds the lines that say the same thing into one.",
   behaviour:
     "Fold it and hundreds of lines slide together into the few sentences they really are. What differed between them becomes a gap that says how it varied, and a strip shows when each one was said.",

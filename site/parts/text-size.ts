@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "text-size",
   name: "Text size",
-  kind: "Component",
   purpose: "Finds the size somebody can read with ease, by an optician’s chart.",
   behaviour:
     "Press the smallest line you can read. People read with ease at about twice the size of the smallest print they can make out, so the page is set to that. Your eyes, your screen and how far away it is are all in the one press.",

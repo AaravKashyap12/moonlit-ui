@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "fill-in",
   name: "Fill in",
-  kind: "Component",
   purpose: "Fills in a form from a document, and shows the words each answer came from.",
   behaviour:
     "Go to a field and the words it came from light up in the document. If they’re the wrong ones, point at the right ones: draw across them and they’re the answer. What it wasn’t sure of says so, and what it couldn’t find is left empty, never filled with something that sounds right.",

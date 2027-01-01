@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "model-picker",
   name: "Model picker",
-  kind: "Component",
   purpose: "Chooses a model by what it’ll cost and how long you’ll wait, for the question you’re asking.",
   behaviour:
     "Each price is for the question as it’s written now, and each wait is run for you at its real speed: they all set off as it opens, and the quick one is home while the slow one is still thinking. Point at one to run it again. Under them is how it has done at questions like this, and what a month of it would come to.",

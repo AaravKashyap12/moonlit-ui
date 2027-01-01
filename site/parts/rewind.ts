@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "rewind",
   name: "Rewind",
-  kind: "Component",
   purpose: "Shows what several agents did over time, and what going back would undo.",
   behaviour:
     "Each agent has a lane. Pull the line back and everything after it lets go: what can be put back goes hollow, and what can’t, such as an email that was sent, stays red where it is. The same is said in words under it before anything is done.",

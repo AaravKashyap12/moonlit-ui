@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "breadcrumb",
   name: "Breadcrumb",
-  kind: "Component",
   purpose: "Shows where a page sits and the way back up.",
   behaviour:
     "It goes sideways as well as up. Press the slash before a crumb and the list it came from unfolds round it, the crumb staying exactly where it was printed. Choose another and the list folds back onto that one.",

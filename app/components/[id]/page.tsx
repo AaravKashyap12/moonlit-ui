@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { CatalogueBrowser } from "@/site/catalogue-browser";
-import { partById, parts } from "@/site/catalogue";
+import { partById, parts } from "@/site/parts";
 import { GOES } from "@/site/goes";
 import { lightById, lightGroupOf, lightGroups } from "@/site/light";
 import { PartPage } from "@/site/part-page";

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "data-grid",
   name: "Data grid",
-  kind: "Component",
   purpose: "Thousands of rows to sort, choose, resize and change in place.",
   behaviour:
     "The scroll bar is a drawing of the column you sorted by: all of it, with round figures marked where they fall. Pull to where it drops, or to £100. Rows you choose and cells you change leave a mark on it, so they can be found again.",

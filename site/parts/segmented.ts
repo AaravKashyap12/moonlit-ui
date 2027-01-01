@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "segmented",
   name: "Segmented control",
-  kind: "Component",
   purpose: "Switches between a few views, and lets you look at each before you choose.",
   behaviour:
     "Rest on a segment, or hold a finger on it, and that view is shown. Nothing is chosen yet: the white block stays on what you have. Let go to keep it. Slide off and it is as it was.",

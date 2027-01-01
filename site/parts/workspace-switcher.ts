@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "workspace-switcher",
   name: "Workspace switcher",
-  kind: "Component",
   purpose: "Goes from one team, project or account to another, and says what is waiting in each.",
   behaviour:
     "Move down the list and the app behind shows you each workspace. Leave and you are back where you were; press one and you stay. You can look in without going.",
   file: "registry/moonlit/workspace-switcher.tsx",
   deps: ["@base-ui/react", "lucide-react"],
-  wide: true,
   states: [
     { id: "open", label: "Open" },
     { id: "shut", label: "Shut" },

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "signature",
   name: "Signature pad",
-  kind: "Component",
   purpose: "Takes a signature, drawn or typed, with what signing does printed under the line.",
   behaviour: "Ink follows the pointer as smooth curves from a nib that thickens only slightly with pressure and slowness; Undo and Clear lift strokes off the line.",
   file: "registry/moonlit/signature-pad.tsx",

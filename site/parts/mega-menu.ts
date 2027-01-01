@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "mega-menu",
   name: "Mega menu",
-  kind: "Component",
   purpose: "The bar at the top of a site, with room under each heading for all of its pages.",
   behaviour:
     "Beside the links is a small window with the page itself in it. Move down the links and the window moves down with you, so you see where you are going before you go.",
   file: "registry/moonlit/mega-menu.tsx",
   deps: ["@base-ui/react", "lucide-react"],
-  wide: true,
   states: [
     { id: "product", label: "Two groups" },
     { id: "help", label: "One list" },

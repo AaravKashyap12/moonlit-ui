@@ -1,4 +1,4 @@
-import { partById, parts } from "@/site/catalogue";
+import { partById, parts } from "@/site/parts";
 import { SITE_URL } from "@/site/config";
 import { registryIndex, registryItem } from "@/site/registry";
 

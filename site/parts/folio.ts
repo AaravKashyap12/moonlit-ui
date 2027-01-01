@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "folio",
   name: "Folio",
-  kind: "Component",
   purpose: "A small stitched pamphlet, read by turning its pages: a catalogue, a handover, release notes, an invitation.",
   behaviour:
     "The spine holds still and the paper bends round it. The leaf follows the finger, leans if you lift it by a corner, keeps the speed you throw it with, and its outer edge is the last thing to lie down.",
   file: "registry/moonlit/folio.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
-  wide: true,
   states: [
     { id: "catalogue", label: "Catalogue" },
     { id: "handover", label: "Handover notes" },

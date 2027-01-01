@@ -12,7 +12,7 @@ import { lightGroups, lightParts } from "@/site/light";
 import { agentPrompt, installCommand, FOLDER } from "@/site/prompt";
 import type { PartFile } from "@/site/registry";
 import { SOURCE_URL, tellUs } from "@/site/config";
-import type { Part } from "@/site/catalogue";
+import type { Part } from "@/site/parts/types";
 import { useTheme } from "@/registry/moonlit/use-theme";
 import { fitArea, fitOf, type Fit } from "@/site/preview-stage";
 

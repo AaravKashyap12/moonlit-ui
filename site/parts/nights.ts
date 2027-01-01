@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "nights",
   name: "Nights",
-  kind: "Section",
-  wide: true,
   purpose: "Every night of a season, and what going to bed earlier would have done to them.",
   behaviour:
     "Each night hangs from the hour it began to the hour it ended. Across them is the time you mean to be in bed by. Pull it up, and every night that began later gets its missing hour back where it was, while the number of short ones falls. Point at a night to hear about it, or draw across some to take them together.",

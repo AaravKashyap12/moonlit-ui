@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "tags",
   name: "Tag input",
-  kind: "Component",
   purpose: "Collects several short labels in one field.",
   behaviour:
     "On Enter or comma the typed words stay where they are and a slip condenses around them on a spring; a removed tag shrinks away and its neighbours close the gap.",

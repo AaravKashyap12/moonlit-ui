@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "lightbox",
   name: "Lightbox",
-  kind: "Component",
   purpose: "Shows a set of images as a contact sheet and opens one to inspect it closely.",
   behaviour:
     "Opening a frame lifts that print off the page and carries it, on one spring, onto a plain inspection sheet; closing carries the print you’re on back to its own frame. Zoom 2× at the point you click, then drag to pan.",
   file: "registry/moonlit/lightbox.tsx",
   deps: ["@base-ui/react", "lucide-react", "motion"],
-  wide: true,
   states: [
     { id: "sheet", label: "Contact sheet" },
     { id: "inline", label: "In an article" },

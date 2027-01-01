@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "availability",
   name: "When to meet",
-  kind: "Section",
-  wide: true,
   purpose: "An hour for people in different places, and whose turn it is to be put out by it.",
   behaviour:
     "Everybody’s day lies on yours, and one hour goes through all of them, with each person’s own time beside it. Under each is a dot for every time you met, amber where it fell outside their day. The number is how many the hour would put out, and it says how often the worst off have done it already. One press finds the fairest hour, and not the usual one.",

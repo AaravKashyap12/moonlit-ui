@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "tooltip",
   name: "Tooltip",
-  kind: "Component",
   purpose: "Names an icon-only control and its shortcut.",
   behaviour:
     "It unfolds from the edge nearest its trigger. In a toolbar there is only one: it glides from button to button and its label crossfades, instead of closing and reopening.",

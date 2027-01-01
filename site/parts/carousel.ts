@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "carousel",
   name: "Carousel",
-  kind: "Component",
   purpose: "Pages through a short, finite set of frames: images, specimens, pages.",
   behaviour:
     "The strip follows the pointer 1:1, keeps its speed when thrown, snaps to a frame on a spring and gives way at the ends, while a hairline fills with position.",

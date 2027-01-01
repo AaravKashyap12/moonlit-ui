@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "account-menu",
   name: "Account menu",
-  kind: "Component",
   purpose: "What is behind your own picture: settings, signing out, and where else you are signed in.",
   behaviour:
     "Every place you are signed in is drawn, its screen as bright as it was lately used. One you may not know is marked, and your picture is too. Press it to read when and where, and sign it out: its screen goes dark.",

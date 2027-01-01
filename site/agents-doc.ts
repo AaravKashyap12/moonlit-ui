@@ -1,6 +1,5 @@
-import { partGroups } from "@/site/parts";
-import type { PartMeta } from "@/site/parts/types";
-import { parts, type Part } from "@/site/catalogue";
+import { partGroups, parts } from "@/site/parts";
+import type { Part } from "@/site/parts/types";
 import { agentPrompt, installCommand, landsIn } from "@/site/prompt";
 import { LIBRARY_NAME, SOURCE_URL } from "@/site/config";
 
@@ -21,7 +20,7 @@ export const AGENT_RULES = [
 const ABOUT = "Free, open-source React components (MIT) for shadcn projects, built on Base UI and Tailwind CSS 4. Each part has one considered behaviour; keep it when you use the part.";
 
 /** A part's own page as plain text. */
-const partDocHref = (part: Pick<PartMeta, "id">, origin: string) => `${origin}/components/${part.id}.md`;
+const partDocHref = (part: Pick<Part, "id">, origin: string) => `${origin}/components/${part.id}.md`;
 
 const list = (rows: string[]) => rows.map((r) => `- ${r}`);
 const row = ([a, b, c]: readonly [string, string, string?]) => `\`${a}\`${b ? `: ${b}` : ""}${c ? `. ${c}` : ""}`;

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "slider",
   name: "Slider",
-  kind: "Component",
   purpose: "Picks a value along a range.",
   behaviour: "The track is a composing rule spaced by unit; a paper thumb with an index line sets the value, the ticks behind it carry a little more ink, and the few it has just passed rise and settle in its wake.",
   file: "registry/moonlit/slider.tsx",

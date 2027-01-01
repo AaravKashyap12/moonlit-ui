@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "meetings",
   name: "What meetings take",
-  kind: "Section",
-  wide: true,
   purpose: "A year of the meetings that repeat, by who was in the room, and what fewer of them would give back.",
   behaviour:
     "Every week is a bar as tall as the people who came, in front of a pale one for everybody asked, so a meeting that has quietly emptied can be seen to. Hold it every other week, for half as long or not at all, and the bars thin out while the number of hours falls. One press halves the ones that have emptied.",

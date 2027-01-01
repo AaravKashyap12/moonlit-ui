@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "research",
   name: "Research plan",
-  kind: "Component",
   purpose: "Agrees what an AI will look into, and for how long, before it starts.",
   behaviour:
     "The time is a strip, and each question has a length of it. Pull the join between two and one gets the minutes the other gives up, with how many sources that buys. The same strip fills as it works, and each question ends with how many sources agree, how many don’t, or that nothing certain was found.",

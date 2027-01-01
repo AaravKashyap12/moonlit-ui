@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "switch",
   name: "Switch",
-  kind: "Component",
   purpose: "Turns a setting on or off, taking effect at once.",
   behaviour: "A lever: the paper block stretches toward where it is going while pressed, then slides to the far stop as the track inks in.",
   file: "registry/moonlit/switch.tsx",

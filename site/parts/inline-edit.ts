@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "inline-edit",
   name: "Inline edit",
-  kind: "Component",
   purpose: "Renames a title or short value where it stands.",
   behaviour: "The words stay exactly where they are and a fine writing rule is drawn out under them from the point you clicked; the save shows Saving… then a pen tick.",
   file: "registry/moonlit/inline-edit.tsx",

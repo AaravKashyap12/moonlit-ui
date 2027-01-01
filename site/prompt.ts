@@ -1,4 +1,4 @@
-import type { Part } from "@/site/catalogue";
+import type { Part } from "@/site/parts/types";
 import { LIBRARY_NAME, REGISTRY_URL } from "@/site/config";
 
 /*

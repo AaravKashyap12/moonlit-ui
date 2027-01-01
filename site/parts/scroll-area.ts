@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "scroll-area",
   name: "Scroll area",
-  kind: "Component",
   purpose: "A list in a box of its own, that scrolls.",
   behaviour:
     "The edge says how many more there are, and whether any of them wants you: “23 more, 2 late”. Press it and you are taken to the next of those. The bar at the side has a mark where each one lies.",

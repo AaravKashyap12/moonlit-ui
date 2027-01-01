@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/site/shell";
 import { SiteFooter } from "@/site/footer";
 import { AgentsMdLine, CopyAgentsMd, HandoffDesk } from "@/site/handoff";
-import { partById } from "@/site/catalogue";
+import { partById } from "@/site/parts";
 import { agentPrompt, landsIn } from "@/site/prompt";
 import { pageMeta } from "@/site/seo";
 import { AGENT_RULES } from "@/site/agents-doc";

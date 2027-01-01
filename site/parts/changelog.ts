@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "changelog",
   name: "Changelog",
-  kind: "Section",
-  wide: true,
   purpose: "What changed, and what stands between your version and the latest.",
   behaviour:
     "Say which version you have. A line is drawn under everything you have missed, what you already have folds away, and the changes you must make by hand are gathered from every release in between into one list to tick off, beside the command that does the rest. Looking down the list of versions shows it before you choose.",

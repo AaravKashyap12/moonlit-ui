@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "empty",
   name: "Empty state",
-  kind: "Component",
   purpose: "Says why a place is empty and offers one way forward.",
   behaviour: "A one-ink hairline drawing draws itself in above one clear next step; when the reason changes, its shapes morph into the new scene and the copy crossfades in place.",
   file: "registry/moonlit/empty-state.tsx",

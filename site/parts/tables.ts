@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "tables",
   name: "Table picker",
-  kind: "Component",
   purpose: "Chooses a table in a restaurant by how loud it is, how light, and how long you may stay.",
   behaviour:
     "The noise is drawn as rings on the floor, and the evening light comes in at the windows by the hour. Every table says what it is like to sit there. One press finds the quietest, the lightest, or the one you can keep the longest.",

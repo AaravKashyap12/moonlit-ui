@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "gantt",
   name: "Gantt chart",
-  kind: "Component",
   purpose: "A plan in bars, that shows what being late would really cost.",
   behaviour:
     "Push a bar later and it uses up its own spare time first. Then it meets the next one and shoves it, and the one after that, until the finish line moves and says by how much.",

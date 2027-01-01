@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "code-stream",
   name: "Code stream",
-  kind: "Component",
   purpose: "Shows a file as an agent writes it, and only the parts that are different.",
   behaviour:
     "Give it the file as it was, and the pen skims over what hasn’t changed, counting the lines, then slows where something has: the old line is struck through and the new one written under it. A strip down the side is the whole file, with a mark for every change.",

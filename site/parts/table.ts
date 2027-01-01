@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "table",
   name: "Data table",
-  kind: "Component",
   purpose: "Sorts, selects and adds up a collection of records.",
   behaviour:
     "Tick a few rows and a pen joins them, down the margin, to their sum, the way you’d tot up lines in a ledger. Drag down the boxes to tick a run. Sort, and the rows slide to their new places with their lines still attached.",

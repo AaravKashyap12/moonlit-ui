@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "otp",
   name: "One-time code",
-  kind: "Component",
   purpose: "Takes a short verification or invite code.",
   behaviour:
     "Each character fades into its cell at once, the caret glides from cell to cell, a pasted code ripples in left to right, and a wrong code shakes once and clears.",

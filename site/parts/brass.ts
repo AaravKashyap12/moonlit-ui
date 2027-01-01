@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "brass",
   name: "Brass",
-  kind: "Component",
   purpose: "A panel of buttons worn bright where people press them, so anyone can see what most people choose.",
   behaviour:
     "Brass goes dull by itself, and hands polish it. The wear on each button is worked out from how often it has been pressed: the favourite shines from edge to edge, and one that nobody wants stays grey. The light moves over it with the pointer.",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "voice",
   name: "Voice",
-  kind: "Component",
   purpose: "Lets someone speak to an AI, and put right a word it misheard.",
   behaviour:
     "Every word stands under its own sound. Words it wasn’t sure of are amber. Press one, or draw across several, and say only those again: the new sound goes in where they stood, and the rest is left alone. A reply is spoken from the same line, each word lighting as it’s said.",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "dial",
   name: "Dial",
-  kind: "Component",
   purpose: "Turns a value up or down, where the feel matters more than the number.",
   behaviour: "It turns from wherever you take hold of it, so nothing jumps to the pointer. Let go while it is moving and it runs on, slows, and comes to rest on a step.",
   file: "registry/moonlit/dial.tsx",

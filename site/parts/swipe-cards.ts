@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "swipe-cards",
   name: "Swipe cards",
-  kind: "Component",
   purpose: "Goes through things one at a time, sending each one way or the other.",
   behaviour:
     "What you have decided isn’t gone. It lands small and face up in a pile on its side, with the number, and any one you can see can be pressed to take it back.",

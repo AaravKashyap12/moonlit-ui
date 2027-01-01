@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "hovercard",
   name: "Link preview",
-  kind: "Component",
   purpose: "Lets a reader glance at a linked page without leaving this one.",
   behaviour:
     "It shows the one line that matters. The card opens on that page at the words the link is about, and a pen underlines them. Follow the link and it lands on the same line. Links that sit together share one card, which glides between them.",

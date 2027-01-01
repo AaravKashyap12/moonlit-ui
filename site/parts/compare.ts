@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "compare",
   name: "Image comparison",
-  kind: "Component",
   purpose: "Checks an edit, a retouch or a proof against the original.",
   behaviour: "A hairline splits two registered pictures; it tracks the pointer 1:1, settles on a spring with the speed it was let go at, and the corner captions fade as it passes.",
   file: "registry/moonlit/image-compare.tsx",

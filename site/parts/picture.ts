@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "picture",
   name: "Picture",
-  kind: "Component",
   purpose: "An image that arrives as dots, which divide until they are the photograph.",
   behaviour:
     "Twenty-four dots across stand in for the picture, in its own colours, from a line of text that comes with the page. When the file is here each dot divides into four, and again, until it is sharp. Nothing is blurred and nothing jumps.",

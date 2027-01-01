@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "find-in-page",
   name: "Find in page",
-  kind: "Component",
   purpose: "Finds a word in a long page, and shows every place at once.",
   behaviour:
     "As you type, everything without the word folds away. What is left is each line that has it, under its own heading. Press the line you meant and the page opens again around it, without that line moving.",
   file: "registry/moonlit/find-in-page.tsx",
   deps: ["lucide-react"],
-  wide: true,
   states: [
     { id: "found", label: "Folded round a word" },
     { id: "page", label: "The page" },

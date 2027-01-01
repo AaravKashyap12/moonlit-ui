@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "stepper",
   name: "Number stepper",
-  kind: "Component",
   purpose: "Sets a number by steps or by typing.",
   behaviour:
     "Do the sum where the number goes. Type 12*40, or +10% to go on from what’s there: the answer stands beside it in pencil, and Enter inks it. The − and + still roll only the digits that change.",

@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "contact",
   name: "Contact page",
-  kind: "Section",
-  wide: true,
   purpose: "How to reach somebody, and the hour you would hear from them.",
   behaviour:
     "Everybody who answers has a line with the hours they are at their desk, in the reader’s own time. Another goes from when you write to when you would hear, worked out from how long it took last month and leaving out the nights. Slide when you write, or choose another way, and it follows. The button says the hour.",

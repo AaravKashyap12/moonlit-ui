@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "article",
   name: "Article",
-  kind: "Section",
-  wide: true,
   purpose: "A piece of writing that is as long as the time somebody has for it.",
   behaviour:
     "Whoever writes it says of each sentence whether it could be done without. Slide the minutes, and those sentences leave, the least needed first, and come back marked as with a pen. Where something was left out there is a small mark, and pressing it opens only that. The heading, the opening and the point of it are always there.",

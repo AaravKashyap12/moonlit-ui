@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "funnel",
   name: "Funnel",
-  kind: "Component",
   purpose: "Shows where people leave, and which of those losses costs the most.",
   behaviour:
     "Each dot is one person in a hundred. Those who left but would have made it are drawn as rings, so the step worth mending is the one with the most rings, not the longest gap. Pull a row to keep some of them, and see how many come out at the bottom.",

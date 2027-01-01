@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "score",
   name: "Score",
-  kind: "Component",
   purpose: "Plays a recording you can read: a voice note, a podcast clip or a sample, with its passages named.",
   behaviour:
     "The sound is one pen line: dry pencil ahead, wet ink behind, laid stroke by stroke as it plays. Strokes lean toward your hand as you scrub, and the passage you’re in comes forward under its brace.",
