@@ -6,9 +6,6 @@ export const TAGLINE = "Small things, made beautifully";
 /** Where the site is served. In the browser the page's own origin wins (see useSiteOrigin in site/origin.ts). */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://moonlit-ui.me").replace(/\/$/, "");
 
-/** False asks search engines to stay away. */
-export const LAUNCHED: boolean = true;
-
 /**
  * The shadcn registry the install commands point at: this site's own /r. Set
  * REGISTRY_LIVE to false if it ever has to come down. Every command then steps

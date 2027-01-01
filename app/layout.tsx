@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Big_Shoulders, Geist_Mono, Inter, Newsreader, Host_Grotesk } from "next/font/google";
 import { themeScript } from "@/registry/moonlit/use-theme";
 import { Toaster } from "@/registry/moonlit/toast";
-import { LAUNCHED, LIBRARY_NAME, SITE_URL, TAGLINE } from "@/site/config";
+import { LIBRARY_NAME, SITE_URL, TAGLINE } from "@/site/config";
 import { CommandMenu } from "@/site/command-menu";
 import { SkipLink } from "@/site/skip-link";
 import "./globals.css";
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description: "Free, open-source React components, and whole screens made from them. Use one, then copy it into your shadcn and Tailwind project.",
   openGraph: { siteName: LIBRARY_NAME, type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
-  robots: LAUNCHED ? { googleBot: { "max-image-preview": "large" } } : { index: false, follow: false },
+  robots: { googleBot: { "max-image-preview": "large" } },
 };
 
 /**
