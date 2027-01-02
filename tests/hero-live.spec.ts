@@ -52,7 +52,8 @@ test("no pot is ever cut, at any width, wherever it stands", async ({ page }) =>
   for (const url of ["/preview/hero-live?state=still", "/components/hero-live"]) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await open(page, url);
-    await hero.locator(".moon-packing").scrollIntoViewIfNeeded();
+    // the page puts the live one in place of the printed one while it loads
+    await expect(() => hero.locator(".moon-packing").scrollIntoViewIfNeeded({ timeout: 2000 })).toPass();
     for (const word of ["Pick it.", "Pack it."]) {
       await hero.getByRole("button", { name: word, exact: true }).click();
       await page.waitForTimeout(1900);
