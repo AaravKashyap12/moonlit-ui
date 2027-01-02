@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { parts } from "@/site/catalogue";
+import { parts } from "@/site/parts";
 import { SITE_URL } from "@/site/config";
 import { lightGroups } from "@/site/light";
 

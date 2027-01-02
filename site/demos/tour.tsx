@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Tour } from "@/registry/moonlit/tour";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/tour";
 
 type Where = "write" | "ready";
 type Note = { id: number; name: string; where: Where; mine?: boolean };
@@ -158,4 +157,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

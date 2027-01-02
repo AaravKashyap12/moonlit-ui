@@ -5,7 +5,7 @@ import { Button } from "@/registry/moonlit/button";
 import { animate, useMotionValue } from "motion/react";
 import { ConfirmDialog, FillingBin } from "@/registry/moonlit/confirm-dialog";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/confirm";
+import { wait } from "./wait";
 
 const project = "Northfield rebrand";
 
@@ -53,7 +53,7 @@ function Proof({ state }: { state: string }) {
             Everyone on the team loses its 48 files, 3 shared links and every comment. This can’t be undone.
           </>
         }
-        onConfirm={() => new Promise((resolve) => setTimeout(resolve, 500)).then(() => setDeleted(true))}
+        onConfirm={() => wait(500).then(() => setDeleted(true))}
       />
       <p role="status" className="sr-only">
         {deleted ? `${project} was deleted.` : ""}
@@ -126,24 +126,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="w-[380px] rounded-lg bg-white p-6 shadow-xl dark:bg-gray-900">
-      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Are you absolutely sure?</h2>
-      <p className="mt-2 text-sm text-gray-500">This action cannot be undone. This will permanently delete your project.</p>
-      <div className="mt-6 flex justify-end gap-2">
-        <button className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-200">
-          Cancel
-        </button>
-        <button className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white">Continue</button>
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

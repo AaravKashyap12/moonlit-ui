@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "thinking",
   name: "Thinking",
-  kind: "Component",
   purpose: "Shows a model’s reasoning, and where it changed its mind.",
   behaviour:
     "The thought is a line. Wherever the model says “Wait” or “Actually”, what it had just said steps aside and becomes a dead end, and the line goes on without it. Closed, the same line is a small twig with a side shoot for every idea it dropped.",

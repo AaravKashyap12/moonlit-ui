@@ -1,3 +1,4 @@
+import { graphicsCard } from "./cards";
 import { expect, open, test } from "./watch";
 
 test("each says how often it has been pressed, and yours counts", async ({ page }) => {
@@ -12,7 +13,7 @@ test("each says how often it has been pressed, and yours counts", async ({ page 
 
 test("the favourite is brighter than the one nobody wants", async ({ page }) => {
   await open(page, "/preview/brass");
-  test.skip(!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl2"))), "no graphics card");
+  test.skip(!(await graphicsCard(page)), "no graphics card");
   // how yellow the middle of a button is, away from its figure
   const yellow = (name: RegExp) => page.getByRole("button", { name }).evaluate((el) => {
     const pad = el.querySelector("[data-moon-pad]")!.getBoundingClientRect();

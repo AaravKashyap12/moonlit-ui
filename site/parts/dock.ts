@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "dock",
   name: "Dock",
-  kind: "Component",
   purpose: "A row of apps or links that swells under the pointer, and says what each would do with what you bring it.",
   behaviour:
     "The icons grow round the pointer without sliding out from under it. Pick something up and the icons that can take it stand up; hold it over one and it says what it would do, before you let go.",

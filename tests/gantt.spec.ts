@@ -39,3 +39,25 @@ test("by keyboard: move, stretch, and what is done stays put", async ({ page }) 
   await page.keyboard.press("ArrowRight");
   await expect(done).toHaveAttribute("aria-valuetext", /^14 Dec to 20 Dec/);
 });
+
+test("a bar pulled past the edge still says how far, and no date is half under the last day", async ({ page }) => {
+  await open(page, "/preview/gantt?state=plan");
+  await page.waitForTimeout(1300);
+  const bar = (await page.getByRole("slider", { name: /Put right what they find/ }).or(page.locator(".moon-gantt-bar").nth(-2)).first().boundingBox())!;
+  await page.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2);
+  await page.mouse.down();
+  for (const far of [60, 120, 200, 320]) {
+    await page.mouse.move(bar.x + bar.width / 2 + far, bar.y + bar.height / 2, { steps: 6 });
+    await page.waitForTimeout(120);
+    const faults = await page.evaluate(() => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const chart = box(document.querySelector(".moon-gantt")!);
+      const tag = box(document.querySelector(".moon-gantt-flag")!);
+      const over = [...document.querySelectorAll(".moon-gantt .moon-plot-axis:not(.moon-gantt-now)")].filter((e) => box(e).right > tag.left && box(e).left < tag.right).map((e) => `${e.textContent} is under the tag`);
+      const cut = [...document.querySelectorAll(".moon-gantt-by")].filter((e) => box(e).right > chart.right || box(e).left < chart.left).map((e) => `${e.textContent} is cut`);
+      return [...over, ...cut, ...(tag.right > chart.right ? ["the tag is cut"] : [])];
+    });
+    expect(faults, `pulled ${far}px`).toEqual([]);
+  }
+  await page.mouse.up();
+});

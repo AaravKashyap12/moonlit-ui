@@ -7,7 +7,6 @@ import { SortableList } from "@/registry/moonlit/sortable-list";
 import { cn } from "@/lib/utils";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/sortable";
 
 type Job = { id: string; title: string; client: string; detail: string };
 
@@ -99,35 +98,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  const [order, setOrder] = useState(jobs);
-  const swap = (i: number, j: number) => {
-    const next = order.slice();
-    [next[i], next[j]] = [next[j]!, next[i]!];
-    setOrder(next);
-  };
-  return (
-    <ul className="mx-auto w-full max-w-[420px] divide-y divide-gray-200 rounded-md border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
-      {order.map((j, i) => (
-        <li key={j.id} className="flex items-center justify-between px-4 py-2 text-sm text-gray-800 dark:text-gray-200">
-          {j.title}
-          <span className="flex gap-1">
-            <button className="rounded px-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" disabled={i === 0} onClick={() => swap(i, i - 1)}>
-              ↑
-            </button>
-            <button className="rounded px-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" disabled={i === order.length - 1} onClick={() => swap(i, i + 1)}>
-              ↓
-            </button>
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

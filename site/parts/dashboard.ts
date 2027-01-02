@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "dashboard",
   name: "Dashboard",
-  kind: "Section",
-  wide: true,
   purpose: "Figures, a chart, what sold, where from and what happened, all for one day.",
   behaviour:
     "Point at a day on the chart and the whole page goes back to it: the date at the top, every figure, the table, the bars and the notes. Press to stay there, or leave and it is today again. Marks under the chart show the days when something happened.",

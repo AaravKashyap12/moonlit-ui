@@ -4,8 +4,8 @@ import { Minus, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { RunningTotal } from "@/registry/moonlit/running-total";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/running-total";
 
 const pounds = { style: "currency", currency: "GBP" } as const;
 const shop = [
@@ -76,13 +76,7 @@ function Proof({ state }: { state: string }) {
 const MORE = 57.75;
 /** Tile: what is to be added stands under the figures, and then the sum is done. */
 function Tile({ run }: { run: number }) {
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setBusy(true);
-    const t = setTimeout(() => setBusy(false), 2500);
-    return () => clearTimeout(t);
-  }, [run]);
+  const busy = usePressed(run, 2500);
   const value = 148.5 + run * MORE;
   const [figures, under] = [value, MORE].map((n) => n.toLocaleString("en-GB", pounds).slice(1));
   const from = figures.length - under.length;
@@ -106,4 +100,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

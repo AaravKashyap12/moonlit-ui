@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Highlight, Highlighter, type HighlighterMark } from "@/registry/moonlit/highlighter";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/highlighter";
 
 const first = "Moths do not fly toward the light. They turn their backs to it.";
 const marks: HighlighterMark[] = [{ id: "a", start: 35, end: 63, color: "yellow", text: "They turn their backs to it." }];
@@ -59,4 +58,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

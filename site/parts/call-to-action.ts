@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "call-to-action",
   name: "Call to action",
-  kind: "Section",
-  wide: true,
   purpose: "The end of a page: what somebody could have by a certain minute today.",
   behaviour:
     "It reads the reader’s own clock and works it out: start now and it’s sent by 14:31, with what happens at each minute on the way. Choose tomorrow and every time turns over to the morning, and the button puts it in their calendar.",

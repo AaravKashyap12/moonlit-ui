@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "api-keys",
   name: "API keys",
-  kind: "Section",
-  wide: true,
   purpose: "Every key, what has been using it, and a safe way to find out if anybody would miss it.",
   behaviour:
     "Each key has its last ninety days beside it, and the names of what called it. Switch one off and it says what would stop, and offers to try it for five minutes, after which it comes back by itself. The ones nothing has used for months can go together, and are kept for a week. A new one is shown once.",

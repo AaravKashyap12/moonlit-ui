@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "floating-toolbar",
   name: "Floating toolbar",
-  kind: "Component",
   purpose: "Comes when words are selected, with the things you can do to them.",
   behaviour:
     "Under each button is a little line of your selection, inked where the words already have it. So you see that one phrase is bold and which, and when you press, the ink runs to both ends.",

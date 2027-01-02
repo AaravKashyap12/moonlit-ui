@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "tour",
   name: "Tour",
-  kind: "Component",
   purpose: "Shows somebody new how to use a page, by having them use it.",
   behaviour:
     "A blue pointer comes out and does the move once, on the real control: it presses, types or carries. Then it steps back and waits for yours. There is no Next.",
   file: "registry/moonlit/tour.tsx",
   deps: ["lucide-react"],
-  wide: true,
   states: [
     { id: "start", label: "Under way" },
     { id: "page", label: "Before it starts" },

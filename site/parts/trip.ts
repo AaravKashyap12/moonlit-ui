@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "trip",
   name: "Journey",
-  kind: "Section",
-  wide: true,
   purpose: "A journey with its changes, and how late any part of it can be before the rest falls down.",
   behaviour:
     "The day is the picture, from the morning on the left to the night on the right, and every train, boat and bus stands at the minute it gets in. Take hold of one and pull it along. The platform after it closes up, until something goes without you and the rest of the day slides on into the dark. It says the minute at which that happens, and what time you’d be there if it did. Leave earlier, and see how much room that buys.",

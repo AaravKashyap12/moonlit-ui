@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "replies",
   name: "How long people waited",
-  kind: "Section",
-  wide: true,
   purpose: "Your own week of answers, and the same week if you had only looked three times a day.",
   behaviour:
     "Each message is a line, from the hour it came at the top to the hour you answered at the foot. Look three times a day, and the lines gather into three; the number is how often you would have stopped, and the sentence is what it would have cost the people waiting. Slide the three hours along the day to find better ones. Whoever is waiting still is underneath.",

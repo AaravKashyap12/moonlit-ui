@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { partDoc } from "@/site/agents-doc";
-import { partById } from "@/site/catalogue";
+import { partById } from "@/site/parts";
 import { SITE_URL } from "@/site/config";
 
 /** One part in plain text, served at /components/<part>.md (next.config.ts sends it here). */

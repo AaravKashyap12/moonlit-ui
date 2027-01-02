@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "questions",
   name: "Questions",
-  kind: "Section",
-  wide: true,
   purpose: "Frequent questions, each answered in one word as big as there is room for.",
   behaviour:
     "Run down the list and the answer changes with you: Yes, £8, Never, Not yet. The word is as large as will fit, its letters coming up as the last ones go, and the why of it is one short paragraph underneath. Every answer can also be read in the list itself, in small, without touching anything.",

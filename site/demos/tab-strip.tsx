@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { TabStrip, TabStripPanel, type TabStripTab } from "@/registry/moonlit/tab-strip";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/tab-strip";
 
 const page = <FileText />;
 const all: TabStripTab[] = [
@@ -98,4 +97,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

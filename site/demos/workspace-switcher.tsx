@@ -6,7 +6,6 @@ import { WorkspaceSwitcher, WorkspaceView, type Workspace } from "@/registry/moo
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/workspace-switcher";
 
 const places: Workspace[] = [
   { id: "field", name: "Fieldnotes", colour: "#0c0d10" },
@@ -160,4 +159,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

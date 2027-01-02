@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { ImageCompare } from "@/registry/moonlit/image-compare";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/compare";
 
 /*
  * The house by the mere, twice: as it was printed, and as the print came out
@@ -17,7 +16,6 @@ const ALT: Record<Grade, string> = {
 };
 
 function Plate({ grade, small, className }: { grade: Grade; small?: boolean; className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
   return <img src={`/art/plate-${grade}${small ? "-small" : ""}.avif`} width={960} height={768} alt={ALT[grade]} draggable={false} className={className} />;
 }
 
@@ -64,13 +62,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the hairline glides across the plate, the caption it reaches fades, and it settles home. */
 function Tile({ run }: { run: number }) {
-  const [at, setAt] = useState(50);
-  useEffect(() => {
-    if (!run) return;
-    setAt(80);
-    const back = window.setTimeout(() => setAt(50), 820);
-    return () => window.clearTimeout(back);
-  }, [run]);
+  const at = usePressed(run, 820) ? 80 : 50;
   return (
     <div className="w-[228px]">
       <ImageCompare
@@ -84,35 +76,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  const [v, setV] = useState(50);
-  return (
-    <div className="mx-auto w-full max-w-[520px]">
-      <div className="relative aspect-[3/2] overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800">
-        <div className="absolute inset-0">
-          <Plate grade="clean" className="size-full object-cover" />
-        </div>
-        <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - v}% 0 0)` }}>
-          <Plate grade="scan" className="size-full object-cover" />
-        </div>
-        <div className="absolute inset-y-0 w-1 -translate-x-1/2 bg-white" style={{ left: `${v}%` }} />
-      </div>
-      <input
-        type="range"
-        min={0}
-        max={100}
-        value={v}
-        onChange={(e) => setV(+e.target.value)}
-        aria-label="Compare"
-        className="mt-3 w-full accent-blue-600"
-      />
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "swipe",
   name: "Swipe to confirm",
-  kind: "Component",
   purpose: "Asks for a deliberate slide before something that can’t be undone, and shows what it does on the way.",
   behaviour:
     "The track is a door. Slide it and the small print is behind it, a fact at a time: who it goes to, what it leaves you, whether it can be taken back. It won’t be flicked, and nothing happens until you let go at the end.",

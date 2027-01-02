@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { TeamMembers } from "@/registry/moonlit/team-members";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/team-members";
 
 function Proof({ state }: { state: string }) {
   return <TeamMembers key={state} members={state === "one" ? [{ id: "ada", name: "Ada Okafor", email: "ada@smallhours.example", role: "owner", tint: "#2f5bff" }] : undefined} className="mx-auto max-w-[1080px]" />;
@@ -46,4 +45,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

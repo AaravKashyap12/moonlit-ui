@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Album, type AlbumPicture } from "@/registry/moonlit/album";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/album";
 
 /* Made for these examples: drawn, path traced or cut for the library. */
 const own = {
@@ -47,4 +46,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

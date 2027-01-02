@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Slider } from "@/registry/moonlit/slider";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/slider";
 
 function Proof({ state }: { state: string }) {
   const [leading, setLeading] = useState(22);
@@ -71,21 +70,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[420px] flex-col gap-2 rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-      <div className="flex justify-between text-sm">
-        <label className="font-medium">{state === "fee" ? "Late fee" : "Leading"}</label>
-        <span className="text-gray-500">{state === "fee" ? "2.5%" : "22"}</span>
-      </div>
-      <input type="range" defaultValue={40} className="w-full accent-blue-600" />
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

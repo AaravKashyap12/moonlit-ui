@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "bookshelf",
   name: "Unread books",
-  kind: "Section",
-  wide: true,
   purpose: "The books somebody owns and hasn’t read, and the month they would have read them all.",
   behaviour:
     "They stand on the shelf in the order they would be read, each spine as thick as the book, with the years marked along the edge where they would come. Slide the pages you read in a night, and the years move along. Pick one out to read it next or give it away, and the rest close up. If you buy faster than you read, it says so.",

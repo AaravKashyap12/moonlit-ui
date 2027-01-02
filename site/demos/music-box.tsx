@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { MusicBox } from "@/registry/moonlit/music-box";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/music-box";
 
 /** A tune written for this box, a hole at a time: [column, rows from the top]. */
 const holes: [number, number[]][] = [
@@ -34,4 +33,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

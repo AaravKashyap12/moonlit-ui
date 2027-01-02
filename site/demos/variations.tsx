@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { PictureVariations, type PictureVariationsProps, type VariationPicture } from "@/registry/moonlit/picture-variations";
 import { Engraving, mixViews, type View } from "./engraving";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/variations";
 
 /* "A moon over hills", four ways. The next four are drawn from the proportions, so what the cross says is what comes. */
 const VIEWS: View[] = [
@@ -105,4 +104,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

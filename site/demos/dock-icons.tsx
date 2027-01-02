@@ -6,7 +6,7 @@ import { useId } from "react";
  * App icons for the examples, drawn for this library: a tile lit from above, and one plain picture on it.
  * They are pictures, so their colours are their own and stay the same in the dark.
  */
-function TileArt({ top, bottom, edge = "rgb(0 0 0 / 0.14)", shine = 0.35, children }: { top: string; bottom: string; edge?: string; shine?: number; children: React.ReactNode }) {
+function TileArt({ top, bottom, shine = 0.35, children }: { top: string; bottom: string; shine?: number; children: React.ReactNode }) {
   const id = useId();
   return (
     <svg viewBox="0 0 64 64" aria-hidden className="block size-full">
@@ -19,7 +19,7 @@ function TileArt({ top, bottom, edge = "rgb(0 0 0 / 0.14)", shine = 0.35, childr
         <rect width="64" height="64" fill={`url(#${id}f)`} />
         {children}
       </g>
-      <rect x=".5" y=".5" width="63" height="63" rx="14.9" fill="none" stroke={edge} />
+      <rect x=".5" y=".5" width="63" height="63" rx="14.9" fill="none" stroke="rgb(0 0 0 / 0.14)" />
       <rect x="1.5" y="1.5" width="61" height="61" rx="13.9" fill="none" stroke={`url(#${id}s)`} />
     </svg>
   );
@@ -45,12 +45,12 @@ export function MailArt() {
   );
 }
 /** Today's date, as the tile itself. */
-export function CalendarArt({ day = 30, name = "Wed" }: { day?: number; name?: string }) {
+export function CalendarArt() {
   return (
     <TileArt top="#ffffff" bottom="#f3f4f7" shine={0}>
       <text textAnchor="middle" fontFamily="var(--font-sans)">
-        <tspan x="32" y="19.5" fontSize="11.5" fontWeight="640" fill="#e0356f">{name}</tspan>{" "}
-        <tspan x="32" y="49.5" fontSize="33" fontWeight="460" letterSpacing="-1.6" fill="#0c0d10">{day}</tspan>
+        <tspan x="32" y="19.5" fontSize="11.5" fontWeight="640" fill="#e0356f">Wed</tspan>{" "}
+        <tspan x="32" y="49.5" fontSize="33" fontWeight="460" letterSpacing="-1.6" fill="#0c0d10">30</tspan>
       </text>
     </TileArt>
   );

@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "money",
   name: "Money field",
-  kind: "Component",
   purpose: "Takes an amount of money, and counts it out from your pile to theirs, so a nought too many is plain to see.",
   behaviour:
     "The money is on the table. As the sum is typed, notes go from your pile to theirs; what you haven’t got is drawn as empty outlines. Beneath, it is written in words, as on a cheque, and it speaks up when the sum is nothing like the usual.",

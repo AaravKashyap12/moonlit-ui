@@ -11,12 +11,13 @@ import { Switch } from "@/registry/moonlit/switch";
 import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
 import { useTheme } from "@/registry/moonlit/use-theme";
 import { cn } from "@/lib/utils";
-import { CodeBlock, Command, focus, hair, Heading, OnThisPage, Sidebar, Table, usePm, type PM } from "@/site/part-page";
-import { FOLDER } from "@/site/prompt";
+import { CodeBlock, Command, focus, hair, Heading, OnThisPage, Sidebar, Table, usePm } from "@/site/docs";
+import { A } from "@/site/letter";
+import { FOLDER, installCommand, shadcn } from "@/site/prompt";
 import { LIBRARY_NAME, REGISTRY_URL } from "@/site/config";
 import { cssOf, THEMES } from "@/site/themes";
 
-/* The two guides: getting a part into a project, and making it look like yours. They share the part pages' frame. */
+/* The two guides: getting a part into a project, and making it look like yours. They share the part pages' frame (site/docs.tsx). */
 
 function Guide({ id, title, lede, toc, children }: { id: string; title: string; lede: string; toc: [string, string][]; children: React.ReactNode }) {
   return (
@@ -37,13 +38,6 @@ function Guide({ id, title, lede, toc, children }: { id: string; title: string; 
 
 const P = ({ children, className }: { children: React.ReactNode; className?: string }) => <p className={cn("max-w-[680px] text-[15px] leading-[24px] text-pretty text-muted-foreground [&:not(:first-child,h2+*)]:mt-4 [&+:not(h2)]:mt-4", className)}>{children}</p>;
 const C = ({ children }: { children: React.ReactNode }) => <code className="rounded-[5px] bg-muted px-1.5 py-0.5 font-mono text-[12.5px] text-foreground">{children}</code>;
-const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a href={href} className={cn("rounded-[4px] text-foreground underline decoration-foreground/40 underline-offset-[3px] quiet hover:decoration-foreground", focus)}>
-    {children}
-  </a>
-);
-
-const cli = (pm: PM, rest: string) => `${{ pnpm: "pnpm dlx", npm: "npx", yarn: "yarn dlx", bun: "bunx --bun" }[pm]} shadcn@latest ${rest}`;
 
 /* ---------- installation ---------- */
 
@@ -59,14 +53,13 @@ export default function Page() {
   return <Button>Send invoice</Button>;
 }`;
 
-const FONTS = `import { Big_Shoulders, Newsreader } from "next/font/google";
+const FONTS = `import { Newsreader } from "next/font/google";
 
 const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-newsreader" });
-const stamp = Big_Shoulders({ subsets: ["latin"], variable: "--font-big-shoulders" });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={\`\${newsreader.variable} \${stamp.variable}\`}>
+    <html lang="en" className={newsreader.variable}>
       <body>{children}</body>
     </html>
   );
@@ -85,11 +78,11 @@ export function InstallationGuide() {
       <P>
         You need a React 19 project with Tailwind CSS 4 and shadcn set up: Next.js, Vite, or any other that shadcn supports. If you already use shadcn components, you’re ready. If not, run this in the project’s folder and answer its questions:
       </P>
-      <Command cmd={cli(pm, "init")} pm={pm} setPm={setPm} />
+      <Command cmd={shadcn("init", pm)} pm={pm} setPm={setPm} />
 
       <Heading id="add">Add a part</Heading>
       <P>Every part’s page has its own command. This one adds the button:</P>
-      <Command cmd={cli(pm, `add ${REGISTRY_URL}/button.json`)} pm={pm} setPm={setPm} />
+      <Command cmd={installCommand("button", pm)} pm={pm} setPm={setPm} />
       <P>
         It puts the button’s files in <C>{FOLDER}</C>, with a small stylesheet the parts share, and installs the packages they need. Nothing else in your project is changed, and your own <C>components/ui</C> is left alone.
       </P>
@@ -106,18 +99,18 @@ export function InstallationGuide() {
       </P>
       <CodeBlock code={NAMED} label="Copy registry" />
       <P>Then ask for as many as you like at once:</P>
-      <Command cmd={cli(pm, "add @moonlit-ui/dialog @moonlit-ui/field @moonlit-ui/table")} pm={pm} setPm={setPm} />
+      <Command cmd={shadcn("add @moonlit-ui/dialog @moonlit-ui/field @moonlit-ui/table", pm)} pm={pm} setPm={setPm} />
       <P>
         A part’s name is the last word of its page’s address: the page at <C>/components/date</C> is <C>@moonlit-ui/date</C>.
       </P>
 
       <Heading id="fonts">Fonts</Heading>
       <P>
-        The parts use your project’s own typeface. Two more are optional: Newsreader, for the few words set in italic, and Big Shoulders, for the lettering on Stamp. Without them the parts fall back to a serif such as Georgia, and to Arial Narrow. In Next.js:
+        The parts use your project’s own typeface. One more is optional: Newsreader, for the few words set in italic. Without it they fall back to a serif such as Georgia. In Next.js:
       </P>
       <CodeBlock code={FONTS} label="Copy fonts" />
       <P>
-        Anywhere else, load the fonts your usual way and set <C>--font-newsreader</C> and <C>--font-big-shoulders</C> to their names.
+        Anywhere else, load it your usual way and set <C>--font-newsreader</C> to its name.
       </P>
 
       <Heading id="once">Parts that need one line more</Heading>
@@ -134,7 +127,7 @@ export function InstallationGuide() {
       <P>
         The files are yours to edit, so nothing updates by itself. To take the latest version, commit your work, then add the part again:
       </P>
-      <Command cmd={cli(pm, `add ${REGISTRY_URL}/button.json --overwrite`)} pm={pm} setPm={setPm} />
+      <Command cmd={`${installCommand("button", pm)} --overwrite`} pm={pm} setPm={setPm} />
       <P>That replaces your copy, changes and all. Look at the difference in Git, and keep what you want from each.</P>
 
       <Heading id="trouble">If something looks wrong</Heading>
@@ -144,6 +137,7 @@ export function InstallationGuide() {
           ["No colour, or clear backgrounds", <>Your theme has no value for a variable the part reads. Check that your stylesheet has shadcn’s, such as <C>--card</C> and <C>--border</C>.</>],
           ["Stays light in dark mode", <>Dark colours apply under a <C>.dark</C> class, as in shadcn. Make sure your theme switch puts it on <C>&lt;html&gt;</C>.</>],
           ["Can’t find @/lib/utils", <>Run shadcn’s <C>init</C>; it creates that file. If yours is somewhere else, set <C>aliases.utils</C> in components.json.</>],
+          ["Squeezed into a narrow strip", <>Most parts are as wide as what they stand in. In a new Next.js project the body is a flex column, and there a <C>main</C> with <C>margin:&nbsp;0&nbsp;auto</C> shrinks to its content. Give it <C>width:&nbsp;100%</C> as well, or <C>w-full</C>.</>],
           ["No movement at all", "Your system asks for reduced motion. The parts follow it, and change without travelling."],
         ].map(([a, b]) => [<span key="a" className="font-sans text-[14px] whitespace-normal">{a}</span>, b])}
       />
@@ -303,7 +297,7 @@ export function ThemingGuide() {
             ["--moon-ink-oxblood, -green, -blue, -graphite", "#9a2f24 …", "The four inks for Stamp"],
             ["--moon-elevation-control, -float, -overlay, -sheet", "shadows", "How high a thing sits: a control, a menu, a dialog, a card"],
             ["--moon-scrim, --moon-halftone", "22%, 16%", "What a dialog lays over the page"],
-            ["--moon-font-sans, -mono, -editorial, -stamp", "your fonts", "Typefaces: see Installation, Fonts"],
+            ["--moon-font-sans, -mono, -editorial", "your fonts", "Typefaces: see Installation, Fonts"],
           ]}
         />
       </div>

@@ -5,7 +5,6 @@ import { AnnouncementBar } from "@/registry/moonlit/announcement-bar";
 import { Slider } from "@/registry/moonlit/slider";
 import { Ware, wares } from "./snaps";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/announcement-bar";
 
 const day = (h: number, m = 0) => new Date(2026, 5, 18, h, m).getTime();
 const from = day(22), until = day(25), since = day(18);
@@ -70,4 +69,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

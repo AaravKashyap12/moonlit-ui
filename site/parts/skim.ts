@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "skim",
   name: "Skim",
-  kind: "Component",
   purpose: "A long text you can read by its important sentences. The rest thins to lines, and any of it opens again.",
   behaviour:
     "You mark the sentences that matter. Skimming leaves those and turns everything between them into fine dashes, a dash to a word, so you can see how much is folded away. The words that stay walk to their new places, so your eye can go with them.",

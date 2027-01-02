@@ -203,7 +203,6 @@ export function Notification({ id, picture, title, children, time, unread, onOpe
     if (!li || !face.current) return;
     // towards the end of the line is later, whichever way the line runs
     face.current.style.translate = `${(to * (getComputedStyle(li).direction === "rtl" ? -1 : 1)).toFixed(1)}px 0`;
-    li.style.setProperty("--moon-note-pull", `${Math.abs(to).toFixed(1)}px`);
     li.dataset.way = to > 0.5 ? "later" : to < -0.5 ? "clear" : "";
   }, []);
   const glide = useCallback(

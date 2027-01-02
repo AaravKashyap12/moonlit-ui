@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Quotes, type Quote } from "@/registry/moonlit/quotes";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/quotes";
 
 const THREE: Quote[] = [
   { score: 2, text: "It took me a week to find the export.", who: "Sample person one", after: { kind: "done", text: "It is on every page now, at the top." } },
@@ -41,4 +40,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "combobox",
   name: "Combobox",
-  kind: "Component",
   purpose: "Picks one option from a long list by typing to filter it.",
   behaviour:
     "It finishes your word. The rest of the best match is pencilled in ahead of the caret, and Enter inks it. Names that begin with what you typed come first, and one that isn’t there yet can be added on the spot.",

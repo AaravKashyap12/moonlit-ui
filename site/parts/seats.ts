@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "seats",
   name: "Seat picker",
-  kind: "Component",
   purpose: "Chooses seats in a theatre or a cinema, and shows the view from each before you do.",
   behaviour:
     "Point at a seat and the stage is drawn as it looks from there, with the heads of the people already sitting in front. Say how many you are and it finds seats side by side, and tries not to leave a lonely one.",

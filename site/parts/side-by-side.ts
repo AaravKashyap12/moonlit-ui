@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "side-by-side",
   name: "Side by side",
-  kind: "Component",
   purpose: "Two versions of a text beside each other: a contract before and after, or two languages.",
   behaviour:
     "Scroll either side and the other keeps level, so the same clause is always opposite itself however different their lengths. Each pair is joined across the middle. Where only one side has something, the join runs to a point, and you see where it would go.",
   file: "registry/moonlit/side-by-side.tsx",
   deps: ["lucide-react"],
-  wide: true,
   states: [
     { id: "terms", label: "Two contracts" },
     { id: "languages", label: "Two languages" },

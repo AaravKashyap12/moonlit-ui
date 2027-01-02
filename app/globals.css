@@ -62,10 +62,6 @@
   --brand-soft: #e8edff;
   --ring: #0c0d10;
 
-  /* tint ladder: the same ink at press tints, used for registration and marks */
-  --plate-c: rgb(12 13 16 / 0.42);
-  --plate-m: rgb(12 13 16 / 0.24);
-
   --destructive: #d13438;
   --destructive-foreground: #ffffff;
   --destructive-soft: #fdebec;
@@ -101,20 +97,17 @@
   --brand-soft: rgb(127 155 255 / 0.14);
   --ring: #f1f2f6;
 
-  --plate-c: rgb(241 242 246 / 0.42);
-  --plate-m: rgb(241 242 246 / 0.22);
-
   --destructive: #ff7b7b;
   --destructive-foreground: #0a0b0e;
   --destructive-soft: rgb(255 123 123 / 0.12);
 
   --selection-tint: 0.24;
+
+  /* the slider's smaller ticks, a shade fainter than the part has them */
+  --moon-plate-m: rgb(241 242 246 / 0.22);
 }
 
-/*
- * The parts' own tokens (registry/moonlit/moonlit.css) mix a few colours from the theme; the site sets those
- * to its exact values. The rest live there, and the site calls them by its shorter names.
- */
+/* The parts' own tokens (registry/moonlit/moonlit.css) mix a few colours from the theme; the site sets those to its exact values. */
 :root,
 .light,
 .dark {
@@ -125,22 +118,6 @@
   --moon-brand-soft: var(--brand-soft);
   --moon-destructive-foreground: var(--destructive-foreground);
   --moon-destructive-soft: var(--destructive-soft);
-  --moon-plate-c: var(--plate-c);
-  --moon-plate-m: var(--plate-m);
-
-  --success: var(--moon-success);
-  --success-foreground: var(--moon-success-foreground);
-  --success-soft: var(--moon-success-soft);
-  --warning: var(--moon-warning);
-  --warning-foreground: var(--moon-warning-foreground);
-  --warning-soft: var(--moon-warning-soft);
-  --scrim: var(--moon-scrim);
-  --ink-oxblood: var(--moon-ink-oxblood);
-  --elevation-control: var(--moon-elevation-control);
-  --elevation-float: var(--moon-elevation-float);
-  --elevation-overlay: var(--moon-elevation-overlay);
-  --elevation-sheet: var(--moon-elevation-sheet);
-  --highlight: var(--moon-highlight);
 }
 
 @theme inline {
@@ -160,70 +137,24 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-brand: var(--brand);
-  --color-brand-foreground: var(--brand-foreground);
-  --color-brand-soft: var(--brand-soft);
-  --color-plate-c: var(--plate-c);
-  --color-plate-m: var(--plate-m);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-destructive-soft: var(--destructive-soft);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-success-soft: var(--success-soft);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-warning-soft: var(--warning-soft);
-  --color-scrim: var(--scrim);
-  --color-ink-oxblood: var(--ink-oxblood);
 
-  --font-sans: var(--type-sans);
-  --font-display: var(--type-display);
+  /* Inter, optical sizes on */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-plate: var(--font-geist-mono), ui-monospace, monospace;
-  --font-stamp: var(--font-big-shoulders), "Arial Narrow", sans-serif;
-  --font-editorial: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-
-  --shadow-control: var(--elevation-control);
-  --shadow-float: var(--elevation-float);
-  --shadow-overlay: var(--elevation-overlay);
-  --shadow-sheet: var(--elevation-sheet);
-  --shadow-highlight: var(--highlight);
 }
 
 @theme {
   --text-xs: 12px;
   --text-xs--line-height: 16px;
-  --text-meta: 13px;
-  --text-meta--line-height: 18px;
   --text-sm: 14px;
   --text-sm--line-height: 20px;
   --text-base: 16px;
   --text-base--line-height: 24px;
   --text-lg: 18px;
   --text-lg--line-height: 28px;
-
-  --text-display-sm: 24px;
-  --text-display-sm--line-height: 28px;
-  --text-display-sm--letter-spacing: -0.02em;
-  --text-display-md: 34px;
-  --text-display-md--line-height: 36px;
-  --text-display-md--letter-spacing: -0.03em;
-  --text-display-lg: 48px;
-  --text-display-lg--line-height: 48px;
-  --text-display-lg--letter-spacing: -0.035em;
-  --text-display-xl: 64px;
-  --text-display-xl--line-height: 60px;
-  --text-display-xl--letter-spacing: -0.04em;
-  --text-display-2xl: 88px;
-  --text-display-2xl--line-height: 80px;
-  --text-display-2xl--letter-spacing: -0.045em;
-  --text-display-3xl: 120px;
-  --text-display-3xl--line-height: 104px;
-  --text-display-3xl--letter-spacing: -0.05em;
 
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -236,13 +167,6 @@
 }
 
 :root {
-  /* Type: Inter, optical sizes on. */
-  --type-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --type-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-}
-
-:root {
-
   /*
    * Tempo: answer at once, finish slowly. Unhurried motion is the point; do not
    * shorten these to make things feel "snappy". The values live with the parts, in moonlit.css.
@@ -252,13 +176,9 @@
   --tempo-hover: var(--moon-tempo-hover);
   --tempo-leave: var(--moon-tempo-leave);
   --tempo-release: var(--moon-tempo-release);
-  --tempo-open: var(--moon-tempo-open);
-  --tempo-close: var(--moon-tempo-close);
-  --tempo-sheet: var(--moon-tempo-sheet);
   --tempo-mark: var(--moon-tempo-mark);
   --tempo-swap: var(--moon-tempo-swap);
   --tempo-drift: var(--moon-tempo-drift);
-  --tempo-turn: var(--moon-tempo-turn);
 }
 
 @layer base {
@@ -290,8 +210,8 @@
     background: rgb(from var(--foreground) r g b / var(--selection-tint));
     color: var(--foreground);
   }
-  :where(.bg-foreground, .bg-primary, .bg-brand) ::selection,
-  :where(.bg-foreground, .bg-primary, .bg-brand)::selection {
+  :where(.bg-foreground, .bg-primary) ::selection,
+  :where(.bg-foreground, .bg-primary)::selection {
     background: rgb(from var(--background) r g b / 0.3);
     color: var(--background);
   }
@@ -338,44 +258,8 @@
 }
 
 @layer utilities {
-  /* 44px hit area on coarse pointers. Zero specificity, so `absolute` still wins. */
-  :where(.touch-target) {
-    position: relative;
-  }
-  @media (pointer: coarse) {
-    .touch-target::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: max(100%, 44px);
-      height: max(100%, 44px);
-      transform: translate(-50%, -50%);
-    }
-  }
   .tabular {
     font-variant-numeric: tabular-nums;
-  }
-  .plate-label {
-    font-family: var(--font-plate);
-    font-size: 11px;
-    line-height: 14px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  /* Paper grain: an original SVG turbulence, laid over the paper. */
-  .grain {
-    position: relative;
-    isolation: isolate;
-  }
-  .grain::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.5;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .22 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
   }
   /* Dot grid ground for stages */
   .dot-ground {
@@ -421,38 +305,6 @@
     rotate var(--tempo-drift) var(--ease-turn),
     scale var(--tempo-drift) var(--ease-turn),
     fill var(--tempo-drift) var(--ease-turn);
-}
-
-/* ---- The page's own voice ----
-   Headlines are set in Newsreader's display cut, light and close, so the page reads as something printed.
-   Inter is for what you operate. */
-/* Until Newsreader arrives a headline is set in Times, drawn to the display cut's width. The stand-in
-   next/font makes is measured for text sizes: at 390px it broke the first headline over an extra line. */
-@font-face {
-  font-family: "Newsreader Headline";
-  src: local("Times New Roman"), local("TimesNewRomanPSMT");
-  size-adjust: 103.8%;
-  ascent-override: 70.81%;
-  descent-override: 25.53%;
-  line-gap-override: 0%;
-}
-@utility display {
-  font-family: Newsreader, "Newsreader Headline", var(--font-editorial);
-  font-weight: 380;
-  font-variation-settings: "opsz" 72;
-  letter-spacing: -0.034em;
-  line-height: 0.98;
-  text-wrap: balance;
-}
-/* the text under a headline, in the same voice */
-@utility lede {
-  font-family: var(--font-editorial);
-  font-weight: 400;
-  font-variation-settings: "opsz" 24;
-  letter-spacing: -0.008em;
-  font-size: 21px;
-  line-height: 31px;
-  text-wrap: pretty;
 }
 
 /* ---- The mark (site/logo.tsx): she hears you ---- */

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "pagination",
   name: "Pagination",
-  kind: "Component",
   purpose: "Moves through paged results without losing your place.",
   behaviour:
     "A book’s fore-edge under the numbers, one line to a page. Run along it and it says what each page holds, like the guide words in a dictionary. After a jump, a ribbon marks the page you came from.",

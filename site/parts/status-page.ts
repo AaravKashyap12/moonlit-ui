@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "status-page",
   name: "Status page",
-  kind: "Section",
-  wide: true,
   purpose: "What works, what didn’t, and what that was to the person reading.",
   behaviour:
     "Under each time that something was wrong are the things they were doing then, each a mark, with the ones it touched standing up and an arch for how long each was held. The number is how many of theirs that was, and whether any was lost. Turn it over to see how it was for everybody.",

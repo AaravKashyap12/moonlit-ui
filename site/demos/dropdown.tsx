@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
 import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/dropdown";
+import { wait } from "./wait";
 
 function InvoiceRow({ children, status }: { children: React.ReactNode; status: string }) {
   return (
@@ -91,7 +91,7 @@ function Invoices() {
                 <Ellipsis />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60" onPointerDownCapture={mine} onKeyDownCapture={mine}>
-                <DropdownMenuItem done={`Sent to ${r.to.split(" ")[0]}`} onClick={() => new Promise((ok) => setTimeout(ok, 700)).then(() => change(r.no, { sent: true }))}>
+                <DropdownMenuItem done={`Sent to ${r.to.split(" ")[0]}`} onClick={() => wait(700).then(() => change(r.no, { sent: true }))}>
                   <Send /> Send reminder <DropdownMenuShortcut keys={["R"]} />
                 </DropdownMenuItem>
                 <DropdownMenuItem done="Link copied" onClick={() => navigator.clipboard?.writeText(`https://example.com/${r.no.toLowerCase()}`).catch(() => {})}>
@@ -193,30 +193,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "options" ? ["✓ Line items", "Tax breakdown", "• Due date", "Amount", "Client"] : ["Send reminder", "Download PDF", "Duplicate", "Email a copy", "Void invoice"];
-  return (
-    <div className="mx-auto w-56 rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-800 dark:bg-gray-900">
-      {items.map((l, i) => (
-        <div
-          key={l}
-          className={cn(
-            "flex justify-between px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-800",
-            i === 1 && "bg-gray-100 dark:bg-gray-800",
-            state !== "options" && i === 4 && "text-red-600",
-          )}
-        >
-          {l}
-          {state !== "options" && i < 3 && <span className="text-xs text-gray-400">{["R", "⌘D", "⌘J"][i]}</span>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

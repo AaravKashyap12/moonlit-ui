@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { Rubbing, type RubbingRef } from "@/registry/moonlit/rubbing";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/rubbing";
 
 const ship = new URL("../art/coin-ship.svg", import.meta.url).href;
 
@@ -26,4 +25,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

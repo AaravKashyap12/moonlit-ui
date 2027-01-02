@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/registry/moonlit/data-table";
 import { FilterBar, type FilterGroup, type FilterValue } from "@/registry/moonlit/filter-bar";
 import { cn } from "@/lib/utils";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/filters";
 
 type Status = "Paid" | "Due" | "Overdue" | "Draft";
 type Invoice = { id: string; client: string; status: Status; month: "Dec" | "Nov" | "Oct"; amount: number };
@@ -74,9 +74,9 @@ function match(i: Invoice, f: FilterValue, q: string) {
   );
 }
 
-function Invoices({ initial, initialQuery = "" }: { initial: FilterValue; initialQuery?: string }) {
+function Invoices({ initial }: { initial: FilterValue }) {
   const [f, setF] = useState<FilterValue>(initial);
-  const [q, setQ] = useState(initialQuery);
+  const [q, setQ] = useState("");
   const rows = invoices.filter((i) => match(i, f, q));
   const list = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
@@ -136,13 +136,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: a filter is applied; its token sets in and the count rolls down. */
 function Tile({ run }: { run: number }) {
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setOn(false);
-    const t = window.setTimeout(() => setOn(true), 640);
-    return () => window.clearTimeout(t);
-  }, [run]);
+  const on = !usePressed(run, 640);
   const f: FilterValue = on ? { status: ["Overdue"] } : {};
   const count = invoices.filter((i) => match(i, f, "")).length;
   return (
@@ -152,26 +146,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[560px]">
-      <div className="flex flex-wrap gap-2">
-        <input placeholder="Search..." className="h-9 flex-1 rounded-md border border-gray-300 bg-white px-3 text-sm dark:border-gray-700 dark:bg-gray-900" />
-        <select className="h-9 rounded-md border border-gray-300 bg-white px-2 text-sm dark:border-gray-700 dark:bg-gray-900">
-          <option>All statuses</option>
-        </select>
-        <button type="button" className="h-9 rounded-md bg-blue-600 px-3 text-sm text-white">
-          Apply
-        </button>
-      </div>
-      <p className="mt-3 text-sm text-gray-500">Showing 6 results</p>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

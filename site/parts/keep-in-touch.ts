@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "keep-in-touch",
   name: "Keep in touch",
-  kind: "Section",
-  wide: true,
   purpose: "Who somebody hasn’t spoken to for longer than the two of them usually leave it.",
   behaviour:
     "Each person is a thread through the year, tied at every time you spoke. It sags between the knots, and the end since the last hangs loose, lower the later it is by their own measure and not by anybody else’s. Say you have spoken, and the end is picked up and tied to today.",

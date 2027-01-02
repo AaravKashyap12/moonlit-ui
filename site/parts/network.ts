@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "network",
   name: "Network",
-  kind: "Component",
   purpose: "Shows what is joined to what, and what would fall if one of them went.",
   behaviour:
     "Everything hangs on threads from the thing that holds it up. Take one away: what had another thread stays, and what hung by that one alone drops to the floor. Point at it first, and it shows what would fall.",

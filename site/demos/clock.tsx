@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Clock } from "@/registry/moonlit/clock";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/clock";
 
 const cities = [
   ["Montréal", "America/Toronto"],
@@ -47,4 +46,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

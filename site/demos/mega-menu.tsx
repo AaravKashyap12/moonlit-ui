@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { MegaMenu, MegaMenuGroup, MegaMenuItem, MegaMenuLink } from "@/registry/moonlit/mega-menu";
 import type { Demo } from "./types";
 import { BoardPage, GuidePage, KeysPage, NotesPage, PeoplePage, ReadersPage, ReleasesPage, StatusPage } from "./pages";
-import { part } from "@/site/parts/mega-menu";
 
 const stay = (e: React.MouseEvent) => e.preventDefault();
 const Mark = () => (
@@ -91,4 +90,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "shortcuts",
   name: "Shortcuts",
-  kind: "Component",
   purpose: "Shows every keyboard shortcut an app has, on a keyboard.",
   behaviour:
     "Each key says what it does. Hold ⌘ or ⇧ and they change to what they do with it. Press any key and it is told to you large, and not done, so you can try them all.",
   file: "registry/moonlit/shortcuts.tsx",
   deps: ["@base-ui/react", "lucide-react"],
-  wide: true,
   states: [
     { id: "open", label: "Open" },
     { id: "page", label: "Before" },

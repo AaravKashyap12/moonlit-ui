@@ -5,7 +5,6 @@ import { Count } from "@/registry/moonlit/count";
 import { SAMPLE_LEGS, Trip, type TripLeg } from "@/registry/moonlit/trip";
 import { type TripRide, TripView } from "@/registry/moonlit/trip-view";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/trip";
 
 const at = (time: string) => new Date(`2027-06-04T${time}`);
 const AIR: TripLeg[] = [
@@ -46,4 +45,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

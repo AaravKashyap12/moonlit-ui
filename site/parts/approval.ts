@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "approval",
   name: "Approval",
-  kind: "Component",
   purpose: "Lets a person check, change, allow or refuse what an agent is about to do.",
   behaviour:
     "“Always” is a fader with its stops named: once, this address, this company, anyone. Slide it and the words the permission sets free light up in the request, with a count of the agent’s earlier asks it would have covered. Others waiting light up too, and one yes settles them all.",

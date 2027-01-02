@@ -15,7 +15,7 @@ import { Pot, POTS, type PotKind } from "./pots";
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** The boxes, by what goes into them. */
-export const BOXES = [
+const BOXES = [
   { w: 150, h: 98 },
   { w: 222, h: 126 },
   { w: 272, h: 160 },

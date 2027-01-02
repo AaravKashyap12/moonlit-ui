@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "stamp",
   name: "Stamp",
-  kind: "Component",
   purpose: "Marks a final status on a document: Paid, Approved, Received, Void.",
   behaviour: "Punched through the paper, the way a bank used to cancel a cheque, because a thing that is done can’t be made not to have been. What you see in the letters is what lies under the sheet. The pins go through from left to right, and what falls out is the paper the word was made of.",
   file: "registry/moonlit/stamp.tsx",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "theme-toggle",
   name: "Theme toggle",
-  kind: "Component",
   purpose: "Light, dark or system.",
   behaviour: "The light belongs to it. Going dark, the day draws back into the button you pressed; going light, it spreads out from there. The sun in it becomes the moon as you watch.",
   file: "registry/moonlit/theme-toggle.tsx",

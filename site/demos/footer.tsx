@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Footer } from "@/registry/moonlit/footer";
 import { Street } from "@/registry/moonlit/street";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/footer";
 
 const AT: Record<string, Date | undefined> = { night: new Date("2026-12-22T23:48:00Z"), day: new Date("2026-12-22T14:10:00Z") };
 
@@ -33,4 +32,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

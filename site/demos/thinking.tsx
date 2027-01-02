@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { Thinking } from "@/registry/moonlit/thinking";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/thinking";
 
 const REASONING = `Three invoices have no payment against them: 2039, 2044 and 2047. The question is which to chase first.
 
@@ -83,4 +82,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

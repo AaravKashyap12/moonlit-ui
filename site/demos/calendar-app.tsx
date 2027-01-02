@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { CalendarApp } from "@/registry/moonlit/calendar-app";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/calendar-app";
 
 const NONE: [] = [];
 function Proof({ state }: { state: string }) {
@@ -15,13 +14,7 @@ const WAS = [[0, 20, 20, 1], [0, 58, 24, 0], [0, 104, 20, 0], [1, 34, 24, 0], [1
 const NOW = [0, 0, 0, 0, 0, 0].map((_, i) => [20, 40, 0, 52, 76, 98][i]);
 /** Tile: the loose meetings close up, and the clear stretch opens. */
 function Tile({ run }: { run: number }) {
-  const [made, setMade] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setMade(false);
-    const t = setTimeout(() => setMade(true), 1000);
-    return () => clearTimeout(t);
-  }, [run]);
+  const made = !usePressed(run, 1000);
   const clear = made ? [[0, 64, 72, "3 h"], [1, 0, 52, "2 h 30"]] : [[0, 82, 22, "45 min"], [1, 0, 34, "1 h 30"]];
   return (
     <div className="moon-panel w-[252px] p-3">
@@ -42,4 +35,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

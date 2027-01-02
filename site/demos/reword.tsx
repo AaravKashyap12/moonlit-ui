@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Reword } from "@/registry/moonlit/reword";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/reword";
 
 function Headline() {
   return (
@@ -43,4 +42,4 @@ function Tile({ run }: { run: number }) {
   return <p inert className="w-[212px] text-[30px]/[34px] font-[620] tracking-[-0.04em]">A place for<br />your <Reword words={TILE} index={i} /></p>;
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

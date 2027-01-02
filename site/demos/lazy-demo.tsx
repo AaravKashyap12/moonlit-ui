@@ -1,8 +1,6 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { LightPart } from "@/site/light";
-import type { PartMeta } from "@/site/parts/types";
 import { sheet } from "@/site/moon";
 import type { Demo } from "./types";
 
@@ -19,10 +17,7 @@ import type { Demo } from "./types";
  * below it.
  */
 
-const server: Record<string, Demo> | null =
-  typeof window === "undefined"
-    ? { ...(require("./all") as typeof import("./all")).all, "small-things": (require("@/site/home/small-things") as typeof import("@/site/home/small-things")).demo }
-    : null;
+const server = typeof window === "undefined" ? (require("./all") as typeof import("./all")).all : null;
 const loaded = new Map<string, Demo>();
 
 /** On a page that shows only a few parts, true: each comes to life in a quiet moment soon after the page has loaded, one at a time, so none has to while the reader is scrolling. */
@@ -108,38 +103,24 @@ function Still({ host }: { host: React.Ref<HTMLDivElement> }) {
   return <div key="still" ref={host} className="contents" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />;
 }
 
-export function lazyDemo(part: Pick<LightPart, "id">, load: () => Promise<{ demo: Demo }>): Demo {
-  return {
-    part: part as unknown as PartMeta,
-    Proof: function Proof(props) {
-      const { demo, host } = useDemo(part.id, load);
+/** A demo that looks finished from the first paint and fetches its code as it comes near. */
+export function lazyDemo(id: string, load: () => Promise<{ demo: Demo }>): Demo {
+  const lazy = <P extends object>(pick: (demo: Demo) => (props: P) => React.ReactNode) =>
+    function Lazy(props: P) {
+      const { demo, host } = useDemo(id, load);
+      const Live = demo && pick(demo);
       return (
         <>
-          <Styles id={part.id} />
-          {demo ? (
+          <Styles id={id} />
+          {Live ? (
             <div key="live" className="contents">
-              <demo.Proof {...props} />
+              <Live {...props} />
             </div>
           ) : (
             <Still host={host} />
           )}
         </>
       );
-    },
-    Tile: function Tile(props) {
-      const { demo, host } = useDemo(part.id, load);
-      return (
-        <>
-          <Styles id={part.id} />
-          {demo ? (
-            <div key="live" className="contents">
-              <demo.Tile {...props} />
-            </div>
-          ) : (
-            <Still host={host} />
-          )}
-        </>
-      );
-    },
-  };
+    };
+  return { Proof: lazy((demo) => demo.Proof), Tile: lazy((demo) => demo.Tile) };
 }

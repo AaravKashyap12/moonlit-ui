@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { Memory, type MemoryFact, type MemoryProps } from "@/registry/moonlit/memory";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/memory";
 
 const FACTS: MemoryFact[] = [
   { id: "studio", text: "You run {a print studio in Leeds} with two other people.", from: { quote: "There are three of us, and the studio’s in Leeds, by the canal.", when: "4 November" }, used: "Used in 14 answers" },
@@ -101,4 +100,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

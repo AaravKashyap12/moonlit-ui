@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "bar-chart",
   name: "Bar chart",
-  kind: "Component",
   purpose: "Compares amounts, and lets you move the line they are measured from.",
   behaviour:
     "Press a bar, or pull the baseline up, and every bar is measured from there: what stands above it inks up, what falls short shows the gap, and the difference is written on each.",

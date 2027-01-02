@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "time",
   name: "Time picker",
-  kind: "Component",
   purpose: "Picks a time against your own day: what is before it, what is after it, and whether it is light.",
   behaviour:
     "The day is a tape you pull under a line, with daylight, dark and your appointments on it. Or type into the figures any way you would say it, 930, half nine, quarter to three, after lunch, and the tape runs there as you type.",

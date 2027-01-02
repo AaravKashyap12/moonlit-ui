@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { LogoRow, SAMPLE_CUSTOMERS } from "@/registry/moonlit/logo-row";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/logo-row";
 
 const BIG = SAMPLE_CUSTOMERS.filter((c) => c.people > 100);
 function Proof({ state }: { state: string }) {
@@ -41,4 +40,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

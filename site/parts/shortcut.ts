@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "shortcut",
   name: "Shortcut recorder",
-  kind: "Component",
   purpose: "Sets a keyboard shortcut, and shows which keys are still free before you try one.",
   behaviour:
     "Hold ⌘ and the keys that are free with it stand up on a small keyboard; those in use stay down with a dot. Point at one and it says what has it. Press the keys, or tap the drawn ones.",

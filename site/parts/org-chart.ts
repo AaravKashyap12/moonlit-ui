@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "org-chart",
   name: "Org chart",
-  kind: "Component",
   purpose: "Shows who somebody is to you, and the way between you.",
   behaviour:
     "Press anybody, or find them by name. It draws the way up from you to the one you both come under, and down to them, folds everybody else away to a number, and says it in words: she reports to your manager’s teammate.",

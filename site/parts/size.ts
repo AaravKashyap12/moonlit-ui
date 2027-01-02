@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "size",
   name: "Size field",
-  kind: "Component",
   purpose: "Takes a length in any unit, and shows how big it really is beside things you know.",
   behaviour:
     "Type 84 cm, 5 ft 11 or 1m 80. The thing itself stands in the picture in blue, at the same scale as a mug, a chair, a door or a house, so a wrong unit is plain at a glance. Or take hold of its top and pull.",

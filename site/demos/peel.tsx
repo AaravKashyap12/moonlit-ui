@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { Peel } from "@/registry/moonlit/peel";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/peel";
 
 const KEY = "nf_live_9tQ4vWm2Zc7R";
 
@@ -206,13 +206,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the seal comes away, shows what it kept, and is rolled back down. */
 function Tile({ run }: { run: number }) {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setOpen(true);
-    const t = window.setTimeout(() => setOpen(false), 2600);
-    return () => window.clearTimeout(t);
-  }, [run]);
+  const open = usePressed(run, 2600);
   return (
     <Peel label="gift code" maker="Northfield Studio" open={open} className="h-[132px] w-[218px]">
       <p className="text-center font-mono text-[15px] text-foreground">{CODE}</p>
@@ -220,29 +214,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  const [show, setShow] = useState(false);
-  return (
-    <div className="mx-auto w-full max-w-sm">
-      <label className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">API Key</label>
-      <div className="flex gap-2">
-        <input
-          readOnly
-          type={show ? "text" : "password"}
-          value={KEY}
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm dark:border-gray-700 dark:bg-gray-900"
-        />
-        <button type="button" onClick={() => setShow(!show)} className="rounded-md bg-gray-900 px-3 py-2 text-sm font-medium text-white dark:bg-white dark:text-gray-900">
-          {show ? "Hide" : "Show"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

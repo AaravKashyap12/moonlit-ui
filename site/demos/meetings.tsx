@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count } from "@/registry/moonlit/count";
 import { Meetings } from "@/registry/moonlit/meetings";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/meetings";
 
 function Proof({ state }: { state: string }) {
   const box = useRef<HTMLDivElement>(null);
@@ -21,13 +21,7 @@ function Proof({ state }: { state: string }) {
 const CAME = [14, 13, 14, 12, 13, 12, 11, 12, 10, 11, 9, 10, 8, 9, 7, 8, 6, 7, 6, 5, 6, 5, 4, 5];
 /** Tile: a room that has emptied is held half as often. */
 function Tile({ run }: { run: number }) {
-  const [half, setHalf] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setHalf(true);
-    const t = setTimeout(() => setHalf(false), 1900);
-    return () => clearTimeout(t);
-  }, [run]);
+  const half = usePressed(run, 1900);
   return (
     <div className="w-[244px]">
       <p className="flex items-baseline gap-2 text-[12.5px] text-muted-foreground">
@@ -47,4 +41,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

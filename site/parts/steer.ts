@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "steer",
   name: "Steer",
-  kind: "Component",
   purpose: "Lets someone tell an agent something while it works, without stopping it.",
   behaviour:
     "What you write is a slip in the list of what it’s doing, and it’s heard where you put it: above the step it’s on, and it stops at once; under a later one, and it gets that far first. Until it’s read you can take it back. Once it is, the steps it dropped are struck out and the new ones marked.",

@@ -1,29 +1,10 @@
 /*
- * Two of the three songs on the turntable's record, written and played here (the third is Score's piano
- * sketch). Nothing is made until someone starts the record: the browser renders the sound off the main
- * thread into a WAV. Both keep time with the record: one turn is 1.8 seconds, which is two beats of the
- * first and a bar of the second, so their beats line up as spokes in the grooves.
+ * Three of the songs on the turntable's record; the others are Score's (score-sound.ts). They keep time with
+ * the record: one turn is 1.8 seconds, which is two beats of Low water and a bar of Lanterns, and three turns
+ * are four bars of Window seat, so their beats line up as spokes in the grooves.
  */
 
-const RATE = 32000;
-const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
-
-function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function hiss(ctx: BaseAudioContext, seconds: number, rand: () => number) {
-  const b = ctx.createBuffer(1, Math.ceil(seconds * ctx.sampleRate), ctx.sampleRate);
-  const d = b.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = rand() * 2 - 1;
-  return b;
-}
+import { hz, noise, RATE, recording, seeded } from "./sound";
 
 /** A small wooden room, for everything to stand in. */
 function room(ctx: OfflineAudioContext, seconds: number, wet: number, rand: () => number) {
@@ -142,7 +123,7 @@ async function renderLowWater() {
   slow.start();
   keys.connect(sway).connect(out);
   sway.connect(air);
-  const noise = hiss(ctx, 0.4, rand);
+  const hiss = noise(ctx, 0.4, rand);
 
   const kick = (at: number, loud: number) => {
     const o = ctx.createOscillator();
@@ -159,7 +140,7 @@ async function renderLowWater() {
     const s = ctx.createBufferSource();
     const f = ctx.createBiquadFilter();
     const g = ctx.createGain();
-    s.buffer = noise;
+    s.buffer = hiss;
     f.type = "bandpass";
     f.frequency.value = from;
     f.Q.value = 0.7;
@@ -307,14 +288,14 @@ async function renderWindowSeat() {
   keys.frequency.value = 3000;
   keys.connect(out);
   keys.connect(air);
-  const noise = hiss(ctx, 0.4, rand);
+  const hiss = noise(ctx, 0.4, rand);
   /** Two wheels over a joint in the rail. */
   const joint = (at: number, loud: number) => {
     for (const [late, k] of [[0, 1], [0.105, 0.7]]) {
       const s = ctx.createBufferSource();
       const f = ctx.createBiquadFilter();
       const g = ctx.createGain();
-      s.buffer = noise;
+      s.buffer = hiss;
       f.type = "bandpass";
       f.frequency.value = 240;
       f.Q.value = 1.6;
@@ -339,33 +320,6 @@ async function renderWindowSeat() {
   return ctx.startRendering();
 }
 
-/* ---------------------------------------------------------------- to a file */
-
-function wav(buffer: AudioBuffer, top: number) {
-  const d = buffer.getChannelData(0);
-  let peak = 0;
-  for (const v of d) peak = Math.max(peak, Math.abs(v));
-  const k = (top / (peak || 1)) * 32767;
-  const out = new DataView(new ArrayBuffer(44 + d.length * 2));
-  const word = (at: number, s: string) => [...s].forEach((c, i) => out.setUint8(at + i, c.charCodeAt(0)));
-  word(0, "RIFF");
-  out.setUint32(4, 36 + d.length * 2, true);
-  word(8, "WAVEfmt ");
-  out.setUint32(16, 16, true);
-  out.setUint16(20, 1, true);
-  out.setUint16(22, 1, true);
-  out.setUint32(24, buffer.sampleRate, true);
-  out.setUint32(28, buffer.sampleRate * 2, true);
-  out.setUint16(32, 2, true);
-  out.setUint16(34, 16, true);
-  word(36, "data");
-  out.setUint32(40, d.length * 2, true);
-  for (let i = 0; i < d.length; i++) out.setInt16(44 + i * 2, Math.max(-32767, Math.min(32767, d[i] * k)), true);
-  return URL.createObjectURL(new Blob([out], { type: "audio/wav" }));
-}
-
-const made = new Map<string, Promise<string>>();
-const once = (key: string, make: () => Promise<string>) => made.get(key) ?? made.set(key, make()).get(key)!;
-export const lowWater = () => once("low", async () => wav(await renderLowWater(), 0.62));
-export const windowSeat = () => once("window", async () => wav(await renderWindowSeat(), 0.58));
-export const lanterns = () => once("lanterns", async () => wav(await renderLanterns(), 0.55));
+export const lowWater = recording(renderLowWater, { peak: 0.62 });
+export const windowSeat = recording(renderWindowSeat, { peak: 0.58 });
+export const lanterns = recording(renderLanterns, { peak: 0.55 });

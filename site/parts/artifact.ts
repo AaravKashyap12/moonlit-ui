@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "artifact",
   name: "Artifact pane",
-  kind: "Component",
   purpose: "Holds something a person and an AI are writing together, beside the chat.",
   behaviour:
     "Whatever you type is yours: it gets a line of ink down its side, and nothing the AI does can change it. Ask for the whole thing again and it writes round you. Where it would have changed your words it says so under them, and you take it or you don’t.",

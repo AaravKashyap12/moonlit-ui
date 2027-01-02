@@ -5,7 +5,6 @@ import { BreadcrumbTrail, type BreadcrumbCrumb } from "@/registry/moonlit/breadc
 import { cn } from "@/lib/utils";
 import { press, useArrival, useShown } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/breadcrumb";
 
 const list = (labels: string[]) => labels.map((label) => ({ label, href: `#${label.toLowerCase().replace(/\W+/g, "-")}` }));
 const CLIENTS = list(["Ferrow & Co.", "Harbour & Lane", "Northfield Studio", "Okafor Studio", "Quay Architects"]);
@@ -179,25 +178,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const path = state === "deep" ? deep : deep.slice(0, 3);
-  return (
-    <nav className="flex justify-center text-sm text-gray-500">
-      {path.map((c, i) => (
-        <span key={c.label}>
-          {i > 0 && <span className="mx-2">&gt;</span>}
-          <a href="#" className={i === path.length - 1 ? "font-semibold text-gray-900 dark:text-white" : "text-blue-600 hover:underline"}>
-            {c.label}
-          </a>
-        </span>
-      ))}
-    </nav>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

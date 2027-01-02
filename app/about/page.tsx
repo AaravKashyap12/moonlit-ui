@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AUTHOR, ISSUES_URL, SOURCE_URL } from "@/site/config";
-import { HomeFooter } from "@/site/home/footer";
+import { SiteFooter } from "@/site/footer";
 import { A, Part, Title, Words } from "@/site/letter";
 import { pageMeta } from "@/site/seo";
 import { SiteHeader } from "@/site/shell";
@@ -40,7 +40,7 @@ export default function About() {
           </Part>
         </div>
       </main>
-      <HomeFooter />
+      <SiteFooter />
     </>
   );
 }

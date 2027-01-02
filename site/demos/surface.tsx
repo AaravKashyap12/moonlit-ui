@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Surface } from "@/registry/moonlit/surface";
-import { part } from "@/site/parts/surface";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -42,4 +41,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

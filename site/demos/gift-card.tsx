@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { GiftCard } from "@/registry/moonlit/gift-card";
 import type { Demo } from "./types";
 import { engrave, sitting, toneOf } from "./hare";
-import { part } from "@/site/parts/gift-card";
 
 /** The hare in front of the moon, cut in level lines, as an address. Made once, in the browser. */
 let made: string | undefined;
@@ -75,4 +74,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

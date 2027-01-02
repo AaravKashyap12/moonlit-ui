@@ -4,8 +4,6 @@ import { useId, useMemo, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { SignaturePad, strokeOutline, type SignaturePoint, type SignatureValue } from "@/registry/moonlit/signature-pad";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/signature";
-import "./demos.css";
 
 function Approve({ typed }: { typed: boolean }) {
   const [signature, setSignature] = useState<SignatureValue | null>(null);
@@ -42,7 +40,6 @@ function Approve({ typed }: { typed: boolean }) {
           {approved ? (
             <>
               {/* the exported data URL, filed */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={approved.dataUrl} alt="" className="h-7 w-auto max-w-[96px] object-contain dark:invert" />
               <span>Approved and filed</span>
             </>
@@ -121,23 +118,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[400px]">
-      <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">Signature</p>
-      <div className="h-36 rounded-md border-2 border-dashed border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-900" />
-      <div className="mt-2 flex justify-end">
-        <button type="button" className="rounded-md bg-gray-100 px-3 py-1.5 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-          Clear
-        </button>
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

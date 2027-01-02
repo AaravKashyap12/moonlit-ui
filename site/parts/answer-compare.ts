@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "answer-compare",
   name: "Answer compare",
-  kind: "Component",
   purpose: "Sets two models’ answers side by side, only where they differ.",
   behaviour:
     "What both say is said once and steps back. Where they part, the two stand opposite each other with the differing words marked, and you take one or the other, so the best of both becomes one answer. Which model wrote which isn’t told until you’ve chosen.",

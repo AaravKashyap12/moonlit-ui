@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Contents } from "@/registry/moonlit/contents";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/contents";
 
 const narrow = "(max-width: 700px)";
 const useNarrow = () =>
@@ -103,4 +102,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

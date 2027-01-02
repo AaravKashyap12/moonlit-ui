@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "billing",
   name: "Billing and usage",
-  kind: "Section",
-  wide: true,
   purpose: "What somebody has paid, and what the same year would have cost them on your other plans.",
   behaviour:
     "It takes what was used each month and works it out again on every plan. If another would have cost less, that is the first thing it says; if theirs is the right one, it says so and by how much. Point at a month to see what it is made of. The most they will pay is a line across the same months, so they can see when it would have stopped them.",

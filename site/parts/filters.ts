@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "filters",
   name: "Filter bar",
-  kind: "Component",
   purpose: "Narrows a list or table with search and a few filters, and shows what is applied.",
   behaviour: "Search and filter chips sit on one line; under them, applied filters are tokens that lift off when removed, beside a count that rolls and Clear.",
   file: "registry/moonlit/filter-bar.tsx",
@@ -48,7 +47,6 @@ export const part: PartMeta = {
     "Keep to four chips or fewer; more filters belong in a panel.",
     "Put the bar directly above the results it filters.",
   ],
-  wide: true,
   usage: {
     imports: `import { useState } from "react";
 import { FilterBar, type FilterValue } from "@/components/moonlit/filter-bar";`,

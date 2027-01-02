@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "tree",
   name: "Tree view",
-  kind: "Component",
   purpose: "Navigates a real hierarchy of folders and documents.",
   behaviour:
     "Opening a folder draws its branch down from the chevron and lets the children cascade in on short ticks; closing folds it back all at once.",

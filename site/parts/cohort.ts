@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "cohort",
   name: "Cohort table",
-  kind: "Component",
   purpose: "Shows who comes back, and whether it was their age or something that happened.",
   behaviour:
     "Take hold of the rows and slide them. Lined up by how long people have been in, it shows how they fade. Lined up by the date, whatever happened to everybody at once stands up as a column, and the words say what it was worth.",

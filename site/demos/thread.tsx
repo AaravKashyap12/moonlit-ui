@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { Thread, type ThreadItem } from "@/registry/moonlit/thread";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/thread";
 
 const TURNS: ThreadItem[] = [
   { id: "late", day: "Monday", time: "09:12", asked: "Which invoices are late?", short: "Two: 2039 and 2031", answer: "Two are past their date. Invoice 2039 to Halden Press, for £4,800, was due on 9 December. Invoice 2031 to Orchard Row, for £2,750, was due on 18 December.\n\nThree more fall due before the end of the week, and none of them has been questioned." },
@@ -89,4 +88,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

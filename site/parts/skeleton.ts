@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "skeleton",
   name: "Skeleton",
-  kind: "Component",
   purpose: "Holds a region’s exact layout while its content loads.",
   behaviour:
     "No shimmer: the placeholders deepen to their tone once, slowly, like a print developing, then hold still. When the content arrives it crossfades into the same place under a 2 px blur.",
@@ -50,7 +49,7 @@ export const part: PartMeta = {
       <Skeleton className="size-10 rounded-full" />
       <div className="flex-1">
         <SkeletonText className="text-sm" widths={["40%"]} />
-        <SkeletonText className="text-meta" widths={["64%"]} />
+        <SkeletonText className="text-[13px]" widths={["64%"]} />
       </div>
     </div>
   }

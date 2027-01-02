@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "pull-to-refresh",
   name: "Pull to refresh",
-  kind: "Component",
   purpose: "Fetches what is new when the list is pulled down, and says first whether there is anything.",
   behaviour:
     "While you pull, a small row is drawn for each new thing and the number is said. With nothing new it says so and doesn’t load. Afterwards a line is left where you had read to.",

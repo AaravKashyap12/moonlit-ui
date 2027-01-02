@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Button } from "@/registry/moonlit/button";
 import { Sparkline, Stat } from "@/registry/moonlit/stat";
 import type { Format } from "@number-flow/react";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/stat";
 
 /** A deterministic, slightly uneven series: real data never climbs in a straight line. */
 function series(seed: number, n: number, start: number, drift: number) {
@@ -125,10 +125,7 @@ const tile = [
 
 /** Tile: the number rolls, the arrow tilts with the sign, the line draws. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (run) setI((n) => (n + 1) % tile.length);
-  }, [run]);
+  const i = useNext(run, tile.length);
   const [value, change, data] = tile[i]!;
   return (
     <div className="w-[220px]">
@@ -139,19 +136,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "single" ? [["Refund rate", "1.7%", "-0.4%"]] : [["Revenue", "£48,210", "+12.4%"], ["Orders", "342", "+5.7%"], ["Average order", "£140.96", "+6.3%"]];
-  return (
-    <div className="mx-auto grid w-full max-w-[640px] grid-cols-1 gap-4 sm:grid-cols-3">
-      {items.map(([l, v, c]) => (
-        <div key={l} className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950">
-          <p className="text-sm text-gray-500">{l}</p>
-          <p className="mt-1 text-2xl font-semibold text-gray-900 dark:text-gray-100">{v}</p>
-          <p className={c!.startsWith("-") ? "text-sm text-red-600" : "text-sm text-green-600"}>{c}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = { part, Proof, Tile, Default };
+export const demo: Demo = { Proof, Tile };

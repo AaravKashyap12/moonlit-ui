@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "invoice",
   name: "Invoice",
-  kind: "Section",
-  wide: true,
   purpose: "A bill that says first why it isn’t the same as the last one.",
   behaviour:
     "The changes come first, each with its reason. A line comes down through them, from last month’s total to this one, stepping out for what was added and back for what has gone. Something charged only once is named, and the next bill is worked out without it. Any line can be asked about where it stands.",

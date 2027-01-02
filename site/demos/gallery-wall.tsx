@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { GalleryWall, type GalleryPicture } from "@/registry/moonlit/gallery-wall";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/gallery-wall";
 
 /* All made for these examples: two path traced, one drawn on a canvas, and the rest cut for the library. */
 const pictures: GalleryPicture[] = [
@@ -49,4 +48,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

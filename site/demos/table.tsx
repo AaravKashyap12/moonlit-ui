@@ -9,8 +9,8 @@ import { EmptyState } from "@/registry/moonlit/empty-state";
 import { FilterBar, type FilterValue } from "@/registry/moonlit/filter-bar";
 import { Pagination } from "@/registry/moonlit/pagination";
 import { cn } from "@/lib/utils";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/table";
 
 type Invoice = {
   id: string;
@@ -313,10 +313,7 @@ const tileTicks = [["b", "c"], ["a", "b", "c"], ["a", "c"], ["c"]];
 
 /** Tile: another row is ticked, or let go, and the pen goes with it to the sum. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (run) setI((n) => (n + 1) % tileTicks.length);
-  }, [run]);
+  const i = useNext(run, tileTicks.length);
   return (
     <DataTable
       columns={tileColumns}
@@ -331,53 +328,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  const [sort, setSort] = useState<{ key: keyof Invoice; asc: boolean }>({ key: "issued", asc: false });
-  const rows = [...invoices].sort((a, b) => {
-    const x = a[sort.key];
-    const y = b[sort.key];
-    return (x < y ? -1 : x > y ? 1 : 0) * (sort.asc ? 1 : -1);
-  });
-  const head = (key: keyof Invoice, label: string) => (
-    <th className="px-3 py-2 text-left font-medium">
-      <button onClick={() => setSort({ key, asc: sort.key === key ? !sort.asc : true })}>
-        {label} {sort.key === key ? (sort.asc ? "↑" : "↓") : ""}
-      </button>
-    </th>
-  );
-  return (
-    <div className="mx-auto w-full max-w-[640px] overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
-      <table className="w-full text-sm text-gray-700 dark:text-gray-300">
-        <thead className="bg-gray-50 dark:bg-gray-900">
-          <tr>
-            {head("id", "Invoice")}
-            {head("client", "Client")}
-            {head("issued", "Issued")}
-            {head("status", "Status")}
-            {head("amount", "Amount")}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.id} className="border-t border-gray-200 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900">
-              <td className="px-3 py-2">{r.id}</td>
-              <td className="px-3 py-2">{r.client}</td>
-              <td className="px-3 py-2">{r.issued}</td>
-              <td className="px-3 py-2">
-                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs dark:bg-gray-800">{r.status}</span>
-              </td>
-              <td className="px-3 py-2">${r.amount}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

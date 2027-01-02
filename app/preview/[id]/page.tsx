@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { partById, parts } from "@/site/catalogue";
+import { partById, parts } from "@/site/parts";
 import { PreviewStage } from "@/site/preview-stage";
 
 export const metadata: Metadata = { robots: { index: false } };

@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { Loupe } from "@/registry/moonlit/loupe";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/loupe";
 
 /* Both made for these examples, in code. */
 const quay = {
@@ -53,4 +52,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

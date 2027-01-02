@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { SideBySide, type SidePiece } from "@/registry/moonlit/side-by-side";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/side-by-side";
 
 /** A small room is rented for a year, and then for another. */
 const signed: SidePiece[] = [
@@ -83,4 +82,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

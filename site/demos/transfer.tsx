@@ -4,8 +4,8 @@ import { Minus, Plus, Undo2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { TransferList, type TransferChange, type TransferItem } from "@/registry/moonlit/transfer-list";
 import { cn } from "@/lib/utils";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/transfer";
+import type { Demo } from "./types";
+import { wait } from "./wait";
 
 const people: TransferItem[] = [
   { id: "ada", label: "Ada Brandt", detail: "Printing" },
@@ -38,7 +38,7 @@ function Proof({ state }: { state: string }) {
       {state === "long" ? (
         <TransferList items={seeds} defaultValue={["dill", "fennel", "kale", "sorrel"]} from="In the shop" to="On the order" empty="Nothing yet. Press a seed to order it." />
       ) : (
-        <TransferList key={state} items={state === "empty" ? people.map((p) => ({ ...p, locked: undefined })) : people} saved={state === "empty" ? [] : had} defaultValue={state === "empty" ? [] : state === "start" ? had : ["kofi", "ada", "omar", "theo", "ines"]} from="No key" to="Has a key" note={cost} onSave={() => new Promise((r) => setTimeout(r, 500))} />
+        <TransferList key={state} items={state === "empty" ? people.map((p) => ({ ...p, locked: undefined })) : people} saved={state === "empty" ? [] : had} defaultValue={state === "empty" ? [] : state === "start" ? had : ["kofi", "ada", "omar", "theo", "ines"]} from="No key" to="Has a key" note={cost} onSave={() => wait(500)} />
       )}
     </div>
   );
@@ -81,4 +81,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

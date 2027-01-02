@@ -3,12 +3,13 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
+import { lightById } from "@/site/light";
 
 /**
  * How much room a specimen's job needs. The docs stage and the measured frame
  * both size from this, so a part opens at its own scale rather than in one box.
  * - compact: a control on its own; the stage hugs it.
- * - sheet: a small document or form, at its natural height.
+ * - sheet: a small document or form, at its natural height. A part that isn't named below is one of these.
  * - drop: something that opens a list or panel below; the object sits high,
  *   with room reserved underneath so the popup never spills over the caption.
  * - broad: imagery and data that read better wide; may borrow the margin.
@@ -61,7 +62,6 @@ const FITS: Record<string, Fit> = {
   resizable: "broad",
   carousel: "broad",
   dialog: "broad",
-  approval: "sheet",
   run: "broad",
   answer: "broad",
   inbox: "broad",
@@ -74,41 +74,22 @@ const FITS: Record<string, Fit> = {
   pricing: "broad",
   sidebar: "broad",
   prompt: "broad",
-  colour: "sheet",
-  time: "sheet",
-  curve: "sheet",
-  password: "sheet",
-  range: "sheet",
   seats: "broad",
   shortcut: "broad",
   crop: "broad",
-  "bar-chart": "sheet",
   kanban: "broad",
-  donut: "sheet",
-  uptime: "sheet",
   flow: "broad",
   gantt: "broad",
-  surface: "sheet",
   "log-viewer": "broad",
-  turntable: "sheet",
-  highlighter: "sheet",
   fitted: "broad",
-  picture: "sheet",
-  weather: "sheet",
-  loupe: "sheet",
-  "music-box": "sheet",
-  globe: "sheet",
-  dock: "sheet",
   "live-pill": "compact",
   "bottom-sheet": "broad",
-  notifications: "sheet",
   contents: "broad",
   tour: "broad",
   "radial-menu": "broad",
   thinking: "broad",
   "tool-call": "broad",
   "code-stream": "broad",
-  context: "sheet",
   branches: "broad",
   voice: "broad",
   "team-members": "broad",
@@ -138,33 +119,12 @@ const FITS: Record<string, Fit> = {
   bookshelf: "broad",
   consent: "broad",
   "workspace-switcher": "broad",
-  "action-sheet": "sheet",
-  "swipe-list": "sheet",
   "tab-strip": "broad",
   "mega-menu": "broad",
   window: "broad",
-  "floating-toolbar": "sheet",
-  gradient: "sheet",
-  wheel: "sheet",
-  phone: "sheet",
-  swipe: "sheet",
-  money: "sheet",
-  size: "sheet",
-  reactions: "sheet",
-  transfer: "sheet",
-  clock: "sheet",
-  "gift-card": "sheet",
-  woodblock: "sheet",
   reword: "broad",
-  "loop-disc": "sheet",
   "running-total": "compact",
-  ensemble: "sheet",
   "gallery-wall": "broad",
-  network: "sheet",
-  scatter: "sheet",
-  waterfall: "sheet",
-  treemap: "sheet",
-  "trend-table": "sheet",
   "org-chart": "broad",
   workflow: "broad",
   "event-calendar": "broad",
@@ -176,35 +136,15 @@ const FITS: Record<string, Fit> = {
   variations: "broad",
   "answer-compare": "broad",
   steer: "broad",
-  segmented: "sheet",
-  search: "sheet",
-  mention: "sheet",
-  emoji: "sheet",
-  pad: "sheet",
-  address: "sheet",
-  swatches: "sheet",
-  quantity: "sheet",
-  sampler: "sheet",
-  rubbing: "sheet",
-  countdown: "sheet",
-  brass: "sheet",
   plate: "broad",
   proof: "broad",
   skim: "broad",
   album: "broad",
-  "pull-to-refresh": "sheet",
-  "swipe-cards": "sheet",
   shortcuts: "broad",
   canvas: "broad",
-  "bottom-bar": "sheet",
-  "share-sheet": "sheet",
-  "account-menu": "sheet",
   "announcement-bar": "broad",
   "find-in-page": "broad",
   explain: "broad",
-  "nested-menu": "sheet",
-  "scroll-area": "sheet",
-  "undo-bar": "sheet",
   "side-form": "broad",
   overview: "broad",
   "side-by-side": "broad",
@@ -225,21 +165,8 @@ const FITS: Record<string, Fit> = {
   trip: "broad",
   availability: "broad",
   "data-grid": "broad",
-  cohort: "sheet",
-  funnel: "sheet",
   "small-multiples": "broad",
-  beeswarm: "sheet",
-  radar: "sheet",
   pivot: "broad",
-  "json-viewer": "sheet",
-  repeat: "sheet",
-  dates: "sheet",
-  duration: "sheet",
-  split: "sheet",
-  "text-size": "sheet",
-  opening: "sheet",
-  currency: "sheet",
-  tables: "sheet",
   "agent-screen": "broad",
   "fill-in": "broad",
   correction: "broad",
@@ -297,13 +224,12 @@ export function PreviewStage({ id, state }: { id: string; state?: string }) {
       ro.disconnect();
     };
   }, [id]);
-  if (!demo) return null;
   const fit = fitOf(id);
   return (
     <main ref={main} className={cn("relative flex justify-center bg-card", fitArea[fit], fit === "broad" ? "px-3 py-6 sm:px-4" : "pt-10")}>
       <div aria-hidden className="dot-ground pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" />
       <div className="relative w-full min-w-0">
-        <demo.Proof state={state ?? demo.part.states[0]?.id ?? "default"} />
+        <demo.Proof state={state ?? lightById[id].first} />
       </div>
     </main>
   );

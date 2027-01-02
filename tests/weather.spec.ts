@@ -1,3 +1,4 @@
+import { graphicsCard } from "./cards";
 import { expect, open, test } from "./watch";
 
 const hour = (page: import("@playwright/test").Page) => page.getByRole("slider", { name: "Hour" });
@@ -23,7 +24,7 @@ test("dragging across the picture moves the day", async ({ page }) => {
   await page.mouse.up();
   await expect(hour(page)).toHaveAttribute("aria-valuenow", "7");
   // and the picture is drawn, not blank: the sky is not one colour. Where there is no graphics card it is a plain sky, on purpose
-  if (!(await page.evaluate(() => !!document.createElement("canvas").getContext("webgl")))) return;
+  if (!(await graphicsCard(page, "webgl"))) return;
   const shades = await page.locator(".moon-weather-view").screenshot();
   expect(shades.length).toBeGreaterThan(20000);
 });

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "rating",
   name: "Rating",
-  kind: "Component",
   purpose: "Collects a score out of five, or shows an average.",
   behaviour:
     "Ink spreads along the marks toward the pointer as you hover and draws back when you leave; a click presses the chosen mark and lets it settle. The keyboard moves in half steps.",

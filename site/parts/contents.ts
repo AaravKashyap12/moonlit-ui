@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "contents",
   name: "Contents",
-  kind: "Component",
   purpose: "Lists the headings of a long page, says where you are, and remembers what you have really read.",
   behaviour:
     "Ink soaks into the line beside each heading where you stop to read. What you scroll or jump past stays pale, so the part you skipped is still showing at the end, and one press takes you to it.",
   file: "registry/moonlit/contents.tsx",
   deps: ["lucide-react"],
-  wide: true,
   states: [
     { id: "top", label: "From the start" },
     { id: "middle", label: "Half way" },

@@ -7,7 +7,6 @@ import { Answer, type AnswerPart, type AnswerProps } from "@/registry/moonlit/an
 import type { WitnessSource } from "@/registry/moonlit/witness";
 import type { Demo } from "./types";
 import { useStream } from "./use-stream";
-import { part } from "@/site/parts/answer";
 
 const SOURCES: WitnessSource[] = [
   { id: "invoice", icon: <FileText />, title: "INV-2039", detail: "Northfield Studio, 25 Nov 2026", passage: "Spring list, 32 pages, two inks. 600 copies. £4,800.00 in all. Due 9 December 2026. Please quote the number when paying." },
@@ -116,4 +115,4 @@ function Tile({ run }: { run: number }) {
   return <div className="h-[132px] w-[250px] overflow-clip [&_.moon-witness-margin]:hidden">{playing ? <Writing key={playing} /> : <Answer parts={SMALL} sources={SOURCES} layout="inset" />}</div>;
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

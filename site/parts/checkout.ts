@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "checkout",
   name: "Checkout",
-  kind: "Section",
-  wide: true,
   purpose: "Somewhere to pay, which says what the button will do before it is pressed.",
   behaviour:
     "The weeks after paying are drawn above the button: the money leaving, and the name the bank will give it; the day it is posted; the day it is at the door, and the last day to send it back. Choose another way to have it sent, and the days move.",

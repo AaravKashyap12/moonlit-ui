@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { MoneyField } from "@/registry/moonlit/money-field";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/money";
+import { useNext } from "./tile";
+import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
   return (
@@ -25,13 +24,7 @@ const sums = [1250, 2900, 450, 3600];
 
 /** Tile: another sum, and the notes go across. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  const last = useRef(0);
-  useEffect(() => {
-    if (run === last.current) return;
-    last.current = run;
-    setI((n) => (n + 1) % sums.length);
-  }, [run]);
+  const i = useNext(run, sums.length);
   return (
     <div className="w-[340px]" style={{ zoom: 0.76 }}>
       <MoneyField label="To Ines" balance={3820.4} value={sums[i]} />
@@ -39,4 +32,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

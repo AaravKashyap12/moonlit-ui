@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "radio",
   name: "Radio",
-  kind: "Component",
   purpose: "Picks one option from a few that stay in view.",
   behaviour:
     "There is only one dot, so choosing something else means it has to go there. It lifts out of one ring and drops into the next. If that choice needs one more answer, its own line opens to ask.",

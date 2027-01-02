@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { HeroLive } from "@/registry/moonlit/hero-live";
 import { PackingBench } from "@/registry/moonlit/packing";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/hero-live";
 
 function Proof({ state }: { state: string }) {
   return <HeroLive key={state} play={state !== "still"} heading="h2" className="mx-auto max-w-[1160px]" />;
@@ -35,4 +34,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

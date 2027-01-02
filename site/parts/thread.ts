@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "thread",
   name: "Thread",
-  kind: "Component",
   purpose: "Lets someone find their way back in a long conversation.",
   behaviour:
     "Stand back, and every answer folds away under the question that asked for it, with what came of it in a line, while the one you were reading stays where it was. Choose another and it opens there. Pinch with two fingers, and it folds as they close. To look for something, type it: what’s found is shown under each question, in its own words.",

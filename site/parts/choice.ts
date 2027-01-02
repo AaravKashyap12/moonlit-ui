@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "choice",
   name: "Choice cards",
-  kind: "Component",
   purpose: "Picks one option, or several, when each needs a sentence and a price to choose well.",
   behaviour: "Cards rest blind-embossed in the paper; the chosen one is pressed in with an ink edge and a pen check written in its corner.",
   file: "registry/moonlit/choice-cards.tsx",

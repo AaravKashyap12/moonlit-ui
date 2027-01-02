@@ -1,4 +1,4 @@
-import { partList } from "@/site/parts";
+import { parts } from "@/site/parts";
 import { expect, test } from "./watch";
 
 /* Every state of every part: it shows, nothing fails, and it fits a phone. */
@@ -33,7 +33,7 @@ const sideways = () => {
   return x;
 };
 
-for (const part of partList)
+for (const part of parts)
   test(part.name, async ({ page }) => {
     for (const state of part.states) {
       await page.setViewportSize({ width: 1100, height: 800 });
@@ -44,6 +44,7 @@ for (const part of partList)
       await page.setViewportSize({ width: 360, height: 740 });
       await expect.poll(() => page.evaluate(sideways), { message: `${state.label} on a phone` }).toBeLessThanOrEqual(0);
       await page.setViewportSize({ width: 320, height: 740 });
+      await expect.poll(() => page.evaluate(sideways), { message: `${state.label} on a small phone` }).toBeLessThanOrEqual(0);
       await expect.poll(() => page.evaluate(broken), { message: `${state.label}: words broken in two on a small phone` }).toEqual([]);
     }
   });

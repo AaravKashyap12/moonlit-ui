@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { AgentScreen, type AgentScreenProps, type ScreenStep } from "@/registry/moonlit/agent-screen";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/agent-screen";
 
 type Booking = { people: number | null; time: string | null; name: string; booked: boolean };
 const PRICE: Record<number, number> = { 4: 60, 6: 85, 10: 140 };
@@ -69,7 +68,7 @@ const nextOf = (v: Booking): ScreenStep | null =>
           : { id: "book", target: "[data-book]", say: `Press “Book, £${PRICE[v.people]}”`, ask: true };
 const EMPTY: Booking = { people: null, time: null, name: "", booked: false };
 
-function Book({ start = EMPTY, yours, warning, title = "Quiet Rooms" }: { start?: Booking; yours?: boolean; warning?: number; title?: string }) {
+function Book({ start = EMPTY, yours, title = "Quiet Rooms" }: { start?: Booking; yours?: boolean; title?: string }) {
   const [v, setV] = useState(start);
   return (
     <AgentScreen
@@ -77,7 +76,6 @@ function Book({ start = EMPTY, yours, warning, title = "Quiet Rooms" }: { start?
       address="quietrooms.example"
       step={nextOf(v)}
       defaultYours={yours}
-      warning={warning}
       onAct={(s) => setV((now) => (s.id === "people" ? { ...now, people: 6 } : s.id === "time" ? { ...now, time: "14:00" } : s.id === "name" ? { ...now, name: "Northfield Studio" } : { ...now, booked: true }))}
     >
       <Rooms value={v} onChange={setV} />
@@ -168,4 +166,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

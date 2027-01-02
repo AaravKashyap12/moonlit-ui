@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Host_Grotesk } from "next/font/google";
 import { Front } from "@/site/front/front";
 import { LIBRARY_NAME, SITE_URL } from "@/site/config";
-import { Dress } from "@/site/dress";
-import { HOME_PARTS, sheet } from "@/site/moon";
+import { sheet } from "@/site/moon";
 import { Facts, pageMeta, siteFacts } from "@/site/seo";
 
 const about = pageMeta({
@@ -22,11 +21,9 @@ export default function Home() {
     <>
       <Facts of={siteFacts} />
       <link rel="stylesheet" href={sheet("home")} precedence="moon" />
-      <Dress parts={HOME_PARTS}>
-        <div className={`${host.variable} contents`}>
-          <Front />
-        </div>
-      </Dress>
+      <div className={`${host.variable} contents`}>
+        <Front />
+      </div>
     </>
   );
 }

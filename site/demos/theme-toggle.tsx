@@ -3,7 +3,6 @@
 import { ThemeToggle } from "@/registry/moonlit/theme-toggle";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/theme-toggle";
 
 /** A small shop front with the toggle where it belongs. The engraving is printed twice, once for each ink. */
 function Front({ children }: { children: React.ReactNode }) {
@@ -17,7 +16,6 @@ function Front({ children }: { children: React.ReactNode }) {
       </div>
       <div className="relative aspect-[16/9] bg-foreground/[0.035]">
         {[false, true].map((night) => (
-          // eslint-disable-next-line @next/next/no-img-element
           <img key={String(night)} src={`/art/shop-lantern${night ? "-night" : ""}.avif`} alt="" draggable={false} className={cn("absolute inset-0 size-full object-cover", night ? "hidden dark:block" : "dark:hidden")} />
         ))}
       </div>
@@ -70,15 +68,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <button className="rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-200">Dark mode</button>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

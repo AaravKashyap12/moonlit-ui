@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "swatches",
   name: "Swatch picker",
-  kind: "Component",
   purpose: "Chooses a paint on the wall it is for, by day and after dark.",
   behaviour:
     "The wall takes the colour, and the sun crosses it by the hour until the lamp comes on. Each chip has a foot dipped in lamplight, so you see which blues go grey and which greens go brown before you buy the tin.",

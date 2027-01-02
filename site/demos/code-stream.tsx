@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CodeStream, type CodeStreamProps } from "@/registry/moonlit/code-stream";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/code-stream";
 
 /* The studio's late-fee module. An agent is asked to charge by the day, and to leave paid invoices alone. */
 const HEAD = `import { differenceInDays } from "date-fns";
@@ -140,4 +139,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

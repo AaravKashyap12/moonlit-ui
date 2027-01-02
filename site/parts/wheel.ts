@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "wheel",
   name: "Wheel picker",
-  kind: "Component",
   purpose: "Drums to flick, which open flat to show every value at once.",
   behaviour:
     "Flick a drum and it coasts to a stop on a value. Press the middle, or Show all, and the drum unrolls: the same numbers slide off it into a page, each one press away. Then it rolls up with your choice in the middle.",

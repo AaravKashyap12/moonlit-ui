@@ -5,7 +5,6 @@ import { Plus, RotateCcw } from "lucide-react";
 import { Button } from "@/registry/moonlit/button";
 import { Timeline, type TimelineEvent } from "@/registry/moonlit/timeline";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/timeline";
 
 /** The invoice's own week: day 14 is 30 November. */
 const at = (day: number, h: number, m: number) => Date.UTC(2026, 10, day + 16, h, m);
@@ -99,7 +98,6 @@ function Tile({ run }: { run: number }) {
     const e = tilePool[(run - 1) % tilePool.length];
     setEvents((list) => [list[0], { ...e, id: `t-run-${run}`, at: base + run * 60_000 }, ...list.slice(1, 2)]);
     // base is a constant
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [run]);
   return (
     <div className="h-[150px] w-[236px] overflow-hidden pt-1 [mask-image:linear-gradient(to_bottom,black_80%,transparent)]">
@@ -108,27 +106,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[460px] rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-      <ul className="space-y-4 border-l-2 border-gray-200 pl-4 dark:border-gray-700">
-        {[reminder, ...history].map((e) => (
-          <li key={e.id} className="relative">
-            <span className="absolute top-1.5 -left-[23px] size-3 rounded-full bg-blue-500" />
-            <p className="text-sm text-gray-900 dark:text-gray-100">
-              {e.actor} {e.title}
-            </p>
-            <p className="text-xs text-gray-500">{new Date(e.at).toUTCString()}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

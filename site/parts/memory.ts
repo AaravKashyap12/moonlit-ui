@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "memory",
   name: "Memory",
-  kind: "Component",
   purpose: "Shows someone what an AI knows about them, where each piece came from, and lets them take it back.",
   behaviour:
     "It reads as a few plain sentences about you. Press any of it for the words of yours it came from. What it only worked out is on a dotted line. Take something back and it’s blacked out, along with every guess that rested on nothing else, and for a few seconds the bars can be lifted.",

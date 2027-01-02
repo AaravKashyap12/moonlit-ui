@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "upload",
   name: "Upload queue",
-  kind: "Component",
   purpose: "Tracks several files in flight and recovers the ones that fail.",
   behaviour:
     "Each row’s rule is its progress: ink fills along it on a spring, finished rows settle with a drawn tick, and a failed row says why and offers Retry in place.",

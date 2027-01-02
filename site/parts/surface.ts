@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "surface",
   name: "Surface",
-  kind: "Component",
   purpose: "Shows values over two things at once as a landscape, and lets you cut it to read one line.",
   behaviour:
     "Slide the cut and everything in front of it is taken away. Look straight at it and the block turns until the face of the cut is an ordinary area chart, with a scale down the side.",

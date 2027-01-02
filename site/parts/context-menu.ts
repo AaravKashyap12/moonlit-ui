@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "context-menu",
   name: "Context menu",
-  kind: "Component",
   purpose: "Actions for the thing under the pointer.",
   behaviour:
     "It remembers. Duplicate one file, and when you right-click the next, Duplicate is already under the pointer: one more click does it, or Enter. Rows can ask first and answer in place, as in Dropdown menu.",

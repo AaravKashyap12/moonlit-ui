@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "nights",
   name: "Nights",
-  kind: "Section",
-  wide: true,
   purpose: "Every night of a season, and what going to bed earlier would have done to them.",
   behaviour:
     "It is all one sky, from the evening at the top to the morning at the foot, and each night is a slice of it. Lamplight hangs down to when you slept: bright if it cost you the night, and low if it didn’t. Daylight comes up to when you woke. The dark between them is your sleep. Across it all is the time you mean to be in bed by. Pull it up and the lamps go out as it passes, while the number of short nights falls. Point at a night to hear about it, or draw across some to take them together.",

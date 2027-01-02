@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "peel",
   name: "Peel",
-  kind: "Component",
   purpose: "A printed paper seal over something private: a key, a gift code, a spoiler.",
   behaviour:
     "Take a corner and pull: the paper bends up along your hand, shows its gummed back and shades the page. Let go early and it lies back down; go far enough and it comes away and rolls up on itself.",

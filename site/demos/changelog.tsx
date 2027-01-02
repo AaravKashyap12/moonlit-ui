@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Changelog } from "@/registry/moonlit/changelog";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/changelog";
 
 function Proof({ state }: { state: string }) {
   return <Changelog key={state} defaultHave={state === "since" ? "3.9.1" : null} className="mx-auto max-w-[860px]" />;
@@ -36,4 +35,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -10,7 +10,6 @@ import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle
 import { cn } from "@/lib/utils";
 import { elsewhere, Room, useArrival, useRoom } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/popover";
 
 /* ---- Settings: a print job's margins and bleed, drawn live on the page ---- */
 
@@ -273,24 +272,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="relative mx-auto flex w-full max-w-[460px] justify-end rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-900"
-      >
-        {state === "edge" ? "Frame 05" : "Bleed 3 mm"}
-      </button>
-      {open && (
-        <div className="absolute top-full right-0 z-10 mt-2 w-56 rounded-md border border-gray-200 bg-white p-3 text-sm text-gray-700 shadow-lg dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-          <p className="font-medium">Bleed</p>
-          <input defaultValue={3} className="mt-2 w-full rounded border border-gray-300 px-2 py-1 dark:border-gray-700 dark:bg-gray-950" />
-        </div>
-      )}
-    </div>
-  );
-}
-
-export const demo: Demo = { part, Proof, Tile, Default };
+export const demo: Demo = { Proof, Tile };

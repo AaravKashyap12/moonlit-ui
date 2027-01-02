@@ -96,3 +96,14 @@ test("a card is moved from its own menu, as on a phone", async ({ page }) => {
   await expect.poll(() => names(page, "In review")).toContain("Export keeps the last row");
   await expect.poll(() => names(page, "Next")).toHaveLength(2);
 });
+
+test("a board with more to one side fades there", async ({ page }) => {
+  await page.setViewportSize({ width: 808, height: 700 });
+  await open(page, "/preview/kanban?state=release");
+  const board = page.locator(".moon-kanban-board");
+  await expect(board).toHaveAttribute("data-after", "");
+  await expect(board).not.toHaveAttribute("data-before", "");
+  await board.evaluate((b) => b.scrollTo(9999, 0));
+  await expect(board).toHaveAttribute("data-before", "");
+  await expect(board).not.toHaveAttribute("data-after", "");
+});

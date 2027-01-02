@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Canvas, CanvasItem } from "@/registry/moonlit/canvas";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/canvas";
 
 const Note = ({ tone, children }: { tone: string; children: React.ReactNode }) => <div className="w-[176px] rounded-[4px] p-4 text-[15px]/[21px] font-medium text-[#22201a] shadow-[0_1px_3px_rgb(12_13_16/0.16)]" style={{ background: tone }}>{children}</div>;
 const Paper = ({ children, className = "w-[270px]" }: { children: React.ReactNode; className?: string }) => <div className={`rounded-[14px] bg-card p-4 shadow-(--moon-elevation-sheet) ${className}`}>{children}</div>;
@@ -87,4 +86,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

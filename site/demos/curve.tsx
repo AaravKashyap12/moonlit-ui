@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { Check, Mail } from "lucide-react";
 import { CurveEditor, curveCss, type Curve } from "@/registry/moonlit/curve-editor";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/curve";
+import { useNext } from "./tile";
+import type { Demo } from "./types";
 
 /** Something real that moves with it: a note coming up in the corner of a small window. */
 function Piece({ piece }: { piece: React.RefObject<HTMLDivElement | null> }) {
@@ -44,13 +44,7 @@ const curves: Curve[] = [[0.2, 0.8, 0.12, 1], [0.7, 0, 0.2, 1], [0.34, 1.4, 0.5,
 
 /** Tile: the handles bend the line to the next curve. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  const last = useRef(0);
-  useEffect(() => {
-    if (run === last.current) return;
-    last.current = run;
-    setI((n) => (n + 1) % curves.length);
-  }, [run]);
+  const i = useNext(run, curves.length);
   return (
     <div className="w-[270px] [&_.moon-curve-foot]:hidden [&_.moon-curve-note]:hidden [&_.moon-curve-panel]:!bg-transparent [&_.moon-curve-panel]:!shadow-none [&_.moon-curve-values]:hidden">
       <CurveEditor value={curves[i]} className="!bg-transparent !p-0 !shadow-none" />
@@ -58,4 +52,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

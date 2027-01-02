@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "event-calendar",
   name: "Event calendar",
-  kind: "Component",
   purpose: "A month of events, that knows who has to be there.",
   behaviour:
     "Pick an event up and every day says whether it would suit everybody in it, or who it wouldn’t. One that has somebody missing where it stands is marked before you ask, with the nearest day that would do.",

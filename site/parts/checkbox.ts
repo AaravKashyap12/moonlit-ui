@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "checkbox",
   name: "Checkbox",
-  kind: "Component",
   purpose: "Turns an option on or off, or marks a task done.",
   behaviour: "A ledger tick written with a pen: a short stroke into the elbow, then a long stroke that thins as the pen lifts. Tasks are crossed out with a hand line.",
   file: "registry/moonlit/checkbox.tsx",

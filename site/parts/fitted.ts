@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "fitted",
   name: "Fitted headline",
-  kind: "Component",
   purpose: "Sets a headline so every line fills the width and every stroke is the same thickness.",
   behaviour:
     "It chooses where to break for the width there is, sets the big lines lighter so their strokes match the small ones, and packs the lines by their ink. Change the width and the words travel to their new lines.",

@@ -11,7 +11,6 @@ export const dynamicParams = false;
 const files: Record<string, () => string[]> = {
   all: order,
   home: () => ofPage("app/page.tsx", HOME_PARTS),
-  winter: () => ofPage("app/winter/page.tsx", ["folio", "prints", "peel", "score"]),
   ...Object.fromEntries(lightGroups.map((g) => [`group-${g.id}`, () => ofParts(g.parts.map((p) => p.id))])),
   ...Object.fromEntries(lightParts.map((p) => [p.id, () => ofParts([p.id])])),
 };

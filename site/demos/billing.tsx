@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Billing } from "@/registry/moonlit/billing";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/billing";
 
 const TWO = [
   { month: "2026-11", used: { people: 6, storage: 80 } },
@@ -16,13 +15,7 @@ function Proof({ state }: { state: string }) {
 const WOULD = [0.42, 0.42, 0.42, 0.42, 0.62, 0.92, 0.78, 0.74];
 /** Tile: the same months on another plan. */
 function Tile({ run }: { run: number }) {
-  const [other, setOther] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setOther(false);
-    const t = setTimeout(() => setOther(true), 900);
-    return () => clearTimeout(t);
-  }, [run]);
+  const other = !usePressed(run, 900);
   return (
     <div className="w-[250px]">
       <p className="text-[21px]/[27px] font-[580] tracking-[-0.032em]">
@@ -40,4 +33,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

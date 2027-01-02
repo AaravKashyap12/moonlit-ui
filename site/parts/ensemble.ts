@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "ensemble",
   name: "Ensemble",
-  kind: "Component",
   purpose: "Plays the parts of a piece together. Each is a braid of lines that opens as it sounds; press one to hear it alone.",
   behaviour:
     "The whole piece can be read before it is played: who comes in when, and who carries the tune. As it plays each braid turns where it is being heard. Press a name and everyone else falls quiet; press another and the two play together.",

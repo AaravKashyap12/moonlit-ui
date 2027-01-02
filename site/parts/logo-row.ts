@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "logo-row",
   name: "Logo row",
-  kind: "Section",
-  wide: true,
   purpose: "Who uses it, and whether any of them is about as big as whoever is asking.",
   behaviour:
     "The logos stand on a ruler by how many people work there, from one to ten thousand. Slide along it to say how many you are, and the ones about your size light up while the line above says how many that is, and what the nearest one uses it for. Press any of them to hear about it.",

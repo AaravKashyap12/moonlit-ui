@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Checkbox, CheckboxItem } from "@/registry/moonlit/checkbox";
-import { cn } from "@/lib/utils";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/checkbox";
 
 const clients = ["Northfield Studio", "Halden Press", "Orrery Press"];
 
@@ -101,13 +100,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the tick is written, then the task is crossed out. */
 function Tile({ run }: { run: number }) {
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setOn(false);
-    const t = setTimeout(() => setOn(true), 280);
-    return () => clearTimeout(t);
-  }, [run]);
+  const on = !usePressed(run, 280);
   return (
     <div className="flex w-[218px] flex-col gap-3 rounded-[14px] bg-card px-5 py-[18px] shadow-(--moon-elevation-sheet)">
       <CheckboxItem checked={on} tabIndex={-1}>
@@ -120,23 +113,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "tasks" ? close : ["Attach the invoice as a PDF", "Copy me on every send", "Send payment reminders"];
-  return (
-    <div className="mx-auto flex w-full max-w-[340px] flex-col gap-3">
-      {items.map((t, i) => (
-        <label key={t} className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
-          <input type="checkbox" defaultChecked={i === 0} className="size-4 rounded border-gray-300 accent-blue-600" />
-          <span className={cn(state === "tasks" && i === 0 && "text-gray-400 line-through")}>{t}</span>
-        </label>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

@@ -7,9 +7,7 @@ import { Button } from "@/registry/moonlit/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/registry/moonlit/field";
 import { Input, InputAddon, InputGroup, Textarea } from "@/registry/moonlit/input";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
-import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/field";
 
 const typos: Record<string, string> = {
   "gmial.com": "gmail.com",
@@ -184,29 +182,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const input =
-    "h-9 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100";
-  const label = "text-sm font-medium text-gray-700 dark:text-gray-300";
-  return (
-    <div className={cn("mx-auto flex w-full max-w-[320px] flex-col gap-4", state === "states" && "max-w-[560px]")}>
-      <label className="flex flex-col gap-1.5">
-        <span className={label}>Name</span>
-        <input className={input} defaultValue="Ana Lindqvist" />
-      </label>
-      <label className="flex flex-col gap-1.5">
-        <span className={label}>Work email</span>
-        <input className={cn(input, "border-red-500 focus:border-red-500 focus:ring-red-500/30")} defaultValue="ana@gmial.com" />
-        <span className="text-xs text-red-600">Please enter a valid email address.</span>
-      </label>
-      <button className="h-9 rounded-md bg-gray-900 text-sm font-medium text-white dark:bg-white dark:text-gray-900">Create workspace</button>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

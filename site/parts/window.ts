@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "window",
   name: "Window",
-  kind: "Component",
   purpose: "Things side by side in one room, moved and sized by hand.",
   behaviour:
     "Throw a window and the place it is going to is drawn ahead of it: a side, a corner, the whole room, or just here. Let go when the drawing is right. It can’t end up half out of sight.",
   file: "registry/moonlit/window.tsx",
   deps: ["lucide-react"],
-  wide: true,
   states: [
     { id: "loose", label: "Loose" },
     { id: "side", label: "Side by side" },

@@ -6,7 +6,6 @@ import { Overview } from "@/registry/moonlit/overview";
 import { cn } from "@/lib/utils";
 import { BoardPage, GuidePage, KeysPage, NotesPage, PeoplePage, ReadersPage, ReleasesPage, StatusPage } from "./pages";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/overview";
 
 const all = [
   { id: "notes", label: "Notes", Page: NotesPage },
@@ -72,4 +71,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

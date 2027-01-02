@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Cohort, type CohortAlign, type CohortRow } from "@/registry/moonlit/cohort";
-import { part } from "@/site/parts/cohort";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -55,4 +54,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

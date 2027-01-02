@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "waterfall",
   name: "Waterfall",
-  kind: "Component",
   purpose: "Shows how one figure became another, and what it would take to end up somewhere else.",
   behaviour:
     "Pull the end to a goal, and each step shows what it would have to be to get there by itself; the ones that never could say so. Press one to try it, or drag a few of them a little each.",

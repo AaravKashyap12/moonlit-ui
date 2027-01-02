@@ -2,13 +2,11 @@
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { CalendarDays, CreditCard, Database, Mail, MessageSquare } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Approval } from "@/registry/moonlit/approval";
 import { Run, type RunStep } from "@/registry/moonlit/run";
-import type { Plan } from "./agent";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { useAgent } from "./use-agent";
-import { part } from "@/site/parts/run";
+import { useAgent, type Plan } from "./use-agent";
 
 const books = <Database />;
 const payments = <CreditCard />;
@@ -125,13 +123,7 @@ function Proof({ state }: { state: string }) {
 const SMALL = [past("a", "Read 12 bills", books, 0, 2100), past("b", "Checked them", payments, 2100, 9400), past("c", "Wrote to 3", mail, 9400, 13800)];
 /** Tile: it folds up into one line, and then each piece drops back into its row. */
 function Tile({ run }: { run: number }) {
-  const [open, setOpen] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setOpen(false);
-    const t = window.setTimeout(() => setOpen(true), 1000);
-    return () => clearTimeout(t);
-  }, [run]);
+  const open = !usePressed(run, 1000);
   return (
     // as tall as it is open, so that it folds from the foot
     <div className="h-[153px] w-[340px] [&_.moon-run]:[container-type:normal] [&_.moon-run]:[--run-strip:88px]" style={{ zoom: 0.77 }}>
@@ -140,4 +132,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

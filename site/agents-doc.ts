@@ -1,8 +1,7 @@
-import { partGroups } from "@/site/parts";
-import type { PartMeta } from "@/site/parts/types";
-import { parts, type Part } from "@/site/catalogue";
-import { agentPrompt, installCommand, landsIn, REGISTRY_MISSING, sourceHref } from "@/site/prompt";
-import { LIBRARY_NAME, REGISTRY_LIVE, SOURCE_URL } from "@/site/config";
+import { partGroups, parts } from "@/site/parts";
+import type { Part } from "@/site/parts/types";
+import { agentPrompt, installCommand, landsIn } from "@/site/prompt";
+import { LIBRARY_NAME, SOURCE_URL } from "@/site/config";
 
 /*
  * What a coding agent reads. A short index first (llms.txt and agents.md), then
@@ -12,9 +11,7 @@ import { LIBRARY_NAME, REGISTRY_LIVE, SOURCE_URL } from "@/site/config";
  */
 
 export const AGENT_RULES = [
-  REGISTRY_LIVE
-    ? "Install a part with the shadcn CLI rather than rewriting it from memory."
-    : "Use a part's real source rather than rewriting it from memory. The registry is not published yet, so the shadcn CLI cannot install these parts.",
+  "Install a part with the shadcn CLI rather than rewriting it from memory.",
   "Keep each part's one considered behaviour; that is the point of the part.",
   "Use the semantic tokens (bg-card, text-muted-foreground, border). Never hard-code colours.",
   "Keep the reduced-motion paths and the focus-visible styles.",
@@ -23,14 +20,13 @@ export const AGENT_RULES = [
 const ABOUT = "Free, open-source React components (MIT) for shadcn projects, built on Base UI and Tailwind CSS 4. Each part has one considered behaviour; keep it when you use the part.";
 
 /** A part's own page as plain text. */
-export const partDocHref = (part: Pick<PartMeta, "id">, origin = "") => `${origin}/components/${part.id}.md`;
+const partDocHref = (part: Pick<Part, "id">, origin: string) => `${origin}/components/${part.id}.md`;
 
 const list = (rows: string[]) => rows.map((r) => `- ${r}`);
 const row = ([a, b, c]: readonly [string, string, string?]) => `\`${a}\`${b ? `: ${b}` : ""}${c ? `. ${c}` : ""}`;
 
 /** Everything there is to know about one part. */
-export function partDoc(part: Part, origin?: string) {
-  const at = origin ?? "";
+export function partDoc(part: Part, origin: string) {
   return [
     `# ${part.name}`,
     ``,
@@ -40,12 +36,24 @@ export function partDoc(part: Part, origin?: string) {
     ``,
     `## Install`,
     ``,
-    ...(REGISTRY_LIVE ? ["```sh", installCommand(part), "```"] : [`${REGISTRY_MISSING} The source is at ${at}${sourceHref(part)}.`]),
+    "```sh",
+    installCommand(part.id),
+    "```",
     ``,
     `It lands in \`${landsIn(part)}\`${part.deps.length ? ` and needs ${part.deps.map((d) => `\`${d}\``).join(", ")}` : ""}.`,
     ...(part.setup ? [``, `Once: ${part.setup.say}.`, ``, "```tsx", part.setup.code, "```"] : []),
-    ...(part.usage ? [``, `## Use`, ``, "```tsx", part.usage.imports, ``, part.usage.code, "```"] : []),
-    ...(part.props.length ? [``, `## Props`, ``, ...list(part.props.map(row))] : []),
+    ``,
+    `## Use`,
+    ``,
+    "```tsx",
+    part.usage.imports,
+    ``,
+    part.usage.code,
+    "```",
+    ``,
+    `## Props`,
+    ``,
+    ...list(part.props.map(row)),
     ...(part.keys.length ? [``, `## Keyboard`, ``, ...list(part.keys.map(([k, does]) => `${k}: ${does}`))] : []),
     ``,
     `## When and how to use it`,
@@ -60,7 +68,7 @@ export function partDoc(part: Part, origin?: string) {
     ``,
     ...list(AGENT_RULES),
     ``,
-    `See it work: ${at}/components/${part.id}. Every other part: ${at}/llms.txt`,
+    `See it work: ${origin}/components/${part.id}. Every other part: ${origin}/llms.txt`,
     ``,
   ].join("\n");
 }
@@ -84,18 +92,18 @@ export const llmsTxt = (origin: string) =>
   ].join("\n");
 
 /** agents.md: the rules, then every part with its install command and its page. */
-export function agentsDoc(origin = "") {
+export function agentsDoc(origin: string) {
   return [
     `# ${LIBRARY_NAME}`,
     ``,
     ABOUT,
     ``,
-    ...(REGISTRY_LIVE ? [] : [`## Before you start`, ``, `${REGISTRY_MISSING} The shadcn registry for ${LIBRARY_NAME} is not published, so there are no install commands. Each part's source is on its page, under Installation, Manual.`, ``]),
     `## How to use a part`,
     ``,
     `1. Find it in the list below and open its page. The page has an example, its props and when to use something else.`,
-    `2. ${REGISTRY_LIVE ? "Run its install command in the project." : "Copy its source into the project."}`,
+    `2. Run its install command in the project.`,
     `3. Start from the example on its page.`,
+    `4. Put it in something with a width, because most parts take theirs from there. A \`main\` with \`mx-auto max-w-5xl\` needs \`w-full\` as well: in a new Next.js project the body is a flex column, and without it \`main\` shrinks to its content.`,
     ``,
     `## Rules for every part`,
     ``,
@@ -103,10 +111,10 @@ export function agentsDoc(origin = "") {
     ``,
     `## Parts`,
     ``,
-    ...parts.map((p) => `- ${p.name}: ${p.purpose} Read ${partDocHref(p, origin)}${REGISTRY_LIVE ? ` Install: \`${installCommand(p)}\`` : ` Source: ${origin}${sourceHref(p)}`}`),
+    ...parts.map((p) => `- ${p.name}: ${p.purpose} Read ${partDocHref(p, origin)} Install: \`${installCommand(p.id)}\``),
     ``,
   ].join("\n");
 }
 
 /** Every part's request in one file, for an agent that can't open links. */
-export const wholeDoc = (origin: string) => [agentsDoc(origin), ...parts.flatMap((p) => [`## ${p.name}`, ``, "```text", agentPrompt(p, origin), "```", ``])].join("\n");
+export const wholeDoc = (origin: string) => [agentsDoc(origin), ...parts.flatMap((p) => [`## ${p.name}`, ``, "```text", agentPrompt(p), "```", ``])].join("\n");

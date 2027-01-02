@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { SmallMultiples, type SmallMultiple } from "@/registry/moonlit/small-multiples";
-import { part } from "@/site/parts/small-multiples";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -55,4 +54,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

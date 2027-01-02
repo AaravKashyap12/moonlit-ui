@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { TrendTable, type TrendRow } from "@/registry/moonlit/trend-table";
-import { part } from "@/site/parts/trend-table";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -58,4 +57,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

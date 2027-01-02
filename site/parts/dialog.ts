@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "dialog",
   name: "Dialog",
-  kind: "Component",
   purpose: "Holds a short task over the page, and gives the page back when it’s done.",
   behaviour: "The sheet feeds out of the button you pressed, like paper from a slot. Cancel, and it goes back in. Finish, and it becomes the row it made, so you see where your work went.",
   file: "registry/moonlit/dialog.tsx",

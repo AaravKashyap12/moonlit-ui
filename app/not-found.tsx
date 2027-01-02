@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/site/shell";
-import { HomeFooter } from "@/site/home/footer";
+import { SiteFooter } from "@/site/footer";
 import { Lost } from "@/site/lost";
 import { LIBRARY_NAME } from "@/site/config";
 
@@ -15,7 +15,7 @@ export default function NotFound() {
       <main id="main" className="px-4 pt-24 pb-24 sm:px-8 sm:pt-28">
         <Lost />
       </main>
-      <HomeFooter dusk={false} picture={false} />
+      <SiteFooter picture={false} />
     </>
   );
 }

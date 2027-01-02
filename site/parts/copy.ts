@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "copy",
   name: "Copy button",
-  kind: "Component",
   purpose: "Copies a value to the clipboard and says whether it worked.",
   behaviour: "A carbon copy: the top sheet slides off, a tick is drawn on it and the words turn over into “Copied”, letter by letter, only once the clipboard write has really succeeded.",
   file: "registry/moonlit/copy-button.tsx",

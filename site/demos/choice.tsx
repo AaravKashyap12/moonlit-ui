@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChoiceCard, ChoiceCards } from "@/registry/moonlit/choice-cards";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/choice";
 
 const stocks = [
   {
@@ -93,10 +93,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the choice moves to the next card; its edge inks and the check is written in. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (run) setI((n) => (n + 1) % 2);
-  }, [run]);
+  const i = useNext(run, 2);
   return (
     <ChoiceCards value={String(i)} aria-label="Paper stock" className="w-[228px] grid-cols-2 gap-2">
       <ChoiceCard value="0" title="Matte" meta="£0.12 a sheet" className="p-3 [&_[data-slot=moon-choice-card-mark]]:top-2.5 [&_[data-slot=moon-choice-card-mark]]:right-2.5" />
@@ -105,28 +102,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const multi = state === "finishes";
-  const items = multi ? finishes : stocks;
-  return (
-    <div className="mx-auto grid w-full max-w-[520px] gap-3 sm:grid-cols-2">
-      {items.map((s, i) => (
-        <label key={s.value} className="flex cursor-pointer gap-3 rounded-lg border border-gray-200 bg-white p-4 has-checked:border-blue-600 has-checked:bg-blue-50 dark:border-gray-700 dark:bg-gray-900 dark:has-checked:bg-blue-950">
-          <input type={multi ? "checkbox" : "radio"} name="default-choice" defaultChecked={i === 0} className="mt-1 accent-blue-600" />
-          <span className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">{s.title}</span>
-            <span className="text-xs text-gray-500">{s.description}</span>
-            <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{s.price}</span>
-          </span>
-        </label>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

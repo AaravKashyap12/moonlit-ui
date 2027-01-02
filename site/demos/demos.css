@@ -1,4 +1,4 @@
-/* Only the examples use these; none of it is installed with a part. */
+/* Only the examples use these; none of it is installed with a part. It comes with the site's own sheet (site/frame.css). */
 
 /* a line in a ledger that opens something */
 @layer components {
@@ -31,23 +31,6 @@
 }
 
 /* the small moving pictures on /components */
-.demo-lightbox-tile-frame {
-  transition:
-    translate 340ms var(--moon-ease-quiet),
-    scale 340ms var(--moon-ease-quiet),
-    opacity 340ms var(--moon-ease-quiet);
-}
-.demo-lightbox-tile-frame[data-up] {
-  transition-duration: var(--moon-tempo-sheet);
-}
-@media (prefers-reduced-motion: reduce) {
-  .demo-lightbox-tile-frame,
-  .demo-lightbox-tile-frame[data-up] {
-    transition: opacity 120ms var(--moon-ease-out);
-    translate: none !important;
-    scale: none !important;
-  }
-}
 .demo-signature-tile-pen {
   fill: none;
   stroke: white; /* mask luminance, not a colour */

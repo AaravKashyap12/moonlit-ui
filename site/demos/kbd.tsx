@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Archive, BellOff, Check, Copy } from "lucide-react";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/kbd";
 
 const actions = [
   { id: "paid", label: "Mark as paid", keys: ["mod", "enter"], icon: Check, done: "Marked INV-2041 as paid" },
@@ -124,24 +123,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto flex w-full max-w-[300px] flex-col gap-2 text-sm text-gray-700 dark:text-gray-300">
-      {actions.map((a) => (
-        <div key={a.id} className="flex items-center justify-between">
-          <span>{a.label}</span>
-          <kbd className="rounded border border-gray-300 bg-gray-100 px-1.5 py-0.5 font-mono text-xs text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300">
-            {a.keys.map((k) => (k === "mod" ? "Ctrl" : k === "enter" ? "Enter" : k)).join("+")}
-          </kbd>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

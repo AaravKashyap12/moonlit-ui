@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "card",
   name: "Card",
-  kind: "Component",
   purpose: "Groups related content on one sheet.",
   behaviour: "Interactive cards sit on a paper stack: on hover or focus the sheet lifts 2 px and the next sheet shows about 3 px beneath it.",
   file: "registry/moonlit/card.tsx",

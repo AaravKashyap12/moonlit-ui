@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "bottom-sheet",
   name: "Bottom sheet",
-  kind: "Component",
   purpose: "Shares the screen with a map, a picture or a player, and comes to rest at the stops you name.",
   behaviour:
     "Pull it up and what is behind moves into the room that is left, so the part that matters is never covered. The sheet and its contents are one scroll, with no join between them.",

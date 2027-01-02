@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { FindInPage } from "@/registry/moonlit/find-in-page";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/find-in-page";
 
 /** What is pinned up in the kitchen of a house people borrow. */
 function House() {
@@ -115,4 +114,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

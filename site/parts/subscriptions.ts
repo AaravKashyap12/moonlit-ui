@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "subscriptions",
   name: "Subscriptions",
-  kind: "Section",
-  wide: true,
   purpose: "Everything somebody pays for by the month, since the first of them, and what they still open.",
   behaviour:
     "Each one is a stream as wide as its price, joining on the day it began and widening when it went up. The more it is opened, the deeper the blue; what isn’t opened is grey. End what you don’t open, with one press or one at a time, and the river narrows from today on, while the number falls to what you would pay.",

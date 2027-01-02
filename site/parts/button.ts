@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "button",
   name: "Button",
-  kind: "Component",
   purpose: "Starts an action.",
   behaviour: "Printed out of register: a hairline second impression drifts into place on hover or focus, and a press sets the face 1 px deeper.",
   file: "registry/moonlit/button.tsx",

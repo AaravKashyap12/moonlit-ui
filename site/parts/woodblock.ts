@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "woodblock",
   name: "Woodblock",
-  kind: "Component",
   purpose: "Prints a photograph one ink at a time, and lets you lift any ink or change it.",
   behaviour:
     "The picture is separated into a few inks of its own and printed palest first, each a hair out of register. Point at an ink to see its block alone, lift one off, or change it and the whole picture is in new colours.",

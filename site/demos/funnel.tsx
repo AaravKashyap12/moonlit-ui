@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Funnel, type FunnelStep } from "@/registry/moonlit/funnel";
-import { part } from "@/site/parts/funnel";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -44,4 +43,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

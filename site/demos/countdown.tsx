@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Countdown } from "@/registry/moonlit/countdown";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/countdown";
 
 /* Made for these examples, in code. */
 const balloon = { src: new URL("../art/balloon.avif", import.meta.url).href, alt: "A striped hot-air balloon over a valley, three people waving from the basket", width: 1500, height: 1000 };
@@ -48,4 +47,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

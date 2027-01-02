@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "prompt",
   name: "Prompt box",
-  kind: "Component",
   purpose: "Takes a question for an AI: the words, files, tools and which model.",
   behaviour:
     "Its switches read what you write. Say “latest” and Search comes on, and the word that did it lights up in the same blue. Point at a switch and only its own words stay lit. Turn one off and it stays off, whatever you write next.",

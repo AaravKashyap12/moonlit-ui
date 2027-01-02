@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { EventCalendar, type CalendarAway, type CalendarEvent, type CalendarPerson } from "@/registry/moonlit/event-calendar";
 import { cn } from "@/lib/utils";
-import { part } from "@/site/parts/event-calendar";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -75,4 +74,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -8,13 +8,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from "@/registry/moo
 import { cn } from "@/lib/utils";
 import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/select";
 
 const terms = { "0": "Due on receipt", "14": "Net 14", "30": "Net 30", "60": "Net 60" };
 
-function TermsSelect({ placeholder, defaultValue }: { placeholder?: string; defaultValue?: string }) {
+function TermsSelect({ placeholder }: { placeholder: string }) {
   return (
-    <Select items={terms} defaultValue={defaultValue}>
+    <Select items={terms}>
       <SelectTrigger placeholder={placeholder} />
       <SelectContent>
         <SelectItem value="0" description="Paid the day it’s sent">
@@ -277,28 +276,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[260px] flex-col gap-1.5">
-      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Payment terms</span>
-      <button className="flex h-9 items-center justify-between rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">
-        {state === "placeholder" ? <span className="text-gray-400">Choose terms</span> : "Net 14"}
-        <ChevronsUpDown className="size-4 text-gray-400" />
-      </button>
-      <div className="rounded-md border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-800 dark:bg-gray-900">
-        {["Due on receipt", "Net 14", "Net 30"].map((l) => (
-          <div key={l} className={cn("rounded px-2 py-1.5 text-sm text-gray-700 dark:text-gray-200", l === "Net 14" && "bg-gray-100 dark:bg-gray-800")}>
-            {l}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { NumberStepper } from "@/registry/moonlit/number-stepper";
 import { typeInto, useArrival } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/stepper";
 
 function Proof({ state }: { state: string }) {
   const [rate, setRate] = useState<number | null>(85);
@@ -101,22 +100,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  return (
-    <div className="mx-auto flex w-full max-w-[360px] flex-col gap-1.5 rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-      <label className="text-sm font-medium">{state === "currency" ? "Hourly rate" : "Seats"}</label>
-      <div className="flex w-fit items-center rounded-md border border-gray-300 dark:border-gray-700">
-        <button className="px-3 py-2 text-gray-600">−</button>
-        <input defaultValue={state === "currency" ? "85" : "12"} className="w-14 border-x border-gray-300 py-2 text-center text-sm dark:border-gray-700 dark:bg-gray-900" />
-        <button className="px-3 py-2 text-gray-600">+</button>
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

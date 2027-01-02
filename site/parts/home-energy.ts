@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "home-energy",
   name: "What your home uses",
-  kind: "Section",
-  wide: true,
   purpose: "A week of power, and the part of it that is never turned off.",
   behaviour:
     "The week is drawn standing on its floor: what is on day and night, whether anybody is there or not. The floor is made of the things it is made of, with what each one costs in a year. Turn one off and the whole week comes down by so much, and a dashed line stays where the floor was.",

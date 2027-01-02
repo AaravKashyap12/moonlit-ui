@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "dropdown",
   name: "Dropdown menu",
-  kind: "Component",
   purpose: "Actions for one thing, from its button.",
   behaviour:
     "Each row answers where you pressed it. Copy a link and the row itself says “Link copied”. Void an invoice and the row asks first: press again and it’s done. No second dialog, and no message in a far corner.",

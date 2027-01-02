@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { DataAnswer, type LeftOut, type RowSum } from "@/registry/moonlit/data-answer";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/data-answer";
 
 type Invoice = { number: number; client: string; amount: number | null; what?: "draft" | "disputed" };
 const INVOICES: Invoice[] = [
@@ -103,4 +102,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

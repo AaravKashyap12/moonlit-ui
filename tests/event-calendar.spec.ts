@@ -1,4 +1,4 @@
-import { expect, open, test } from "./watch";
+import { busy, drag, expect, open, test } from "./watch";
 
 test("the one with somebody missing is marked, and moved to the nearest day that suits", async ({ page }) => {
   await open(page, "/preview/event-calendar?state=month");
@@ -98,4 +98,17 @@ test("let go, it settles from the hand and never from the day it came from", asy
   expect(near(back.way[0]!, back.hand, 3), `first seen at ${back.way[0]}, let go at ${Object.values(back.hand)}`).toBe(true);
   expect(Math.abs(back.to.x - back.from.x)).toBeLessThan(2);
   await expect(page.locator(".moon-events-event[data-landing]")).toHaveCount(0);
+});
+
+test("a second drag begun before the first is quite over is not lost", async ({ page }) => {
+  await busy(page);
+  await page.setViewportSize({ width: 808, height: 760 });
+  await open(page, "/preview/event-calendar?state=month");
+  await page.waitForTimeout(400);
+  const col = (await page.locator(".moon-events-grid").first().boundingBox())!.width / 7;
+  const bar = async (name: RegExp) => (await page.getByRole("button", { name }).boundingBox())!;
+  const [review, stock] = [await bar(/^Print review/), await bar(/^Stock count/)];
+  await drag(page, { x: review.x + 30, y: review.y + 8 }, { x: review.x + 30 + col * 3, y: review.y + 8 });
+  await drag(page, { x: stock.x + 30, y: stock.y + 8 }, { x: stock.x + 30 + col * 2, y: stock.y + 8 }, 50);
+  await expect(page.locator(".moon-events-foot p")).toHaveText("Stock count is now Fri 8 Jan.");
 });

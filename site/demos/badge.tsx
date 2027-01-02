@@ -5,7 +5,6 @@ import { Badge, Moon, type BadgeProps } from "@/registry/moonlit/badge";
 import { Button } from "@/registry/moonlit/button";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/badge";
 
 /** An invoice's life, a phase at a time. */
 const STEPS: { word: string; phase: number; tone?: BadgeProps["tone"]; next: string }[] = [
@@ -130,4 +129,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

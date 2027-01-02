@@ -31,11 +31,15 @@ New here? Issues marked [good first issue](https://github.com/AaravKashyap12/moo
 
 | Folder | What it holds |
 |---|---|
-| `registry/moonlit` | The parts themselves: one `.tsx` and one `.css` each. This is what people install. |
+| `registry/moonlit` | The parts themselves: one `.tsx` and one `.css` each, and a few files that several share. This is what people install. |
 | `site/parts` | What each part's page says: its props, keys, rules and example. |
 | `site/demos` | The working examples. |
+| `site/table`, `site/front` | The front page: the table where hands use the parts, and everything below it. |
 | `site`, `app` | The rest of the website. |
+| `tests` | A file for each part that does something, with the name in its address, and some for the whole site. `parts.spec.ts` opens every example of every part. |
 | `tools` | Checks, and the code that draws the pictures. |
+
+The parts are listed by hand in one place, `site/parts/index.ts`. `node tools/light.mjs` makes the other lists from it. Files that a tool writes say so at the top, and say which.
 
 ## Rules for a part
 

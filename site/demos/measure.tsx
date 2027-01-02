@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Measure, type MeasureValue } from "@/registry/moonlit/measure";
 import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/measure";
 
 const foreword = (
   <>
@@ -154,22 +153,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-full max-w-[420px] rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-      <p className="mb-3 text-sm text-gray-700 dark:text-gray-300">
-        The first snow came down on Ferrow at about four o’clock on a Tuesday, while the van was still being loaded.
-      </p>
-      {["Line width", "Line height"].map((l) => (
-        <div key={l} className="mt-2 flex items-center gap-3 text-xs text-gray-500">
-          <span className="w-20">{l}</span>
-          <div className="h-1.5 flex-1 rounded-full bg-gray-200 dark:bg-gray-700">
-            <div className="h-full w-1/2 rounded-full bg-gray-900 dark:bg-white" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = { part, Proof, Tile, Default };
+export const demo: Demo = { Proof, Tile };

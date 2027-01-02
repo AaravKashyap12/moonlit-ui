@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "chat-app",
   name: "Chat",
-  kind: "Section",
-  wide: true,
   purpose: "A team’s rooms, where a talk can be settled and folded away.",
   behaviour:
     "Press “Settle it” on the message that did it. The talk that led there is bracketed in the margin, and folds up behind one line that says what was decided. Anyone can open it again to see why. So a room reads as what has been agreed, with only the talk still going left open.",

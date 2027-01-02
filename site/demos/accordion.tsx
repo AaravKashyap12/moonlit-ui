@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@/registry/moonlit/accordion";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/accordion";
 
 /** The question, the answer at a glance, and the rest of it. */
 const faqs: [q: string, glance: string, a: string][] = [
@@ -64,24 +63,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  return (
-    <div className={cn("mx-auto max-w-md divide-y divide-gray-200 dark:divide-gray-800", state !== "flush" && "rounded-lg border border-gray-200 dark:border-gray-800")}>
-      {faqs.map(([q, glance, a], i) => (
-        <div key={q} className="p-4">
-          <div className="flex justify-between text-sm font-medium">
-            {q} <span>{i === 1 ? "−" : "+"}</span>
-          </div>
-          {i === 1 && <p className="mt-2 text-sm text-gray-500">{glance} {a}</p>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

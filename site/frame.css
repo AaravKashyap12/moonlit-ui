@@ -1,28 +1,20 @@
-/* Made by tools/frame.mjs: the parts the site itself is built from, in the order of site/parts.css. Don't change it by hand. */
+/* Made by tools/frame.mjs: the parts the site itself is built from, in the order of site/sheets.css. Don't change it by hand. */
 @import "../registry/moonlit/moonlit.css";
 @import "../registry/moonlit/field.css";
 @import "../registry/moonlit/block.css";
-@import "../registry/moonlit/avatar.css";
 @import "../registry/moonlit/badge.css";
 @import "../registry/moonlit/button.css";
 @import "../registry/moonlit/checkbox.css";
 @import "../registry/moonlit/command-menu.css";
 @import "../registry/moonlit/copy-button.css";
-@import "../registry/moonlit/date-picker.css";
 @import "../registry/moonlit/dropdown-menu.css";
 @import "../registry/moonlit/kbd.css";
 @import "../registry/moonlit/menu-row.css";
-@import "../registry/moonlit/number-stepper.css";
-@import "../registry/moonlit/pencil.css";
-@import "../registry/moonlit/rating.css";
 @import "../registry/moonlit/reink.css";
-@import "../registry/moonlit/select.css";
 @import "../registry/moonlit/slider.css";
-@import "../registry/moonlit/split-button.css";
 @import "../registry/moonlit/switch.css";
 @import "../registry/moonlit/tabs.css";
 @import "../registry/moonlit/theme-toggle.css";
-@import "../registry/moonlit/tag-input.css";
 @import "../registry/moonlit/toast.css";
 @import "../registry/moonlit/not-found.css";
 @import "../registry/moonlit/sampler.css";

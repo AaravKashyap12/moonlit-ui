@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "sign-in",
   name: "Sign in",
-  kind: "Section",
-  wide: true,
   purpose: "An address, then a code or a password, or another way in.",
   behaviour:
     "The picture beside the form is the moon as it is tonight, cut in lines, and it is also how far you have got: an address brings first light, each digit brings the sun nearer, and it is up when you are in. Get the code wrong and the night comes back, and the hare lays back its ears.",

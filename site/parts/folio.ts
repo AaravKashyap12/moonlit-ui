@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "folio",
   name: "Folio",
-  kind: "Component",
   purpose: "A small stitched pamphlet, read by turning its pages: a catalogue, a handover, release notes, an invitation.",
   behaviour:
     "The spine holds still and the paper bends round it. The leaf follows the finger, leans if you lift it by a corner, keeps the speed you throw it with, and its outer edge is the last thing to lie down.",
   file: "registry/moonlit/folio.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
-  wide: true,
   states: [
     { id: "catalogue", label: "Catalogue" },
     { id: "handover", label: "Handover notes" },
@@ -70,7 +68,7 @@ export const part: PartMeta = {
     imports: `import { Folio, FolioPage } from "@/components/moonlit/folio";`,
     code: `<Folio label="Winter catalogue">
   <FolioPage title="Cover" stock="cover" cut={{ x: 0.37, y: 0.325, r: 0.165 }}>
-    <h2 className="absolute bottom-[8cqw] left-[8cqw] font-editorial text-[23cqw] leading-none italic">Winter</h2>
+    <h2 className="absolute bottom-[8cqw] left-[8cqw] font-(family-name:--moon-font-editorial) text-[23cqw] leading-none italic">Winter</h2>
   </FolioPage>
   <FolioPage title="The light is on">
     <p className="p-[9cqw] text-[3.9cqw] leading-[5.7cqw]">Seven things for the dark end of the year.</p>

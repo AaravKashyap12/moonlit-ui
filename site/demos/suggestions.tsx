@@ -5,7 +5,6 @@ import { Languages, Phone, Receipt } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Suggestions, type Suggestion, type SuggestionChoice } from "@/registry/moonlit/suggestions";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/suggestions";
 
 /* One letter, written every way it might be asked for, so that it can answer while a suggestion is being pulled. */
 const FIRST = "Hello Ines,\n\nI hope the spring list is going well. I’m writing about invoice 2039, for £4,800, which was due on 9 December and hasn’t reached us yet. Could you let me know when we might expect it? If something about it is wrong, tell me and I’ll put it right the same day.\n\nThank you,\nNorthfield Studio";
@@ -161,4 +160,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

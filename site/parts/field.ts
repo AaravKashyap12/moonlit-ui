@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "field",
   name: "Text field",
-  kind: "Component",
   purpose: "Collects text, with a label, a hint and an error.",
   behaviour: "A line on a printed form: focus inks the baseline from the point you clicked, and a mistake gets a red-pencil wave under the typed text with the note below.",
   file: "registry/moonlit/input.tsx",

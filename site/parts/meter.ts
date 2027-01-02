@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "meter",
   name: "Capacity meter",
-  kind: "Component",
   purpose: "Shows how much of a fixed capacity is used, and by what.",
   behaviour: "One ink bar split into solid, dashed and hatched shares with bare paper for what is left; the shares are laid down left to right the first time it is seen.",
   file: "registry/moonlit/meter.tsx",

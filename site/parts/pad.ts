@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "pad",
   name: "XY pad",
-  kind: "Component",
   purpose: "Sets two numbers in one drag, on a map of what each place would give.",
   behaviour:
     "The pad is filled with samples, each drawn with the two numbers of its own place. You see every result at once, press the one you like, and then drag to find the exact spot between.",

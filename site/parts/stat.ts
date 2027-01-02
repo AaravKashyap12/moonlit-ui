@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "stat",
   name: "Stat",
-  kind: "Component",
   purpose: "Shows a headline number with its change and its recent shape.",
   behaviour:
     "When the value changes the digits roll in tabular figures, one change arrow tilts up or down with the sign, and the sparkline, drawn once when first seen, reshapes in place.",

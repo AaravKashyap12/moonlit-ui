@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "opening",
   name: "Opening hours",
-  kind: "Component",
   purpose: "Sets when a place is open, and says who could never come.",
   behaviour:
     "Draw across the days and the sign for the door writes itself. Beside it stand three people, and how many of those hours each of them could use. If somebody can never come, it says what would let them.",

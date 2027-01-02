@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "proof",
   name: "Proof",
-  kind: "Component",
   purpose: "Shows what to change in a piece of writing, marked on it in red pencil. Press a mark to take it.",
   behaviour:
     "What goes is struck through, with the printer’s loop at the end of the stroke, and what comes is written above. The text underneath can still be read. Take a mark and the old words close up, the new ones drop into the line, and the pencil is gone.",

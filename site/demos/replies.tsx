@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count, useGlide } from "@/registry/moonlit/count";
 import { Replies, SAMPLE_REPLIES } from "@/registry/moonlit/replies";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/replies";
 
 const NONE = SAMPLE_REPLIES.filter((r) => r.answered);
 function Proof({ state }: { state: string }) {
@@ -24,14 +24,8 @@ const WENT = [5, 11, 30, 19, 24, 60, 32, 38, 78, 46, 53, 90, 64, 69, 75, 98, 87,
 const LOOKS = [16, 50, 84];
 /** Tile: the lines gather. */
 function Tile({ run }: { run: number }) {
-  const [three, setThree] = useState(true);
+  const three = !usePressed(run, 1100);
   const lines = useRef<(SVGPathElement | null)[]>([]);
-  useEffect(() => {
-    if (!run) return;
-    setThree(false);
-    const t = setTimeout(() => setThree(true), 1100);
-    return () => clearTimeout(t);
-  }, [run]);
   useGlide(
     three ? CAME.map((c) => LOOKS.find((l) => l >= c) ?? 100) : WENT,
     (v) => v.forEach((b, i) => lines.current[i]?.setAttribute("d", `M${CAME[i]} 2C${CAME[i]} 46 ${b.toFixed(1)} 52 ${b.toFixed(1)} 98`)),
@@ -55,4 +49,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

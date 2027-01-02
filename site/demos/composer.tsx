@@ -5,8 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Composer, type ComposerMessage } from "@/registry/moonlit/composer";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/composer";
-import "./demos.css";
+import { wait } from "./wait";
 
 type Note = { id: number; who: string; when: string; text: string; files?: string[] };
 
@@ -18,8 +17,6 @@ const thread: Note[] = [
 function sample(name: string, type: string, size: number) {
   return new File([new Uint8Array(size)], name, { type, lastModified: 1765800000000 });
 }
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function Thread({ initialDraft = "", initialFiles = [], failFirst = false }: { initialDraft?: string; initialFiles?: File[]; failFirst?: boolean }) {
   const reduced = !!useReducedMotion();
@@ -147,21 +144,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto flex w-full max-w-[480px] flex-col gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-800">
-      <textarea rows={3} placeholder="Type a message..." className="w-full resize-none rounded-md border border-gray-300 p-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100" />
-      <div className="flex justify-between">
-        <button className="rounded-md px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">Attach</button>
-        <button className="rounded-md bg-blue-600 px-4 py-1.5 text-sm text-white hover:bg-blue-700">Send</button>
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

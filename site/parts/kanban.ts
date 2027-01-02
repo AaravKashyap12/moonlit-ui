@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "kanban",
   name: "Kanban board",
-  kind: "Component",
   purpose: "Work in columns, with cards you can carry or throw across.",
   behaviour:
     "Let go of a card while it is moving and it flies on to the column it was heading for, further the harder it was thrown. A column that is full bounces it back and says why.",
