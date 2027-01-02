@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "./button";
 import { costOf, holdsOf, waitOf, type ModelAsk, type ModelChoice } from "./model-cost";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
-import { coinFor, pour, SandTimer, sizeOf, type Coin } from "./sand-timer";
+import { coinFor, grainFor, pour, SandTimer, sizeOf, type Coin } from "./sand-timer";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./model-picker.css";
@@ -15,11 +15,11 @@ import "./model-picker.css";
 /*
  * Model picker: what choosing costs you, for the question you're asking.
  *
- * "£12 for a million tokens" and "slower" are nothing you can feel. So each model is a sand timer, with as much sand
- * in it as the seconds it would take over this question, and beside it are the coins it would cost. They are all
+ * "£12 for a million tokens" and "slower" are nothing you can feel. So each model is a sand timer, with a grain in it for
+ * every tenth of a second it would take over this question, and beside it are the coins it would cost. They are all
  * turned over as it opens and run at their real speed: the quick one is done while the slow one is still on the pale
- * sand, which is the time before the first word. Point at one to turn it over again. One that can't hold the question
- * is full to the top, and what it can't hold lies in a heap beside it.
+ * grains, which are the time before the first word. Point at one to turn it over again. One that can't hold the
+ * question is full to the top, and what it can't hold lies in a heap beside it. The one you've chosen is in colour.
  */
 
 export { costOf, holdsOf, waitOf, type ModelAsk, type ModelChoice } from "./model-cost";
@@ -66,11 +66,8 @@ export type ModelChoicesProps = Omit<React.ComponentProps<"div">, "children" | "
   words?: Partial<Words>;
 };
 
-/** How big a timer stands: what's in it goes by the seconds, so how tall it is goes by their cube root. */
-const sizeFor = (wait: number, longest: number) => 1.44 * Math.max(0.42, Math.cbrt(wait / longest));
 /** How many stand side by side before there's a second shelf. */
 const acrossFor = (n: number) => (n <= 4 ? n : Math.ceil(n / Math.ceil(n / 4)));
-const SANDS = 6;
 
 /** The models, with what each would cost and how long it would take over this question. */
 export function ModelChoices({ models, ask, month, value, onChange, words: wordsProp, className, ...props }: ModelChoicesProps) {
@@ -79,6 +76,8 @@ export function ModelChoices({ models, ask, month, value, onChange, words: words
   const [near, setNear] = useState<string | null>(null);
   const able = models.filter((m) => holdsOf(m, ask) === 1);
   const longest = Math.max(...able.map((m) => waitOf(m, ask)), 0.1);
+  // a tenth of a second, unless they take a great deal longer or less than that is good for
+  const grain = grainFor(longest);
   const coin = coinFor(Math.max(...able.map((m) => costOf(m, ask) * 100), 0));
   const chosen = models.find((m) => m.id === value);
   const shown = models.find((m) => m.id === near) ?? chosen;
@@ -86,7 +85,7 @@ export function ModelChoices({ models, ask, month, value, onChange, words: words
   const price = (n: number) => (n > 0 ? words.money(n) : words.free);
   const pictures = models.map((m) => {
     const part = holdsOf(m, ask);
-    return part === 1 ? { size: sizeFor(waitOf(m, ask), longest), coins: (costOf(m, ask) * 100) / coin } : { size: 0.72, over: part };
+    return part === 1 ? { grains: Math.max(1, Math.round(waitOf(m, ask) / grain)), coins: (costOf(m, ask) * 100) / coin } : { grains: 0, over: part };
   });
   const across = acrossFor(models.length);
   return (
@@ -106,13 +105,13 @@ export function ModelChoices({ models, ask, month, value, onChange, words: words
         {models.map((m, i) => {
           const fits = holdsOf(m, ask) === 1;
           return (
-            <label key={m.id} data-chosen={m.id === value || undefined} data-short={!fits || undefined} data-sand-colour={i % SANDS} className="moon-model-row" onPointerEnter={(e) => e.pointerType === "mouse" && setNear(m.id)} onPointerLeave={() => setNear(null)}>
+            <label key={m.id} data-chosen={m.id === value || undefined} data-short={!fits || undefined} className="moon-model-row" onPointerEnter={(e) => e.pointerType === "mouse" && setNear(m.id)} onPointerLeave={() => setNear(null)}>
               {fits ? (
-                <Wait id={`${uid}-${m.id}-glass`} model={m} ask={ask} size={pictures[i]!.size} coins={pictures[i]!.coins!} coin={coin} again={near === m.id} chosen={m.id === value} words={words} price={price(costOf(m, ask))} name={<Name id={`${uid}-${m.id}`} more={`${uid}-${m.id}-more`} model={m} fits onNear={setNear} />} />
+                <Wait model={m} ask={ask} grains={pictures[i]!.grains} coins={pictures[i]!.coins!} coin={coin} again={near === m.id} chosen={m.id === value} words={words} price={price(costOf(m, ask))} name={<Name id={`${uid}-${m.id}`} more={`${uid}-${m.id}-more`} model={m} fits onNear={setNear} />} />
               ) : (
                 <>
                   <span className="moon-model-picture" aria-hidden>
-                    <SandTimer id={`${uid}-${m.id}-glass`} {...pictures[i]!} />
+                    <SandTimer {...pictures[i]!} />
                   </span>
                   <span className="moon-model-ticket">
                     <Name id={`${uid}-${m.id}`} more={`${uid}-${m.id}-more`} model={m} fits={false} onNear={setNear} />
@@ -172,9 +171,9 @@ const TURN = 340;
 const settle = (t: number) => 1 - (1 - t) ** 3;
 
 /** The wait, run at the speed it really has. Drawn straight to the page, since nothing else has to know. */
-function Wait({ id, model, ask, size, coins, coin, again, chosen, words, price, name }: { id: string; model: ModelChoice; ask: ModelAsk; size: number; coins: number; coin: Coin; again: boolean; chosen: boolean; words: Words; price: string; name: React.ReactNode }) {
+function Wait({ model, ask, grains, coins, coin, again, chosen, words, price, name }: { model: ModelChoice; ask: ModelAsk; grains: number; coins: number; coin: Coin; again: boolean; chosen: boolean; words: Words; price: string; name: React.ReactNode }) {
   const el = useRef<HTMLSpanElement>(null);
-  const glass = useRef<SVGSVGElement>(null);
+  const glass = useRef<HTMLSpanElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const say = useRef(words);
   useEffect(() => {
@@ -192,14 +191,14 @@ function Wait({ id, model, ask, size, coins, coin, again, chosen, words, price, 
     const asked = !now.opened || (again && !now.again) || (chosen && !now.chosen && !busy.current);
     if (!asked || !glass.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     stop.current();
-    const [svg, box, text] = [glass.current, el.current!, time.current!];
+    const [timer, box, text] = [glass.current, el.current!, time.current!];
     const start = performance.now();
     let raf = 0;
     const step = (t: number) => {
       const ms = Math.max(0, t - start);
       const s = Math.min(wait, ms / 1000);
       const turning = ms < TURN;
-      pour(svg, turning ? 1 : s / wait, first, turning ? settle(ms / TURN) * 180 : 0);
+      pour(timer, turning ? 1 : s / wait, turning ? settle(ms / TURN) * 180 : 0);
       box.style.setProperty("--model-run", String(s / wait));
       text.textContent = s === wait ? say.current.seconds(wait) : say.current.running(s, wait);
       box.toggleAttribute("data-running", s < wait);
@@ -210,7 +209,7 @@ function Wait({ id, model, ask, size, coins, coin, again, chosen, words, price, 
       cancelAnimationFrame(raf);
       busy.current = false;
       stop.current = () => {};
-      pour(svg, 1, first);
+      pour(timer, 1);
       box.style.removeProperty("--model-run");
       box.removeAttribute("data-running");
       text.textContent = say.current.seconds(wait);
@@ -227,7 +226,7 @@ function Wait({ id, model, ask, size, coins, coin, again, chosen, words, price, 
   return (
     <span ref={el} className="moon-model-wait">
       <span className="moon-model-picture" aria-hidden>
-        <SandTimer ref={glass} id={id} size={size} first={first} coins={coins} coin={coin} />
+        <SandTimer ref={glass} grains={grains} first={first} coins={coins} coin={coin} />
       </span>
       <span className="moon-model-ticket">
         {name}

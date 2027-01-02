@@ -66,7 +66,7 @@ function isLight(colour: string) {
 const all = new Map<Element, (near?: boolean) => void>();
 let eye: IntersectionObserver | null = null;
 let size: ResizeObserver | null = null;
-function watch(el: Element, tell: (near?: boolean) => void) {
+export function watch(el: Element, tell: (near?: boolean) => void) {
   if (!eye) {
     eye = new IntersectionObserver((list) => list.forEach((e) => e.isIntersecting && all.get(e.target)?.(true)), { rootMargin: "400px" });
     size = new ResizeObserver((list) => list.forEach((e) => all.get(e.target)?.()));

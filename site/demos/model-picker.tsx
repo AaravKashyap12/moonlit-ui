@@ -64,41 +64,39 @@ function Proof({ state }: { state: string }) {
 }
 
 const SHELF = [
-  { name: "Quick", price: "0.4p", wait: 3.9, first: 0.1, coins: 0.4 },
-  { name: "Everyday", price: "3.5p", wait: 8.4, first: 0.11, coins: 3.5 },
-  { name: "Thorough", price: "21p", wait: 23.5, first: 0.38, coins: 21.1 },
+  { name: "Quick", price: "0.4p", wait: 3.9, first: 0.1 },
+  { name: "Everyday", price: "3.5p", wait: 8.4, first: 0.11 },
+  { name: "Thorough", price: "21p", wait: 23.5, first: 0.38 },
 ];
+/** At rest they are four seconds in: one is done, and as many grains have run in each of the others. */
+const REST = 4;
 /** Tile: three of them turned over together, and run four times as fast as they really do. */
 function Tile({ run }: { run: number }) {
   const shelf = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!run || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const glasses = [...shelf.current!.querySelectorAll("svg")];
+    const timers = [...shelf.current!.querySelectorAll(".moon-sand")];
     const start = performance.now();
     let raf = requestAnimationFrame(function step(t) {
       const ms = Math.max(0, t - start);
       const turned = ms < 420 ? (1 - (1 - ms / 420) ** 3) * 180 : 0;
-      glasses.forEach((svg, i) => pour(svg, turned ? 1 : Math.min(1, ((ms - 420) / 1000) * (4 / SHELF[i]!.wait)), SHELF[i]!.first, turned));
+      timers.forEach((timer, i) => pour(timer, turned ? 1 : Math.min(1, ((ms - 420) / 1000) * (4 / SHELF[i]!.wait)), turned));
       if (ms < 6500) raf = requestAnimationFrame(step);
     });
-    return () => (cancelAnimationFrame(raf), glasses.forEach((svg, i) => pour(svg, 1, SHELF[i]!.first)));
+    return () => (cancelAnimationFrame(raf), timers.forEach((timer, i) => pour(timer, Math.min(1, REST / SHELF[i]!.wait))));
   }, [run]);
   return (
-    <div className="moon-tray w-[248px] !rounded-[17px] !p-1">
-      <div ref={shelf} className="moon-model flex h-[166px] flex-col justify-end !rounded-[13px] pb-2.5">
-        <div className="moon-model-list !px-1.5" style={{ "--model-across": "58fr 80fr 90fr" } as React.CSSProperties}>
-          {SHELF.map((m, i) => (
-            <div key={m.name} className="moon-model-row !cursor-[inherit]" data-chosen={i === 1 || undefined} data-sand-colour={i}>
-              <span className="moon-model-picture">
-                <SandTimer id={`tile-sand-${i}`} size={Math.cbrt(m.wait / 23.5)} first={m.first} coins={m.coins} />
-              </span>
-              <span className="moon-model-ticket">
-                <strong className="!pe-0">{m.name}</strong>
-                <span className="moon-model-price">{m.price}</span>
-              </span>
-            </div>
-          ))}
-        </div>
+    <div ref={shelf} className="moon-model w-[232px] !overflow-visible">
+      <div className="grid grid-cols-[64px_78px_90px] items-end">
+        {SHELF.map((m, i) => (
+          <div key={m.name} className="moon-model-row !block text-center !cursor-[inherit]" data-chosen={i === 1 || undefined}>
+            <span className="flex justify-center">
+              <SandTimer grains={Math.round(m.wait * 10)} first={m.first} gone={Math.min(1, REST / m.wait)} />
+            </span>
+            <strong className={`mt-1.5 block text-[12.5px]/[16px] font-[560] tracking-[-0.01em] ${i === 1 ? "text-(--moon-brand-text)" : ""}`}>{m.name}</strong>
+            <span className="block text-[12.5px]/[16px] text-muted-foreground">{m.price}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

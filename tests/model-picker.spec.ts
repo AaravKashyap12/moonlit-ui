@@ -32,17 +32,24 @@ test("all of them are turned over as it opens, and the quick one is done first",
   await expect(waits.nth(0).locator(".moon-model-time")).toHaveText("3.9 s", { timeout: 6000 });
   await expect(waits.nth(1)).toHaveAttribute("data-running", "");
   await expect(waits.nth(2)).toHaveAttribute("data-running", "");
-  // all its sand has come down, and the slow one's has hardly begun
-  await expect(waits.nth(0).locator('[data-sand="up"]')).toHaveAttribute("d", "");
-  await expect(waits.nth(2).locator('[data-sand="up"]')).not.toHaveAttribute("d", "");
+  // every grain of it has come down, and most of the slow one's are still to come
+  await expect(waits.nth(0).locator(".moon-sand-timer")).toHaveAttribute("data-up", "0");
+  expect(Number(await waits.nth(2).locator(".moon-sand-timer").getAttribute("data-up"))).toBeGreaterThan(120);
 });
 
-test("how big each is goes by its seconds, and how many coins by what it costs", async ({ page }) => {
+test("a grain is a tenth of a second, how big each is goes by its grains, and how many coins by what it costs", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/preview/model-picker");
-  const glass = await page.locator(".moon-model-row .moon-sand").evaluateAll((all) => all.map((el) => ({ scale: Number(el.getAttribute("data-scale")), coins: el.querySelectorAll("ellipse[stroke]").length, foot: el.getBoundingClientRect().bottom })));
-  // three times as long is three times as much sand, which is not three times as tall
-  expect((glass[2]!.scale / glass[1]!.scale) ** 3).toBeCloseTo(23.5 / 8.4, 1);
+  const glass = await page.locator(".moon-model-row .moon-sand").evaluateAll((all) =>
+    all.map((el) => {
+      const timer = el.querySelector(".moon-sand-timer")!;
+      return { grains: Number(timer.getAttribute("data-grains")), tall: timer.getBoundingClientRect().height, coins: Number(el.querySelector(".moon-sand-coins")?.getAttribute("data-coins")), foot: el.getBoundingClientRect().bottom };
+    }),
+  );
+  // 3.9, 8.4 and 23.5 seconds
+  expect(glass.slice(0, 3).map((g) => g.grains)).toEqual([39, 84, 235]);
+  // as many more grains is as much more glass, which is not as many times as tall. The caps are always as thick
+  expect(((glass[2]!.tall - 16.8) / (glass[1]!.tall - 16.8)) ** 2).toBeCloseTo(235 / 84, 0);
   expect(glass.slice(0, 3).map((g) => g.coins)).toEqual([0, 3, 21]);
   // all on one shelf
   expect(new Set(glass.map((g) => Math.round(g.foot))).size).toBe(1);
