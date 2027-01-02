@@ -165,7 +165,8 @@
   .thing { position: absolute; }
   .weather { --w: 430px; top: calc(40px + var(--low) * 0.3); left: var(--first); }
   .globe { --w: 600px; top: calc(-150px + var(--low) * 0.3); right: round(down, -150px + min(0px, var(--side)), 1px); }
-  .turntable { --w: 600px; top: calc(var(--h) - 370px); left: round(down, -178px + min(0px, var(--side)), 1px); }
+  /* further down where the window is low, or the weather would lie on it when it opens */
+  .turntable { --w: 600px; top: calc(var(--h) - 370px - var(--low) * 0.35); left: round(down, -178px + min(0px, var(--side)), 1px); }
   /* wide enough for the parts of the journey to lie in one row */
   .trip { --w: 650px; top: max(var(--h) - 227px, var(--h) * 0.46 + 213px); left: round(down, 50% - 325px, 1px); }
   .model-picker { --w: 340px; top: calc(var(--h) - 340px); right: round(down, 40px + var(--in), 1px); }

@@ -302,6 +302,8 @@ function bench() {
     // no words on it, and no room kept for them
     swap("const quiet = [...names, ...hours];", "const quiet = [];");
     swap("  for (const [list, colour] of [[waits,", "  for (const [list, colour] of [] && [[waits,");
+    // the moon's edge is a line like any other: thin, and in full ink
+    swap("    c.strokeStyle = pale(0.5);\n    c.lineWidth = 0.9;", "    c.strokeStyle = INK;\n    c.lineWidth = 0.75;");
     swap("    c.strokeStyle = pale(0.85);\n    c.lineWidth = 7;", "    c.strokeStyle = PAPER;\n    c.lineWidth = 10;");
     const draw = new Function("out", "W", "H", "K", "NIGHT", "clamp01", `
       var seen = null, body = 0, inSky = false;
@@ -324,8 +326,11 @@ function bench() {
       const T = (x) => light(from + (x / W) * (to - from), sun);
       const cut = rule, wasSky = skyOf;
       skyOf = (...a) => { inSky = true; const r = wasSky(...a); inSky = false; return r; };
+      // by day the stars are left in the paper, further down
+      const wasDot = dot;
+      dot = (...a) => { if (NIGHT || !inSky) wasDot(...a); };
       // it runs out to nothing at the edges, no two lines at the same place
-      const run = (x, y, k) => smooth(-0.02, 0.1, x / W + 0.045 * (chance(k * 3.1) - 0.5)) * smooth(1.02, 0.9, x / W + 0.045 * (chance(k * 5.7) - 0.5)) * smooth(-0.02, 0.2, y / H) * smooth(1.03, 0.84, y / H);
+      const run = (x, y, k) => smooth(-0.01, 0.13, x / W + 0.06 * (chance(k * 3.1) - 0.5)) * smooth(0.985, 0.8, x / W + 0.09 * (chance(k * 5.7) - 0.5)) * smooth(-0.02, 0.26, y / H) * smooth(1.03, 0.84, y / H);
       rule = (c, y, lit, k, p) => {
         const was = c.fillStyle;
         c.fillStyle = INK;
@@ -335,7 +340,7 @@ function bench() {
         } else if (inSky) {
           const shade = (x, yy) => {
             const t = T(x), dark = 1 - smooth(0.12, 0.92, t), v = yy / seen.y0;
-            let l = NIGHT ? 0.05 + 0.3 * t * smooth(0.1, 0.95, v) : mix(0.03 + 0.1 * v, 0.84 - 0.34 * smooth(0.45, 1, v), dark);
+            let l = NIGHT ? 0.05 + 0.3 * t * smooth(0.1, 0.95, v) : mix(0.04 + 0.11 * v, 0.7 - 0.3 * smooth(0.4, 1, v), dark);
             for (const d of seen.lights) {
               const off = Math.max(0, Math.hypot(x - d.x, yy - d.y) - d.r);
               if (d.moon) l = NIGHT ? l + 0.7 * Math.exp(-off / (d.r * 0.62)) : l * mix(0.16, 1, smooth(0, d.r * 2.1, off));

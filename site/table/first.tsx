@@ -23,8 +23,8 @@ import s from "./first.module.css";
  * there is always something that is first, and the command in the middle is always for that one.
  *
  * Until somebody reaches in, one hand goes round and does it for them. It is heard as anybody's hand is: what opens under
- * it opens under yours. When it has shown three of them it rests, and the third stays. On a phone it is the middle of the window
- * that wakes them, and a finger.
+ * it opens under yours. When it has shown three of them it rests, and the third stays. On a phone they wake as they come
+ * up the window, and under a finger.
  */
 
 type Lying = {
@@ -97,6 +97,12 @@ const quiet = (most: number) => new Promise<void>((ok) => ("requestIdleCallback"
 const rest = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 // on a phone the globe is the first: its code is asked for before the page has come to life
 if (typeof window !== "undefined" && matchMedia(NARROW).matches) void import("@/site/demos/globe");
+
+/** The drawings in the other ink, fetched before the page is turned over. */
+const warm = () => {
+  const end = `${devicePixelRatio > 1 ? "" : "-plain"}${document.documentElement.classList.contains("dark") ? "" : "-night"}.avif`;
+  for (const { id } of TABLE) Object.assign(new Image(), { crossOrigin: "anonymous", src: `/art/drawn-${id}${end}` });
+};
 
 /** One of them: its drawing, and the part over it. */
 function Drawn({ of, Proof, turn = 0, alive, onShut, onReady, onOpening }: { of: Lying; Proof?: Demo["Proof"]; turn?: number; alive: boolean; onShut: (id: string) => void; onReady: () => void; onOpening: (id: string, o: Opening | null) => void }) {
@@ -180,7 +186,12 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
   }, [bring]);
 
   useLayoutEffect(() => {
-    const it = matchMedia(NARROW), look = () => { hand.current.narrow = it.matches; setNarrow(it.matches); };
+    const it = matchMedia(NARROW), look = () => {
+      // all of them are drawings again, and nobody has any of them
+      for (const o of openings.current.values()) o.drop();
+      Object.assign(hand.current, { narrow: it.matches, over: null, alive: null });
+      setAlive(null); setUp({}); setNarrow(it.matches);
+    };
     look();
     it.addEventListener("change", look);
     return () => it.removeEventListener("change", look);
@@ -258,6 +269,7 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
     const cell = thing(e), id = cell?.dataset.thing, { clientX: x, clientY: y } = e;
     if (id) used.current.add(id);
     if (!e.nativeEvent.isTrusted) return;
+    setSomebody(true);
     if (!id) { if (e.pointerType === "touch" && theirs && !hand.current.narrow) { at(null, x, y); leave(); } return; }
     if ((e.target as Element).closest("a")) return;
     if (hand.current.narrow) come(id, x, y);
@@ -369,8 +381,8 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
       while (!gone) {
         if (!near || document.hidden || hand.current.held) { await rest(250); continue; }
         const n = round.current, of = SHOWN[n];
-        // it has done: what it had last stays, and the arrow is put away
-        if (!of) return svg.removeAttribute("data-here");
+        // it has done: what it had last stays, the arrow is put away, and the rest are laid down for whoever reads on without a pointer
+        if (!of) { svg.removeAttribute("data-here"); return setSomebody(true); }
         const cell = el.querySelector<HTMLElement>(`[data-thing="${of.id}"]`)!, drawn = cell.querySelector(`.${s.drawn}`)!;
         const it = (mine.current = new Hand(el, cell.querySelector<HTMLElement>("[data-part]")!, svg));
         // on its way it passes over others, and leaves them be
@@ -407,12 +419,12 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
         <a href="/components">Components</a>
         <a href="/agents">For agents</a>
         <a href={SOURCE_URL}>GitHub</a>
-        <ThemeToggle className={s.theme} />
+        <span className="contents" onPointerEnter={warm} onFocus={warm}><ThemeToggle className={s.theme} /></span>
       </nav>
       <div className={s.words}>
         <p className={s.brand}><Mark small className="size-[22px]" />Moonlit UI</p>
         <h1 id="table-title" className={s.head}>Try it <span>before <br />you copy it.</span></h1>
-        <p className={s.sub}>Free, <a href={SOURCE_URL}>open-source</a> React components. They’re drawings until you touch them.</p>
+        <p className={s.sub}>Free, <a href={SOURCE_URL}>open-source</a> React components. They’re drawings until you touch them.<span className="sr-only"> With a keyboard, each wakes at its name, and its controls come after it.</span></p>
         {/* while somebody is at the command it stays the one they came for */}
         <div className={s.go} onPointerEnter={hold(true)} onPointerLeave={hold(false)} onFocus={hold(true)} onBlur={hold(false)}>
           <a href="/components" className={s.button}>Browse components<ArrowRight aria-hidden /></a>
