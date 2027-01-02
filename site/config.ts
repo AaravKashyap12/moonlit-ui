@@ -6,8 +6,10 @@ export const TAGLINE = "Small things, made beautifully";
 /** Where the site is served. In the browser the page's own origin wins (see useSiteOrigin in site/origin.ts). */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://moonlit-ui.me").replace(/\/$/, "");
 
-/** The shadcn registry the install commands point at: this site's own /r. */
+/** The shadcn registry the parts are installed from: this site's own /r. */
 export const REGISTRY_URL = `${SITE_URL}/r`;
+/** What shadcn's directory calls it, so that a part can be asked for by name. */
+export const REGISTRY_NAME = "@moonlit-ui";
 
 export const SOURCE_URL = "https://github.com/AaravKashyap12/moonlit-ui";
 export const ISSUES_URL = `${SOURCE_URL}/issues`;
