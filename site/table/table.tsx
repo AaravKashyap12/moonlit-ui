@@ -48,20 +48,27 @@ export function Table() {
           <Thing id="loupe" w={640} z={0.68} className={s.loupe} />
           <Thing id="seats" w={440} z={0.84} className={s.seats} />
         </div>
-        <div className={s.more}>
-          <Thing id="kanban" w={790} className={s.kanban} />
-          <Thing id="notifications" w={400} className={s.notifications} />
-          <Thing id="password" w={390} className={s.password} />
-          <div className={s.few}><TabsCell /><SliderCell /><CodeCell /></div>
-          <Thing id="time" w={360} className={s.time} />
-          <Thing id="notification-settings" w={760} className={s.week} />
-          <Thing id="range" w={400} className={s.range} />
-          <Thing id="bar-chart" w={580} className={s.bars} />
-          <Thing id="flow" w={660} className={s.flow} />
-          <div className={cn(s.few, s.fewer)}><ButtonCell /><TasksCell /><ProgressCell /></div>
-          <Thing id="signature" state="approve" w={400} className={s.signature} />
-        </div>
+        <More />
       </section>
     </Quiet>
+  );
+}
+
+/** The rest of the table, under the first screen. */
+export function More() {
+  return (
+    <div className={s.more}>
+      <Thing id="kanban" w={790} className={s.kanban} />
+      <Thing id="notifications" w={400} className={s.notifications} />
+      <Thing id="password" w={390} className={s.password} />
+      <div className={s.few}><TabsCell /><SliderCell /><CodeCell /></div>
+      <Thing id="time" w={360} className={s.time} />
+      <Thing id="notification-settings" w={760} className={s.week} />
+      <Thing id="range" w={400} className={s.range} />
+      <Thing id="bar-chart" w={580} className={s.bars} />
+      <Thing id="flow" w={660} className={s.flow} />
+      <div className={cn(s.few, s.fewer)}><ButtonCell /><TasksCell /><ProgressCell /></div>
+      <Thing id="signature" state="approve" w={400} className={s.signature} />
+    </div>
   );
 }

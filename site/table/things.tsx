@@ -15,7 +15,7 @@ const turn = (id: string, of: number) => {
 const PASSWORDS = ["summer2026", "a hare on 3 hills", "Password1987!"];
 
 /** What a hand does with each. Nothing here makes a sound until the reader asks for one. */
-const ACTS: Record<string, Act> = {
+export const ACTS: Record<string, Act> = {
   globe: async (h) => {
     const back = turn("globe", 2);
     await h.drag(h.find(".moon-globe-view"), back ? [0.36, 0.5] : [0.62, 0.52], back ? [0.6, 0.48] : [0.34, 0.47], 1500);
