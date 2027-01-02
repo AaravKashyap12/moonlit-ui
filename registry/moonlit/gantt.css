@@ -196,7 +196,7 @@
   left: 0;
   height: 22px;
   border-radius: 5px;
-  background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--plot-live) 22%, transparent) 0 1px, transparent 1px 5px);
+  background: repeating-linear-gradient(in srgb -45deg, color-mix(in oklab, var(--plot-live) 22%, transparent) 0 1px, transparent 1px 5px);
   pointer-events: none;
 }
 /* where it was agreed */

@@ -115,7 +115,7 @@
   background: var(--timeline-spine);
 }
 .moon-timeline-item[data-after-upcoming]::before {
-  background: repeating-linear-gradient(to bottom, var(--timeline-spine) 0 3px, transparent 3px 6px);
+  background: repeating-linear-gradient(in srgb to bottom, var(--timeline-spine) 0 3px, transparent 3px 6px);
 }
 .moon-timeline-segment {
   position: absolute;
@@ -129,7 +129,7 @@
   bottom: calc(-1 * (var(--timeline-list-end) + var(--timeline-day)));
 }
 .moon-timeline-segment[data-dashed] {
-  background: repeating-linear-gradient(to bottom, var(--timeline-spine) 0 3px, transparent 3px 6px);
+  background: repeating-linear-gradient(in srgb to bottom, var(--timeline-spine) 0 3px, transparent 3px 6px);
 }
 
 .moon-timeline-body {

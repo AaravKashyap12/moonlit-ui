@@ -24,14 +24,14 @@
   }
   .moon-meter-segment[data-pattern="dashed"],
   .moon-meter-swatch[data-pattern="dashed"] {
-    background: repeating-linear-gradient(90deg, var(--foreground) 0 2px, transparent 2px 4px);
+    background: repeating-linear-gradient(in srgb 90deg, var(--foreground) 0 2px, transparent 2px 4px);
   }
   .moon-meter-segment[data-pattern="hatched"],
   .moon-meter-swatch[data-pattern="hatched"] {
     background:
       linear-gradient(var(--foreground), var(--foreground)) top / 100% 1px no-repeat,
       linear-gradient(var(--foreground), var(--foreground)) bottom / 100% 1px no-repeat,
-      repeating-linear-gradient(-45deg, var(--foreground) 0 1px, transparent 1px 3.5px);
+      repeating-linear-gradient(in srgb -45deg, var(--foreground) 0 1px, transparent 1px 3.5px);
   }
 
   /* a segment fills the lane and is clipped to its share, so its texture never stretches.

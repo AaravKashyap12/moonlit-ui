@@ -9,7 +9,7 @@
     padding-inline: 6px;
     /* a board under every row, however many there are */
     background: repeating-linear-gradient(
-      to bottom,
+      in srgb to bottom,
       transparent 0 calc(var(--shelf) - 28px),
       color-mix(in oklab, var(--foreground) 24%, var(--card)) calc(var(--shelf) - 28px) calc(var(--shelf) - 27px),
       color-mix(in oklab, var(--foreground) 11%, var(--card)) calc(var(--shelf) - 27px) calc(var(--shelf) - 21px),

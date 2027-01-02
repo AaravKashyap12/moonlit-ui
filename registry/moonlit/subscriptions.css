@@ -39,7 +39,7 @@
     position: absolute;
     inset-block: -2px;
     right: -1px;
-    background: repeating-linear-gradient(-52deg, var(--card) 0 1.5px, transparent 1.5px 6px);
+    background: repeating-linear-gradient(in srgb -52deg, var(--card) 0 1.5px, transparent 1.5px 6px);
     opacity: 0.75;
     pointer-events: none;
   }

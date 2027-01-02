@@ -82,6 +82,9 @@ for (const [, f] of index.matchAll(/^import \{ part as p_\w+ \} from "\.\/([\w-]
 const goes = Object.fromEntries([...fs.readFileSync("site/goes.ts", "utf8").matchAll(/^  "?([\w-]+)"?: \["([\w-]+)", "([\w-]+)", "([\w-]+)"\],$/gm)].map(([, f, ...g]) => [f, g]));
 const every = [...index.matchAll(/^import \{ part as p_\w+ \} from "\.\/([\w-]+)";/gm)].map((m) => m[1]);
 for (const f of every) if (!goes[f] || new Set([f, ...goes[f]]).size < 4 || goes[f].some((g) => !every.includes(g))) problems.push(`site/goes.ts: name three other parts that go well with "${f}"`);
+// Firefox loses the lines of a repeating gradient, or floods it, as soon as one of its colours is oklch(), color-mix() or the
+// like, and a theme's may be. What is in rgb() is safe, whatever it is made from; so is one that is told to mix in srgb
+const loses = (t) => [...t.matchAll(/repeating-(?:linear|radial|conic)-gradient\(((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*)\)/g)].filter(([, said]) => !/^[\s_]*in[\s_]srgb(?=[\s_,])/.test(said) && /var\(|color(?:-mix)?\(|l(?:ab|ch)\(/.test(said.replace(/\b(?:rgba?|hsla?|calc)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)/g, ""))).length;
 // the marks of an interface nobody looked at twice: none in a part, its example, its page's words or the site
 for (const f of [...walk("registry"), ...walk("site"), ...walk("app")]) {
   if (!/\.(tsx?|css)$/.test(f)) continue;
@@ -91,6 +94,7 @@ for (const f of [...walk("registry"), ...walk("site"), ...walk("app")]) {
   if (/[^[\]\u2010-\u2015]\u2014[^\u2010-\u2015\]]/.test(t)) say("an em dash: use a comma, a colon or two sentences");
   if (/[\u2728\u{1F680}\u{1F916}\u{1FA84}]/u.test(t) && !/emoji/.test(f)) say("an emoji where an icon or a word should be");
   if (/\btransition-all\b|transition:\s*all\b/.test(t)) say("names no property to its transition");
+  if (loses(t)) say("a repeating gradient that Firefox draws without its lines: begin it with in srgb, as in repeating-linear-gradient(in srgb -45deg, …)");
   for (const [w] of t.matchAll(/\b(?:seamless(?:ly)?|effortless(?:ly)?|supercharged?|cutting-edge|next-gen|Oops)\b/gi)) if (!/search-words|password|emoji/.test(f)) say(`"${w}" says nothing`);
 }
 // two parts may not call two things the same: whoever installs both would get the one that comes last

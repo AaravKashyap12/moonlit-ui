@@ -59,7 +59,7 @@
   .moon-booking-late {
     height: 20px;
     margin-top: -10px;
-    background: repeating-linear-gradient(-52deg, var(--moon-amber) 0 2px, transparent 2px 5px), rgb(from var(--moon-amber) r g b / 0.22);
+    background: repeating-linear-gradient(in srgb -52deg, var(--moon-amber) 0 2px, transparent 2px 5px), rgb(from var(--moon-amber) r g b / 0.22);
   }
   .moon-booking-there {
     height: 20px;

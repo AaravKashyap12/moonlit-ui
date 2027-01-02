@@ -205,7 +205,7 @@ export function ShopWeek({ days = SAMPLE_WEEK, least = 6, onHoursChange, currenc
           {[
             ["bg-(--moon-brand)", "Made"],
             ["bg-[color-mix(in_oklab,var(--moon-brand)_32%,var(--card))]", "Went on being open"],
-            ["bg-[repeating-linear-gradient(-52deg,var(--moon-amber)_0_2px,transparent_2px_4px)]", "Fell short"],
+            ["bg-[repeating-linear-gradient(in_srgb_-52deg,var(--moon-amber)_0_2px,transparent_2px_4px)]", "Fell short"],
           ].map(([c, t]) => (
             <span key={t} className="flex items-center gap-1.5">
               <span aria-hidden className={cn("size-2.5 rounded-[2px]", c)} /> {t}
