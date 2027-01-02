@@ -104,7 +104,7 @@
     opacity: 0.45;
   }
   .moon-gradient-knob:focus-visible {
-    outline: 2.5px solid #2f5bff;
+    outline: 2.5px solid var(--moon-live-deep, #2f5bff);
     outline-offset: 5px;
   }
 
@@ -210,7 +210,7 @@
   }
   .moon-gradient-foot .moon-gradient-fix {
     color: #fff;
-    background: #2f5bff;
+    background: var(--moon-live-deep, #2f5bff);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.14);
   }
   .moon-gradient-foot .moon-gradient-fix:disabled {

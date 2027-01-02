@@ -295,11 +295,13 @@ function draw(g: CanvasRenderingContext2D, w: number, k: number, f: Face) {
     }
   }
   if (f.hover) {
-    g.strokeStyle = "rgb(47 91 255 / .9)";
+    g.strokeStyle = getComputedStyle(g.canvas).color;
+    g.globalAlpha = 0.9;
     g.lineWidth = 1.4;
     g.beginPath();
     g.arc(cx(f.hover.c), cy(f.hover.r), rad + 1, 0, 7);
     g.stroke();
+    g.globalAlpha = 1;
   }
 
   /* the box the paper goes through */

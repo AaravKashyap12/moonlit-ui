@@ -25,6 +25,7 @@
     display: block;
     width: 100%;
     height: calc(330px * var(--moon-music-k));
+    color: var(--moon-live-deep, #2f5bff); /* the ring round the hole you point at */
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;

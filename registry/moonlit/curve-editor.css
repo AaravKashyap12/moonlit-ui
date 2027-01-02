@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-curve {
-    --curve-live: #2f5bff;
+    --curve-live: var(--moon-live, #2f5bff);
     --curve-lip: inset 0 1px 0 rgb(255 255 255 / 0.9);
     container-type: inline-size;
     width: 100%;
@@ -21,7 +21,7 @@
     -webkit-user-select: none;
   }
   .dark .moon-curve {
-    --curve-live: #7f9bff;
+    --curve-live: var(--moon-live, #7f9bff);
     --curve-lip: inset 0 1px 0 rgb(255 255 255 / 0.05);
   }
   .moon-curve-panel {
@@ -185,12 +185,13 @@
     border-radius: 50%;
     cursor: grab;
     touch-action: none;
-    background: linear-gradient(#5b7dff, #2f5bff);
+    --puck: var(--moon-live-deep, #2f5bff);
+    background: linear-gradient(color-mix(in srgb, var(--puck) 79%, white), var(--puck));
     box-shadow:
-      0 0 0 1px #2447d8,
+      0 0 0 1px oklch(from var(--puck) calc(l * 0.87) calc(c * 0.9) h),
       inset 0 1px 0 rgb(255 255 255 / 0.4),
       0 1px 2px rgb(0 0 0 / 0.25),
-      0 4px 8px -3px rgb(20 40 130 / 0.5);
+      0 4px 8px -3px oklch(from var(--puck) calc(l * 0.6) calc(c * 0.6) h / 0.5);
     transition: scale var(--moon-tempo-release) var(--moon-ease-quiet);
   }
   /* two grooves for a thumb */

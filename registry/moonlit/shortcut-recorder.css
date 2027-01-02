@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-shortcut {
-    --keys-live: #2f5bff;
+    --keys-live: var(--moon-live, #2f5bff);
     --keys-gap: 3px;
     container-type: inline-size;
     width: 100%;
@@ -21,7 +21,7 @@
     -webkit-user-select: none;
   }
   .dark .moon-shortcut {
-    --keys-live: #6d8bff;
+    --keys-live: color-mix(in srgb-linear, var(--moon-live, #7f9bff) 68%, var(--moon-live-deep, #2f5bff));
   }
   .moon-shortcut-panel {
     border-radius: 13px;

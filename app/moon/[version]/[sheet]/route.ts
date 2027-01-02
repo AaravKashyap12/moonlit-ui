@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { transform } from "lightningcss";
 import { lightGroups, lightParts } from "@/site/light";
 import { HOME_PARTS } from "@/site/moon";
-import { ofPage, ofParts, order, version } from "@/site/sheets";
+import { ofPage, ofParts, ofTheming, order, version } from "@/site/sheets";
 
 /* The parts' styles, a sheet for each page that shows some. Written once, when the site is built (site/sheets.ts). */
 export const dynamic = "force-static";
@@ -11,6 +11,7 @@ export const dynamicParams = false;
 const files: Record<string, () => string[]> = {
   all: order,
   home: () => ofPage("app/page.tsx", HOME_PARTS),
+  theming: ofTheming,
   ...Object.fromEntries(lightGroups.map((g) => [`group-${g.id}`, () => ofParts(g.parts.map((p) => p.id))])),
   ...Object.fromEntries(lightParts.map((p) => [p.id, () => ofParts([p.id])])),
 };

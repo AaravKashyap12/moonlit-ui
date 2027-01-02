@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-search {
-    --live: #2f5bff;
+    --live: var(--moon-live, #2f5bff);
     container-type: inline-size;
     width: 100%;
     max-width: 420px;
@@ -18,7 +18,7 @@
     box-shadow: 0 0 0 1px var(--border);
   }
   .dark .moon-search {
-    --live: #7f9bff;
+    --live: var(--moon-live, #7f9bff);
   }
   .moon-search-panel {
     display: flex;

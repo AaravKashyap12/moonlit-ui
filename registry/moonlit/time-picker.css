@@ -292,7 +292,7 @@
   /* The line, in two pieces, so that what is in the day passes between them and is never crossed out. Its head is
      the sun or the moon. */
   .moon-time-line {
-    --line: #2f5bff;
+    --line: var(--moon-live-deep, #2f5bff);
     position: absolute;
     top: 0;
     bottom: 0;
@@ -328,7 +328,7 @@
       box-shadow var(--moon-tempo-swap) var(--moon-ease-quiet);
   }
   .moon-time-line[data-night] {
-    --line: #8ea6ff;
+    --line: color-mix(in srgb, var(--moon-live-deep, #2f5bff) 54.3%, white);
   }
   .moon-time-line[data-night]::before {
     background: #f4f6ff;

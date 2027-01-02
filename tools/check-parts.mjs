@@ -54,6 +54,14 @@ const readAs = [...text.matchAll(/`(--[\w-]+-)\$\{/g)].map((m) => m[1]);
 const KEPT = new Set(["--moon-font-stamp", "--moon-ink-blend"]);
 for (const [n, times] of set)
   if (said.get(n) === times && !KEPT.has(n) && !BASE.test(n) && !n.startsWith("--number-flow-") && !told.includes(n) && !readAs.some((r) => n.startsWith(r))) problems.push(`${[...css, ...code].find(([, t]) => t.includes(n))[0]}: sets ${n}, and nothing reads it`);
+// whatever is live wears one colour, and it is the reader's. Ours is written in moonlit.css, after var(--moon-live, for those who
+// have an older one, and in pictures: people's clothes, a parcel, a train, bank notes, a face, somebody's own colour
+const PICTURE = new Set("crowd.tsx packing.tsx trip-view.tsx money-field.css reaction-bar.tsx split-field.tsx chat-app.tsx inbox.tsx onboarding.tsx team-members.tsx".split(" "));
+for (const [f, t] of [...css, ...code]) {
+  if (f === "moonlit.css") continue;
+  if (/\(--moon-live(-foreground|-deep)?\)/.test(t)) problems.push(`${f}: --moon-live needs something to fall back on, for an older moonlit.css doesn't know it: var(--moon-live, var(--moon-brand))`);
+  if (!PICTURE.has(f) && /#2f5bff|#7f9bff|\b47 91 255\b|\b127 155 255\b/i.test(t.replace(/var\(--moon-live(-deep)?, #\w+\)/g, ""))) problems.push(`${f}: our blue is written in, so it stays blue in everybody's theme. What is in use is var(--moon-live, var(--moon-brand))`);
+}
 // what people are told about a part has to hold where they install it: a variable something reads, and no class that only this site has
 const globals = fs.readFileSync("app/globals.css", "utf8");
 const ours = [...globals.matchAll(/@utility ([\w-]+)|^  \.([a-z][\w-]*) \{/gm)].map((m) => m[1] ?? m[2]);

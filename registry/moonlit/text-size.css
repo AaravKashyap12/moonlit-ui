@@ -57,12 +57,12 @@
     }
   }
   .moon-text-size-chart [aria-checked="true"] {
-    background: rgb(from #2f5bff r g b / 0.13);
-    box-shadow: inset 0 0 0 1.5px rgb(from #2f5bff r g b / 0.55);
+    background: rgb(from var(--moon-live, #2f5bff) r g b / 0.13);
+    box-shadow: inset 0 0 0 1.5px rgb(from var(--moon-live, #2f5bff) r g b / 0.55);
   }
   .dark .moon-text-size-chart [aria-checked="true"] {
-    background: rgb(from #7f9bff r g b / 0.18);
-    box-shadow: inset 0 0 0 1.5px rgb(from #7f9bff r g b / 0.6);
+    background: rgb(from var(--moon-live, #7f9bff) r g b / 0.18);
+    box-shadow: inset 0 0 0 1.5px rgb(from var(--moon-live, #7f9bff) r g b / 0.6);
   }
   .moon-text-size-chart button:focus-visible {
     outline: 2px solid var(--ring);

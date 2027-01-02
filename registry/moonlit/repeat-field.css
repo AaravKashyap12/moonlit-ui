@@ -69,13 +69,13 @@
     font-weight: 520;
     text-align: start;
     color: var(--moon-brand-text);
-    background: rgb(from #2f5bff r g b / 0.09);
+    background: rgb(from var(--moon-live-deep, #2f5bff) r g b / 0.09);
     cursor: pointer;
     transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
   .moon-repeat-said button:hover,
   .moon-repeat-foot button:hover {
-    background: rgb(from #2f5bff r g b / 0.16);
+    background: rgb(from var(--moon-live-deep, #2f5bff) r g b / 0.16);
   }
   .moon-repeat :is(.moon-repeat-said, .moon-repeat-foot) button:focus-visible {
     outline: 2px solid var(--ring);
