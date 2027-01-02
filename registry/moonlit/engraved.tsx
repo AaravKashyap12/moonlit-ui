@@ -51,24 +51,23 @@ export const chance = (n: number) => {
 
 const toLight = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const toScreen = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
-/** For how much of a pixel is covered, from 0 to 1, how strong the ink has to be there for that share of the light. `dark` is light ink on dark paper. */
-export const evenly = (part: number, dark: boolean) => {
-  const [ink, paper] = dark ? [0.95, 0.09] : [0.07, 1];
-  return (toScreen(mix(toLight(paper), toLight(ink), part)) - paper) / (ink - paper);
-};
-const table = (dark: boolean) => Uint8ClampedArray.from({ length: 256 }, (_, i) => 255 * evenly(i / 255, dark));
-const EVEN = { light: table(false), dark: table(true) };
+/** For how much of a pixel is covered, from 0 to 1, how strong the ink has to be there for that share of the light. Both are as light as they are, from 0 to 1. */
+export const evenly = (part: number, ink: number, paper: number) => (toScreen(mix(toLight(paper), toLight(ink), part)) - paper) / (ink - paper || 1);
+const SHADES = 16;
+/** The same for every ink there is, from black to white, on one paper. Black is taken as a little less than that, or a line would jump as it gains a whole pixel. */
+const tablesFor = (paper: number) => Array.from({ length: SHADES }, (_, n) => Uint8ClampedArray.from({ length: 256 }, (_, i) => 255 * evenly(i / 255, Math.max(0.1, (n + 0.5) / SHADES), paper)));
+const tables = new Map<number, Uint8ClampedArray[]>();
 
 let probe: Ink | null = null;
-/** Whether a colour is nearer to white than to black, however it's written. */
-export function isLight(colour: string) {
+/** How light a colour is, from 0 to 1, however it's written. */
+export function lightOf(colour: string) {
   probe ??= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
-  if (!probe) return false;
+  if (!probe) return 0;
   probe.clearRect(0, 0, 1, 1);
   probe.fillStyle = colour;
   probe.fillRect(0, 0, 1, 1);
   const [r = 0, g = 0, b = 0] = probe.getImageData(0, 0, 1, 1).data;
-  return 0.3 * r + 0.59 * g + 0.11 * b > 127;
+  return (0.21 * r + 0.72 * g + 0.07 * b) / 255;
 }
 
 /** Put on an element, these are the inks of your theme, and can be read off it as colours, whatever they are mixed from. */
@@ -160,15 +159,18 @@ export function Engraved({ view: [w, h], draw, className, style, ...props }: Omi
       paper.style.height = `${paper.height / real}px`;
       const c = paper.getContext("2d", { willReadFrequently: true });
       if (!c || !paper.width || !paper.height) return;
-      const dark = isLight(inks.ink);
+      const dark = lightOf(inks.ink) > 0.5;
       c.setTransform(k * real, 0, 0, k * real, 0, 0);
       c.lineJoin = "round";
       draw(c, { px: 1 / (k * real), unit: 1 / k, dark, ...inks });
       const image = c.getImageData(0, 0, paper.width, paper.height);
-      const even = EVEN[dark ? "dark" : "light"];
-      for (let i = 3; i < image.data.length; i += 4) {
-        const a = image.data[i]!;
-        if (a && a < 255) image.data[i] = even[a]!;
+      const { data } = image;
+      const ground = Math.round(lightOf(inks.paper) * 255) / 255;
+      const even = tables.get(ground) ?? tablesFor(ground);
+      tables.set(ground, even);
+      for (let i = 3; i < data.length; i += 4) {
+        const a = data[i]!;
+        if (a && a < 255) data[i] = even[(54 * data[i - 3]! + 184 * data[i - 2]! + 18 * data[i - 1]!) >> 12]![a]!;
       }
       c.putImageData(image, 0, 0);
     };
@@ -211,7 +213,8 @@ export function Print({ picture, label, className, style }: { picture: Picture; 
   const box = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = box.current!;
-    return printFor(el, el, picture, (address) => (el.style.backgroundImage = address));
+    // as large as it was made, and not as large as the place, which may have half a pixel more
+    return printFor(el, el, picture, (address) => Object.assign(el.style, { backgroundImage: address, backgroundSize: `${el.offsetWidth}px ${el.offsetHeight}px` }));
   }, [picture]);
   return <span ref={box} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={cn("block bg-[size:100%_100%] bg-no-repeat", className)} style={{ ...INKS, ...style }} />;
 }

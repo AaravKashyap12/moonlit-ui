@@ -1,4 +1,4 @@
-import { chance, evenly, isLight } from "./engraved";
+import { chance, evenly, lightOf } from "./engraved";
 
 /*
  * A picture cut in level lines, as the text of an SVG: for whatever is made of things in front of other things, such as
@@ -59,17 +59,17 @@ export const soft = (x: number, y: number, cx: number, cy: number, a: number, b:
 const PARTS = 16;
 /**
  * The things, on a field `w` by `h`, as a picture that is `wide` by `tall` pixels of the page. It fills that, or with
- * `crop` it keeps its shape and is cut off at the sides.
+ * `crop` it keeps its shape and what doesn't fit is cut off: at both sides the same, and `crop` of it from the top.
  */
-export function levels(things: Thing[], [w, h]: readonly [w: number, h: number], [wide, tall]: readonly [wide: number, tall: number], inks: Inks, { line = 0.8, over = "", crop }: { /** How wide an edge is. */ line?: number; /** What is drawn over it all, as the text of an SVG. */ over?: string; crop?: boolean } = {}) {
+export function levels(things: Thing[], [w, h]: readonly [w: number, h: number], [wide, tall]: readonly [wide: number, tall: number], inks: Inks, { line = 0.8, over = "", crop }: { /** How wide an edge is. */ line?: number; /** What is drawn over it all, as the text of an SVG. */ over?: string; /** From 0, and all of it goes from the foot, to 1. */ crop?: number } = {}) {
   const real = typeof window === "undefined" ? 2 : window.devicePixelRatio || 1;
   const [W, H] = [Math.round(wide * real), Math.round(tall * real)];
-  const [sx, sy] = crop ? [Math.max(W / w, H / h), Math.max(W / w, H / h)] : [W / w, H / h];
-  const [ox, oy] = [(W - w * sx) / 2, (H - h * sy) / 2];
+  const [sx, sy] = crop !== undefined ? [Math.max(W / w, H / h), Math.max(W / w, H / h)] : [W / w, H / h];
+  const [ox, oy] = [(W - w * sx) / 2, (H - h * sy) * (crop ?? 0)];
   // lines are so many real pixels apart that the screen can keep them from each other
   const gap = real > 1.5 ? 4 : 3;
   const every = 3 / sx;
-  const night = isLight(inks.ink);
+  const light = { ink: lightOf(inks.ink), pale: lightOf(inks.pale), live: lightOf(inks.live), paper: lightOf(inks.paper) };
   const lines: Record<string, string[]> = {};
   const reach = things.map(({ of }) => [Math.min(...of.map((p) => p[1])), Math.max(...of.map((p) => p[1]))] as const);
   for (let row = 0; row < H; row += gap) {
@@ -123,7 +123,7 @@ export function levels(things: Thing[], [w, h]: readonly [w: number, h: number],
   const shapes = things.map((t) => `<path fill="${inks.paper}"${t.edge ? ` stroke="${inks[t.in ?? "ink"]}" stroke-width="${t.edge === true ? line : t.edge}" stroke-linejoin="round"` : ""} d="M${t.of.map((p) => p.map(r1).join(" ")).join("L")}Z"/>`);
   const drawn = Object.entries(lines).map(([k, d]) => {
     const [ink, thick, part] = k.split(" ") as [keyof Inks, string, string];
-    return `<path stroke="${inks[ink]}" stroke-width="${thick}"${Number(part) < PARTS ? ` stroke-opacity="${evenly(Number(part) / PARTS, night).toFixed(3)}"` : ""} d="${d.join("")}"/>`;
+    return `<path stroke="${inks[ink]}" stroke-width="${thick}"${Number(part) < PARTS ? ` stroke-opacity="${evenly(Number(part) / PARTS, Math.max(0.1, light[ink]), light.paper).toFixed(3)}"` : ""} d="${d.join("")}"/>`;
   });
   const field = (what: string) => `<g transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${sx.toFixed(5)} ${sy.toFixed(5)})">${what}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${wide}" height="${tall}" preserveAspectRatio="none">${field(shapes.join(""))}${drawn.join("")}${over && field(over)}</svg>`;

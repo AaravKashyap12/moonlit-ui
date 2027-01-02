@@ -1,4 +1,4 @@
-import { isLight } from "@/registry/moonlit/engraved";
+import { lightOf } from "@/registry/moonlit/engraved";
 import { box, chance, disc, levels, outline, soft, under, type Inks, type Thing } from "@/registry/moonlit/levels";
 
 /* An engraving for the examples: a hare in a field of wheat, with the moon coming up behind it. 320 by 220. */
@@ -9,7 +9,7 @@ export function hare(inks: Inks, tall: number, wide: number) {
   const [X, Y] = [104, -6];
   const moved = outline(HARE).map(([x, y]) => [x + X, y * 0.94 + Y] as const);
   const [mx, my, r] = [74, 70, 25];
-  const night = isLight(inks.ink);
+  const night = lightOf(inks.ink) > 0.5;
   const things: Thing[] = [
     { of: box(0, 0, 320, 150), in: "live", dark: (x, y) => { const far = Math.hypot(x - mx, y - my); return night ? 0.72 - 0.6 * Math.min(1, (far - r) / 130) : 0.14 + 0.5 * Math.min(1, (far - r) / 200); } },
     { of: disc(mx, my, r), dark: night ? 1 : 0 },
@@ -42,7 +42,7 @@ export function hare(inks: Inks, tall: number, wide: number) {
     line(wheat(40, 11, 212, 38, (x) => x > X + 16 && x < X + 142), 0.7),
     line(wheat(18, 71, 226, 28, () => false), 0.9),
   ].join("");
-  return levels(things, [320, 220], [wide, tall], inks, { line: 1, over, crop: true });
+  return levels(things, [320, 220], [wide, tall], inks, { line: 1, over, crop: 0.14 });
 }
 
 /** High and low water through a day, under a line that is now. 300 by 112. */
