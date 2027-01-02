@@ -14,7 +14,7 @@ const weeks: Record<string, Hours> = {
 
 function Proof({ state }: { state: string }) {
   return (
-    <div className="mx-auto w-full max-w-[440px]">
+    <div className="mx-auto w-full max-w-[520px]">
       <OpeningHours key={state} name={state === "lunch" ? "Lambert, bookbinder" : "The Paper Shop"} defaultValue={weeks[state] ?? weeks.week} />
     </div>
   );
@@ -37,8 +37,8 @@ function Tile({ run }: { run: number }) {
     };
   }, [run]);
   return (
-    <div className="w-[364px] [&_.moon-opening-foot]:hidden [&_.moon-opening-week]:hidden [&_ul]:self-center" style={{ zoom: 0.72 }}>
-      <OpeningHours name="The Paper Shop" value={v} className="[&_.moon-opening-top]:grid-cols-[176px_1fr]! [&_.moon-opening-top_li]:block! [&_.moon-opening-top_li_span]:text-start!" />
+    <div className="w-[302px] [--tall:158px]" style={{ zoom: 0.82 }}>
+      <OpeningHours name="The Paper Shop" value={v} className="[&_.moon-opening-foot]:hidden [&_.moon-opening-sign]:h-[39px] [&_.moon-opening-sign]:pt-[7px] [&_dl]:hidden [&_ul]:hidden" />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { expect, open, test } from "./watch";
+import { expect, open, sound, test } from "./look";
 
 test("somebody can never come, and one late evening lets them", async ({ page }) => {
   await open(page, "/preview/opening?state=never");
@@ -13,17 +13,18 @@ test("somebody can never come, and one late evening lets them", async ({ page })
 
 test("drawn across the days, they all open", async ({ page }) => {
   await open(page, "/preview/opening?state=never");
-  const g = (await page.locator(".moon-opening-grid").boundingBox())!;
-  const at = (h: number, d: number) => [g.x + (g.width * (h - 6)) / 18, g.y + (g.height * (d + 0.5)) / 7] as const;
+  // a window for each day, and the day runs down the glass
+  const g = (await page.locator(".moon-opening-track").boundingBox())!;
+  const at = (h: number, d: number) => [g.x + (g.width * (d + 0.5)) / 7, g.y + (g.height * (h - 6)) / 18] as const;
   await page.mouse.move(...at(10, 5));
   await page.mouse.down();
   await page.mouse.move(...at(14, 6), { steps: 8 });
   await page.mouse.up();
   await expect(page.locator(".moon-opening-sign")).toContainText("Sat and Sun10 to 2");
   // an end is pulled
-  await page.mouse.move(at(14, 5)[0] - 4, at(14, 5)[1]);
+  await page.mouse.move(at(14, 5)[0], at(14, 5)[1] + 6);
   await page.mouse.down();
-  await page.mouse.move(at(16, 5)[0] - 4, at(16, 5)[1], { steps: 6 });
+  await page.mouse.move(at(16, 5)[0], at(16, 5)[1] + 6, { steps: 6 });
   await page.mouse.up();
   await expect(page.getByRole("slider", { name: "Saturday closes" })).toHaveAttribute("aria-valuetext", "16:00");
   await expect(page.getByRole("slider", { name: "Sunday closes" })).toHaveAttribute("aria-valuetext", "14:00");
@@ -54,3 +55,42 @@ test("a day whose hours are taken away keeps the keyboard, and Enter brings them
   await page.keyboard.press("Enter");
   await expect(page.getByRole("slider", { name: "Tuesday opens" })).toHaveAttribute("aria-valuetext", "09:00");
 });
+
+test("a face is behind the glass if they'd find it open, and on the shutter if they wouldn't", async ({ page }) => {
+  await open(page, "/preview/opening?state=never");
+  const lane = (day: number) => page.locator(".moon-opening-lane").nth(day);
+  // on Thursday two of them get in, and the one who is at work until six doesn't
+  await expect(lane(3).locator(".moon-opening-caller")).toHaveCount(3);
+  await expect(lane(3).locator(".moon-opening-caller[data-out]")).toHaveCount(1);
+  await page.getByRole("button", { name: "Stay open" }).click();
+  await expect(lane(3).locator(".moon-opening-caller[data-out]")).toHaveCount(0);
+  // and a lunch hour, where the shop has one too, is on the shutter between its two times
+  await open(page, "/preview/opening?state=lunch");
+  const noon = lane(1).locator(".moon-opening-caller[data-out]");
+  const middle = await lane(1).evaluate((el) => { const [, b] = el.querySelectorAll(":scope > b"); const r = b!.getBoundingClientRect(); return [r.top, r.bottom] as const; });
+  const face = (await noon.last().boundingBox())!;
+  expect(face.y + face.height / 2).toBeGreaterThan(middle[0]);
+  expect(face.y + face.height / 2).toBeLessThan(middle[1]);
+});
+
+test("what is lit is as tall as the hours it's open", async ({ page }) => {
+  await open(page, "/preview/opening?state=never");
+  const lane = (day: number) => page.locator(".moon-opening-lane").nth(day);
+  await page.getByRole("button", { name: "Stay open" }).click();
+  await page.waitForTimeout(600);
+  const [lit, all] = await lane(3).evaluate((el) => [el.querySelector("[data-bar]")!.getBoundingClientRect().height, el.parentElement!.getBoundingClientRect().height]);
+  expect(lit / all).toBeCloseTo(11 / 18, 2);
+});
+
+test("down the glass is later, for a key as for a hand", async ({ page }) => {
+  await open(page, "/preview/opening?state=week");
+  const shuts = page.getByRole("slider", { name: "Monday closes" });
+  const top = async () => (await shuts.boundingBox())!.y;
+  const was = await top();
+  await shuts.focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowDown");
+  await expect(shuts).toHaveAttribute("aria-valuetext", "18:30");
+  await expect.poll(top).toBeGreaterThan(was + 8);
+});
+
+sound("opening", ["week", "never", "lunch"]);
