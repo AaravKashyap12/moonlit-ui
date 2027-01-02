@@ -1,266 +1,484 @@
-import { useId } from "react";
+"use client";
+
+import { along, chance, clamp, clear, corners, cover, edge, Engraved, fall, gapOf, level, mix, oval, profile, put, rod, shape, smooth, swell, turned, type Draw, type Pen } from "./engraved";
 import { cn } from "@/lib/utils";
 
 /*
- * Ten things to stand beside an answer: a door for “yes, you can leave”, a stack of coins for a price, a diary with a
- * lock on it for “never”. Flat colour with the light from the left. Each stands on the same line, on a field 240 square.
+ * Ten things to stand beside an answer: a door for "yes, you can leave", eight coins for a price, a diary with a lock on
+ * it for "never". Engraved, in true proportion, with the light from the left. In each there is one thing in colour, and
+ * that is the answer. They stand on the same line, on a field 240 square.
  *
- * What moves in one is marked with data-moves. What it does is in the stylesheet of whatever uses it.
+ * A thing that moves as it arrives is drawn in layers, and the one that moves is marked with data-moves. What it does
+ * is in the stylesheet of whatever uses it.
  */
 
-const THINGS = {
-  /** An open door, and the day outside. */
-  door: () => (
-    <>
-      <path d="M40 226L120 226L214 226L196 238L20 238Z" fill="#000" opacity={0.12} />
-      <rect x={74} y={26} width={128} height={200} fill="#fff6df" />
-      <rect x={74} y={26} width={128} height={6} fill="#fff" opacity={0.7} />
-      <rect x={194} y={26} width={8} height={200} fill="#e0cfa6" />
-      <rect x={84} y={36} width={108} height={190} fill="#7cc4ea" />
-      <circle cx={160} cy={76} r={17} fill="#fff3b8" />
-      <path d="M84 104c8 -8 20 -7 24 0c6 -5 15 -2 16 6H84z" fill="#fff" opacity={0.9} />
-      <path d="M84 168c28 -20 56 -22 108 -4V226H84z" fill="#5fb36b" />
-      <path d="M84 190c40 -14 74 -10 108 2V226H84z" fill="#3f9457" />
-      <path d="M122 226c2 -14 10 -24 24 -34l6 3c-10 9 -14 19 -12 31z" fill="#f2dfae" />
-      <g>
-        <path d="M166 196c-7 0 -12 4 -12 10c0 5 4 7 9 7h12c5 0 7 -3 6 -7c-1 -4 -4 -5 -6 -7c3 -1 5 -4 4 -7c-1 -2 -3 -3 -5 -3c2 -5 3 -11 1 -12c-3 -1 -5 6 -5 11c-1 -5 -4 -10 -6 -9c-2 1 0 7 3 11c-2 2 -2 4 -1 6z" fill="#8a6748" />
-      </g>
-      <g data-moves="leaf">
-        <path d="M84 36L30 20V240L84 226Z" fill="#d8402f" />
-        <path d="M84 36L30 20V26L84 41Z" fill="#f0705c" />
-        <path d="M76 50L40 41V120L76 120ZM76 138L40 139V216L76 208Z" fill="#b52f21" />
-        <path d="M76 56L44 48V117L76 117ZM76 142L44 143V209L76 203Z" fill="#e25240" />
-        <circle cx={40} cy={130} r={5.5} fill="#f6cf4c" />
-        <circle cx={38.4} cy={128.4} r={1.8} fill="#fff6cf" />
-      </g>
-    </>
-  ),
-  /** Eight coins. */
-  coins: () => (
-    <>
-      <ellipse cx={120} cy={227} rx={92} ry={9} fill="#000" opacity={0.13} />
-      {[0, 4, -3, 2, -2, 5, 0].map((off, i) => {
-      const [x, y] = [92 + off, 212 - i * 21];
-      return (
-        <g key={i} data-moves="coin" style={{ "--i": i } as React.CSSProperties}>
-          <path d={`M${x - 58} ${y - 12}v15a58 14 0 0 0 116 0v-15z`} fill="#c98f1f" />
-          <path d={[-44, -30, -14, 2, 18, 33, 46].map((d) => `M${x + d} ${(y - 7 + Math.sqrt(1 - (d / 58) ** 2) * 11).toFixed(1)}v11`).join("")} stroke="#a06d10" strokeWidth={2.4} opacity={0.6} />
-          <ellipse cx={x} cy={y - 12} rx={58} ry={14} fill="#f7d05a" />
-          <ellipse cx={x} cy={y - 12} rx={44} ry={9.6} fill="#e5b233" />
-          <path d={`M${x - 56} ${y - 14}a58 14 0 0 1 60 -11`} stroke="#fff1b8" strokeWidth={2.6} fill="none" strokeLinecap="round" />
-        </g>
-      );
-      })}
-      <g data-moves="lean">
-        <path d="M176 226a42 42 0 1 0 -1 0z" fill="#c98f1f" transform="translate(6 0)" />
-        <circle cx={176} cy={184} r={42} fill="#f7d05a" />
-        <circle cx={176} cy={184} r={31} fill="#eceff0" />
-        <circle cx={176} cy={184} r={31} fill="none" stroke="#c98f1f" strokeWidth={2} />
-        <path d="M146 160a42 42 0 0 1 34 -17" stroke="#fff1b8" strokeWidth={3.4} fill="none" strokeLinecap="round" />
-        <path d="M171 199h16M171 199c5 -4 5 -10 3 -15c-3 -8 1 -14 7 -14c4 0 7 2 8 6M169 185h12" stroke="#5f686c" strokeWidth={4.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-    </>
-  ),
-  /** A diary, and the lock on it. */
-  diary: () => (
-    <>
-      <ellipse cx={124} cy={228} rx={88} ry={8} fill="#000" opacity={0.16} />
-      <g transform="rotate(-5 120 140)">
-        <path d="M58 40h124a10 10 0 0 1 10 10v166a10 10 0 0 1 -10 10H58z" fill="#fff8e6" />
-        <path d="M62 216h122M62 210h124M62 220h120" stroke="#d9c9a0" strokeWidth={1.6} />
-        <path d="M52 34h128a10 10 0 0 1 10 10v160a10 10 0 0 1 -10 10H52a8 8 0 0 1 -8 -8V42a8 8 0 0 1 8 -8z" fill="#14564a" />
-        <path d="M52 34h14v180H52a8 8 0 0 1 -8 -8V42a8 8 0 0 1 8 -8z" fill="#0d4036" />
-        <path d="M76 46h96a6 6 0 0 1 6 6v144a6 6 0 0 1 -6 6H76z" fill="none" stroke="#f6cf4c" strokeWidth={2.4} />
-        <path d="M92 74h62v34H92z" fill="#fff3d6" />
-        <path d="M100 86h46M100 96h30" stroke="#14564a" strokeWidth={3} strokeLinecap="round" />
-        <path d="M128 138h72v22h-72z" fill="#a53425" />
-        <path d="M128 138h72v5h-72z" fill="#c9503d" />
-      </g>
-      <g data-moves="shackle">
-        <path d="M162 148v-12a18 18 0 0 1 36 0v12" fill="none" stroke="#8b979b" strokeWidth={8} />
-        <path d="M162 148v-12a18 18 0 0 1 18 -18" fill="none" stroke="#dfe6e8" strokeWidth={3} />
-      </g>
-      <rect x={148} y={142} width={64} height={52} rx={9} fill="#f2c03c" />
-      <path d="M157 142h10v52h-10a9 9 0 0 1 -9 -9v-34a9 9 0 0 1 9 -9z" fill="#ffe08a" />
-      <path d="M198 142h5a9 9 0 0 1 9 9v34a9 9 0 0 1 -9 9h-5z" fill="#c98f1f" />
-      <circle cx={181} cy={163} r={6.6} fill="#5b3c07" />
-      <path d="M178 165h6l2.4 15h-10.8z" fill="#5b3c07" />
-    </>
-  ),
-  /** A kettle, coming to the boil. */
-  kettle: () => (
-    <>
-      <ellipse cx={116} cy={228} rx={86} ry={8} fill="#000" opacity={0.14} />
-      <path d="M70 84c0 -44 92 -44 92 0" fill="none" stroke="#26333a" strokeWidth={11} strokeLinecap="round" />
-      <path d="M71 80c4 -30 40 -34 60 -26" fill="none" stroke="#5d6d75" strokeWidth={3.4} strokeLinecap="round" />
-      <path d="M166 130c22 2 26 -24 44 -34l12 12c-14 10 -14 46 -46 56z" fill="#c93a2a" />
-      <path d="M168 132c20 0 25 -23 42 -33l5 5c-16 9 -18 33 -45 36z" fill="#ef6a55" />
-      <path d="M62 92h108c16 26 24 62 22 104c0 18 -8 28 -22 28H62c-14 0 -22 -10 -22 -28c-2 -42 6 -78 22 -104z" fill="#df4b38" />
-      <path d="M62 92h18c-14 34 -20 78 -14 132h-4c-14 0 -22 -10 -22 -28c-2 -42 6 -78 22 -104z" fill="#f27a65" />
-      <path d="M152 92h18c16 26 24 62 22 104c0 18 -8 28 -22 28h-16c12 -40 12 -92 -2 -132z" fill="#b53023" />
-      <path d="M39 194c0 20 8 32 23 32h108c15 0 23 -12 23 -32z" fill="#26333a" opacity={0.16} />
-      <path d="M66 92c0 -12 20 -20 50 -20s50 8 50 20z" fill="#df4b38" />
-      <path d="M66 92c0 -12 20 -20 50 -20c-20 4 -28 10 -30 20z" fill="#f27a65" />
-      <rect x={58} y={88} width={116} height={8} rx={4} fill="#fff6e4" />
-      <circle cx={116} cy={66} r={9} fill="#26333a" />
-      <circle cx={113} cy={63} r={3} fill="#71828a" />
-      <path d="M84 150c16 -14 48 -14 64 0" stroke="#fff6e4" strokeWidth={5} fill="none" strokeLinecap="round" opacity={0.9} />
-      <g data-moves="steam" fill="none" stroke="#fff" strokeLinecap="round">
-        <path d="M214 84c-8 -10 8 -16 0 -28c-6 -9 4 -14 2 -24" strokeWidth={7} opacity={0.92} />
-        <path d="M228 88c-4 -8 8 -12 4 -22" strokeWidth={5} opacity={0.7} />
-      </g>
-    </>
-  ),
-  /** A glass, half full. */
-  glass: (id: string) => (
-    <>
-      <ellipse cx={122} cy={228} rx={66} ry={7} fill="#000" opacity={0.13} />
-      <path d="M60 30H180L168 218a10 8 0 0 1 -10 8H82a10 8 0 0 1 -10 -8Z" fill="#fff" opacity={0.42} />
-      <clipPath id={id}>
-        <path d="M66 36H174L163 212a8 7 0 0 1 -8 7H85a8 7 0 0 1 -8 -7Z" />
-      </clipPath>
-      <g clipPath={`url(#${id})`}>
-        <g data-moves="water">
-          <path d="M40 128H200V230H40Z" fill="#3fa7cf" />
-          <ellipse cx={120} cy={128} rx={49} ry={8} fill="#9bdcf0" />
-          <path d="M40 128H92V230H40Z" fill="#6cc4e2" opacity={0.8} />
-          <path d="M146 130H200V230H146Z" fill="#2686ae" opacity={0.7} />
-          <circle cx={104} cy={168} r={3.4} fill="#d6f3fb" />
-          <circle cx={130} cy={188} r={2.6} fill="#d6f3fb" />
-          <circle cx={118} cy={150} r={2.2} fill="#d6f3fb" />
-        </g>
-      </g>
-      <g data-moves="lemon">
-        <path d="M120 128m-34 -8a30 30 0 0 1 58 -14z" fill="#f2c62c" transform="rotate(-12 120 120)" />
-        <path d="M120 128m-29 -9a25 25 0 0 1 48 -11z" fill="#fff4b8" transform="rotate(-12 120 120)" />
-        <path d="M114 116L98 96M114 116L112 88M114 116L128 92" stroke="#f2c62c" strokeWidth={2.6} />
-      </g>
-      <path d="M60 30H180L168 218a10 8 0 0 1 -10 8H82a10 8 0 0 1 -10 -8Z" fill="none" stroke="#fff" strokeWidth={5} strokeLinejoin="round" />
-      <ellipse cx={120} cy={31} rx={60} ry={6} fill="none" stroke="#fff" strokeWidth={5} />
-      <path d="M78 52L86 196" stroke="#fff" strokeWidth={7} strokeLinecap="round" opacity={0.85} />
-    </>
-  ),
-  /** Something small in a pot. */
-  sprout: () => (
-    <>
-      <ellipse cx={122} cy={228} rx={72} ry={8} fill="#000" opacity={0.18} />
-      <g data-moves="grow">
-        <path d="M120 140c0 -22 -2 -40 2 -62" stroke="#a8d86e" strokeWidth={7} fill="none" strokeLinecap="round" />
-        <path d="M121 92c-6 -28 -34 -38 -58 -30c2 26 28 42 58 30z" fill="#c3ea86" />
-        <path d="M121 92c-14 -14 -30 -22 -58 -30c22 2 42 6 58 30z" fill="#8cc455" />
-        <path d="M122 80c2 -30 26 -46 54 -42c2 28 -22 48 -54 42z" fill="#a8d86e" />
-        <path d="M122 80c12 -18 28 -32 54 -42c-10 24 -28 46 -54 42z" fill="#7fb74a" />
-      </g>
-      <ellipse cx={120} cy={138} rx={58} ry={11} fill="#4a2b1a" />
-      <path d="M80 138c8 -7 20 -8 28 -4c10 -7 26 -6 34 2z" fill="#6b4128" />
-      <path d="M60 140h120l-14 78a9 9 0 0 1 -9 8H83a9 9 0 0 1 -9 -8z" fill="#cf6a4a" />
-      <path d="M60 140h22l4 86h-3a9 9 0 0 1 -9 -8z" fill="#e88c6b" />
-      <path d="M152 140h28l-14 78a9 9 0 0 1 -9 8h-12z" fill="#a84e33" />
-      <path d="M54 132h132v22H54z" fill="#dc7856" />
-      <path d="M54 132h28v22H54z" fill="#f09b7b" />
-      <path d="M156 132h30v22h-30z" fill="#b65a3c" />
-      <path d="M54 154h132v6H54z" fill="#7a3220" opacity={0.28} />
-      <path d="M166 132l16 -52l26 8l-16 44z" fill="#fff4d8" />
-      <path d="M186 92l14 4M183 102l14 4" stroke="#b59d68" strokeWidth={3} strokeLinecap="round" />
-    </>
-  ),
-  /** Everything you own, in a suitcase. */
-  suitcase: () => (
-    <>
-      <ellipse cx={120} cy={228} rx={108} ry={8} fill="#000" opacity={0.15} />
-      <path d="M90 70v-16a14 14 0 0 1 14 -14h32a14 14 0 0 1 14 14v16" fill="none" stroke="#5b2f1b" strokeWidth={10} />
-      <path d="M91 62v-8a14 14 0 0 1 13 -13" fill="none" stroke="#a7694a" strokeWidth={3} />
-      <g data-moves="peek">
-        <path d="M44 78l14 -26l40 14l-8 18zM150 74l34 -22l18 22z" fill="#fffdf2" />
-        <path d="M58 60l30 11M62 68l22 8M170 66l16 -8" stroke="#b9ad8c" strokeWidth={2.6} strokeLinecap="round" />
-        <path d="M196 92c10 -14 26 -8 24 4c-2 9 -12 8 -14 20z" fill="#e2503d" />
-      </g>
-      <g data-moves="bulge">
-        <path d="M34 76c50 -12 122 -12 172 0a14 14 0 0 1 12 14c4 40 4 82 0 120a16 16 0 0 1 -14 14c-50 5 -118 5 -168 0a16 16 0 0 1 -14 -14c-4 -38 -4 -80 0 -120a14 14 0 0 1 12 -14z" fill="#1d8a7e" />
-        <path d="M34 76c8 -2 16 -3 24 -4c-8 50 -8 102 0 154l-22 -2a16 16 0 0 1 -14 -14c-4 -38 -4 -80 0 -120a14 14 0 0 1 12 -14z" fill="#3fb0a2" />
-        <path d="M182 72c8 1 16 2 24 4a14 14 0 0 1 12 14c4 40 4 82 0 120a16 16 0 0 1 -14 14l-22 2c8 -52 8 -104 0 -154z" fill="#126a61" />
-        <path d="M19 146c64 6 138 6 202 0v6c-64 6 -138 6 -202 0z" fill="#0c4f48" opacity={0.7} />
-        <path d="M66 70h16v158H66zM158 70h16v158h-16z" fill="#8b4a2c" />
-        <path d="M66 70h5v158h-5zM158 70h5v158h-5z" fill="#b87250" />
-        <rect x={60} y={138} width={28} height={22} rx={4} fill="#f2c03c" />
-        <rect x={67} y={144} width={14} height={10} rx={2} fill="#8b4a2c" />
-        <rect x={152} y={138} width={28} height={22} rx={4} fill="#f2c03c" />
-        <rect x={159} y={144} width={14} height={10} rx={2} fill="#8b4a2c" />
-        <circle cx={120} cy={110} r={19} fill="#fff4d8" />
-        <circle cx={120} cy={110} r={14} fill="#f2c03c" />
-        <path d="M106 114a14 14 0 0 0 28 0z" fill="#e2503d" />
-        <path d="M102 178l34 -6l4 24l-34 6z" fill="#fff4d8" />
-        <path d="M110 190c0 -6 4 -8 8 -8c-2 -4 -3 -8 -1 -8c2 0 3 4 3 7c1 -3 3 -6 4 -5c1 1 0 5 -2 7c5 1 6 6 5 9z" fill="#8a6748" />
-      </g>
-    </>
-  ),
-  /** Chairs, for whoever comes. */
-  chairs: () => (
-    <>
-      <ellipse cx={120} cy={228} rx={100} ry={8} fill="#000" opacity={0.14} />
-      {([[64, "#e2503d", "#f27a65", "#b53023"], [122, "#f2c03c", "#ffdf87", "#c98f1f"], [180, "#3a8fc4", "#72bbe2", "#25688f"]] as const).map(([x, a, b, c], i) => (
-      <g key={x} data-moves="chair" style={{ "--i": i } as React.CSSProperties}>
-        <path d={`M${x - 24} 226V86M${x + 24} 226V86`} stroke={c} strokeWidth={8} strokeLinecap="round" />
-        <path d={`M${x - 24} 226V86`} stroke={b} strokeWidth={3} />
-        <path d={`M${x - 32} 92c0 -30 64 -30 64 0v26h-64z`} fill={a} />
-        <path d={`M${x - 32} 92c0 -14 14 -21 30 -22c-12 6 -14 30 -12 48h-18z`} fill={b} />
-        <path d={`M${x - 34} 158h68l6 14h-80z`} fill={b} />
-        <path d={`M${x - 40} 172h80v11h-80z`} fill={a} />
-        <path d={`M${x + 10} 172h30v11h-30z`} fill={c} />
-        <path d={`M${x - 34} 183V226M${x + 34} 183V226`} stroke={a} strokeWidth={8} strokeLinecap="round" />
-      </g>
-      ))}
-    </>
-  ),
-  /** The first of the month. */
-  calendar: () => (
-    <>
-      <ellipse cx={124} cy={228} rx={86} ry={8} fill="#000" opacity={0.14} />
-      <path d="M52 46h144v176H52z" fill="#e6dcc0" />
-      <path d="M46 40h144v176H46z" fill="#f3ead0" />
-      <path d="M40 34h144v176H40z" fill="#fffdf4" />
-      <path d="M40 34h144v44H40z" fill="#e2503d" />
-      <path d="M40 34h144v7H40z" fill="#f27a65" />
-      <circle cx={74} cy={34} r={7} fill="#26333a" />
-      <circle cx={150} cy={34} r={7} fill="#26333a" />
-      <path d="M74 34V18M150 34V18" stroke="#8b979b" strokeWidth={6} strokeLinecap="round" />
-      <path d="M100 118l18 -14v76M96 182h44" stroke="#26333a" strokeWidth={15} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M84 56h56" stroke="#fff" strokeWidth={5} strokeLinecap="round" opacity={0.9} />
-      <g data-moves="page">
-        <path d="M184 210h-40c22 -4 32 -16 40 -42z" fill="#d9ccaa" />
-        <path d="M144 210c16 -4 20 -14 18 -28c8 2 16 -4 22 -14c-4 26 -16 40 -40 42z" fill="#fff" />
-      </g>
-    </>
-  ),
-  /** A pencil of your own. */
-  pencil: () => (
-    <>
-      <ellipse cx={120} cy={226} rx={92} ry={7} fill="#000" opacity={0.12} />
-      <path d="M26 206c22 -16 34 10 54 -2s30 -8 44 2" stroke="#26333a" strokeWidth={6} fill="none" strokeLinecap="round" data-moves="line" />
-      <g data-moves="pencil" transform="rotate(38 120 120)">
-        <path d="M98 14h44v150h-44z" fill="#f2c03c" />
-        <path d="M98 14h14v150H98z" fill="#ffe08a" />
-        <path d="M128 14h14v150h-14z" fill="#c98f1f" />
-        <path d="M98 164h44l-22 50z" fill="#f4dcb4" />
-        <path d="M98 164h14l8 50z" fill="#fff0d2" />
-        <path d="M112 196h16l-8 18z" fill="#26333a" />
-        <path d="M98 4h44v14h-44z" fill="#b9c4c8" />
-        <path d="M98 -16h44V4h-44z" fill="#ee8fa6" />
-        <path d="M98 -16h14V4H98z" fill="#ffb9c8" />
-        <path d="M98 8h44" stroke="#7f8c91" strokeWidth={2} />
-      </g>
-    </>
-  ),
+type C = CanvasRenderingContext2D;
+type Pts = (readonly [number, number])[];
+const FLOOR = 226;
+/** The shade something throws on the floor, to the right of it: a few level lines. */
+function shade(c: C, pen: Pen, from: number, to: number, y = FLOOR) {
+  c.fillStyle = pen.ink;
+  const gap = gapOf(pen, 2);
+  for (let i = 0; i < 4; i++) {
+    const [a, b] = [from + i * 2, mix(to, from, i * 0.16)];
+    level(c, Array.from({ length: 17 }, (_, k) => [mix(a, b, k / 16), y + i * gap, fall(pen, pen.dark ? 0.72 + (k / 16) * 0.28 : 0.62 * (1 - k / 16), gap) * (pen.dark && k > 14 ? 0 : 1)]).flat());
+  }
+}
+/** Level lines inside a shape, as wide as it's dark there. */
+function shaded(c: C, pen: Pen, path: Path2D, [x, y, w, h]: readonly [number, number, number, number], dark: (x: number, y: number) => number, { ink = pen.ink, gap: want = 1.9 } = {}) {
+  const gap = gapOf(pen, want);
+  c.save();
+  c.clip(path);
+  c.fillStyle = ink;
+  for (let yy = Math.ceil(y / pen.px) * pen.px; yy < y + h; yy += gap) level(c, Array.from({ length: Math.ceil(w) + 1 }, (_, i) => [x + i, yy, fall(pen, dark(x + i, yy), gap)]).flat());
+  c.restore();
+}
+/** Lines from one edge of a four-cornered piece to the other, so that it's seen which way it faces. */
+function hatched(c: C, pen: Pen, [a, b, d, e]: readonly [readonly [number, number], readonly [number, number], readonly [number, number], readonly [number, number]], n: number, dark: (u: number, v: number) => number, ink = pen.ink) {
+  c.fillStyle = ink;
+  const at = (u: number, v: number) => [mix(mix(a[0], b[0], u), mix(e[0], d[0], u), v), mix(mix(a[1], b[1], u), mix(e[1], d[1], u), v)] as const;
+  const wide = Math.hypot(b[0] - a[0], b[1] - a[1]) / n;
+  for (let i = 0; i < n; i++) swell(c, Array.from({ length: 41 }, (_, j) => [...at((i + 0.5) / n, j / 40), pen.dark ? wide * (0.14 + 0.74 * clamp(1 - dark((i + 0.5) / n, j / 40))) : dark((i + 0.5) / n, j / 40) < 0.04 ? 0 : wide * (0.12 + 0.78 * clamp(dark((i + 0.5) / n, j / 40)))]).flat());
+}
+const metal = (v: number) => clamp(0.62 - 0.9 * Math.exp(-(((v + 0.5) / 0.3) ** 2)) + 0.42 * smooth(-0.2, 0.6, v) - 0.3 * smooth(0.82, 1, v));
+
+/* ------------------------------------------------------------------ the door */
+
+const DOOR = { x: 104, y: 30, w: 82, h: 194 };
+const outside: Draw = (c, pen) => {
+  const { x, y, w, h } = DOOR;
+  const out = corners([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+  const [sea, sx, r] = [y + h * 0.63, x + w * 0.6, w * 0.13];
+  const sy = sea - w * 0.16;
+  const gap = gapOf(pen, 1.9);
+  c.save();
+  c.clip(out);
+  c.fillStyle = pen.live;
+  for (let yy = Math.round(y / pen.px) * pen.px, i = 0; yy < y + h; yy += gap, i++) {
+    const k = (yy - sea) / (y + h - sea);
+    const pts: number[] = [];
+    for (let xx = x; xx <= x + w; xx += 0.5) {
+      const far = Math.hypot(xx - sx, yy + gap / 2 - sy);
+      if (k < 0) pts.push(xx, yy, far < r + 1.6 ? 0 : fall(pen, 0.16 + 0.76 * smooth(0, 1, (far - r) / (w * 1.15)), gap));
+      else {
+        const near = Math.abs(xx - sx - (chance(i) - 0.5) * r * 0.5) / (r * (0.75 + k * 1.35));
+        const at = chance(i * 3) * 6.3;
+        pts.push(xx, yy, fall(pen, mix(0.98, 0.8, k) - (near < 1 ? clamp(Math.sin(xx * (0.8 - k * 0.42) * 0.86 + at) * 0.9 + 0.5) * (1 - near ** 3) * 1.1 : 0.2 * clamp(Math.sin(xx * 0.1 + at) * 2 - 1)), gap));
+      }
+    }
+    level(c, pts);
+  }
+  c.restore();
+  c.fillStyle = pen.warm;
+  c.fill(oval(sx, sy, r));
+  // the frame, and how thick the wall is
+  const J = 6;
+  c.fillStyle = pen.ink;
+  for (let yy = y; yy < y + h; yy += gap) c.fillRect(x + w, yy, J - 1, pen.dark ? pen.px : gap - pen.px * 1.2);
+  edge(c, out, pen.ink, 0.8 * pen.unit);
+  edge(c, shape(`M${x - J} ${y + h}V${y - J}H${x + w + J}V${y + h}M${x - J} ${y - J}L${x} ${y}M${x + w + J} ${y - J}L${x + w} ${y}M${x + w + J} ${y + h}h16`), pen.ink, 0.85 * pen.unit);
+  c.fillStyle = pen.live;
+  for (let i = 0; i < 6; i++) c.fillRect(mix(x + 3, x - w * 0.02, i / 6), y + h + gap * (i + 0.8), w * mix(0.96, 1.2, i / 6), Math.max(pen.px * 0.5, gap * 0.5 * (1 - i / 6)));
 };
+const leaf: Draw = (c, pen) => {
+  const { x, y, w, h } = DOOR;
+  const [ox, t] = [x - w * 0.52, h * 0.082];
+  const at = (u: number, v: number) => [mix(x, ox, u), mix(mix(y, y + h, v), mix(y - t, y + h + t * 0.86, v), u)] as const;
+  const quad = (a: number, b: number, d: number, e: number) => corners([at(a, d), at(b, d), at(b, e), at(a, e)]);
+  cover(c, pen, quad(0, 1, 0, 1));
+  const panels = [[0.2, 0.83, 0.07, 0.46], [0.2, 0.83, 0.55, 0.93]] as const;
+  hatched(c, pen, [at(0, 0), at(1, 0), at(1, 1), at(0, 1)], Math.round((x - ox) / gapOf(pen, 1.6)), (u, v) => {
+    for (const [a, b, q, e] of panels) {
+      if (u > a && u < b && v > q && v < e) return 0.1 + 0.26 * smooth(1, 0, u);
+      if (u > a - 0.06 && u < b + 0.06 && v > q - 0.018 && v < e + 0.018) return u < a || v < q ? 0.95 : 0;
+    }
+    return 0.3 + 0.3 * smooth(1, 0, u);
+  });
+  edge(c, quad(0, 1, 0, 1), pen.ink, 0.9 * pen.unit);
+  for (const [a, b, q, e] of panels) {
+    edge(c, quad(a, b, q, e), pen.ink, 0.6 * pen.unit);
+    edge(c, quad(a - 0.06, b + 0.06, q - 0.018, e + 0.018), pen.ink, 0.5 * pen.unit);
+  }
+  const [[x0, y0], [x1, y1]] = [at(1, 0), at(1, 1)];
+  const side = corners([[x0, y0], [x0 - 3, y0 + 1.2], [x1 - 3, y1 - 1.6], [x1, y1]]);
+  cover(c, pen, side);
+  edge(c, side, pen.ink, 0.8 * pen.unit);
+  const [kx, ky] = at(0.91, 0.52);
+  cover(c, pen, oval(kx, ky, 3, 3.5));
+  edge(c, oval(kx, ky, 3, 3.5), pen.ink, 0.9 * pen.unit);
+  c.fillStyle = pen.ink;
+  c.fill(oval(kx + 0.7, ky + 0.8, 1.6, 1.9));
+};
+
+/* ------------------------------------------------------------------ eight coins */
+
+const COIN = { r: 50, tip: 0.24, thick: 12 };
+/** One lying down, its edge milled. */
+function coin(c: C, pen: Pen, x: number, y: number, face: boolean) {
+  const { r, tip, thick } = COIN;
+  const arc = (rr: number, yy: number, n = 40) => Array.from({ length: n + 1 }, (_, i) => [x + rr * Math.cos(Math.PI * (1 - i / n)), yy + tip * rr * Math.sin(Math.PI * (1 - i / n))] as const);
+  const body = corners([[x - r, y], ...arc(r, y + thick), [x + r, y]]);
+  clear(c, body);
+  clear(c, oval(x, y, r, r * tip));
+  c.fillStyle = pen.ink;
+  const n = 74;
+  for (let i = 0; i < n; i++) {
+    const a = Math.PI * (1 - (i + 0.5) / n);
+    const [v, px, py] = [Math.cos(a), x + r * Math.cos(a), y + r * tip * Math.sin(a)];
+    const wide = ((Math.PI * r) / n) * Math.sin(a);
+    swell(c, [px, py + 1.6, wide, px, py + thick - 1.4, wide].map((q, k) => (k % 3 === 2 ? Math.max(pen.px * 0.4, q * (pen.dark ? 0.14 + 0.7 * (1 - metal(v)) : 0.1 + 0.8 * metal(v))) : q)));
+  }
+  edge(c, corners(arc(r, y + thick)), pen.ink, 0.001);
+  const line = new Path2D();
+  arc(r, y + thick).forEach(([a, b], i) => (i ? line.lineTo(a, b) : line.moveTo(a, b)));
+  line.moveTo(x - r, y);
+  line.lineTo(x - r, y + thick);
+  line.moveTo(x + r, y);
+  line.lineTo(x + r, y + thick);
+  edge(c, line, pen.ink, 0.8 * pen.unit);
+  edge(c, oval(x, y, r, r * tip), pen.ink, 0.8 * pen.unit);
+  if (!face) return;
+  shaded(c, pen, oval(x, y, r * 0.8, r * 0.8 * tip), [x - r, y - r * tip, r * 2, r * 2 * tip], (xx) => 0.1 + 0.5 * smooth(-0.2, 1, (xx - x) / r));
+  edge(c, oval(x, y, r * 0.8, r * 0.8 * tip), pen.ink, 0.7 * pen.unit);
+}
+const stack: Draw = (c, pen) => {
+  shade(c, pen, 130, 232);
+  [0, 2.5, -1.5, 1, -2, 2, 0].forEach((off, i) => coin(c, pen, 84 + off, FLOOR - 12 - COIN.thick - i * COIN.thick, i === 6));
+};
+/** And one that leans on them, to be read. */
+const leans: Draw = (c, pen) => {
+  const [x, y, r] = [178, 186, 42];
+  // as thick as the others
+  const back = oval(x + 5, y + 0.6, r - 0.6);
+  cover(c, pen, back);
+  edge(c, back, pen.ink, 0.8 * pen.unit);
+  shaded(c, pen, back, [x, y - r, r + 8, r * 2], () => 0.9);
+  cover(c, pen, oval(x, y, r));
+  shaded(c, pen, oval(x, y, r * 0.84), [x - r, y - r, r * 2, r * 2], (xx, yy) => 0.14 + 0.46 * smooth(-0.5, 1, ((xx - x) * 0.7 + (yy - y) * 0.7) / r));
+  edge(c, oval(x, y, r), pen.ink, 0.9 * pen.unit);
+  edge(c, oval(x, y, r * 0.84), pen.ink, 0.8 * pen.unit);
+  // a pound, struck in the middle of it
+  const pound = shape("M164 207H194M170 207C177 201 176.500 193 174.500 186C170.500 173 176 163.500 185 163.500C190.500 163.500 194 167 195.500 172M166 187H188");
+  c.save();
+  c.lineCap = "round";
+  edge(c, pound, pen.paper, 10.5);
+  edge(c, pound, pen.live, 5.6);
+  c.restore();
+};
+
+/* ------------------------------------------------------------------ a diary, and the lock on it */
+
+const diary: Draw = (c, pen) => {
+  shade(c, pen, 184, 236);
+  const [x, y, w, h] = [50, 46, 128, 180];
+  // its pages are seen at the foot and the side
+  const pages = corners([[x + 6, y + 6], [x + w + 9, y + 6], [x + w + 9, y + h - 1], [x + 6, y + h - 1]]);
+  clear(c, pages);
+  edge(c, pages, pen.ink, 0.8 * pen.unit);
+  c.fillStyle = pen.ink;
+  for (let i = 0; i < 4; i++) c.fillRect(x + w + 1.4 + i * 2, y + 8, pen.px * (pen.px < 0.6 ? 1 : 0.7), h - 12);
+  const front = shape(`M${x + 5} ${y}H${x + w - 4}Q${x + w} ${y} ${x + w} ${y + 4}V${y + h - 9}Q${x + w} ${y + h - 5} ${x + w - 4} ${y + h - 5}H${x + 5}Q${x} ${y + h - 5} ${x} ${y + h - 10}V${y + 5}Q${x} ${y} ${x + 5} ${y}Z`);
+  clear(c, front);
+  const plate = corners([[x + 36, y + 30], [x + 104, y + 30], [x + 104, y + 62], [x + 36, y + 62]]);
+  const inPlate = (xx: number, yy: number) => xx > x + 33 && xx < x + 107 && yy > y + 27 && yy < y + 65;
+  shaded(c, pen, front, [x, y, w, h], (xx, yy) => (inPlate(xx, yy) ? (pen.dark ? 1 : 0) : xx < x + 17 ? (xx > x + 14.4 ? 0.98 : 0.5 + 0.3 * Math.abs((xx - x) / 7 - 1)) : 0.66 + 0.22 * smooth(x, x + w, xx) - 0.3 * Math.exp(-(((xx - x - 44 + (yy - y) * 0.24) / 16) ** 2))));
+  edge(c, front, pen.ink, 0.9 * pen.unit);
+  clear(c, plate);
+  edge(c, plate, pen.ink, 0.8 * pen.unit);
+  c.fillStyle = pen.ink;
+  for (const [yy, l] of [[42, 46], [50, 28]] as const) c.fillRect(x + 47, y + yy, l, 1.5 * pen.unit);
+  // the strap
+  const strap = corners([[x + 74, y + 92], [x + w + 9.500, y + 92], [x + w + 9.500, y + 114], [x + 74, y + 114]]);
+  clear(c, strap);
+  shaded(c, pen, strap, [x + 74, y + 92, w, 22], (_, yy) => 0.12 + 0.3 * smooth(y + 92, y + 114, yy));
+  edge(c, strap, pen.ink, 0.8 * pen.unit);
+};
+const LOCK = { x: 142, y: 136, w: 48, h: 40 };
+const shackle: Draw = (c, pen) => {
+  const { x, y, w } = LOCK;
+  const r = w / 2 - 8;
+  rod(c, pen, [[x + 8, y + 8], [x + 8, y - 12], ...Array.from({ length: 15 }, (_, i) => [x + w / 2 - r * Math.cos((Math.PI * i) / 14), y - 12 - r * Math.sin((Math.PI * i) / 14)] as const), [x + w - 8, y - 12], [x + w - 8, y + 8]], 6.4);
+};
+const lock: Draw = (c, pen) => {
+  const { x, y, w, h } = LOCK;
+  const body = shape(`M${x + 6} ${y}H${x + w - 6}Q${x + w} ${y} ${x + w} ${y + 6}V${y + h - 9}Q${x + w} ${y + h} ${x + w - 9} ${y + h}H${x + 9}Q${x} ${y + h} ${x} ${y + h - 9}V${y + 6}Q${x} ${y} ${x + 6} ${y}Z`);
+  cover(c, pen, body);
+  shaded(c, pen, body, [x, y, w, h], (xx, yy) => metal((2 * (xx - x)) / w - 1) * 0.9 + 0.1 * smooth(y, y + h, yy), { ink: pen.live });
+  edge(c, body, pen.live, pen.unit);
+  const hole = shape(`M${x + w / 2 - 2} ${y + 21}L${x + w / 2 - 4} ${y + 31}H${x + w / 2 + 4}L${x + w / 2 + 2} ${y + 21}Z`);
+  cover(c, pen, oval(x + w / 2, y + 17, 8.500));
+  cover(c, pen, shape(`M${x + w / 2 - 6} ${y + 17}V${y + 34}H${x + w / 2 + 6}V${y + 17}Z`));
+  c.fillStyle = pen.live;
+  c.fill(oval(x + w / 2, y + 17, 5));
+  c.fill(hole);
+};
+
+/* ------------------------------------------------------------------ a kettle, coming to the boil */
+
+const kettle: Draw = (c, pen) => {
+  shade(c, pen, 168, 236);
+  const x = 104;
+  // the spout, under the body
+  const spout: Pts = [[150, 176], [172, 164], [184, 142], [194, 116], [208, 104]];
+  const wide = [34, 25, 18, 13.500, 12];
+  const side = (q: number) => spout.map(([a, b], i) => {
+    const [p, n] = [spout[Math.max(0, i - 1)]!, spout[Math.min(4, i + 1)]!];
+    const l = Math.hypot(n[0] - p[0], n[1] - p[1]);
+    return [a - ((n[1] - p[1]) / l) * (wide[i]! / 2) * q, b + ((n[0] - p[0]) / l) * (wide[i]! / 2) * q] as const;
+  });
+  const soft = (pts: Pts) => pts.slice(1, -1).map(([a, b], i) => { const [n, m] = pts[i + 2]!; return i === pts.length - 3 ? `Q${a} ${b} ${n} ${m}` : `Q${a} ${b} ${(a + n) / 2} ${(b + m) / 2}`; }).join("");
+  const [up, low] = [side(-1), side(1)];
+  const pipe = shape(`M${up[0]![0]} ${up[0]![1]}${soft(up)}L${low[4]![0]} ${low[4]![1]}${soft([...low].reverse())}Z`);
+  clear(c, pipe);
+  shaded(c, pen, pipe, [146, 92, 76, 104], (xx, yy) => clamp(0.1 + ((xx - 146) * 0.62 + (yy - 176) * 0.9 + 12) / 30));
+  edge(c, pipe, pen.ink, 0.85 * pen.unit);
+  // the handle
+  rod(c, pen, [[59, 121], ...Array.from({ length: 19 }, (_, i) => [x - 44 * Math.cos((Math.PI * i) / 18), 82 - 44 * Math.sin((Math.PI * i) / 18)] as const), [149, 121]], 5);
+  rod(c, pen, Array.from({ length: 11 }, (_, i) => [x - 44 * Math.cos(Math.PI * (0.27 + 0.046 * i)), 82 - 44 * Math.sin(Math.PI * (0.27 + 0.046 * i))] as const), 10.500, { dark: 0.6 });
+  put(c, x, 110, 0, () => turned(c, pen, 108, profile([[0, 36], [0.04, 44], [0.16, 56], [0.34, 64], [0.6, 68], [0.86, 69], [0.94, 68], [0.94, 65], [1, 65]]), { tip: 0.13, gap: 1.9 }));
+  put(c, x, 97, 0, () => turned(c, pen, 13, profile([[0, 6], [0.2, 20], [0.6, 32], [0.85, 37], [0.85, 38.500], [1, 38.500]]), { tip: 0.13, gap: 1.9 }));
+  put(c, x, 84, 0, () => turned(c, pen, 14, profile([[0, 3], [0.1, 6.500], [0.34, 8], [0.6, 6.500], [0.8, 4], [1, 5]]), { made: "black", tip: 0.13 }));
+};
+const steam: Draw = (c, pen) => {
+  c.fillStyle = pen.live;
+  for (const [x, y, tall, wide] of [[213, 88, 62, 2.6], [222, 94, 46, 2], [204, 86, 38, 1.6]] as const)
+    swell(c, Array.from({ length: 41 }, (_, i) => [x + Math.sin((i / 40) * 7.4 + x) * mix(1.5, 6, i / 40), y - (i / 40) * tall, wide * pen.unit * Math.sin(Math.PI * (i / 40)) ** 0.7]).flat());
+};
+
+/* ------------------------------------------------------------------ a glass, half full */
+
+const GLASS = { x: 112, top: 62, foot: 220, a: 50, b: 38 };
+const inGlass = (y: number) => mix(GLASS.a, GLASS.b, (y - GLASS.top) / (GLASS.foot - GLASS.top)) - 3.500;
+const water: Draw = (c, pen) => {
+  const { x } = GLASS;
+  const [top, foot] = [141, 211];
+  const body = corners([...Array.from({ length: 25 }, (_, i) => [x - inGlass(top) * Math.cos((Math.PI * i) / 24), top + inGlass(top) * 0.14 * Math.sin((Math.PI * i) / 24)] as const), ...Array.from({ length: 25 }, (_, i) => [x + inGlass(foot) * Math.cos((Math.PI * i) / 24), foot + inGlass(foot) * 0.14 * Math.sin((Math.PI * i) / 24)] as const)]);
+  shaded(c, pen, body, [x - 50, top - 2, 100, 84], (xx, yy) => { const v = (xx - x) / inGlass(yy); return clamp(0.34 + 0.46 * smooth(-0.1, 0.8, v) - 0.34 * Math.exp(-(((v + 0.6) / 0.14) ** 2)) + 0.14 * smooth(top, foot, yy) - 0.3 * Math.exp(-(((v - 0.86) / 0.07) ** 2))); }, { ink: pen.live });
+  shaded(c, pen, oval(x, top, inGlass(top), inGlass(top) * 0.14), [x - 50, top - 8, 100, 16], (xx) => 0.1 + 0.3 * smooth(-0.4, 1, (xx - x) / 50), { ink: pen.live });
+  edge(c, oval(x, top, inGlass(top), inGlass(top) * 0.14), pen.live, pen.unit);
+};
+const glass: Draw = (c, pen) => {
+  const { x, top, foot, a, b } = GLASS;
+  shade(c, pen, 152, 226);
+  const arc = (r: number, y: number, tip: number) => Array.from({ length: 31 }, (_, i) => [x - r * Math.cos((Math.PI * i) / 30), y + r * tip * Math.sin((Math.PI * i) / 30)] as const);
+  const line = (pts: Pts) => { const p = new Path2D(); pts.forEach(([u, v], i) => (i ? p.lineTo(u, v) : p.moveTo(u, v))); return p; };
+  edge(c, line([[x - a, top], [x - b, foot], ...arc(b, foot, 0.14).slice(1), [x + a, top]]), pen.ink, 1.05 * pen.unit);
+  edge(c, line(arc(b - 2, foot - 6, 0.14)), pen.ink, 0.7 * pen.unit);
+  edge(c, oval(x, top, a, a * 0.14), pen.ink, pen.unit);
+  edge(c, oval(x, top, a - 2.6, (a - 2.6) * 0.14), pen.ink, 0.6 * pen.unit);
+  c.fillStyle = pen.ink;
+  // what shines in it
+  for (const [v, from, to, wide] of [[-0.8, 12, 120, 1.5], [-0.68, 16, 60, 0.8], [0.84, 14, 130, 1.2], [0.74, 20, 74, 0.7]] as const) swell(c, Array.from({ length: 21 }, (_, i) => { const y = top + mix(from, to, i / 20); return [x + v * (inGlass(y) + 3.500), y, wide * pen.unit * Math.sin((Math.PI * i) / 20) ** 0.5]; }).flat());
+};
+
+/* ------------------------------------------------------------------ something small, in a pot */
+
+const pot: Draw = (c, pen) => {
+  shade(c, pen, 160, 228);
+  put(c, 116, 138, 0, () => {
+    turned(c, pen, 80, profile([[0, 42], [0.2, 42], [1, 31]]), { made: "wood", tip: 0.16, gap: 1.9 });
+    turned(c, pen, 20, () => 48, { made: "wood", tip: 0.16, gap: 1.9 });
+    // the earth in it
+    clear(c, oval(0, 1, 44, 7));
+    c.fillStyle = pen.ink;
+    for (let i = 0; i < 190; i++) { const [a, r] = [chance(i * 3) * 6.3, Math.sqrt(chance(i * 7))]; c.fill(oval(Math.cos(a) * r * 42, 1.4 + Math.sin(a) * r * 6, (0.5 + chance(i) * 0.7) * pen.unit)); }
+    edge(c, oval(0, 1, 44, 7), pen.ink, 0.8 * pen.unit);
+  });
+};
+const plant: Draw = (c, pen) => {
+  rod(c, pen, [[116, 140], [115, 124], [115.500, 108], [118, 92]], 3, { ink: pen.live });
+  /** A leaf, from its stalk to its point, with its veins. */
+  const blade = (turn: number, k: number) =>
+    put(c, 118, 93, turn, () => {
+      c.scale(k, k);
+      const out = shape("M0 0C14 -22 42 -26 62 -8C46 10 16 14 0 0Z");
+      cover(c, pen, out);
+      c.save();
+      c.clip(out);
+      c.fillStyle = pen.live;
+      for (let i = 0; i < 24; i++) for (const q of [-1, 1]) { const x = 1 + i * 2.8; swell(c, Array.from({ length: 9 }, (_, j) => [x + j * 1.7, -1 - j * 0.35 + q * j * 2.3, (q > 0 ? 1.35 : 0.5) * pen.unit * (1 - j * 0.06)]).flat()); }
+      c.restore();
+      edge(c, out, pen.live, pen.unit);
+      edge(c, shape("M0 0C20 -2 42 -5 62 -8"), pen.live, 0.9 * pen.unit);
+    });
+  blade(-0.5, 0.92);
+  c.save();
+  c.translate(236, 0);
+  c.scale(-1, 1);
+  blade(-0.28, 0.76);
+  c.restore();
+};
+
+/* ------------------------------------------------------------------ everything you own, in a suitcase */
+
+const suitcase: Draw = (c, pen) => {
+  const [x, y, w, h] = [22, 86, 186, 140];
+  shade(c, pen, x + w - 2, 238);
+  // the handle
+  rod(c, pen, along(`M90 ${y + 2}V${y - 7}Q90 ${y - 17} 100 ${y - 17}H130Q140 ${y - 17} 140 ${y - 7}V${y + 2}`, 60), 6);
+  // and what would not quite go in
+  const sheet = corners([[48, y + 3], [55, y - 13], [84, y - 5], [80, y + 3]]);
+  clear(c, sheet);
+  edge(c, sheet, pen.live, pen.unit);
+  c.fillStyle = pen.live;
+  for (const i of [0, 1, 2]) swell(c, [58, y - 8 + i * 4, 1.1 * pen.unit, 77, y - 3.2 + i * 4, 1.1 * pen.unit]);
+  const body = shape(`M${x + 9} ${y}H${x + w - 9}Q${x + w} ${y} ${x + w} ${y + 9}V${y + h - 9}Q${x + w} ${y + h} ${x + w - 9} ${y + h}H${x + 9}Q${x} ${y + h} ${x} ${y + h - 9}V${y + 9}Q${x} ${y} ${x + 9} ${y}Z`);
+  clear(c, body);
+  const straps = [x + 38, x + w - 54];
+  shaded(c, pen, body, [x, y, w, h], (xx, yy) => {
+    if (Math.abs(yy - y - 33) < 1.2) return 1;
+    if (straps.some((s) => xx > s && xx < s + 16)) return 0.9;
+    const [u, v] = [(xx - x) / w, (yy - y) / h];
+    return clamp(0.16 + 0.34 * smooth(0.3, 1, u) + 0.3 * smooth(0.55, 1, v) - 0.14 * smooth(0.1, 0, v) + (v > 0.24 && v < 0.28 ? 0.2 : 0));
+  });
+  for (const s of straps) edge(c, corners([[s, y], [s + 16, y], [s + 16, y + h], [s, y + h]]), pen.ink, 0.8 * pen.unit);
+  edge(c, body, pen.ink, pen.unit);
+  for (const s of straps) {
+    const buckle = shape(`M${s - 4} ${y + 42}H${s + 20}V${y + 62}H${s - 4}Z`);
+    clear(c, buckle);
+    edge(c, buckle, pen.ink, 1.5 * pen.unit);
+    edge(c, shape(`M${s + 1} ${y + 47}H${s + 15}V${y + 57}H${s + 1}ZM${s + 8} ${y + 42}V${y + 56}`), pen.ink, pen.unit);
+  }
+  // the corners, where it gets knocked
+  for (const [px, py, qx, qy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]] as const) {
+    const cap = shape(`M${px + qx * 0.4} ${py + qy * 22}V${py + qy * 9}Q${px + qx * 0.4} ${py + qy * 0.4} ${px + qx * 9} ${py + qy * 0.4}H${px + qx * 22}Q${px + qx * 20} ${py + qy * 20} ${px + qx * 0.4} ${py + qy * 22}Z`);
+    clear(c, cap);
+    shaded(c, pen, cap, [Math.min(px, px + qx * 22), Math.min(py, py + qy * 22), 22, 22], (xx) => 0.14 + 0.4 * smooth(x, x + w, xx));
+    edge(c, cap, pen.ink, 0.8 * pen.unit);
+  }
+};
+
+/* ------------------------------------------------------------------ chairs, for whoever comes */
+
+const chairs: Draw = (c, pen) => {
+  [42, 112, 182].forEach((x, i) => {
+    const ink = i === 2 ? pen.live : pen.ink;
+    const cut = { ink };
+    // its back legs go up and are its back
+    for (const q of [-1, 1]) rod(c, pen, [[x + q * 19, FLOOR - 6], [x + q * 20, 150], [x + q * 21, 84]], 4, cut);
+    for (const y of [92, 108, 124]) {
+      const slat = shape(`M${x - 20} ${y - 4}Q${x} ${y - 9} ${x + 20} ${y - 4}V${y + 3}Q${x} ${y - 2} ${x - 20} ${y + 3}Z`);
+      clear(c, slat);
+      shaded(c, pen, slat, [x - 21, y - 9, 42, 13], (xx, yy) => clamp(0.1 + 0.4 * smooth(-20, 20, xx - x) + 0.3 * smooth(y - 6, y + 3, yy)), { ink });
+      edge(c, slat, ink, 0.85 * pen.unit);
+    }
+    for (const q of [-1, 1]) rod(c, pen, [[x + q * 24, FLOOR + 2], [x + q * 23, 168]], 4.4, cut);
+    rod(c, pen, [[x - 23, 200], [x + 23, 200]], 2.6, cut);
+    const seat = corners([[x - 22, 154], [x + 22, 154], [x + 28, 166], [x - 28, 166]]);
+    clear(c, seat);
+    // rush, laid from the four sides to the middle
+    c.save();
+    c.clip(seat);
+    c.fillStyle = ink;
+    for (let k = 0; k < 7; k++) swell(c, Array.from({ length: 21 }, (_, j) => [x - 28 + (56 * j) / 20, 155 + k * 1.7, pen.unit * (0.36 + 0.5 * Math.abs(j / 10 - 1))]).flat());
+    c.restore();
+    edge(c, seat, ink, 0.9 * pen.unit);
+    const front = corners([[x - 28, 166], [x + 28, 166], [x + 28, 171], [x - 28, 171]]);
+    clear(c, front);
+    shaded(c, pen, front, [x - 28, 166, 56, 5], () => 0.7, { ink });
+    edge(c, front, ink, 0.85 * pen.unit);
+  });
+};
+
+/* ------------------------------------------------------------------ the first of the month */
+
+const calendar: Draw = (c, pen) => {
+  const [x, y, w, h] = [46, 40, 142, 174];
+  shade(c, pen, x + w - 4, 234, FLOOR - 8);
+  // the sheets under it, for the days to come
+  for (const i of [4, 3, 2, 1]) {
+    const under = corners([[x + i * 1.8, y + i * 1.8], [x + w + i * 1.8, y + i * 1.8], [x + w + i * 1.8, y + h + i * 1.8], [x + i * 1.8, y + h + i * 1.8]]);
+    clear(c, under);
+    edge(c, under, pen.ink, 0.7 * pen.unit);
+  }
+  const front = corners([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+  clear(c, front);
+  const head = corners([[x, y], [x + w, y], [x + w, y + 34], [x, y + 34]]);
+  shaded(c, pen, head, [x, y, w, 34], (xx) => 0.62 + 0.3 * smooth(x, x + w, xx));
+  edge(c, head, pen.ink, 0.8 * pen.unit);
+  edge(c, front, pen.ink, 0.95 * pen.unit);
+  for (const px of [x + 34, x + w - 34]) {
+    clear(c, oval(px, y + 11, 5.500));
+    edge(c, oval(px, y + 11, 5.500), pen.ink, 0.9 * pen.unit);
+    rod(c, pen, [[px, y + 11], [px, y - 9]], 4);
+  }
+  // one
+  const one = shape(`M${x + 50} ${y + 76}L${x + 74} ${y + 56}H${x + 84}V${y + 138}H${x + 100}V${y + 148}H${x + 50}V${y + 138}H${x + 70}V${y + 74}L${x + 54} ${y + 86}Z`);
+  shaded(c, pen, one, [x + 48, y + 54, 56, 96], (xx) => 0.66 + 0.3 * smooth(x + 50, x + 100, xx), { ink: pen.live });
+  edge(c, one, pen.live, 1.1 * pen.unit);
+};
+const page: Draw = (c, pen) => {
+  const [x, y] = [188, 214];
+  // the last of the sheet before it, turning up at its corner
+  const gone = corners([[x - 42, y + 1], [x + 1, y - 46], [x + 1, y + 1]]);
+  cover(c, pen, gone);
+  shaded(c, pen, gone, [x - 42, y - 46, 44, 48], (xx, yy) => 0.24 + 0.5 * smooth(30, 0, (xx - x + 42) * 0.7 + (yy - y + 46) * 0.7 - 30));
+  edge(c, gone, pen.ink, 0.7 * pen.unit);
+  const curl = shape(`M${x - 42} ${y}C${x - 26} ${y - 5} ${x - 22} ${y - 15} ${x - 24} ${y - 29}C${x - 14} ${y - 27} ${x - 5} ${y - 32} ${x} ${y - 46}C${x - 3} ${y - 20} ${x - 18} ${y - 3} ${x - 42} ${y}Z`);
+  cover(c, pen, curl);
+  shaded(c, pen, curl, [x - 42, y - 46, 44, 48], (xx, yy) => clamp(0.7 - ((xx - x + 42) + (yy - y + 46)) / 60));
+  edge(c, curl, pen.ink, 0.9 * pen.unit);
+};
+
+/* ------------------------------------------------------------------ a pencil of your own */
+
+const pencil: Draw = (c, pen) =>
+  put(c, 84, 200, -0.72, () => {
+    // six sides, and three of them are seen
+    const [from, to, r] = [26, 190, 9.500];
+    const faces = [[-r, -r * 0.42, 0.06], [-r * 0.42, r * 0.5, 0.4], [r * 0.5, r, 0.86]] as const;
+    const body = corners([[from, -r], [to, -r], [to, r], [from, r]]);
+    cover(c, pen, body);
+    for (const [a, b, dark] of faces) {
+      hatched(c, pen, [[from, a], [from, b], [to, b], [to, a]], Math.max(2, Math.round((b - a) / gapOf(pen, 1.7))), (_, v) => dark + 0.1 * Math.sin(v * 9));
+      edge(c, corners([[from, a], [to, a], [to, b], [from, b]]), pen.ink, 0.75 * pen.unit);
+    }
+    // where it's sharpened
+    const wood = shape(`M0 0L${from} ${-r}Q${from + 7} ${-r * 0.7} ${from} ${-r * 0.42}Q${from + 8} ${r * 0.04} ${from} ${r * 0.5}Q${from + 7} ${r * 0.75} ${from} ${r}Z`);
+    cover(c, pen, wood);
+    hatched(c, pen, [[3, -1], [3, 1], [from + 3, r], [from + 3, -r]], 6, (u) => 0.06 + 0.62 * u ** 1.4);
+    edge(c, wood, pen.ink, 0.85 * pen.unit);
+    const lead = corners([[0, 0], [9, -3.3], [10, 0], [9, 3.3]]);
+    c.fillStyle = pen.ink;
+    c.fill(lead);
+    // and dipped at the other end
+    const dip = corners([[to - 16, -r], [to, -r], [to, r], [to - 16, r]]);
+    c.fill(dip);
+    edge(c, shape(`M${to - 19} ${-r}V${r}`), pen.ink, pen.unit);
+  });
+const written: Draw = (c, pen) => {
+  c.fillStyle = pen.live;
+  const pts = Array.from({ length: 121 }, (_, i) => { const t = i / 120; return [14 + t * 70, 200 + Math.sin(t * 19) * 9 * (1 - t) - Math.sin(t * 7) * 5, (1.3 + 0.9 * Math.sin(t * 19 + 1)) * pen.unit] as const; });
+  swell(c, pts.flat());
+};
+
+/* ------------------------------------------------------------------ all of them */
+
+const THINGS = {
+  /** An open door, and the morning outside. */
+  door: [{ draw: outside }, { draw: leaf, moves: "leaf" }],
+  coins: [{ draw: stack, moves: "stack" }, { draw: leans, moves: "lean" }],
+  diary: [{ draw: diary }, { draw: shackle, moves: "shackle" }, { draw: lock }],
+  kettle: [{ draw: kettle }, { draw: steam, moves: "steam" }],
+  glass: [{ draw: water, moves: "water" }, { draw: glass }],
+  sprout: [{ draw: plant, moves: "grow" }, { draw: pot }],
+  suitcase: [{ draw: suitcase }],
+  chairs: [{ draw: chairs, moves: "chairs" }],
+  calendar: [{ draw: calendar }, { draw: page, moves: "page" }],
+  pencil: [{ draw: written, moves: "line" }, { draw: pencil, moves: "pencil" }],
+} satisfies Record<string, { draw: Draw; moves?: string }[]>;
 export type ThingName = keyof typeof THINGS;
 export const isThing = (name: unknown): name is ThingName => typeof name === "string" && name in THINGS;
 
+const FIELD = [240, 240] as const;
 /** One of them. */
-export function Thing({ name, className, ...props }: Omit<React.ComponentProps<"svg">, "name"> & { name: ThingName }) {
-  const id = `thing-${useId().replace(/[^\w-]/g, "")}`;
+export function Thing({ name, className, ...props }: Omit<React.ComponentProps<"span">, "children"> & { name: ThingName }) {
+  const layers: { draw: Draw; moves?: string }[] = THINGS[name];
   return (
-    <svg aria-hidden focusable="false" viewBox="0 0 240 240" className={cn("moon-thing", className)} {...props}>
-      {THINGS[name](id)}
-    </svg>
+    <span aria-hidden className={cn("moon-thing", className)} {...props}>
+      {layers.map((l, i) => (
+        <Engraved key={i} view={FIELD} draw={l.draw} data-moves={l.moves} className={i ? "!absolute inset-0" : undefined} />
+      ))}
+    </span>
   );
 }

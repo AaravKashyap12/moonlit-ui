@@ -1,50 +1,6 @@
-/* questions: each answer a poster of its own, in a word as large as the room it has, with a thing beside it */
+/* questions: each answer in a word as large as the room it has, with a thing beside it */
 @layer components {
-  /* ---- the colours: what’s printed on, and what it’s printed in */
-  [data-tone].moon-questions-wall,
-  [data-tone].moon-questions-poster,
-  [data-tone].moon-questions-label {
-    --paper: #ffcb2e;
-    --ink: #2b1c00;
-  }
-  [data-tone="mint"].moon-questions-wall,
-  [data-tone="mint"].moon-questions-poster,
-  [data-tone="mint"].moon-questions-label {
-    --paper: #8fd6b2;
-    --ink: #0b3325;
-  }
-  [data-tone="red"].moon-questions-wall,
-  [data-tone="red"].moon-questions-poster,
-  [data-tone="red"].moon-questions-label {
-    --paper: #ee6350;
-    --ink: #2d0802;
-  }
-  [data-tone="sky"].moon-questions-wall,
-  [data-tone="sky"].moon-questions-poster,
-  [data-tone="sky"].moon-questions-label {
-    --paper: #93cdec;
-    --ink: #0a2b3f;
-  }
-  [data-tone="pink"].moon-questions-wall,
-  [data-tone="pink"].moon-questions-poster,
-  [data-tone="pink"].moon-questions-label {
-    --paper: #f7adc2;
-    --ink: #450f20;
-  }
-  [data-tone="green"].moon-questions-wall,
-  [data-tone="green"].moon-questions-poster,
-  [data-tone="green"].moon-questions-label {
-    --paper: #276a48;
-    --ink: #effbe8;
-  }
-  [data-tone="cream"].moon-questions-wall,
-  [data-tone="cream"].moon-questions-poster,
-  [data-tone="cream"].moon-questions-label {
-    --paper: #f5e7c6;
-    --ink: #3a220c;
-  }
-
-  /* ---- the poster, and the wall it’s put up on */
+  /* ---- the sheet an answer is on, and the one that is put over it */
   .moon-questions-wall {
     --tallest: 84px;
     --pad: 16px;
@@ -56,44 +12,40 @@
     overflow: hidden;
     border-radius: 14px;
     isolation: isolate;
-    color: var(--ink);
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--border);
   }
   .moon-questions-poster {
     position: absolute;
-    inset: 0;
+    inset: 1px;
     z-index: -1;
     overflow: hidden;
     padding: var(--pad);
-    background: var(--paper);
-    color: var(--ink);
+    border-radius: 13px;
+    background: var(--card);
   }
-  /* pasted over the one that was there, from the foot up */
+  /* laid over the one that was there, from the foot up */
   .moon-questions-poster[data-arriving] {
     animation: moon-questions-paste 520ms var(--moon-ease-quiet);
   }
-  .moon-questions-rays {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: #fff;
-    fill-opacity: 0.15;
-  }
   .moon-questions-thing {
     position: absolute;
-    right: 2%;
-    bottom: -1%;
+    right: 3%;
+    bottom: 1.5%;
     width: min(42%, 168px);
+  }
+  /* a longer answer comes further down, and the thing makes room for it */
+  .moon-questions-poster:not([data-lines="1"]) > .moon-questions-thing {
+    width: min(34%, 132px);
   }
   .moon-questions-thing > * {
     display: block;
     width: 100%;
     height: auto;
-    overflow: visible;
   }
   [dir="rtl"] .moon-questions-thing {
     right: auto;
-    left: 2%;
+    left: 3%;
   }
   .moon-questions-why {
     max-width: calc(100% - min(42%, 168px) + 4px);
@@ -102,11 +54,15 @@
     font-size: 14px;
     line-height: 20px;
     letter-spacing: -0.008em;
+    color: var(--muted-foreground);
     text-wrap: pretty;
     outline: none;
   }
+  .moon-questions-why a {
+    color: var(--foreground);
+  }
   .moon-questions-why:focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--ring);
     outline-offset: -6px;
     border-radius: 14px;
   }
@@ -118,8 +74,12 @@
       min-height: 470px;
     }
     .moon-questions-thing {
-      right: 2.5%;
-      width: min(54%, 320px);
+      right: 4%;
+      bottom: 4%;
+      width: min(54%, 312px);
+    }
+    .moon-questions-poster:not([data-lines="1"]) > .moon-questions-thing {
+      width: min(45%, 252px);
     }
     .moon-questions-why {
       max-width: max(45%, calc(100% - 336px));
@@ -159,49 +119,44 @@
   .moon-questions-label {
     flex: none;
     max-width: 50%;
-    padding: 2px 8px 3px;
-    border-radius: 5px;
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 13px;
-    line-height: 17px;
+    color: var(--foreground);
+    font-size: 15px;
+    line-height: 20px;
     font-weight: 580;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.014em;
+  }
+  .moon-questions-ask[aria-selected="true"] > .moon-questions-label {
+    color: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 90%, var(--foreground));
   }
 
   /* ---- what the things do as they arrive: whatever the answer says */
-  .moon-thing [data-moves] {
-    transform-box: view-box;
+  .moon-thing {
+    position: relative;
+    display: block;
   }
-  .moon-thing [data-moves="leaf"] {
-    transform-origin: 84px 0;
+  .moon-thing > [data-moves="leaf"] {
+    transform-origin: 43.33% 0;
   }
-  .moon-thing [data-moves="lean"] {
-    transform-origin: 176px 184px;
+  .moon-thing > [data-moves="lean"] {
+    transform-origin: 74% 78%;
   }
-  .moon-thing [data-moves="grow"] {
-    transform-origin: 120px 140px;
+  .moon-thing > [data-moves="grow"] {
+    transform-origin: 48.3% 58%;
   }
-  .moon-thing [data-moves="bulge"] {
-    transform-origin: 120px 226px;
-  }
-  .moon-thing [data-moves="page"] {
-    transform-origin: 184px 210px;
-  }
-  .moon-thing [data-moves="line"] {
-    stroke-dasharray: 130;
+  .moon-thing > [data-moves="page"] {
+    transform-origin: 78.3% 89.2%;
   }
   [data-arriving] [data-moves="leaf"] {
     animation: moon-thing-opens 900ms var(--moon-ease-quiet) 120ms backwards;
   }
-  [data-arriving] [data-moves="coin"] {
-    animation: moon-thing-drops 620ms var(--moon-ease-quiet) calc(60ms + var(--i) * 52ms) backwards;
+  [data-arriving] [data-moves="stack"] {
+    animation: moon-thing-piles 760ms steps(7, end) 60ms backwards;
   }
-  [data-arriving] [data-moves="chair"] {
-    animation: moon-thing-drops 620ms var(--moon-ease-quiet) calc(80ms + var(--i) * 90ms) backwards;
+  [data-arriving] [data-moves="water"] {
+    animation: moon-thing-fills 1000ms var(--moon-ease-quiet) 120ms backwards;
   }
   [data-arriving] [data-moves="lean"] {
-    animation: moon-thing-rolls 620ms var(--moon-ease-quiet) 420ms backwards;
+    animation: moon-thing-rolls 620ms var(--moon-ease-quiet) 620ms backwards;
   }
   [data-arriving] [data-moves="shackle"] {
     animation: moon-thing-shuts 320ms var(--moon-ease-quiet) 380ms backwards;
@@ -209,20 +164,11 @@
   [data-arriving] [data-moves="steam"] {
     animation: moon-thing-steams 1100ms var(--moon-ease-quiet) 260ms backwards;
   }
-  [data-arriving] [data-moves="water"] {
-    animation: moon-thing-fills 1000ms var(--moon-ease-quiet) 120ms backwards;
-  }
-  [data-arriving] [data-moves="lemon"] {
-    animation: moon-thing-fills 1080ms var(--moon-ease-quiet) 120ms backwards;
-  }
   [data-arriving] [data-moves="grow"] {
     animation: moon-thing-grows 900ms var(--moon-ease-quiet) 120ms backwards;
   }
-  [data-arriving] [data-moves="bulge"] {
-    animation: moon-thing-packs 620ms var(--moon-ease-quiet) 120ms backwards;
-  }
-  [data-arriving] [data-moves="peek"] {
-    animation: moon-thing-peeks 620ms var(--moon-ease-quiet) 260ms backwards;
+  [data-arriving] [data-moves="chairs"] {
+    animation: moon-thing-comes 900ms steps(3, end) 60ms backwards;
   }
   [data-arriving] [data-moves="page"] {
     animation: moon-thing-curls 620ms var(--moon-ease-quiet) 120ms backwards;
@@ -231,7 +177,7 @@
     animation: moon-thing-writes 760ms var(--moon-ease-quiet) 120ms backwards;
   }
   [data-arriving] [data-moves="line"] {
-    animation: moon-thing-drawn 760ms var(--moon-ease-quiet) 120ms backwards;
+    animation: moon-thing-comes 760ms var(--moon-ease-quiet) 120ms backwards;
   }
 }
 @keyframes moon-questions-paste {
@@ -253,47 +199,51 @@
     transform: scaleX(-2);
   }
 }
-@keyframes moon-thing-drops {
+/* one coin after another, and one chair after another */
+@keyframes moon-thing-piles {
   from {
-    transform: translateY(-70px);
-    opacity: 0;
+    clip-path: inset(94% 0 0);
+  }
+  to {
+    clip-path: inset(38% 0 0);
+  }
+}
+@keyframes moon-thing-comes {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 @keyframes moon-thing-rolls {
   from {
-    transform: translateX(90px) rotate(120deg);
+    transform: translateX(34%) rotate(96deg);
     opacity: 0;
   }
 }
 @keyframes moon-thing-shuts {
   from {
-    transform: translateY(-15px);
+    transform: translateY(-5%);
   }
 }
 @keyframes moon-thing-steams {
   from {
-    transform: translateY(14px);
+    transform: translateY(5%);
     opacity: 0;
   }
 }
 @keyframes moon-thing-fills {
   from {
-    transform: translateY(90px);
+    clip-path: inset(92% 0 0);
+  }
+  to {
+    clip-path: inset(50% 0 0);
   }
 }
 @keyframes moon-thing-grows {
   from {
     transform: scale(0.1, 0);
-  }
-}
-@keyframes moon-thing-packs {
-  from {
-    transform: scale(1.04, 0.86);
-  }
-}
-@keyframes moon-thing-peeks {
-  from {
-    transform: translateY(26px);
   }
 }
 @keyframes moon-thing-curls {
@@ -303,12 +253,7 @@
 }
 @keyframes moon-thing-writes {
   from {
-    translate: -78px 0;
-  }
-}
-@keyframes moon-thing-drawn {
-  from {
-    stroke-dashoffset: 130;
+    translate: -28% 2%;
   }
 }
 @media (prefers-reduced-motion: reduce) {

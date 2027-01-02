@@ -57,7 +57,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
     ["pricing","Pricing","Plans, what each would really cost at your size, and where one overtakes another.","people","pricing page"],
     ["team-members","Team members","Who is in a workspace, and what each of them can open.","team","team permissions page"],
     ["calendar-app","Calendar","A working week, Monday to Friday, drawn by the time you have left in it.","week","week calendar"],
-    ["questions","Questions","Frequent questions, each answered by a poster with one big word on it.","list","FAQ section"],
+    ["questions","Questions","Frequent questions, each answered in one big word, with a thing beside it that says the same.","list","FAQ section"],
     ["call-to-action","Call to action","The end of a page: what somebody could have by a certain minute today.","now","call to action section"],
     ["onboarding","Onboarding","A first screen with one box in it: paste anything, and it becomes a workspace.","mess","onboarding page"],
     ["features","Features you can take away","What a product does, as switches on one working thing.","play","features section"],
@@ -278,7 +278,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
   ["text", "Words", [
     ["highlighter","Highlighter","Lets readers go over your text with a felt-tip pen and keep what they marked. Or marks one phrase for them.","reader","text highlighter"],
     ["fitted","Fitted headline","Sets a headline so every line fills the width and every stroke is the same thickness.","poster","text that fits its width"],
-    ["reword","Reword","Changes one word in a headline: it’s sewn in with blue thread, and the needle is still in it.","headline","word morph animation"],
+    ["reword","Reword","Changes one word in a headline: it’s sewn in with thread, and the needle is still in it.","headline","word morph animation"],
     ["running-total","Running total","A number that shows its working: what was added is written underneath, and the sum is done.","basket","animated total"],
     ["proof","Proof","Shows what to change in a piece of writing, marked on it in red pencil. Press a mark to take it.","page","suggested edits"],
     ["skim","Skim","A long text you can read by its important sentences. The rest thins to lines, and any of it opens again.","notes","skimmable long text"],

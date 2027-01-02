@@ -8,7 +8,8 @@ import { cn } from "@/lib/utils";
  * model picker, the things in Questions, the keys in API keys.
  *
  * There is no grey in it. How dark something is, is how wide a line is there, and the lines go round the form. In the
- * dark it's the light that is drawn. Ink, blue and one warm light, all of them from your theme.
+ * dark it's the light that is drawn. Every ink in it comes from your theme: the foreground, the live colour for what is
+ * in use, and the card for the paper. Only the light of a lamp, or of the sun, is its own, --moon-engraved-warm.
  *
  * Two things keep it clean on every screen. Lines are a whole number of real pixels apart, and never so near that the
  * screen can't keep them from each other. And where a line covers half a pixel, that pixel is made to give off half as
@@ -25,8 +26,11 @@ export type Pen = {
   dark: boolean;
   ink: string;
   pale: string;
-  blue: string;
+  /** The live colour: for what is in use. */
+  live: string;
   warm: string;
+  /** What it's drawn on. */
+  paper: string;
 };
 type Ink = CanvasRenderingContext2D;
 export type Draw = (c: Ink, pen: Pen) => void;
@@ -126,13 +130,13 @@ export function Engraved({ view: [w, h], draw, className, style, ...props }: Omi
       const shown = el.getBoundingClientRect().width / wide || 1;
       const real = Math.min((window.devicePixelRatio || 1) * shown, 2400 / wide);
       const css = getComputedStyle(paper);
-      const inks = { ink: css.color, blue: css.caretColor, warm: css.outlineColor, pale: css.textDecorationColor };
+      const inks = { ink: css.color, live: css.caretColor, warm: css.outlineColor, pale: css.textDecorationColor, paper: css.columnRuleColor };
       const key = [wide, real.toFixed(4), ...Object.values(inks)].join();
       if (key === made) return;
       made = key;
       soon(() => !gone && key === made && make(wide, real, inks), getComputedStyle(el).opacity !== "0");
     };
-    const make = (wide: number, real: number, inks: Pick<Pen, "ink" | "blue" | "warm" | "pale">) => {
+    const make = (wide: number, real: number, inks: Omit<Pen, "px" | "unit" | "dark">) => {
       const k = wide / w;
       paper.width = Math.round(wide * real);
       paper.height = Math.round(h * k * real);
@@ -169,7 +173,7 @@ export function Engraved({ view: [w, h], draw, className, style, ...props }: Omi
       <canvas
         ref={canvas}
         className="absolute top-0 left-0 block max-w-none"
-        style={{ caretColor: "var(--moon-brand)", outlineColor: "var(--moon-engraved-warm, #ffd257)", textDecorationColor: "color-mix(in oklab, var(--muted-foreground) 62%, var(--card))" }}
+        style={{ caretColor: "var(--moon-live, var(--moon-brand))", columnRuleColor: "var(--card)", outlineColor: "var(--moon-engraved-warm, #ffd257)", textDecorationColor: "color-mix(in oklab, var(--muted-foreground) 62%, var(--card))" }}
       />
     </span>
   );
@@ -236,6 +240,11 @@ export function clear(c: Ink, path: Path2D) {
   c.fillStyle = "#000";
   c.fill(path);
   c.restore();
+}
+/** Hides what is behind a shape, even when that is a drawing of its own: with paper. */
+export function cover(c: Ink, pen: Pen, path: Path2D) {
+  c.fillStyle = pen.paper;
+  c.fill(path);
 }
 /** A hair along an edge. */
 export function edge(c: Ink, path: Path2D, ink: string, wide: number) {
