@@ -1,4 +1,25 @@
-/* search results: words you can lift out, and what would come back without them */
+/* search results: words you can lift out, and a shop in which what you asked for is lit */
+@layer theme {
+  :root,
+  .light {
+    /* the colour the shop is painted. Everything else in it is mixed from this, except the light */
+    --moon-search-paint: #f0c5b7;
+    --moon-search-shade: #6b2114;
+    --moon-search-ink: #36140d;
+    --moon-search-light: #fff3cd;
+    --moon-search-lamp: #ffe19a;
+    /* the word that is to blame is marked in the gold of the lamps */
+    --moon-search-gold: #dca511;
+    --moon-search-gold-ink: #735300;
+  }
+  /* in the dark the shop is still pink, and it is evening in it */
+  .dark {
+    --moon-search-paint: #7f4b40;
+    --moon-search-shade: #1c0805;
+    --moon-search-ink: #ffe7de;
+    --moon-search-gold-ink: #ffd772;
+  }
+}
 @layer components {
   .moon-search-word {
     position: relative;
@@ -19,8 +40,8 @@
   }
   /* the word that is keeping most from you */
   .moon-search-word[data-blame] {
-    background: var(--moon-brand-soft);
-    box-shadow: inset 0 0 0 1px rgb(from var(--moon-brand) r g b / 0.4);
+    background: color-mix(in oklab, #ffd25f 24%, var(--card));
+    box-shadow: inset 0 0 0 1.5px var(--moon-search-gold);
   }
   .moon-search-word[data-off] {
     box-shadow: inset 0 0 0 1px var(--border);
@@ -37,21 +58,177 @@
   .moon-search-word[data-off] > :first-child {
     background-size: 100% 1.5px;
   }
-  .moon-search-item mark {
-    border-radius: 3px;
-    background: var(--moon-brand-soft);
-    color: inherit;
-    box-shadow: 0 0 0 1.5px var(--moon-brand-soft);
+
+  /* the shelves: a painted case, with a place in it for each thing */
+  .moon-search-shelves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 7px;
+    min-height: 210px;
+    padding: 9px;
+    border-radius: 13px;
+    background: var(--moon-search-paint);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--moon-search-shade) 12%, transparent);
   }
-  /* something that would be here if one word weren't */
-  .moon-search-item[data-ghost] {
-    outline: 1px dashed var(--moon-border-strong);
-    outline-offset: -1px;
-    background: transparent;
-    box-shadow: none;
+  .moon-search-item {
+    --moon-lamp: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--moon-search-shade) 15%, var(--moon-search-paint));
+    color: var(--moon-search-ink);
+    font-size: 12.5px;
+    line-height: 16px;
+    box-shadow:
+      inset 0 5px 0 color-mix(in oklab, var(--moon-search-shade) 16%, transparent),
+      inset 0 0 0 1px color-mix(in oklab, var(--moon-search-shade) 12%, transparent);
+    /* a lamp that is put out goes slowly, as the wire in it cools */
+    transition: background-color 620ms var(--moon-ease-quiet);
+  }
+  .moon-search-item[data-is="kept"] {
+    background: color-mix(in oklab, var(--moon-search-shade) 8%, var(--moon-search-paint));
+  }
+  .moon-search-item[data-is="found"] {
+    --moon-lamp: 1;
+    --moon-search-ink: #36140d;
+    background: var(--moon-search-light);
+    /* and one that is put on is on at once, each a moment after another */
+    transition: background-color 170ms linear calc(var(--k) * 34ms);
+  }
+  .moon-search-picture {
+    display: block;
+    aspect-ratio: 160 / 154;
+    transition:
+      opacity 520ms var(--moon-ease-quiet),
+      filter 520ms var(--moon-ease-quiet);
+  }
+  .moon-search-item[data-is="kept"] > .moon-search-picture {
+    filter: brightness(0.9) saturate(0.86);
+  }
+  .moon-search-item[data-is="rest"] > .moon-search-picture {
+    opacity: 0.42;
+    filter: saturate(0.4);
+  }
+  .moon-search-card {
+    display: block;
+    flex: 1;
+    min-height: 49px;
+    padding: 7px 9px 9px;
+    background: color-mix(in oklab, var(--moon-search-shade) 9%, transparent);
+    transition: background-color 620ms var(--moon-ease-quiet);
+  }
+  .moon-search-item[data-is="found"] > .moon-search-card {
+    background: var(--moon-search-lamp);
+    transition: background-color 170ms linear calc(var(--k) * 34ms);
+  }
+  .moon-search-link {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    line-height: 17px;
+    font-weight: 570;
+    letter-spacing: -0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    outline: none;
+  }
+  .moon-search-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+  }
+  .moon-search-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .moon-search-link:focus-visible::after {
+    outline: 2px solid var(--moon-search-ink);
+    outline-offset: -3px;
+  }
+  .moon-search-item mark {
+    border-radius: 2px;
+    background: #ffce4d;
+    color: inherit;
+  }
+  .moon-search-item[data-is="kept"] mark {
+    background: color-mix(in oklab, #fff 24%, transparent);
+  }
+  .dark .moon-search-item[data-is="kept"] mark {
+    background: color-mix(in oklab, #fff 11%, transparent);
+  }
+  /* on a phone there isn't room for what nobody asked about, and what was found comes first */
+  .moon-search-item[data-is="rest"] {
+    display: none;
+  }
+  .moon-search-item[data-is="found"] {
+    order: -1;
+  }
+  @container (width >= 420px) {
+    .moon-search-shelves {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container (width >= 620px) {
+    .moon-search-shelves {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .moon-search-item[data-is="rest"] {
+      display: flex;
+    }
+    .moon-search-item[data-is="found"] {
+      order: 0;
+    }
+  }
+  @container (width >= 840px) {
+    .moon-search-shelves {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  /* things with no picture have more to say, and want more room to say it in */
+  .moon-search-shelves[data-plain] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 228px), 1fr));
+    min-height: 180px;
+  }
+  .moon-search-shelves[data-plain] .moon-search-card {
+    min-height: 82px;
+    padding: 13px 13px 12px;
+    background: none;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .moon-search-shelves[data-plain] .moon-search-item[data-is="found"] > .moon-search-card {
+    background: none;
+  }
+  .moon-search-shelves[data-plain] .moon-search-link {
+    font-size: 14.5px;
+    line-height: 20px;
+    white-space: normal;
+  }
+
+  /* lamps: what is only there when one is on (lamps.tsx) */
+  .moon-lamp-light {
+    opacity: var(--moon-lamp);
+    transition: opacity calc(620ms - var(--moon-lamp) * 450ms) linear calc(var(--moon-lamp) * var(--k, 0) * 34ms);
+  }
+  .moon-lamp-bulb {
+    fill: color-mix(in oklab, #fff8dc calc(var(--moon-lamp) * 100%), #57453a);
+    transition: fill 300ms linear;
   }
   @media (prefers-reduced-motion: reduce) {
-    .moon-search-word > :first-child {
+    .moon-search-word > :first-child,
+    .moon-search-item,
+    .moon-search-item[data-is="found"],
+    .moon-search-card,
+    .moon-search-item[data-is="found"] > .moon-search-card,
+    .moon-search-picture,
+    .moon-lamp-light,
+    .moon-lamp-bulb {
       transition: none;
     }
   }
