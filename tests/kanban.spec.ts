@@ -7,8 +7,8 @@ const names = (page: Page, column: string) => cards(page, column).evaluateAll((a
  * Picks a card up, and lets go of it while it is moving. It is done inside the page: sent one by one from
  * outside, the moves arrive slowly on a busy machine, and a flick turns into a drag.
  */
-async function flick(page: Page, card: string, dx: number) {
-  await page.getByRole("button", { name: card, exact: true }).evaluate(async (grip, dx) => {
+async function flick(page: Page, card: string, dx: number, every = 8) {
+  await page.getByRole("button", { name: card, exact: true }).evaluate(async (grip, [dx, every]) => {
     const box = grip.getBoundingClientRect();
     const [x, y] = [box.x + box.width / 2, box.y + 20];
     const send = (on: EventTarget, type: string, at: number) => on.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: "mouse", button: 0, clientX: at, clientY: y }));
@@ -17,12 +17,12 @@ async function flick(page: Page, card: string, dx: number) {
     // where a hand going at a steady speed would be by now, however late "now" is
     for (let now = 0; now < 90; now = performance.now() - start) {
       send(window, "pointermove", x + (dx * now) / 90);
-      await new Promise((done) => setTimeout(done, 8));
+      await new Promise((done) => setTimeout(done, every));
     }
     const end = x + (dx * (performance.now() - start)) / 90;
     send(window, "pointermove", end);
     send(window, "pointerup", end);
-  }, dx);
+  }, [dx, every] as const);
 }
 
 test("a flicked card flies on to another column, and can be brought back", async ({ page }) => {
@@ -32,6 +32,12 @@ test("a flicked card flies on to another column, and can be brought back", async
   await page.getByRole("button", { name: "Undo" }).click();
   await expect.poll(() => names(page, "In review")).toEqual(["Welcome email in five languages"]);
   await expect.poll(() => names(page, "Done")).toHaveLength(2);
+});
+
+test("a flick is one on a slow phone as well, where the finger is heard of only now and then", async ({ page }) => {
+  await open(page, "/preview/kanban?state=release");
+  await flick(page, "Welcome email in five languages", 90, 95);
+  await expect.poll(() => names(page, "Done")).toContain("Welcome email in five languages");
 });
 
 test("a full column sends a card back and says why", async ({ page }) => {
