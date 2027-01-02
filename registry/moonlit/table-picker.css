@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-tables {
-    --live: #2f5bff;
+    --live: var(--moon-live, #2f5bff);
     container-type: inline-size;
     width: 100%;
     max-width: 460px;
@@ -18,7 +18,7 @@
     box-shadow: 0 0 0 1px var(--border);
   }
   .dark .moon-tables {
-    --live: #7f9bff;
+    --live: var(--moon-live, #7f9bff);
   }
   .moon-tables-plan {
     --floor: #f3ede2;

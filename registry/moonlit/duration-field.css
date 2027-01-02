@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-duration {
-    --live: #2f5bff;
+    --live: var(--moon-live, #2f5bff);
     width: 100%;
     max-width: 400px;
     padding: 5px;
@@ -17,7 +17,7 @@
     box-shadow: 0 0 0 1px var(--border);
   }
   .dark .moon-duration {
-    --live: #7f9bff;
+    --live: var(--moon-live, #7f9bff);
   }
   .moon-duration[data-disabled] {
     opacity: 0.55;
@@ -192,7 +192,7 @@
     border-radius: 9px;
     font-weight: 540;
     color: #fff;
-    background: #2f5bff;
+    background: var(--moon-live-deep, #2f5bff);
     cursor: pointer;
   }
   .moon-duration-foot button:focus-visible {

@@ -40,7 +40,7 @@
     transition-duration: 120ms;
   }
   .moon-wheel-drum {
-    --live: #2f5bff;
+    --live: var(--moon-live, #2f5bff);
     position: absolute;
     inset: 0;
     outline: none;
@@ -48,7 +48,7 @@
     transition: opacity 340ms var(--moon-ease-quiet) 90ms;
   }
   .dark .moon-wheel-drum {
-    --live: #4d70ff;
+    --live: color-mix(in srgb-linear, var(--moon-live, #7f9bff) 25.2%, var(--moon-live-deep, #2f5bff));
   }
   .moon-wheel-drum[data-away] {
     opacity: 0;

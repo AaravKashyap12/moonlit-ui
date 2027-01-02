@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-range {
-    --range-live: #2f5bff;
+    --range-live: var(--moon-live, #2f5bff);
     --range-lip: inset 0 1px 0 rgb(255 255 255 / 0.9);
     container-type: inline-size;
     width: 100%;
@@ -21,7 +21,7 @@
     box-shadow: 0 0 0 1px var(--border);
   }
   .dark .moon-range {
-    --range-live: #7f9bff;
+    --range-live: var(--moon-live, #7f9bff);
     --range-lip: inset 0 1px 0 rgb(255 255 255 / 0.05);
   }
   .moon-range-panel {

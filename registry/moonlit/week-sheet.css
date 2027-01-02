@@ -2,12 +2,12 @@
 
 @layer components {
   .moon-weeks {
-    --live: #2f5bff;
+    --live: var(--moon-live, #2f5bff);
     user-select: none;
     -webkit-user-select: none;
   }
   .dark .moon-weeks {
-    --live: #7f9bff;
+    --live: var(--moon-live, #7f9bff);
   }
   .moon-weeks-heads,
   .moon-weeks-days {
