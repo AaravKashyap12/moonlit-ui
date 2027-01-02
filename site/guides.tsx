@@ -37,7 +37,7 @@ function Guide({ id, title, lede, toc, children }: { id: string; title: string; 
 }
 
 const P = ({ children, className }: { children: React.ReactNode; className?: string }) => <p className={cn("max-w-[680px] text-[15px] leading-[24px] text-pretty text-muted-foreground [&:not(:first-child,h2+*)]:mt-4 [&+:not(h2)]:mt-4", className)}>{children}</p>;
-const C = ({ children }: { children: React.ReactNode }) => <code className="rounded-[5px] bg-muted px-1.5 py-0.5 font-mono text-[12.5px] text-foreground">{children}</code>;
+const C = ({ children }: { children: React.ReactNode }) => <code className="rounded-[5px] bg-muted px-1.5 py-0.5 font-mono text-[12.5px] whitespace-nowrap text-foreground">{children}</code>;
 
 /* ---------- installation ---------- */
 
@@ -135,7 +135,7 @@ export function InstallationGuide() {
           ["Stays light in dark mode", <>Dark colours apply under a <C>.dark</C> class, as in shadcn. Make sure your theme switch puts it on <C>&lt;html&gt;</C>.</>],
           ["Can’t find @/lib/utils", <>Run shadcn’s <C>init</C>; it creates that file. If yours is somewhere else, set <C>aliases.utils</C> in components.json.</>],
           ["A folder called @components", <>The shadcn command is older than 4.7. Delete that folder, and add the part again with <C>shadcn@latest</C>.</>],
-          ["Squeezed into a narrow strip", <>Most parts are as wide as what they stand in. In a new Next.js project the body is a flex column, and there a <C>main</C> with <C>margin:&nbsp;0&nbsp;auto</C> shrinks to its content. Give it <C>width:&nbsp;100%</C> as well, or <C>w-full</C>.</>],
+          ["Squeezed into a narrow strip", <>Most parts are as wide as what they stand in. In a new Next.js project the body is a flex column, and there a <C>main</C> with <C>margin: 0 auto</C> shrinks to its content. Give it <C>width: 100%</C> as well, or <C>w-full</C>.</>],
           ["No movement at all", "Your system asks for reduced motion. The parts follow it, and change without travelling."],
         ].map(([a, b]) => [<span key="a" className="font-sans text-[14px] whitespace-normal">{a}</span>, b])}
       />
