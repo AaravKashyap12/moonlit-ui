@@ -147,9 +147,11 @@ test("said once, it is the colour of every part that had ours written in", async
 test("the example on Theming: a black theme wears our blue, and a green one its own green", async ({ page }) => {
   await open(page, "/theming");
   const blue = BLUE.light.join(" ");
-  expect(await worn(page, "[data-tryout]")).toContain(blue);
+  const colours = () => worn(page, "[data-tryout]");
+  await expect.poll(colours).toContain(blue);
   await page.getByRole("radio", { name: "Moss" }).click();
   // #2f5d3f is as good as black beside its own ink, so it is a little lighter
-  await expect.poll(() => worn(page, "[data-tryout]")).toContain("50 99 67");
-  expect(await worn(page, "[data-tryout]")).not.toContain(blue);
+  await expect.poll(colours).toContain("50 99 67");
+  // the last of the blue fades a little later
+  await expect.poll(colours).not.toContain(blue);
 });
