@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CodeBlock, Command, Heading, OnThisPage, Sidebar, Table, usePm } from "@/site/docs";
 import { A } from "@/site/letter";
+import { lightById } from "@/site/light";
 import { FOLDER, installCommand, shadcn } from "@/site/prompt";
 import { LIBRARY_NAME, REGISTRY_NAME, REGISTRY_URL } from "@/site/config";
 import { cssOf, THEMES } from "@/site/themes";
@@ -139,13 +140,29 @@ export function InstallationGuide() {
 /* ---------- theming ---------- */
 
 const ONE = `:root {
+  --moon-live: #b4236a; /* whatever is in use: pink, by day */
   --moon-tempo-open: 200ms; /* menus open quicker */
-  --moon-success: #1f6f5c; /* a greener green */
 }
 
 .dark {
-  --moon-success: #7cc4ae;
+  --moon-live: #ff8fc0; /* and by night */
 }`;
+
+/** What is drawn and not chosen, and how to have it in another colour where that can be. */
+const PICTURES: [ids: string[], say: React.ReactNode][] = [
+  [["trip", "nights", "weather", "clock", "time", "theme-toggle", "footer", "sign-in", "not-found"], "The sky, and what is under it"],
+  [["seats"], <>The stage, as it’s seen from there. <C>picture</C> puts your own on it</>],
+  [["globe"], <>The sea and the land. The lines that rise past its edge take <C>--moon-globe-link-clear</C></>],
+  [["account-menu"], <>The screens that are lit: <C>--moon-account-screen</C></>],
+  [["turntable", "music-box", "loop-disc", "gallery-wall"], <>The things themselves. <C>labelColor</C>, <C>color</C> or <C>frames</C> chooses others</>],
+  [["gift-card", "woodblock", "sampler", "stamp", "highlighter"], <>Ink and thread: <C>inks</C>, <C>ink</C> or <C>colors</C></>],
+  [["newsletter"], <>The stamps. Give a topic a <C>color</C></>],
+  [["money", "address", "rubbing"], "Bank notes, an envelope, a pencil"],
+  [["questions", "search-results"], <>The light in them, the one warm thing: <C>--moon-engraved-warm</C></>],
+  [["pricing"], <>The people and what they have on. <C>marks="letters"</C> puts letters in their place</>],
+  [["hero-live"], "The pots and the parcel. They’re a sample: your own app goes there"],
+  [["ensemble", "flow", "split", "reactions"], "A colour for each voice, source, person or reaction, to tell them apart"],
+];
 
 export function ThemingGuide() {
   const [id, setId] = useState("paper");
@@ -155,7 +172,7 @@ export function ThemingGuide() {
       id="theming"
       title="Theming"
       lede={`${LIBRARY_NAME} has no theme of its own to learn. Every part reads the colours your shadcn project already has, so it looks like the rest of your app from the start.`}
-      toc={[["try", "Try it"], ["colours", "Colours it reads"], ["own", "Its own variables"], ["dark", "Dark mode"], ["motion", "Motion"], ["one", "Changing one part"]]}
+      toc={[["try", "Try it"], ["colours", "Colours it reads"], ["own", "Its own variables"], ["pictures", "What stays as it is"], ["dark", "Dark mode"], ["motion", "Motion"], ["one", "Changing one part"]]}
     >
       <Heading id="try">Try it</Heading>
       <P>These are the real parts. Choose a theme, use them, and change how quickly they move.</P>
@@ -175,7 +192,7 @@ export function ThemingGuide() {
           ["--muted-foreground", "Hints, captions and units"],
           ["--background", "The page behind a part, and the gap in a focus ring"],
           ["--card, --popover", "Sheets on the page, and sheets above it: menus, dialogs"],
-          ["--primary, --primary-foreground", "The main button, and a solid badge"],
+          ["--primary, --primary-foreground", "The main button, and a solid badge. What is in use takes its colour from it too"],
           ["--secondary, --muted, --accent", "Quiet fills: a badge, a field, a row under the pointer"],
           ["--destructive", "Errors, and anything that deletes"],
           ["--border", "Lines between things"],
@@ -193,6 +210,7 @@ export function ThemingGuide() {
         <Table
           head={["Variable", "As made", "What it sets"]}
           rows={[
+            ["--moon-live, -foreground", "your primary", "Whatever is in use, chosen or alive, in every part, and what is written on it. If your primary is black, white or grey, it’s our blue"],
             ["--moon-success, -foreground, -soft", "#2f6a4c", "Done, approved, paid: the ink, the text on it, and its tint"],
             ["--moon-warning, -foreground, -soft", "#85601a", "Needs a look"],
             ["--moon-ink-oxblood, -green, -blue, -graphite", "#9a2f24 …", "The four inks for Stamp"],
@@ -202,6 +220,26 @@ export function ThemingGuide() {
           ]}
         />
       </div>
+      <P>
+        Where your primary couldn’t be read as a small word, or told from the text beside it, <C>--moon-live</C> is a shade deeper or paler. For exactly yours, set it to <C>var(--primary)</C>.
+      </P>
+
+      <Heading id="pictures">What stays as it is</Heading>
+      <P>A picture keeps its own colours: a green theme doesn’t turn the sea green. Some can be given others.</P>
+      <Table
+        head={["In", "What keeps its colours"]}
+        rows={PICTURES.map(([ids, say]) => [
+          <span key="in" className="font-sans text-[14px] whitespace-normal">
+            {ids.map((id, i) => (
+              <Fragment key={id}>
+                {i > 0 && ", "}
+                <A href={`/components/${id}`}>{lightById[id].name}</A>
+              </Fragment>
+            ))}
+          </span>,
+          say,
+        ])}
+      />
 
       <Heading id="dark">Dark mode</Heading>
       <P>

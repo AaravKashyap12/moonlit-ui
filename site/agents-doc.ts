@@ -105,6 +105,7 @@ export function agentsDoc(origin: string) {
     `3. Start from the example on its page.`,
     `4. Put it in something with a width, because most parts take theirs from there. A \`main\` with \`mx-auto max-w-5xl\` needs \`w-full\` as well: in a new Next.js project the body is a flex column, and without it \`main\` shrinks to its content.`,
     `5. In a new Next.js project, look at the font as well. If \`globals.css\` says \`--font-sans: var(--font-sans)\` and no font in \`layout.tsx\` has \`--font-sans\` as its \`variable\`, all text is in Times. Write \`--font-sans: var(--font-geist-sans)\` there.`,
+    `6. Whatever is in use, chosen or alive wears one colour, \`--moon-live\`. It follows the project's \`--primary\`, or is our blue if that is black, white or grey. For another, set it once in the project's stylesheet, in \`:root\` and in \`.dark\`. Don't edit the parts for it.`,
     ``,
     `## Rules for every part`,
     ``,
