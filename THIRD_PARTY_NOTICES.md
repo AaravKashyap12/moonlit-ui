@@ -32,7 +32,7 @@ SOFTWARE.
 
 ## Typefaces
 
-The site loads these from Google Fonts. All are under the SIL Open Font License 1.1: Newsreader by Production Type, Inter by Rasmus Andersson, Geist Mono by Vercel, and Big Shoulders by Patric King.
+The site loads these from Google Fonts. All are under the SIL Open Font License 1.1: Inter by Rasmus Andersson, Newsreader by Production Type, and Geist Mono by Vercel.
 
 ## Logos
 

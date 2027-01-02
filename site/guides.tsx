@@ -53,14 +53,13 @@ export default function Page() {
   return <Button>Send invoice</Button>;
 }`;
 
-const FONTS = `import { Big_Shoulders, Newsreader } from "next/font/google";
+const FONTS = `import { Newsreader } from "next/font/google";
 
 const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-newsreader" });
-const stamp = Big_Shoulders({ subsets: ["latin"], variable: "--font-big-shoulders" });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={\`\${newsreader.variable} \${stamp.variable}\`}>
+    <html lang="en" className={newsreader.variable}>
       <body>{children}</body>
     </html>
   );
@@ -107,11 +106,11 @@ export function InstallationGuide() {
 
       <Heading id="fonts">Fonts</Heading>
       <P>
-        The parts use your project’s own typeface. Two more are optional: Newsreader, for the few words set in italic, and Big Shoulders, for the lettering on Stamp. Without them the parts fall back to a serif such as Georgia, and to Arial Narrow. In Next.js:
+        The parts use your project’s own typeface. One more is optional: Newsreader, for the few words set in italic. Without it they fall back to a serif such as Georgia. In Next.js:
       </P>
       <CodeBlock code={FONTS} label="Copy fonts" />
       <P>
-        Anywhere else, load the fonts your usual way and set <C>--font-newsreader</C> and <C>--font-big-shoulders</C> to their names.
+        Anywhere else, load it your usual way and set <C>--font-newsreader</C> to its name.
       </P>
 
       <Heading id="once">Parts that need one line more</Heading>
@@ -297,7 +296,7 @@ export function ThemingGuide() {
             ["--moon-ink-oxblood, -green, -blue, -graphite", "#9a2f24 …", "The four inks for Stamp"],
             ["--moon-elevation-control, -float, -overlay, -sheet", "shadows", "How high a thing sits: a control, a menu, a dialog, a card"],
             ["--moon-scrim, --moon-halftone", "22%, 16%", "What a dialog lays over the page"],
-            ["--moon-font-sans, -mono, -editorial, -stamp", "your fonts", "Typefaces: see Installation, Fonts"],
+            ["--moon-font-sans, -mono, -editorial", "your fonts", "Typefaces: see Installation, Fonts"],
           ]}
         />
       </div>
