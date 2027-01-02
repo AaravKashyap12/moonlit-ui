@@ -1,44 +1,14 @@
-/* notification settings: a row of bells on a duck-egg wall, and under it last week, a mark for every time it called you */
+/* notification settings: a row of bells on a line, a dot in them for every time they rang, and under them last week as it went */
 @layer components {
-  /* ---- the bells. The wall has its own colours, and everything that stands on it takes them */
-  .moon-bells {
-    --moon-bells-wall: #b3dbe2;
-    --moon-bells-light: #d5eef1;
-    --moon-bells-rail: #fbf7e9;
-    --moon-bells-edge: #7fb4be;
-    --foreground: #10333c;
-    --muted-foreground: #37606a;
-    --card: #fffdf6;
-    --primary: #10333c;
-    --primary-foreground: #fff;
-    --secondary: #fffdf6;
-    position: relative;
-    overflow: hidden;
-    border-radius: 13px;
-    background: linear-gradient(100deg, var(--moon-bells-light), var(--moon-bells-wall) 64%);
-    color: var(--foreground);
-  }
-  .dark .moon-bells {
-    --moon-bells-wall: #27515b;
-    --moon-bells-light: #2e5f6a;
-    --moon-bells-rail: #cfcab6;
-    --moon-bells-edge: #163941;
-    --foreground: #eaf5f5;
-    --muted-foreground: #b2cdd1;
-    --card: #173a43;
-    --primary: #f3efe0;
-    --primary-foreground: #10333c;
-    --secondary: #173a43;
-  }
+  /* ---- the bells */
   .moon-bells-rail {
-    --gap: 7px;
-    /* a hundred and twentieth of a bell’s place, which is how its picture is measured */
-    --unit: calc((100cqw - 10px - 2 * var(--gap) - (var(--moon-bells-n) - 1) * var(--gap)) / var(--moon-bells-n) / 120);
+    --gap: 6px;
+    /* as far from one dot to the next as the loudest of them has room for */
+    --moon-bell-dot: min(6px, calc((100cqw - 34px) / var(--moon-bells-n) - 16px) / var(--moon-bells-wide));
     display: grid;
     grid-template-columns: repeat(var(--moon-bells-n), minmax(0, 1fr));
-    gap: 14px var(--gap);
-    isolation: isolate;
-    padding: 0 var(--gap) var(--gap);
+    gap: 18px 0;
+    padding: 6px 12px 12px;
   }
   @container (width < 620px) {
     .moon-bells-rail {
@@ -46,34 +16,24 @@
     }
   }
   .moon-bells-one {
-    position: relative;
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
     min-width: 0;
-  }
-  /* the board they’re screwed to, which goes on behind all of them */
-  .moon-bells-one::before {
-    content: "";
-    position: absolute;
-    top: calc(var(--unit) * 9);
-    inset-inline: -40px;
-    z-index: -1;
-    height: calc(var(--unit) * 26);
-    background: var(--moon-bells-rail);
-    box-shadow: 0 calc(var(--unit) * 5) 0 var(--moon-bells-edge);
   }
   .moon-bells-ticket {
     display: flex;
-    flex: 1;
     flex-direction: column;
-    padding: 8px 9px 6px;
-    border-radius: 7px;
-    background: var(--card);
+    margin-top: 10px;
+    padding: 6px 8px 4px;
+    border-radius: 8px;
     font-size: 12.5px;
     line-height: 16px;
-    box-shadow: 0 1px 2px rgb(16 51 60 / 0.16);
-    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
   .moon-bells-one[data-lit] .moon-bells-ticket {
-    box-shadow: 0 0 0 1.5px var(--foreground);
+    background: var(--moon-well);
+    transition-duration: var(--moon-tempo-hover);
   }
   .moon-bells-choice {
     display: flex;
@@ -89,126 +49,47 @@
     }
   }
 
-  /* ---- one bell */
+  /* ---- one bell, on a cord from the line they all hang from */
   .moon-bell {
-    --bell-light: color-mix(in oklab, #ffe391 calc(var(--shine) * 100%), #ddd6bd);
-    --bell-mid: color-mix(in oklab, #ecb53a calc(var(--shine) * 100%), #b5aa85);
-    --bell-dark: color-mix(in oklab, #b87d1c calc(var(--shine) * 100%), #877c59);
-    --bell-deep: color-mix(in oklab, #7d5113 calc(var(--shine) * 100%), #5f563a);
     display: block;
-    width: 100%;
-    overflow: visible;
+    border-top: 1px solid var(--foreground);
     pointer-events: none;
   }
-  .moon-bell-swing {
-    transform-box: view-box;
-    transform-origin: 50px 22px;
+  .moon-bell > svg {
+    display: block;
+    height: auto;
+    max-width: none;
+    margin-inline: auto;
+    padding-top: 9px;
+    overflow: visible;
+    fill: none;
+    stroke-width: 0.74;
+    stroke-linecap: round;
+    transform-origin: 50% 0;
+    background: linear-gradient(var(--foreground), var(--foreground)) 50% 0 / 1px 7px no-repeat;
+    box-sizing: content-box;
   }
-  .moon-bell-part,
-  .moon-bell-tag {
-    transform-box: view-box;
-    transform-origin: 0 0;
-    transition: transform 620ms var(--moon-ease-quiet) var(--late, 0ms);
+  .moon-bell-was {
+    stroke: color-mix(in oklab, var(--foreground) 15%, var(--card));
+  }
+  .moon-bell-all {
+    stroke: color-mix(in oklab, var(--moon-brand) 32%, var(--card));
+  }
+  .moon-bell-now {
+    stroke: var(--moon-brand);
+  }
+  .moon-bell-all,
+  .moon-bell-now {
+    opacity: 0;
+    transition: opacity 420ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  .moon-bell > svg > [data-on] {
+    opacity: 1;
   }
   /* it rings when it’s pointed at, and has to hang still again by itself */
-  .moon-bells-one:is(:hover, [data-lit]) .moon-bell:not([data-tied]) .moon-bell-swing,
-  .moon-bell[data-ring]:not([data-tied]) .moon-bell-swing {
+  .moon-bells-one:is(:hover, [data-lit]) .moon-bell:not([data-left="0"]) > svg,
+  .moon-bell[data-ring] > svg {
     animation: moon-bell-ring 1500ms linear var(--late, 0ms);
-  }
-  .moon-bell-coil {
-    fill: none;
-    stroke: #26393e;
-    stroke-width: 3.4;
-    stroke-linecap: round;
-  }
-  .moon-bell-coil[data-lit] {
-    stroke: #93a5a9;
-    stroke-width: 1.5;
-  }
-  .moon-bell-screw {
-    fill: #26393e;
-    stroke: #93a5a9;
-  }
-  .moon-bell-slot {
-    stroke: #cfd9db;
-    stroke-width: 1.2;
-    stroke-linecap: round;
-  }
-  .moon-bell-metal {
-    fill: var(--bell-mid);
-  }
-  .moon-bell-metal[data-side="light"] {
-    fill: var(--bell-light);
-  }
-  .moon-bell-metal[data-side="dark"] {
-    fill: var(--bell-dark);
-  }
-  .moon-bell-metal[data-side="deep"] {
-    fill: var(--bell-deep);
-    fill-opacity: 0.5;
-  }
-  .moon-bell-loop {
-    fill: none;
-    stroke: var(--bell-dark);
-    stroke-width: 3;
-  }
-  .moon-bell-tongue {
-    fill: #33291a;
-    stroke: #33291a;
-    stroke-width: 3;
-  }
-  /* the cloth comes up round it from below, and is tied */
-  .moon-bell-cloth {
-    opacity: 0;
-    transform: translateY(34px) scale(0.72, 0.4);
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    transition:
-      transform 220ms var(--moon-ease-quiet) var(--late, 0ms),
-      opacity 120ms linear calc(var(--late, 0ms) + 60ms);
-  }
-  .moon-bell[data-tied] .moon-bell-cloth {
-    opacity: 1;
-    transform: none;
-    transition:
-      transform 520ms var(--moon-ease-snap) var(--late, 0ms),
-      opacity 90ms linear var(--late, 0ms);
-  }
-  .moon-bell-linen {
-    fill: #fffaf0;
-  }
-  .moon-bell-check {
-    fill: none;
-    stroke: #e2503d;
-    stroke-width: 5;
-    stroke-opacity: 0.62;
-  }
-  .moon-bell-fold {
-    fill: none;
-    stroke: #000;
-    stroke-width: 2;
-    stroke-opacity: 0.12;
-  }
-  .moon-bell-bow {
-    fill: none;
-    stroke: #f6cf4c;
-    stroke-linecap: round;
-  }
-  .moon-bell-tag {
-    animation: moon-bell-tag 420ms var(--moon-ease-quiet) var(--late, 0ms) backwards;
-  }
-  .moon-bell-tag text {
-    fill: #2b2418;
-    font-family: var(--moon-font-sans);
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .moon-bell-tag circle {
-    fill: #a89c83;
-  }
-  .moon-bell-string {
-    stroke: #fffaf0;
-    stroke-width: 1.6;
   }
 
   /* ---- the week */
@@ -240,19 +121,8 @@
     box-shadow: inset 0 -1px 0 var(--border);
     pointer-events: none;
   }
-  .moon-pings,
-  .moon-pings-gold {
-    --pings-gold: #c98a12;
-    --pings-ink: #10333c;
-    --pings-ink-on: #fff;
-  }
-  .dark :is(.moon-pings, .moon-pings-gold) {
-    --pings-gold: #f2c14e;
-    --pings-ink: #f3efe0;
-    --pings-ink-on: #10333c;
-  }
-  .moon-pings-gold {
-    background: var(--pings-gold);
+  .moon-pings-strong {
+    background: var(--moon-brand);
   }
   /* pale and short, unless you opened it */
   .moon-pings-pale {
@@ -278,7 +148,7 @@
   .moon-pings-mark[data-open] {
     z-index: 1;
     scale: 1;
-    background: var(--pings-gold);
+    background: var(--moon-brand);
   }
   /* it waits with the others, and goes from sight as it gets there */
   .moon-pings-mark[data-as="kept"] {
@@ -322,8 +192,8 @@
     top: calc(var(--day) * var(--row) + 1px);
     height: calc(var(--days) * var(--row) - 3px);
     border-radius: 5px;
-    background: rgb(from var(--pings-gold) r g b / 0.14);
-    box-shadow: inset 0 0 0 1px rgb(from var(--pings-gold) r g b / 0.7);
+    background: rgb(from var(--moon-brand) r g b / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(from var(--moon-brand) r g b / 0.7);
     pointer-events: none;
   }
   /* what it was. It keeps inside the picture, and off the row it speaks of */
@@ -352,8 +222,8 @@
     pointer-events: none;
     place-items: center;
     border-radius: 999px;
-    background: var(--pings-ink);
-    color: var(--pings-ink-on);
+    background: var(--foreground);
+    color: var(--background);
     font-size: 11px;
     line-height: 1;
     font-weight: 620;
@@ -376,7 +246,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    background: rgb(from var(--pings-ink) r g b / 0.1);
+    /* shut, as a blind is */
+    background: repeating-linear-gradient(rgb(from var(--foreground) r g b / 0.26) 0 1px, transparent 1px 4px);
     pointer-events: none;
     transition: width 520ms var(--moon-ease-quiet);
   }
@@ -474,12 +345,11 @@
       transition-delay: 0ms !important;
     }
     .moon-pings-name,
-    .moon-bell-tag,
-    .moon-bell .moon-bell-swing {
+    .moon-bell > svg {
       animation: none !important;
     }
-    .moon-bell-part,
-    .moon-bell-cloth {
+    .moon-bell-all,
+    .moon-bell-now {
       transition: opacity 100ms !important;
     }
   }
@@ -490,30 +360,25 @@
     transform: none;
   }
   7% {
-    transform: rotate(9deg);
-  }
-  21% {
-    transform: rotate(-8deg);
-  }
-  35% {
     transform: rotate(6deg);
   }
+  21% {
+    transform: rotate(-5.4deg);
+  }
+  35% {
+    transform: rotate(4.2deg);
+  }
   49% {
-    transform: rotate(-4.4deg);
+    transform: rotate(-3deg);
   }
   63% {
-    transform: rotate(3deg);
+    transform: rotate(2deg);
   }
   77% {
-    transform: rotate(-1.8deg);
+    transform: rotate(-1.2deg);
   }
   90% {
-    transform: rotate(0.7deg);
-  }
-}
-@keyframes moon-bell-tag {
-  from {
-    opacity: 0;
+    transform: rotate(0.5deg);
   }
 }
 @keyframes moon-pings-name {

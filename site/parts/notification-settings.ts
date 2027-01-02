@@ -3,9 +3,9 @@ import type { Part } from "./types";
 export const part: Part = {
   id: "notification-settings",
   name: "Notification settings",
-  purpose: "What may call you, and when: a row of bells, each as big as it was loud last week.",
+  purpose: "What may call you, and when: a row of bells, with a dot in each for every time it rang last week.",
   behaviour:
-    "Each kind of notification is a bell. It’s as big as it was loud last week, and it has gone dull if you never answered it. It can ring when something happens, ring once a day with the others, or be tied up in a cloth. One press makes it all quieter, and the number says how much of last week would have been left, and how many of the ones you opened would still have come. Under the bells is the week, a mark for each time it called you: pull midnight in from either end for quiet hours, or point at a mark to read what it was.",
+    "Each kind of notification is a bell, with a dot in it for every time it called you last week, and the strong ones are those you opened. It can ring when something happens, ring once a day with the others, or not at all, and then what wouldn’t have come goes grey in it. One press makes it all quieter, and the number says how much of last week would have been left, and how many of the ones you opened would still have come. Under the bells is the week, a mark for each time it called you: pull midnight in from either end for quiet hours, or point at a mark to read what it was.",
   file: "registry/moonlit/notification-settings.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "motion"],
   states: [
@@ -36,11 +36,11 @@ export const part: Part = {
     ["dailyAt", "number = 17", "The hour the daily message comes"],
     ["days", "string[]", "Short names for the days, in order"],
     ["defaultView", "\"all\" | \"day\" | \"kind\"", "How the week is drawn to begin with. All of it in one line, if left out"],
-    ["--moon-bells-wall, --moon-bells-rail", "CSS colours", "The wall and the board the bells hang on. Duck-egg blue and cream"],
+    ["--moon-brand", "CSS colour", "The dots and marks that count. Your theme’s own, if left out"],
   ],
   motion: [
     ["Make it quieter", "one after another they leave, or travel to their hour · 1.7 s in all, and it can be turned back half way"],
-    ["A bell", "swings until it hangs still · 1.5 s, when it’s pointed at. A cloth comes up round it from below and is tied · 520 ms"],
+    ["A bell", "swings until it hangs still · 1.5 s, when it’s pointed at. What wouldn’t have come goes grey · 420 ms"],
     ["Marks", "set off at once and settle · 760 ms, 420 ms under a hand · cubic-bezier(.2,.8,.12,1), from wherever they are"],
     ["The number", "counts with them, and keeps up with a hand"],
     ["Reduced motion", "marks are in their new places at once"],

@@ -22,6 +22,7 @@ test("the quiet hours move by hand and by key", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await expect(until).toHaveAttribute("aria-valuetext", "08:30");
   const tag = page.getByText("22:00", { exact: true });
+  await tag.scrollIntoViewIfNeeded();
   const box = (await tag.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -56,23 +57,29 @@ test("a mark says what it was, several say what they were together, and midnight
   await expect(page.getByRole("status").first()).toHaveAccessibleName(/^241/);
 });
 
-test("a bell is as big as it was loud, rings once a day when it may, and is tied up when it may not", async ({ page }) => {
+test("a bell has a dot for each time it rang, a few left in colour when it may ring once a day, and none when it may not", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "/preview/notification-settings");
   const bell = (name: string) => page.getByRole("radiogroup", { name }).locator(".moon-bell");
-  const size = (name: string) => bell(name).evaluate((el) => new DOMMatrix(getComputedStyle(el.querySelectorAll(".moon-bell-part")[1]!).transform).a);
-  // ninety-four to sixty-eight, by how much bell there is
-  expect(((await size("Builds and checks")) / (await size("Things you follow"))) ** 2).toBeCloseTo(94 / 68, 1);
-  // and the one nobody answers is duller than the one they do
-  const shine = (name: string) => bell(name).evaluate((el) => Number((el as SVGElement).style.getPropertyValue("--shine")));
-  expect(await shine("Builds and checks")).toBeLessThan(0.1);
-  expect(await shine("Someone names you")).toBe(1);
+  /** How many dots are drawn in it, and how many of them can be seen in the strong colour. */
+  const dots = (name: string) =>
+    bell(name).evaluate((el) => {
+      const many = (q: string) => [...el.querySelectorAll(q)].filter((p) => getComputedStyle(p).opacity === "1").reduce((n, p) => n + (p.getAttribute("d")!.match(/M/g)?.length ?? 0), 0);
+      return { all: many(".moon-bell-was"), strong: many(".moon-bell-now"), wide: el.querySelector("svg")!.getBoundingClientRect().width };
+    });
+  // ninety-four times, and two of them opened; twenty-one, and all but one
+  expect(await dots("Builds and checks")).toMatchObject({ all: 94, strong: 2 });
+  expect(await dots("Someone names you")).toMatchObject({ all: 21, strong: 20 });
+  expect((await dots("Builds and checks")).wide).toBeGreaterThan((await dots("Someone names you")).wide * 1.8);
   await page.getByRole("button", { name: "Make it quieter" }).click();
-  await expect(bell("Builds and checks")).toHaveAttribute("data-tied", "");
-  await expect(bell("Replies").getByText("17:00")).toBeVisible();
-  await expect(bell("Someone names you")).not.toHaveAttribute("data-tied", "");
+  await page.waitForTimeout(200);
+  // never, once a day on each of the seven, and as it was
+  expect(await dots("Builds and checks")).toMatchObject({ all: 94, strong: 0 });
+  expect(await dots("Replies")).toMatchObject({ all: 40, strong: 7 });
+  await expect(page.getByRole("radiogroup", { name: "Replies" })).toContainText("17:00");
+  expect(await dots("Someone names you")).toMatchObject({ all: 21, strong: 20 });
   await page.getByRole("switch", { name: "Notifications" }).click();
-  await expect(page.locator(".moon-bell[data-tied]")).toHaveCount(6);
+  await expect(page.locator('.moon-bell[data-left="0"]')).toHaveCount(6);
 });
 
 test("a page that starts quiet says what quiet costs", async ({ page }) => {

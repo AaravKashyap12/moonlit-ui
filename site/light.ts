@@ -50,7 +50,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
     ["inbox","Inbox","A whole mail screen: places, letters, the letter in hand and its reply.","letters","email inbox"],
     ["dashboard","Dashboard","Figures, a chart, what sold, where from and what happened, all for one day.","month","dashboard"],
     ["sign-in","Sign in","An address, then a code or a password, or another way in.","code","login page"],
-    ["notification-settings","Notification settings","What may call you, and when: a row of bells, each as big as it was loud last week.","loud","notification settings page"],
+    ["notification-settings","Notification settings","What may call you, and when: a row of bells, with a dot in each for every time it rang last week.","loud","notification settings page"],
     ["hero-live","Hero with a live app","The top of a page: a headline whose words work the product under it.","live","hero section with a live app"],
     ["changelog","Changelog","What changed, and what stands between your version and the latest.","all","changelog page"],
     ["footer","Footer","The foot of a site: the links, and whether anyone is there to answer.","now","footer"],

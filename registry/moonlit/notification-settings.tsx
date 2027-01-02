@@ -4,7 +4,7 @@ import { Slider } from "@base-ui/react/slider";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Bell } from "./bell";
+import { Bell, bellOf } from "./bell";
 import { Button } from "./button";
 import { Count } from "./count";
 import { Radio, RadioGroup } from "./radio-group";
@@ -17,13 +17,14 @@ import "./notification-settings.css";
 /*
  * Notification settings, as a row of bells.
  *
- * Every other page of switches asks you to guess. Here each kind of notification is a bell, as big as it was loud last
- * week, and bright if you answered it. So it can be seen at once that the loudest are the ones you never answer. Each
- * can ring when something happens, ring once a day with the others, or be tied up in a cloth. Or make it all quieter
- * with one press: what that chooses is worked out from what you really opened. The number is what would have been left
- * of last week, and it says as well how many of the ones you opened you would still have had, because that is the price.
+ * Every other page of switches asks you to guess. Here each kind of notification is a bell with a dot in it for every
+ * time it called you last week, and the strong ones are those you opened. So it can be seen at once that the loudest
+ * are the ones you never answer. Each can ring when something happens, ring once a day with the others, or not at all,
+ * and then what wouldn’t have come goes grey in it. Or make it all quieter with one press: what that chooses is worked
+ * out from what you really opened. The number is what would have been left of last week, and it says as well how many
+ * of the ones you opened you would still have had, because that is the price.
  *
- * Under the bells is the week itself, a mark for each time it called you: tall and gold if you opened it, short and
+ * Under the bells is the week itself, a mark for each time it called you: tall and strong if you opened it, short and
  * pale if you didn’t. Pull midnight in from either end for quiet hours. Point at a mark and it says what it was; draw
  * across several and it says what they were together. It can be taken apart by day, or by kind.
  */
@@ -119,7 +120,8 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
     return c;
   }, [week]);
   const opened = useMemo(() => week.filter((p) => p.opened).length, [week]);
-  const loudest = Math.max(1, ...kinds.map((k) => count[k.id]?.[0] ?? 0));
+  /** How many dots wide the loudest of them is, so that it fits in its place. */
+  const widest = useMemo(() => Math.max(8, ...kinds.map((k) => bellOf(count[k.id]?.[0] ?? 0).wide)), [kinds, count]);
   const rows = view === "day" ? days : view === "kind" ? kinds.map((k) => k.short ?? k.label) : ["Week"];
   const tall = view === "all" ? 48 : 154;
 
@@ -228,8 +230,8 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
         <Switch size="sm" aria-label="Notifications" checked={choice.on} onCheckedChange={(on) => set({ ...choice, on })} className="ms-auto" />
       </header>
 
-      {/* what can call you: as big as it was loud, and as bright as it was worth it */}
-      <div className="moon-bells" style={{ "--moon-bells-n": kinds.length <= 6 ? kinds.length : Math.ceil(kinds.length / 2) } as React.CSSProperties}>
+      {/* what can call you: as big as it was loud, and as strong as it was worth it */}
+      <div className="moon-panel" style={{ "--moon-bells-n": kinds.length <= 6 ? kinds.length : Math.ceil(kinds.length / 2), "--moon-bells-wide": widest } as React.CSSProperties}>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-1">
           <div className="flex min-w-0 flex-1 basis-full items-center gap-3 @[520px]:basis-[190px]" role="status" aria-label={`${total} interruptions last week${every ? "" : `, instead of ${week.length}`}.${!known ? "" : every ? ` You opened ${opened}.` : ` Of the ${opened} you opened, ${still || "none"} still come.`}`}>
             <span aria-hidden className="min-w-[1.72em] shrink-0 text-[38px]/[42px] font-[580] tracking-[-0.045em] tabular-nums">
@@ -291,11 +293,11 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
                 onPointerLeave={() => setKind(null)}
                 onFocus={(e) => e.target.matches(":focus-visible") && setKind(k.id)}
                 onBlur={() => setKind(null)}
-                className="moon-bells-one flex flex-col gap-0"
+                className="moon-bells-one !grid gap-0"
                 data-lit={kind === k.id || (pick.length > 0 && pick.every((m) => m.ping.kind === k.id)) ? "" : undefined}
                 style={{ "--late": play ? `${i * 90}ms` : "0ms" } as React.CSSProperties}
               >
-                <Bell id={`${id}-bell-${i}`} loud={(when === "daily" && !quiet ? Math.min(all, days.length) : all) / loudest} shine={known && all ? (seen / all) * 2 : 1} tied={quiet} tag={when === "daily" && !quiet ? clock(Math.max(until, Math.min(from, dailyAt))) : undefined} />
+                <Bell all={all} left={quiet ? 0 : when === "daily" ? Math.min(all, new Set(week.filter((p) => p.kind === k.id).map((p) => p.day)).size) : all} opened={known ? seen : all} />
                 <div className="moon-bells-ticket">
                   <p className="font-[570]">{k.label}</p>
                   <p className="text-[12px]/[16px] text-muted-foreground tabular-nums">
@@ -306,7 +308,10 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
                     {WHENS.map((w) => (
                       <label key={w.id} className="moon-bells-choice">
                         <Radio value={w.id} aria-label={w.label} />
-                        <span aria-hidden>{w.label}</span>
+                        <span aria-hidden>
+                          {w.label}
+                          {w.id === "daily" && when === "daily" && !quiet && <span className="text-(--moon-brand-text) tabular-nums">, {clock(Math.max(until, Math.min(from, dailyAt)))}</span>}
+                        </span>
                       </label>
                     ))}
                   </div>
@@ -448,7 +453,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
           {known && (
             <p className="flex items-center gap-x-4">
               <span className="flex items-center gap-1.5">
-                <span aria-hidden className="moon-pings-gold h-3 w-[2.5px] rounded-full" /> Opened
+                <span aria-hidden className="moon-pings-strong h-3 w-[2.5px] rounded-full" /> Opened
               </span>
               <span className="flex items-center gap-1.5">
                 <span aria-hidden className="moon-pings-pale h-[7px] w-[2.5px] rounded-full" /> Not opened
