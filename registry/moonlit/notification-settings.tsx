@@ -4,6 +4,7 @@ import { Slider } from "@base-ui/react/slider";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { Bell, bellOf } from "./bell";
 import { Button } from "./button";
 import { Count } from "./count";
 import { Radio, RadioGroup } from "./radio-group";
@@ -14,13 +15,18 @@ import "./block.css";
 import "./notification-settings.css";
 
 /*
- * Notification settings, set against last week.
+ * Notification settings, as a row of bells.
  *
- * Every other page of switches asks you to guess. This one shows the week you have just had, a mark for each time it
- * called you: tall and blue if you opened it, short and pale if you didn’t. So it can be seen what was worth it. Point
- * at one and it says what it was; draw across several and it says what they were together. Then make it quieter. What
- * will not come any more leaves, what can wait goes to the hour it will wait for, and the number is what would have
- * been left. It says as well how many of the ones you opened you would still have had, because that is the price.
+ * Every other page of switches asks you to guess. Here each kind of notification is a bell with a dot in it for every
+ * time it called you last week, and the strong ones are those you opened. So it can be seen at once that the loudest
+ * are the ones you never answer. Each can ring when something happens, ring once a day with the others, or not at all,
+ * and then what wouldn’t have come goes grey in it. Or make it all quieter with one press: what that chooses is worked
+ * out from what you really opened. The number is what would have been left of last week, and it says as well how many
+ * of the ones you opened you would still have had, because that is the price.
+ *
+ * Under the bells is the week itself, a mark for each time it called you: tall and strong if you opened it, short and
+ * pale if you didn’t. Pull midnight in from either end for quiet hours. Point at a mark and it says what it was; draw
+ * across several and it says what they were together. It can be taken apart by day, or by kind.
  */
 
 export type NotificationWhen = "now" | "daily" | "never";
@@ -47,8 +53,8 @@ export type NotificationSettingsProps = Omit<React.ComponentProps<"section">, "c
   quieter?: NotificationChoice | null;
   /** The hour the daily message comes. */
   dailyAt?: number;
-  /** Which way the week is drawn to begin with. */
-  defaultView?: "day" | "kind";
+  /** Which way the week is drawn to begin with: all seven days in one line, or a line for each day or each kind. */
+  defaultView?: "all" | "day" | "kind";
 };
 
 const WHENS: { id: NotificationWhen; label: string }[] = [
@@ -77,7 +83,7 @@ export function quieterFrom(kinds: NotificationKind[], week: NotificationPing[])
 type Reach = { from: number; to: number; top: number; end: number };
 
 /** A page of notification choices, each shown against the week you have just had. */
-export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], value, defaultValue, onValueChange, quieter: quieterProp, dailyAt = 17, defaultView = "day", className, ...props }: NotificationSettingsProps) {
+export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], value, defaultValue, onValueChange, quieter: quieterProp, dailyAt = 17, defaultView = "all", className, ...props }: NotificationSettingsProps) {
   const reduced = useReducedMotion();
   const id = useId();
   const [first] = useState<NotificationChoice>(() => value ?? defaultValue ?? { on: true, when: Object.fromEntries(kinds.map((k) => [k.id, "now"])), quiet: null });
@@ -114,7 +120,10 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
     return c;
   }, [week]);
   const opened = useMemo(() => week.filter((p) => p.opened).length, [week]);
-  const rows = view === "day" ? days : kinds.map((k) => k.short ?? k.label);
+  /** How many dots wide the loudest of them is, so that it fits in its place. */
+  const widest = useMemo(() => Math.max(8, ...kinds.map((k) => bellOf(count[k.id]?.[0] ?? 0).wide)), [kinds, count]);
+  const rows = view === "day" ? days : view === "kind" ? kinds.map((k) => k.short ?? k.label) : ["Week"];
+  const tall = view === "all" ? 48 : 154;
 
   /** Where each ping would have gone: it stays, waits for the morning, waits for the day's message, or is never sent. */
   const { marks, sums, left, total, still } = useMemo(() => {
@@ -122,11 +131,11 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
     // the daily message keeps to the hours that aren't quiet
     const posted = Math.max(until, Math.min(from, dailyAt));
     const order = new Map(kinds.map((k, i) => [k.id, i]));
-    const rowOf = (day: number, p: NotificationPing) => (view === "day" ? day : (order.get(p.kind) ?? 0));
+    const rowOf = (day: number, p: NotificationPing) => (view === "day" ? day : view === "kind" ? (order.get(p.kind) ?? 0) : 0);
     const piles = new Map<string, { row: number; x: number; n: number }>();
     // however it is drawn, a day’s worth is one message
     const sent = Array.from({ length: 9 }, () => ({ now: 0, morning: 0, daily: 0 }));
-    const byRow = Array<number>(view === "day" ? days.length : kinds.length).fill(0);
+    const byRow = Array<number>(view === "day" ? days.length : view === "kind" ? kinds.length : 1).fill(0);
     let still = 0;
     const marks = week.map((p) => {
       const when = choice.on ? (choice.when[p.kind] ?? "now") : "never";
@@ -221,9 +230,9 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
         <Switch size="sm" aria-label="Notifications" checked={choice.on} onCheckedChange={(on) => set({ ...choice, on })} className="ms-auto" />
       </header>
 
-      {/* last week. On a narrow screen it stays in sight while the choices go by under it */}
-      <div className="moon-panel sticky top-1.5 z-10 px-4 pt-3.5 pb-3 @[720px]:static">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {/* what can call you: as big as it was loud, and as strong as it was worth it */}
+      <div className="moon-panel" style={{ "--moon-bells-n": kinds.length <= 6 ? kinds.length : Math.ceil(kinds.length / 2), "--moon-bells-wide": widest } as React.CSSProperties}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-3.5 pb-1">
           <div className="flex min-w-0 flex-1 basis-full items-center gap-3 @[520px]:basis-[190px]" role="status" aria-label={`${total} interruptions last week${every ? "" : `, instead of ${week.length}`}.${!known ? "" : every ? ` You opened ${opened}.` : ` Of the ${opened} you opened, ${still || "none"} still come.`}`}>
             <span aria-hidden className="min-w-[1.72em] shrink-0 text-[38px]/[42px] font-[580] tracking-[-0.045em] tabular-nums">
               <Count to={total} ms={ms} />
@@ -243,7 +252,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
                       </>
                     ) : (
                       <>
-                        You opened <span className="font-[560] text-(--moon-brand-text)">{opened}</span>.
+                        You opened <span className="font-[560] text-foreground">{opened}</span>.
                       </>
                     )}
                   </span>
@@ -268,11 +277,65 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
             </Button>
           )}
         </div>
+        <div className="moon-bells-rail">
+          {kinds.map((k, i) => {
+            const when = choice.when[k.id] ?? "now";
+            const [all, seen] = count[k.id] ?? [0, 0];
+            const quiet = !choice.on || when === "never";
+            return (
+              <RadioGroup
+                key={k.id}
+                value={when}
+                disabled={!choice.on}
+                aria-label={k.label}
+                onValueChange={(v) => set({ ...choice, when: { ...choice.when, [k.id]: v as NotificationWhen } })}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setKind(k.id)}
+                onPointerLeave={() => setKind(null)}
+                onFocus={(e) => e.target.matches(":focus-visible") && setKind(k.id)}
+                onBlur={() => setKind(null)}
+                className="moon-bells-one !grid gap-0"
+                data-lit={kind === k.id || (pick.length > 0 && pick.every((m) => m.ping.kind === k.id)) ? "" : undefined}
+                style={{ "--late": play ? `${i * 90}ms` : "0ms" } as React.CSSProperties}
+              >
+                <Bell all={all} left={quiet ? 0 : when === "daily" ? Math.min(all, new Set(week.filter((p) => p.kind === k.id).map((p) => p.day)).size) : all} opened={known ? seen : all} />
+                <div className="moon-bells-ticket">
+                  <p className="font-[570]">{k.label}</p>
+                  <p className="text-[12px]/[16px] text-muted-foreground tabular-nums">
+                    {all} last week{known && all > 0 && <>, <span className="inline-block">{seen === all ? "all opened" : seen ? `${seen} opened` : "none opened"}</span></>}
+                  </p>
+                  {k.note && <p className="sr-only">{k.note}</p>}
+                  <div className="mt-auto pt-2">
+                    {WHENS.map((w) => (
+                      <label key={w.id} className="moon-bells-choice">
+                        <Radio value={w.id} aria-label={w.label} />
+                        <span aria-hidden>
+                          {w.label}
+                          {w.id === "daily" && when === "daily" && !quiet && <span className="moon-bells-at tabular-nums">, {clock(Math.max(until, Math.min(from, dailyAt)))}</span>}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </RadioGroup>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* when they came, and the hours they may not */}
+      <div className="moon-panel mt-[5px] px-4 pt-3 pb-3">
+        <div className="flex items-center gap-4">
+          <label htmlFor={id} className="min-w-0 flex-1">
+            <span className="font-[560]">Quiet hours</span>
+            <span className="block text-[13px]/[18px] text-muted-foreground tabular-nums">{choice.quiet ? `From ${clock(from)} until ${clock(until)}. What came in the night waits for the morning, as one.` : "Pull midnight in from either end. The night’s will wait for the morning, as one."}</span>
+          </label>
+          <Switch id={id} size="sm" disabled={!choice.on} checked={!!choice.quiet} onCheckedChange={(on) => set({ ...choice, quiet: on ? [8, 22] : null })} />
+        </div>
 
         <div className="mt-3 grid grid-cols-[52px_minmax(0,1fr)_26px]">
           <ul className="text-[12px] text-(--moon-subtle-foreground)" aria-hidden>
             {rows.map((d, i) => (
-              <li key={`${view}${d}`} className={cn("moon-pings-name flex items-center truncate pe-2", spot?.row === i && "text-foreground")} style={{ height: `${154 / rows.length}px` }}>
+              <li key={`${view}${d}`} className={cn("moon-pings-name flex items-center truncate pe-2", spot?.row === i && "text-foreground")} style={{ height: `${tall / rows.length}px` }}>
                 {d}
               </li>
             ))}
@@ -286,7 +349,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
             data-held={held ? "" : undefined}
             data-play={play ? "" : undefined}
             data-looking={pick.length || kind ? "" : undefined}
-            style={{ "--row": `${154 / rows.length}px` } as React.CSSProperties}
+            style={{ "--row": `${tall / rows.length}px`, height: tall } as React.CSSProperties}
             onKeyDown={key}
             onBlur={() => (setNear(null), setReach(null))}
             onPointerDown={(e) => {
@@ -370,8 +433,8 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
           </div>
           <ul className="text-end text-[12px] text-muted-foreground tabular-nums" aria-hidden>
             {left.map((n, i) => (
-              <li key={i} className={cn("flex items-center justify-end", !n && "opacity-45")} style={{ height: `${154 / rows.length}px` }}>
-                <Count to={n} ms={ms} />
+              <li key={i} className={cn("flex items-center justify-end", !n && "opacity-45")} style={{ height: `${tall / rows.length}px` }}>
+                {view !== "all" && <Count to={n} ms={ms} />}
               </li>
             ))}
           </ul>
@@ -390,15 +453,16 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
           {known && (
             <p className="flex items-center gap-x-4">
               <span className="flex items-center gap-1.5">
-                <span aria-hidden className="h-3 w-[2.5px] rounded-full bg-(--moon-brand)" /> Opened
+                <span aria-hidden className="moon-pings-strong h-3 w-[2.5px] rounded-full" /> Opened
               </span>
               <span className="flex items-center gap-1.5">
                 <span aria-hidden className="moon-pings-pale h-[7px] w-[2.5px] rounded-full" /> Not opened
               </span>
             </p>
           )}
-          <Tabs value={view} onValueChange={(v) => (setView(v as "day" | "kind"), setNear(null), setReach(null))} className="ms-auto gap-0">
+          <Tabs value={view} onValueChange={(v) => (setView(v as "all" | "day" | "kind"), setNear(null), setReach(null))} className="ms-auto gap-0">
             <TabsList aria-label="How the week is drawn">
+              <TabsTab value="all">Together</TabsTab>
               <TabsTab value="day">By day</TabsTab>
               <TabsTab value="kind">By kind</TabsTab>
             </TabsList>
@@ -406,54 +470,6 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
         </div>
       </div>
 
-      {/* the choices */}
-      <div className="moon-panel mt-[5px] px-4">
-        <div className="flex items-center gap-4 border-b py-3">
-          <label htmlFor={id} className="min-w-0 flex-1">
-            <span className="font-[560]">Quiet hours</span>
-            <span className="block text-[13px]/[18px] text-muted-foreground tabular-nums">{choice.quiet ? `From ${clock(from)} until ${clock(until)}. What came in the night waits for the morning, as one.` : "Pull midnight in from either end. The night’s will wait for the morning, as one."}</span>
-          </label>
-          <Switch id={id} size="sm" disabled={!choice.on} checked={!!choice.quiet} onCheckedChange={(on) => set({ ...choice, quiet: on ? [8, 22] : null })} />
-        </div>
-        <div aria-hidden className="grid grid-cols-[minmax(0,1fr)_repeat(3,48px)] pt-3 pb-1 text-center text-[12px]/[16px] text-(--moon-subtle-foreground) @[560px]:grid-cols-[minmax(0,1fr)_repeat(3,68px)]">
-          <span />
-          {WHENS.map((w) => (
-            <span key={w.id}>{w.label}</span>
-          ))}
-        </div>
-        {kinds.map((k) => {
-          const when = choice.when[k.id] ?? "now";
-          const [all, seen] = count[k.id] ?? [0, 0];
-          return (
-            <RadioGroup
-              key={k.id}
-              value={when}
-              disabled={!choice.on}
-              aria-label={k.label}
-              onValueChange={(v) => set({ ...choice, when: { ...choice.when, [k.id]: v as NotificationWhen } })}
-              onPointerEnter={(e) => e.pointerType === "mouse" && setKind(k.id)}
-              onPointerLeave={() => setKind(null)}
-              onFocus={(e) => e.target.matches(":focus-visible") && setKind(k.id)}
-              onBlur={() => setKind(null)}
-              className={cn("-mx-2 grid-cols-[minmax(0,1fr)_repeat(3,48px)] items-center gap-0 rounded-[9px] px-2 py-2.5 transition-colors duration-200 @[560px]:grid-cols-[minmax(0,1fr)_repeat(3,68px)]", (kind === k.id || (pick.length > 0 && pick.every((m) => m.ping.kind === k.id))) && "bg-(--moon-well)")}
-            >
-              <p className="min-w-0 pe-3">
-                <span className={cn("font-[530] transition-colors duration-(--moon-tempo-swap)", (when === "never" || !choice.on) && "text-(--moon-subtle-foreground)")}>{k.label}</span>
-                <span className="block text-[13px]/[18px] text-muted-foreground">
-                  <span className="tabular-nums">
-                    {all} last week{known && all > 0 && <>, {seen === all ? "all opened" : seen ? `${seen} opened` : "none opened"}</>}
-                  </span>
-                  {k.note && <span className="hidden @[620px]:inline">. {k.note}</span>}
-                </span>
-              </p>
-              {WHENS.map((w) => (
-                <Radio key={w.id} value={w.id} aria-label={w.label} className="justify-self-center" />
-              ))}
-            </RadioGroup>
-          );
-        })}
-        <div className="h-1.5" />
-      </div>
     </section>
   );
 }

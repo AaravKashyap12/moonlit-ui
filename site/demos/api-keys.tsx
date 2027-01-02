@@ -1,6 +1,7 @@
 "use client";
 
 import { ApiKeys, SAMPLE_KEYS } from "@/registry/moonlit/api-keys";
+import { CutKey } from "@/registry/moonlit/cut-key";
 import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
@@ -10,33 +11,24 @@ function Proof({ state }: { state: string }) {
   return <ApiKeys key={state} keys={state === "tidy" ? BUSY : state === "none" ? NONE : undefined} className="mx-auto max-w-[900px]" />;
 }
 
-/** Tile: the ones nobody uses are switched off. */
+const TWO = [
+  { key: SAMPLE_KEYS[0]!, name: "The website", says: "1,126 a day" },
+  { key: SAMPLE_KEYS[4]!, name: "The old app", says: "Nothing since November" },
+];
+/** Tile: the one nobody uses is taken out of its place, and put back. */
 function Tile({ run }: { run: number }) {
-  const off = usePressed(run, 1800);
+  const out = usePressed(run, 1700);
   return (
-    <div className="grid w-[248px] gap-3">
-      {[SAMPLE_KEYS[0], SAMPLE_KEYS[4], SAMPLE_KEYS[3], SAMPLE_KEYS[2]].map((k, i) => {
-        const idle = i % 2 === 1;
-        const few = k.calls.filter((_, d) => d % 2 === 0);
-        const most = Math.max(...few);
-        const from = few.findLastIndex((c) => c > 0) + 1;
-        return (
-          <div key={k.id}>
-            <p className="flex justify-between text-[12.5px]/[17px] font-[550]">
-              <span className="transition-colors duration-300" style={{ color: off && idle ? "var(--muted-foreground)" : undefined }}>
-                {k.name}
-              </span>
-              {idle && <span className="font-[450] text-muted-foreground">{off ? "Off" : "Not used"}</span>}
-            </p>
-            <span className="moon-api-strip !h-[19px]" data-off={off && idle ? "" : undefined}>
-              <svg viewBox={`0 0 ${few.length} 34`} preserveAspectRatio="none">
-                {few.map((c, d) => c > 0 && <rect key={d} x={d + 0.12} width=".76" y={34 - (c / most) * 32} height={(c / most) * 32} />)}
-              </svg>
-              {idle && <span className="moon-api-quiet" style={{ "--from": from / few.length } as React.CSSProperties} />}
-            </span>
-          </div>
-        );
-      })}
+    <div className="grid w-[222px] gap-4 text-[12.5px]/[17px] tracking-[-0.01em]">
+      {TWO.map((k, i) => (
+        <div key={k.name}>
+          <CutKey days={k.key.calls} ends={k.key.ends} idle={i === 1} out={i === 1 && out} />
+          <p className="mt-1.5 flex justify-between whitespace-nowrap">
+            <span className="font-[560]">{k.name}</span>
+            <span className="text-muted-foreground">{i === 1 && out ? "Off" : k.says}</span>
+          </p>
+        </div>
+      ))}
     </div>
   );
 }

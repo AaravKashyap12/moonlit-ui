@@ -2,10 +2,12 @@
 
 import { Slider } from "@base-ui/react/slider";
 import { useReducedMotion } from "motion/react";
-import { Fragment, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Count } from "./count";
+import { INKS, printFor, type Picture } from "./engraved";
+import { harbour } from "./harbour";
 import "./moonlit.css";
 import "./block.css";
 import "./article.css";
@@ -13,9 +15,10 @@ import "./article.css";
 /*
  * An article that is as long as you have.
  *
- * “7 min read” tells somebody with three minutes to go away. This one can be read in one. Whoever wrote it has said of
- * each sentence whether it could be done without, and as you slide the minutes they leave or come back, the least
- * needed first. Where something was left out there is a small mark, and it opens there.
+ * “7 min read” tells somebody with three minutes to go away. This one can be read in one. It comes on a paper that is
+ * folded like a concertina, with its picture on it, engraved in your own inks: pull that out as far as you have time. Whoever wrote it has said of
+ * each sentence whether it could be done without, and as the paper folds up they leave, the least needed first, and
+ * come back as it’s pulled out. Where something was left out there is a small fold, and it opens there.
  */
 
 /** A sentence that always stays, or one that can go: 3 is the first to go, 2 the next. */
@@ -30,6 +33,10 @@ export type ArticleProps = Omit<React.ComponentProps<"article">, "children" | "t
   /** What has changed since, if anything has. */
   changed?: { on: Date; what: string };
   blocks?: ArticleBlock[];
+  /** The address of a picture to print on the paper, about four and a half times as wide as it’s tall. Left out, the piece itself is on it, in small. */
+  cover?: string;
+  /** What is on that picture, for somebody who can’t see it. */
+  coverAlt?: string;
   /** How many words you think they read in a minute. */
   pace?: number;
   /** Minutes to begin with. Left out, it is all of it. */
@@ -38,15 +45,82 @@ export type ArticleProps = Omit<React.ComponentProps<"article">, "children" | "t
   locale?: string;
 };
 
-const words = (s: string) => s.split(/\s+/).length;
+const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const say = (m: number) => {
   const half = Math.round(m * 2) / 2;
   return half < 1 ? "half a minute" : half === 1 ? "a minute" : `${Math.floor(half)}${half % 1 ? "½" : ""} minutes`;
 };
 
-/** A piece of writing, and a handle for how long it is. */
-export function Article({ title = TITLE, opening = OPENING, by = "Sample Writer", published = new Date(2026, 9, 6), changed = CHANGED, blocks = TEXT, pace = 210, defaultMinutes, onMinutesChange, locale = "en-GB", className, ...props }: ArticleProps) {
+/** The piece in small, in ten columns: what always stays is strongest, and the first to leave is palest. */
+function inSmall(blocks: ArticleBlock[]): Picture {
+  /** Set in this size of type, the lines it makes: how wide each run of ink is, and how soon it can go. */
+  const set = (size: number) => {
+    const rows: [width: number, keep: number][][] = [];
+    for (const b of blocks) {
+      if ("h" in b) rows.push([], [[Math.min(104, b.h.length * 2.6 * size), 0]]);
+      if (!("p" in b)) continue;
+      let row: [number, number][] = [];
+      let used = 0;
+      for (const s of b.p) {
+        let left = words(typeof s === "string" ? s : s[1]) * 13 * size;
+        while (left > 0) {
+          const w = Math.min(left, 104 - used);
+          if (w > 3) row.push([w - 3, typeof s === "string" ? 1 : s[0]]);
+          used += w;
+          left -= w;
+          if (used > 98) (rows.push(row), (row = []), (used = 0));
+        }
+      }
+      if (row.length) rows.push(row);
+      rows.push([]);
+    }
+    return rows;
+  };
+  // as large as will go on ten leaves
+  const size = [3.4, 3, 2.6, 2.2, 1.9, 1.6, 1.3, 1, 0.8].find((n) => set(n).length * 12 * n < 2500) ?? 0.6;
+  const rows = set(size);
+  const each = Math.max(1, Math.floor(256 / (12 * size)));
+  const strong = [1, 1, 0.5, 0.22];
+  const marks = rows.map((row, i) => {
+    let x = Math.floor(i / each) * 132 + 14;
+    return row.map(([w, keep]) => ((x += w + 3), `<rect x="${(x - w - 3).toFixed(1)}" y="${(24 + (i % each) * 12 * size).toFixed(1)}" width="${w.toFixed(1)}" height="${(keep ? 3.6 : 6) * size}" rx="${1.5 * size}" fill-opacity="${strong[keep]}"/>`)).join("");
+  });
+  return ({ ink, paper }) => `<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="300" viewBox="0 0 1320 300" preserveAspectRatio="none"><rect width="1320" height="300" fill="${paper}"/><g fill="${ink}">${marks.join("")}</g></svg>`;
+}
+
+/** The harbour, for the sample. */
+const SEA: Picture = harbour;
+
+/** How many leaves it folds into, and how much of its width is left when it’s folded up, and when it’s out. */
+const LEAVES = 10;
+const SHUT = 0.26;
+const OUT = 0.97;
+/** The paper: `open` goes from 0, folded up, to 1. What it looks like in between is worked out in the stylesheet. */
+export function ArticlePaper({ picture, open, className, style, children, ...props }: React.ComponentProps<"div"> & { /** The address of a picture, or one that is drawn for it. */ picture: string | Picture; open: number }) {
+  const inks = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (typeof picture === "string") return;
+    const paper = inks.current!.parentElement!;
+    return printFor(paper, inks.current!, (of, tall, wide) => picture(of, tall * 0.84, wide), (address) => paper.style.setProperty("--picture", address));
+  }, [picture]);
+  return (
+    <div className={cn("moon-article-paper", className)} style={{ "--moon-fold": open.toFixed(4), "--leaves": LEAVES, "--shut": SHUT, ...(typeof picture === "string" ? { "--picture": `url("${picture}")` } : {}), ...style } as React.CSSProperties} {...props}>
+      <span ref={inks} hidden style={INKS} />
+      {Array.from({ length: LEAVES }, (_, i) => (
+        <span key={i} aria-hidden className="moon-article-leaf" data-side={i % 2 ? "away" : "light"} style={{ "--i": i } as React.CSSProperties} />
+      ))}
+      {children}
+    </div>
+  );
+}
+
+/** A piece of writing, on a paper you pull out as far as you have time. */
+export function Article({ blocks: blocksProp, pace = 210, defaultMinutes, onMinutesChange, locale = "en-GB", className, ...rest }: ArticleProps) {
   const reduced = useReducedMotion();
+  // with nothing of your own in it, it’s the sample. What is left out of one of yours is just left out
+  const sample = !blocksProp;
+  const blocks = blocksProp ?? TEXT;
+  const { title = "", opening = "", by, published, changed, cover, coverAlt, ...props } = sample ? { ...SAMPLE, ...rest } : rest;
   /* every sentence has a place in the order of leaving: the ones that stay, then the twos, then the threes */
   const { need, least, most, count } = useMemo(() => {
     const all: { key: string; keep: number; n: number }[] = [];
@@ -69,13 +143,24 @@ export function Article({ title = TITLE, opening = OPENING, by = "Sample Writer"
   const [minutes, setMinutes] = useState(Math.min(most, Math.max(least, defaultMinutes ?? most)));
   /** Places that were opened by hand, whatever the length. */
   const [opened, setOpened] = useState<string[]>([]);
-  const fresh = useRef(false);
+  /** What has come back since it last left. */
+  const back = useRef(new Set<string>());
+  /** While it’s being pulled, where the hand is. The sentences go in steps, and the paper doesn’t. */
+  const hand = useRef<number | null>(null);
+  /** How far from the edge it was taken hold of. */
+  const held = useRef(0);
+  const paper = useRef<HTMLDivElement>(null);
+  const picture = useMemo(() => cover ?? (sample ? SEA : inSmall(blocks)), [cover, sample, blocks]);
   const box = useRef<HTMLDivElement>(null);
   const before = useRef<Map<string, number>>(new Map());
 
   const has = (key: string) => (need.get(key) ?? 0) <= minutes + 1e-6 || opened.includes(key);
   const change = (m: number) => {
-    fresh.current = true;
+    for (const [key, at] of need) {
+      const will = at <= m + 1e-6;
+      if (will && !has(key)) back.current.add(key);
+      if (!will) back.current.delete(key);
+    }
     before.current = new Map([...(box.current?.querySelectorAll<HTMLElement>("[data-block]") ?? [])].map((el) => [el.dataset.block!, el.offsetTop]));
     setMinutes(m);
     setOpened([]);
@@ -94,48 +179,80 @@ export function Article({ title = TITLE, opening = OPENING, by = "Sample Writer"
   }, [minutes, opened, reduced]);
 
   const whole = minutes >= most - 1e-6;
+  const open = (minutes - least) / Math.max(1e-6, most - least);
   const dated = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
   const shown = [...need].reduce((n, [key]) => n + (has(key) ? 1 : 0), 0);
   return (
     <article data-slot="moon-article" className={cn("@container min-w-0 [overflow-wrap:anywhere] text-foreground", className)} {...props}>
       <header>
-        <h2 className="text-[clamp(30px,6.4cqw,48px)] leading-[1.06] font-[590] tracking-[-0.042em] text-balance">{title}</h2>
-        <p className="mt-4 text-[clamp(17px,2.6cqw,20px)] leading-[1.45] tracking-[-0.014em] text-pretty text-muted-foreground">{opening}</p>
-        <p className="mt-4 text-[14px]/[20px] text-muted-foreground">
-          <span className="font-[550] text-foreground">{by}</span>, {dated.format(published)}.{" "}
-          {changed && (
-            <>
-              Changed on {dated.format(changed.on)}: {changed.what}
-            </>
-          )}
-        </p>
+        {title && <h2 className="text-[clamp(30px,6.4cqw,48px)] leading-[1.06] font-[590] tracking-[-0.042em] text-balance">{title}</h2>}
+        {opening && <p className="mt-4 text-[clamp(17px,2.6cqw,20px)] leading-[1.45] tracking-[-0.014em] text-pretty text-muted-foreground">{opening}</p>}
+        {(by || published || changed) && (
+          <p className="mt-4 text-[14px]/[20px] text-muted-foreground">
+            {by && <span className="font-[550] text-foreground">{by}</span>}
+            {by && published && ", "}
+            {published && dated.format(published)}
+            {(by || published) && ". "}
+            {changed && (
+              <>
+                Changed on {dated.format(changed.on)}: {changed.what}
+              </>
+            )}
+          </p>
+        )}
       </header>
 
-      <div className="moon-article-bar mt-6 overflow-x-clip px-4 py-2.5 text-[13px]/[19px] tracking-[-0.006em]">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      {/* it goes up out of sight with the page, all but its foot, so it can be pulled out further down as well */}
+      <div className="moon-article-bar mt-7">
+        <ArticlePaper ref={paper} picture={picture} open={hand.current ?? open} role={(cover || sample) && coverAlt ? "img" : undefined} aria-label={(cover || sample) && coverAlt ? coverAlt : undefined} />
+        <Slider.Root
+          value={minutes}
+          min={least}
+          max={most}
+          step={(most - least) / 40}
+          onValueChange={(v) => change(v as number)}
+          className="moon-article-pull"
+          style={{ left: `${SHUT * 100}%`, width: `${(OUT - SHUT) * 100}%` }}
+          onPointerDownCapture={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const off = e.clientX - (r.left + open * r.width);
+            held.current = Math.abs(off) < 24 ? off : 0;
+          }}
+          onPointerMove={(e) => {
+            if (!e.currentTarget.querySelector("[data-dragging]")) return;
+            const r = e.currentTarget.getBoundingClientRect();
+            hand.current = Math.min(1, Math.max(0, (e.clientX - held.current - r.left) / r.width));
+            paper.current?.setAttribute("data-held", "");
+            paper.current?.style.setProperty("--moon-fold", hand.current.toFixed(4));
+          }}
+          onValueCommitted={(v) => {
+            hand.current = null;
+            paper.current?.removeAttribute("data-held");
+            paper.current?.style.setProperty("--moon-fold", (((v as number) - least) / Math.max(1e-6, most - least)).toFixed(4));
+          }}
+        >
+          <Slider.Control className="size-full touch-pan-y">
+            <Slider.Track className="size-full">
+              <Slider.Thumb className="moon-article-thumb" aria-label="How long you have" getAriaValueText={(_, v) => say(v)} />
+            </Slider.Track>
+          </Slider.Control>
+        </Slider.Root>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 pt-1 pb-2.5 text-[14px]/[19px] tracking-[-0.008em]">
           <p className="min-w-[132px] tabular-nums" role="status" aria-label={whole ? `The whole of it, ${say(most)}` : `Cut to ${say(minutes)}`}>
             <span aria-hidden>
-              <span className="font-[570]">I have {say(minutes)}</span>
-              <span className="block text-[12px]/[16px] text-muted-foreground">
+              <span className="font-[580]">I have {say(minutes)}</span>
+              <span className="block text-[12.5px]/[17px] text-muted-foreground">
                 <Count to={shown} ms={0} /> of {need.size} parts of it
               </span>
             </span>
           </p>
-          <Slider.Root value={minutes} min={least} max={most} step={(most - least) / 40} onValueChange={(v) => change(v as number)} className="min-w-[140px] flex-1 px-2.5 [direction:ltr]">
-            <Slider.Control className="touch-pan-y cursor-pointer py-[19px]">
-              <Slider.Track className="moon-article-track">
-                <i style={{ width: `${((minutes - least) / Math.max(1e-6, most - least)) * 100}%` }} />
-                <Slider.Thumb className="moon-article-thumb" aria-label="How long you have" getAriaValueText={(_, v) => say(v)} />
-              </Slider.Track>
-            </Slider.Control>
-          </Slider.Root>
           <Button size="sm" variant="secondary" register={false} className="h-auto min-h-8 max-w-full shrink [&>span]:py-1" onClick={() => change(whole ? least : most)}>
             {whole ? "Only the point of it" : "All of it"}
           </Button>
         </div>
       </div>
 
-      <div ref={box} className="relative mt-7 text-[17px]/[28px] tracking-[-0.011em]">
+      <div ref={box} className="relative mt-5 text-[17px]/[28px] tracking-[-0.011em]">
         {blocks.map((b, i) => {
           if ("h" in b) {
             // a heading with nothing under it goes too
@@ -169,7 +286,7 @@ export function Article({ title = TITLE, opening = OPENING, by = "Sample Writer"
                   if (has(key))
                     return (
                       <Fragment key={k}>
-                        <span className={cn(typeof s !== "string" && fresh.current && "moon-article-new")}>{text}</span>{" "}
+                        <span className={cn(back.current.has(key) && "moon-article-new")}>{text}</span>{" "}
                       </Fragment>
                     );
                   // several left out together are one mark
@@ -177,7 +294,12 @@ export function Article({ title = TITLE, opening = OPENING, by = "Sample Writer"
                   const run = b.p.slice(k).findIndex((_, n) => has(`${i}.${k + n}`));
                   const keys = b.p.slice(k, run < 0 ? undefined : k + run).map((_, n) => `${i}.${k + n}`);
                   return (
-                    <button key={k} type="button" aria-label={`Read ${keys.length === 1 ? "the sentence" : `the ${keys.length} sentences`} left out here`} className="moon-article-cut moon-target" onClick={() => ((fresh.current = true), setOpened((o) => [...o, ...keys]))} />
+                    <button key={k} type="button" aria-label={`Read ${keys.length === 1 ? "the sentence" : `the ${keys.length} sentences`} left out here`} className="moon-article-cut moon-target" onClick={() => (keys.forEach((k) => back.current.add(k)), setOpened((o) => [...o, ...keys]))}>
+                      <svg viewBox="0 0 24 15" aria-hidden>
+                        <path d="M1 4L6.500 1V11L1 14ZM12 4L17.500 1V11L12 14Z" />
+                        <path data-side="away" d="M6.500 1L12 4V14L6.500 11ZM17.500 1L23 4V14L17.500 11Z" />
+                      </svg>
+                    </button>
                   );
                 })}
               </p>
@@ -193,10 +315,15 @@ export function Article({ title = TITLE, opening = OPENING, by = "Sample Writer"
 }
 
 /* ---- a sample, about a bus that doesn't exist ---- */
-const TITLE = "The bus that waits for the boat";
-const OPENING = "For eleven years the last bus out of the harbour left on time, and empty. Then somebody asked the driver what it was for.";
-const CHANGED = { on: new Date(2026, 11, 2), what: "the ferry has a new winter timetable, and the figures are for that one." };
-const night = [4, 0, 11, 2, 26, 7, 0, 15, 3, 9, 41, 0, 6, 19, 2, 0, 8, 33, 5, 12];
+const SAMPLE: Omit<ArticleProps, "blocks"> = {
+  title: "The bus that waits for the boat",
+  opening: "For eleven years the last bus out of the harbour left on time, and empty. Then somebody asked the driver what it was for.",
+  by: "Sample Writer",
+  published: new Date(2026, 9, 6),
+  changed: { on: new Date(2026, 11, 2), what: "the ferry has a new winter timetable, and the figures are for that one." },
+  coverAlt: "A harbour in the evening. The ferry is coming in, and a bus is waiting for it.",
+};
+const night = [4, 7, 11, 2, 0, 3, 0, 26, 15, 9, 41, 6, 0, 19, 2, 0, 8, 33, 5, 12];
 const TEXT: ArticleBlock[] = [
   {
     p: [
@@ -217,27 +344,29 @@ const TEXT: ArticleBlock[] = [
   },
   {
     figure: (
-      <svg viewBox="0 0 640 150" className="w-full [direction:ltr]" role="img" aria-label="Twenty nights. On eight of them the ferry came after the bus had gone.">
-        <path d="M0 76H640" stroke="var(--foreground)" strokeWidth="1.25" strokeDasharray="4 4" />
-        <text x="0" y="68" fontSize="12.5" fontWeight="560" fill="var(--foreground)">
+      <svg viewBox="0 0 640 216" className="w-full [direction:ltr]" role="img" aria-label="Twenty nights. On eight of them the ferry came after the bus had gone.">
+        {/* the quay, and how far out the boat was when the bus was due to go: a line for every ten minutes */}
+        {[0, 20, 30, 40].map((m) => (
+          <path key={m} d={`M0 ${186 - m * 4}H640`} stroke="currentColor" strokeOpacity={0.14} strokeWidth={1} />
+        ))}
+        {[4, 8, 12].map((y) => (
+          <path key={y} d={`M0 ${190 + y}H640`} stroke="currentColor" strokeWidth={1.5} />
+        ))}
+        <path d={`M0 ${190}H640`} stroke="currentColor" strokeWidth={1.5} />
+        <path d="M0 146H640" stroke="currentColor" strokeWidth={1.5} strokeDasharray="1.5 5" strokeLinecap="round" />
+        <text x="100" y="137" fontWeight="580" fill="currentColor" className="text-[14px] @max-[480px]:text-[21px]">
           The bus goes
         </text>
-        {night.map((n, i) => {
-          const late = n > 10;
-          return (
-            <g key={i}>
-              <path d={`M${20 + i * 31.6} 128V${100 - n * 2.3}`} stroke={late ? "var(--moon-amber)" : "var(--moon-brand)"} strokeWidth="2.5" />
-              <circle cx={20 + i * 31.6} cy={100 - n * 2.3} r="5.5" fill={late ? "var(--moon-amber)" : "var(--moon-brand)"} />
-            </g>
-          );
-        })}
-        <path d="M0 128.5H640" stroke="var(--border)" />
-        <text x="0" y="146" fontSize="12.5" fill="var(--muted-foreground)">
-          Twenty nights in October, by when the ferry tied up
-        </text>
+        {night.map((n, i) => (
+          <g key={i} transform={`translate(${17 + i * 31.9} ${178 - n * 4})`} className={n > 10 ? "text-(--moon-live,var(--moon-brand))" : undefined}>
+            <path d="M-12 0H12L8 7.500H-8.500Z" fill="currentColor" />
+            <path d="M-8 -5.500H7V0H-8ZM-5 -10.500H3V-5.500H-5Z" fill="var(--card)" stroke="currentColor" strokeWidth={1.2} strokeLinejoin="round" />
+            <path d="M-1 -10.500V-16" stroke="currentColor" strokeWidth={2.6} />
+          </g>
+        ))}
       </svg>
     ),
-    caption: "The ferry was early enough on twelve nights of twenty. On the others the bus had gone.",
+    caption: "Twenty nights in October, by how late the ferry was. On twelve of them it was early enough. On the others the bus had gone.",
     keep: 2,
   },
   { h: "What the driver did" },

@@ -72,6 +72,6 @@
     transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
   .moon-trip-pick[aria-pressed="true"] .moon-trip-by {
-    color: var(--moon-brand-text);
+    color: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 90%, var(--foreground));
   }
 }

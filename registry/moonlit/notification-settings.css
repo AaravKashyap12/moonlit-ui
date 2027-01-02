@@ -1,5 +1,102 @@
-/* notification settings: last week, a mark for every time it called you, going to where your settings would put it */
+/* notification settings: a row of bells on a line, a dot in them for every time they rang, and under them last week as it went */
 @layer components {
+  /* ---- the bells */
+  .moon-bells-rail {
+    --gap: 6px;
+    /* as far from one dot to the next as the loudest of them has room for */
+    --moon-bell-dot: min(6px, calc((100cqw - 34px) / var(--moon-bells-n) - 16px) / var(--moon-bells-wide));
+    display: grid;
+    grid-template-columns: repeat(var(--moon-bells-n), minmax(0, 1fr));
+    gap: 18px 0;
+    padding: 6px 12px 12px;
+  }
+  @container (width < 620px) {
+    .moon-bells-rail {
+      --moon-bells-n: 3 !important;
+    }
+  }
+  .moon-bells-one {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    min-width: 0;
+  }
+  .moon-bells-ticket {
+    display: flex;
+    flex-direction: column;
+    margin-top: 10px;
+    padding: 6px 8px 4px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 16px;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-bells-one[data-lit] .moon-bells-ticket {
+    background: var(--moon-well);
+    transition-duration: var(--moon-tempo-hover);
+  }
+  .moon-bells-choice {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 26px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* the hour it comes, when it comes once a day */
+  .moon-bells-at {
+    color: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 90%, var(--foreground));
+  }
+  @media (pointer: coarse) {
+    .moon-bells-choice {
+      min-height: 40px;
+    }
+  }
+
+  /* ---- one bell, on a cord from the line they all hang from */
+  .moon-bell {
+    display: block;
+    border-top: 1px solid var(--foreground);
+    pointer-events: none;
+  }
+  .moon-bell > svg {
+    display: block;
+    height: auto;
+    max-width: none;
+    margin-inline: auto;
+    padding-top: 9px;
+    overflow: visible;
+    fill: none;
+    stroke-width: 0.74;
+    stroke-linecap: round;
+    transform-origin: 50% 0;
+    background: linear-gradient(var(--foreground), var(--foreground)) 50% 0 / 1px 7px no-repeat;
+    box-sizing: content-box;
+  }
+  .moon-bell-was {
+    stroke: color-mix(in oklab, var(--foreground) 15%, var(--card));
+  }
+  .moon-bell-all {
+    stroke: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 32%, var(--card));
+  }
+  .moon-bell-now {
+    stroke: var(--moon-live, var(--moon-brand));
+  }
+  .moon-bell-all,
+  .moon-bell-now {
+    opacity: 0;
+    transition: opacity 420ms var(--moon-ease-quiet) var(--late, 0ms);
+  }
+  .moon-bell > svg > [data-on] {
+    opacity: 1;
+  }
+  /* it rings when it’s pointed at, and has to hang still again by itself */
+  .moon-bells-one:is(:hover, [data-lit]) .moon-bell:not([data-left="0"]) > svg,
+  .moon-bell[data-ring] > svg {
+    animation: moon-bell-ring 1500ms linear var(--late, 0ms);
+  }
+
+  /* ---- the week */
   .moon-pings {
     --row: 22px;
     position: relative;
@@ -28,6 +125,9 @@
     box-shadow: inset 0 -1px 0 var(--border);
     pointer-events: none;
   }
+  .moon-pings-strong {
+    background: var(--moon-live, var(--moon-brand));
+  }
   /* pale and short, unless you opened it */
   .moon-pings-pale {
     background: color-mix(in oklab, var(--muted-foreground) 62%, var(--card));
@@ -52,7 +152,7 @@
   .moon-pings-mark[data-open] {
     z-index: 1;
     scale: 1;
-    background: var(--moon-brand);
+    background: var(--moon-live, var(--moon-brand));
   }
   /* it waits with the others, and goes from sight as it gets there */
   .moon-pings-mark[data-as="kept"] {
@@ -96,8 +196,8 @@
     top: calc(var(--day) * var(--row) + 1px);
     height: calc(var(--days) * var(--row) - 3px);
     border-radius: 5px;
-    background: rgb(from var(--moon-brand) r g b / 0.09);
-    box-shadow: inset 0 0 0 1px rgb(from var(--moon-brand) r g b / 0.5);
+    background: rgb(from var(--moon-live, var(--moon-brand)) r g b / 0.14);
+    box-shadow: inset 0 0 0 1px rgb(from var(--moon-live, var(--moon-brand)) r g b / 0.7);
     pointer-events: none;
   }
   /* what it was. It keeps inside the picture, and off the row it speaks of */
@@ -126,8 +226,8 @@
     pointer-events: none;
     place-items: center;
     border-radius: 999px;
-    background: var(--moon-brand);
-    color: var(--moon-brand-foreground);
+    background: var(--foreground);
+    color: var(--background);
     font-size: 11px;
     line-height: 1;
     font-weight: 620;
@@ -150,7 +250,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    background: rgb(from var(--foreground) r g b / 0.05);
+    /* shut, as a blind is */
+    background: repeating-linear-gradient(in srgb, rgb(from var(--foreground) r g b / 0.26) 0 1px, transparent 1px 4px);
     pointer-events: none;
     transition: width 520ms var(--moon-ease-quiet);
   }
@@ -247,9 +348,41 @@
       transition: opacity 100ms !important;
       transition-delay: 0ms !important;
     }
-    .moon-pings-name {
-      animation: none;
+    .moon-pings-name,
+    .moon-bell > svg {
+      animation: none !important;
     }
+    .moon-bell-all,
+    .moon-bell-now {
+      transition: opacity 100ms !important;
+    }
+  }
+}
+@keyframes moon-bell-ring {
+  0%,
+  100% {
+    transform: none;
+  }
+  7% {
+    transform: rotate(6deg);
+  }
+  21% {
+    transform: rotate(-5.4deg);
+  }
+  35% {
+    transform: rotate(4.2deg);
+  }
+  49% {
+    transform: rotate(-3deg);
+  }
+  63% {
+    transform: rotate(2deg);
+  }
+  77% {
+    transform: rotate(-1.2deg);
+  }
+  90% {
+    transform: rotate(0.5deg);
   }
 }
 @keyframes moon-pings-name {

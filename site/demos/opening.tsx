@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { OpeningHours, type Hours } from "@/registry/moonlit/opening-hours";
+import { OpeningHours, type Hours, type Visitor } from "@/registry/moonlit/opening-hours";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 const day = (...t: [string, string][]) => t;
@@ -14,7 +14,7 @@ const weeks: Record<string, Hours> = {
 
 function Proof({ state }: { state: string }) {
   return (
-    <div className="mx-auto w-full max-w-[440px]">
+    <div className="mx-auto w-full max-w-[520px]">
       <OpeningHours key={state} name={state === "lunch" ? "Lambert, bookbinder" : "The Paper Shop"} defaultValue={weeks[state] ?? weeks.week} />
     </div>
   );
@@ -23,24 +23,21 @@ function Proof({ state }: { state: string }) {
 const late: Hours = weeks.never.map((d, i) => (i === 3 ? day(["09:00", "20:00"]) : d));
 /** Tile: one late evening lets somebody in. */
 function Tile({ run }: { run: number }) {
-  const [v, setV] = useState(weeks.never);
-  const last = useRef(0);
-  useEffect(() => {
-    if (run === last.current) return;
-    last.current = run;
-    const a = window.setTimeout(() => setV(late), 350);
-    const b = window.setTimeout(() => setV(weeks.never), 2300);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-      setV(weeks.never);
-    };
-  }, [run]);
+  const open = !usePressed(run, 1900);
   return (
-    <div className="w-[364px] [&_.moon-opening-foot]:hidden [&_.moon-opening-week]:hidden [&_ul]:self-center" style={{ zoom: 0.72 }}>
-      <OpeningHours name="The Paper Shop" value={v} className="[&_.moon-opening-top]:grid-cols-[176px_1fr]! [&_.moon-opening-top_li]:block! [&_.moon-opening-top_li_span]:text-start!" />
+    <div className="w-[222px]">
+      <p className="flex items-baseline gap-2 text-[12.5px]/[17px] text-muted-foreground">
+        <span className="text-[28px]/[34px] font-[580] tracking-[-0.045em] text-foreground">9 to 5.30</span>
+        {open && "Thursday to 8"}
+      </p>
+      <OpeningHours
+        value={open ? late : weeks.never}
+        visitors={NOBODY}
+        className={`${open ? "[&_.moon-opening-days_button:nth-child(4)]:!text-(--moon-live,var(--moon-brand)) [&_.moon-opening-lane:nth-child(4)_i[data-end='1']]:!border-(--moon-live,var(--moon-brand))" : ""} mt-1 !max-w-none !rounded-none !bg-transparent !p-0 !shadow-none [--slat:3px] [&_.moon-opening-days]:!py-0 [&_.moon-opening-days_button]:!h-5 [&_.moon-opening-days_button]:!text-[10.5px] [&_.moon-opening-foot]:hidden [&_.moon-opening-hours]:!text-[10px] [&_.moon-opening-lane]:!mx-[2.5px] [&_.moon-opening-sign]:hidden [&_.moon-opening-street]:!overflow-visible [&_.moon-opening-street]:!rounded-none [&_.moon-opening-street]:!p-0 [&_.moon-opening-street]:!shadow-none [&_em]:hidden [&_ul]:hidden`}
+      />
     </div>
   );
 }
+const NOBODY: Visitor[] = [];
 
 export const demo: Demo = { Proof, Tile };

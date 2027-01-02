@@ -230,7 +230,7 @@ export function Pricing({
                 <div className="relative z-10 flex h-full flex-col @[720px]:row-span-6 @[720px]:grid @[720px]:grid-rows-subgrid">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <h3 className="text-[15px]/[22px] font-[580] tracking-[-0.014em]">{p.name}</h3>
-                    {on && <span className="moon-arrive text-[12.5px]/[22px] font-[540] text-(--moon-brand-text)">Cheapest for you</span>}
+                    {on && <span className="moon-arrive text-[12.5px]/[22px] font-[540] text-(--moon-pricing-on)">Cheapest for you</span>}
                   </div>
                   <p className="min-h-[19px] text-muted-foreground">{p.note}</p>
                   <p className={cn("mt-3.5 flex items-baseline gap-1.5 transition-opacity duration-(--moon-tempo-swap)", c === null && "text-(--moon-subtle-foreground)")}>
@@ -255,7 +255,7 @@ export function Pricing({
                   <ul className="mt-5 space-y-2">
                     {p.features.map((f) => (
                       <li key={f} className="flex gap-2.5">
-                        <Check className={cn("mt-[3px] size-3.5 shrink-0 transition-colors duration-(--moon-tempo-swap)", on ? "text-(--moon-brand-text)" : "text-(--moon-subtle-foreground)")} strokeWidth={2.2} aria-hidden />
+                        <Check className={cn("mt-[3px] size-3.5 shrink-0 transition-colors duration-(--moon-tempo-swap)", on ? "text-(--moon-pricing-on)" : "text-(--moon-subtle-foreground)")} strokeWidth={2.2} aria-hidden />
                         {f}
                       </li>
                     ))}

@@ -1,37 +1,114 @@
-/* questions: the answer, in a word, as large as the room it has */
+/* questions: each answer in a word as large as the room it has, with a thing beside it */
 @layer components {
+  /* ---- the sheet an answer is on, and the one that is put over it */
+  .moon-questions-wall {
+    --tallest: 84px;
+    --pad: 16px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 262px;
+    overflow: hidden;
+    border-radius: 14px;
+    isolation: isolate;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  .moon-questions-poster {
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    overflow: hidden;
+    padding: var(--pad);
+    border-radius: 13px;
+    background: var(--card);
+  }
+  /* laid over the one that was there, from the foot up */
+  .moon-questions-poster[data-arriving] {
+    animation: moon-questions-paste 520ms var(--moon-ease-quiet);
+  }
+  .moon-questions-thing {
+    position: absolute;
+    right: 3%;
+    bottom: 1.5%;
+    width: min(42%, 168px);
+  }
+  /* a longer answer comes further down, and the thing makes room for it */
+  .moon-questions-poster:not([data-lines="1"]) > .moon-questions-thing {
+    width: min(34%, 132px);
+  }
+  .moon-questions-thing > * {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  [dir="rtl"] .moon-questions-thing {
+    right: auto;
+    left: 3%;
+  }
+  .moon-questions-why {
+    max-width: calc(100% - min(42%, 168px) + 4px);
+    padding: var(--pad);
+    padding-inline-end: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.008em;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+    outline: none;
+  }
+  .moon-questions-why a {
+    color: var(--foreground);
+  }
+  .moon-questions-why:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -6px;
+    border-radius: 14px;
+  }
+  @container (width >= 860px) {
+    .moon-questions-wall {
+      --tallest: 188px;
+      --pad: 26px;
+      height: 100%;
+      min-height: 470px;
+    }
+    .moon-questions-thing {
+      right: 4%;
+      bottom: 4%;
+      width: min(54%, 312px);
+    }
+    .moon-questions-poster:not([data-lines="1"]) > .moon-questions-thing {
+      width: min(45%, 252px);
+    }
+    .moon-questions-why {
+      max-width: max(45%, calc(100% - 336px));
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+
+  /* ---- the word */
   .moon-questions-word {
     container-type: inline-size;
     position: relative;
-    overflow: clip;
-    overflow-clip-margin: 0.1em;
   }
   .moon-questions-word > span {
     /* as big as fits: --n is about how many letters wide it is, --rows how many lines it takes */
     font-size: min(calc(var(--tallest, 236px) / (var(--rows, 1) * 0.94 + 0.06)), calc(100cqw / (var(--n) * 0.575)));
-    display: flex;
-    height: calc(var(--tallest, 236px) * 1.1);
-    /* every answer stands on the same line, whatever its size */
-    flex-direction: column;
-    justify-content: flex-end;
+    display: block;
     line-height: 0.94;
-    padding-bottom: 0.17em;
-    font-weight: 600;
-    letter-spacing: -0.05em;
+    font-weight: 640;
+    letter-spacing: -0.055em;
     white-space: pre;
     margin-inline-start: -0.05em;
   }
-  .moon-questions-word[data-leaving] {
-    position: absolute;
-    inset: 0;
-  }
   .moon-questions-letter {
     display: inline-block;
-    animation: moon-questions-in 620ms var(--moon-ease-quiet) calc(var(--i) * 26ms) backwards;
+    animation: moon-questions-in 560ms var(--moon-ease-quiet) calc(90ms + var(--i) * 24ms) backwards;
   }
-  [data-leaving] .moon-questions-letter {
-    animation: moon-questions-out 300ms var(--moon-ease-quiet) calc(var(--i) * 14ms) forwards;
-  }
+
+  /* ---- the list, with every answer in small */
   .moon-questions-ask {
     position: relative;
     transition: color var(--moon-tempo-leave) var(--moon-ease-quiet);
@@ -39,28 +116,154 @@
   .moon-questions-ask:is(:hover, [aria-selected="true"]) {
     transition-duration: var(--moon-tempo-hover);
   }
+  .moon-questions-label {
+    flex: none;
+    max-width: 50%;
+    color: var(--foreground);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 580;
+    letter-spacing: -0.014em;
+  }
+  .moon-questions-ask[aria-selected="true"] > .moon-questions-label {
+    color: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 90%, var(--foreground));
+  }
+
+  /* ---- what the things do as they arrive: whatever the answer says */
+  .moon-thing {
+    position: relative;
+    display: block;
+  }
+  .moon-thing > [data-moves="leaf"] {
+    transform-origin: 49.17% 0;
+  }
+  .moon-thing > [data-moves="lean"] {
+    transform-origin: 74% 78%;
+  }
+  .moon-thing > [data-moves="grow"] {
+    transform-origin: 48.3% 58%;
+  }
+  .moon-thing > [data-moves="page"] {
+    transform-origin: 78.3% 89.2%;
+  }
+  [data-arriving] [data-moves="leaf"] {
+    animation: moon-thing-opens 900ms var(--moon-ease-quiet) 120ms backwards;
+  }
+  [data-arriving] [data-moves="stack"] {
+    animation: moon-thing-piles 760ms steps(7, end) 60ms backwards;
+  }
+  [data-arriving] [data-moves="water"] {
+    animation: moon-thing-fills 1000ms var(--moon-ease-quiet) 120ms backwards;
+  }
+  [data-arriving] [data-moves="lean"] {
+    animation: moon-thing-rolls 620ms var(--moon-ease-quiet) 620ms backwards;
+  }
+  [data-arriving] [data-moves="shackle"] {
+    animation: moon-thing-shuts 320ms var(--moon-ease-quiet) 380ms backwards;
+  }
+  [data-arriving] [data-moves="steam"] {
+    animation: moon-thing-steams 1100ms var(--moon-ease-quiet) 260ms backwards;
+  }
+  [data-arriving] [data-moves="grow"] {
+    animation: moon-thing-grows 900ms var(--moon-ease-quiet) 120ms backwards;
+  }
+  [data-arriving] [data-moves="chairs"] {
+    animation: moon-thing-comes 900ms steps(3, end) 60ms backwards;
+  }
+  [data-arriving] [data-moves="page"] {
+    animation: moon-thing-curls 620ms var(--moon-ease-quiet) 120ms backwards;
+  }
+  [data-arriving] [data-moves="pencil"] {
+    animation: moon-thing-writes 760ms var(--moon-ease-quiet) 120ms backwards;
+  }
+  [data-arriving] [data-moves="line"] {
+    animation: moon-thing-comes 760ms var(--moon-ease-quiet) 120ms backwards;
+  }
+}
+@keyframes moon-questions-paste {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 @keyframes moon-questions-in {
   from {
-    translate: 0 0.72em;
+    translate: 0 0.5em;
     opacity: 0;
   }
 }
-@keyframes moon-questions-out {
+@keyframes moon-thing-opens {
+  from {
+    transform: scaleX(-2);
+  }
+}
+/* one coin after another, and one chair after another */
+@keyframes moon-thing-piles {
+  from {
+    clip-path: inset(94% 0 0);
+  }
   to {
-    translate: 0 -0.6em;
+    clip-path: inset(38% 0 0);
+  }
+}
+@keyframes moon-thing-comes {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes moon-thing-rolls {
+  from {
+    transform: translateX(34%) rotate(96deg);
     opacity: 0;
+  }
+}
+@keyframes moon-thing-shuts {
+  from {
+    transform: translateY(-5%);
+  }
+}
+@keyframes moon-thing-steams {
+  from {
+    transform: translateY(5%);
+    opacity: 0;
+  }
+}
+@keyframes moon-thing-fills {
+  from {
+    clip-path: inset(92% 0 0);
+  }
+  to {
+    clip-path: inset(50% 0 0);
+  }
+}
+@keyframes moon-thing-grows {
+  from {
+    transform: scale(0.1, 0);
+  }
+}
+@keyframes moon-thing-curls {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes moon-thing-writes {
+  from {
+    translate: -28% 2%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  @keyframes moon-questions-in {
+  @keyframes moon-questions-paste {
     from {
       opacity: 0;
     }
   }
-  @keyframes moon-questions-out {
-    to {
-      opacity: 0;
-    }
+  .moon-questions-poster .moon-questions-letter,
+  .moon-questions-poster .moon-thing [data-moves] {
+    animation: none !important;
   }
 }

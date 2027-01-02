@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Reword } from "@/registry/moonlit/reword";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
 
 function Headline() {
   return (
-    <h3 className="mx-auto w-full max-w-[760px] text-[clamp(34px,7.4vw,68px)] leading-[1.06] font-[620] tracking-[-0.045em]">
-      A better place<br />
-      for your <Reword words={["letters", "photographs", "recipes", "bad ideas", "plans"]} />
-    </h3>
+    <div className="@container mx-auto w-full max-w-[860px]">
+      <h3 className="px-[clamp(4px,3cqw,26px)] py-[clamp(20px,5cqw,44px)] text-[clamp(36px,8.6cqw,74px)] leading-[1.18] font-[620] tracking-[-0.045em]">
+        A better place<br />
+        for your <br className="@xl:hidden" />
+        <Reword words={["letters", "photographs", "recipes", "bad ideas", "plans"]} />
+      </h3>
+    </div>
   );
 }
 
@@ -28,18 +32,37 @@ function Yours() {
   );
 }
 
+/** Writing the thread has no letters for: woven on a label, in the page’s own typeface. */
+function Other() {
+  return (
+    <h3 className="mx-auto w-full max-w-[640px] text-[clamp(28px,5.6vw,48px)] leading-[1.34] font-[620] tracking-[-0.04em]">
+      We answer letters in <Reword words={["Ελληνικά", "日本語", "हिन्दी", "العربية"]} />
+    </h3>
+  );
+}
+
+function Plain() {
+  return (
+    <h3 className="mx-auto w-full max-w-[640px] text-[clamp(30px,6.4vw,56px)] leading-[1.12] font-[620] tracking-[-0.045em]">
+      Everything you need to run a <Reword look="plain" words={["bakery", "bookshop", "garage", "choir"]} />
+    </h3>
+  );
+}
+
 function Proof({ state }: { state: string }) {
-  return state === "yours" ? <Yours /> : <Headline />;
+  return state === "yours" ? <Yours /> : state === "other" ? <Other /> : state === "plain" ? <Plain /> : <Headline />;
 }
 
 const TILE = ["letters", "recipes", "plans"];
 /** Tile: the next word. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (run) setI(run % TILE.length);
-  }, [run]);
-  return <p inert className="w-[212px] text-[30px]/[34px] font-[620] tracking-[-0.04em]">A place for<br />your <Reword words={TILE} index={i} /></p>;
+  const i = useNext(run, TILE.length);
+  return (
+    <p inert className="w-[222px] text-[25px]/[30px] font-[600] tracking-[-0.042em]">
+      A place for your
+      <span className="mt-3 block text-[51px]/[84px]"><Reword words={TILE} index={i} /></span>
+    </p>
+  );
 }
 
 export const demo: Demo = { Proof, Tile };

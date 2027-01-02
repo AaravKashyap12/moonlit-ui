@@ -1,4 +1,4 @@
-import { expect, open, test } from "./watch";
+import { expect, open, sound, test } from "./look";
 
 test("search results: the word to blame, what it hides, and putting it back", async ({ page }) => {
   await open(page, "/preview/search-results?state=few");
@@ -34,3 +34,22 @@ test("search results: nothing at all is never the end of it", async ({ page }) =
   await main.getByRole("searchbox").fill("");
   await expect(main.getByRole("status")).toContainText("Write what you’re looking for");
 });
+
+test("search results: everything keeps its place, and only what was asked for is lit", async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 1000 });
+  await open(page, "/preview/search-results?state=few");
+  const main = page.locator("main");
+  const on = (is: string) => main.locator(`.moon-search-item[data-is=${is}]`);
+  await expect(main.locator(".moon-search-item")).toHaveCount(18);
+  await expect(on("found")).toHaveCount(1);
+  await expect(on("kept")).toHaveCount(4);
+  const place = async () => (await main.locator(".moon-search-item").nth(8).boundingBox())!;
+  const before = await place();
+  await main.getByRole("button", { name: /^brass/ }).click();
+  await expect(on("found")).toHaveCount(5);
+  expect(await place()).toEqual(before);
+  // what nobody asked about is there to be seen, and not to be read out or tabbed to
+  await expect(main.getByRole("link")).toHaveCount(5);
+});
+
+sound("search-results", ["few", "none", "many", "plain"]);

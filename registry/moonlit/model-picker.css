@@ -1,147 +1,212 @@
-/* model picker: a price for this question, and a lane where each wait runs at its real speed */
+/* model picker: sand timers on a line, each with its coins beside it and its name under it. The one that's chosen is in colour */
 
 @layer components {
   .moon-model {
+    container-type: inline-size;
     width: 100%;
+    overflow: hidden;
     color: var(--foreground);
     font-family: var(--moon-font-sans);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 13px;
+    line-height: 17px;
     text-align: start;
     font-variant-numeric: tabular-nums;
   }
   .moon-model-title {
-    padding: 0 10px 6px;
-    font-size: 13px;
-    line-height: 18px;
+    padding: 13px 16px 0;
     color: var(--muted-foreground);
   }
   .moon-model-list {
     display: grid;
-    gap: 2px;
+    grid-template-columns: var(--model-across);
+    isolation: isolate;
+    padding: 0 8px;
   }
+  /* as many of them on a phone as there's room to press */
+  @container (width < 396px) {
+    .moon-model-list[data-many] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* what stands on the line, and what is under it: both level with the ones beside it */
   .moon-model-row {
+    --moon-sand-ink: var(--foreground);
+    position: relative;
     display: grid;
-    grid-template-columns: 16px minmax(0, 1fr) auto;
-    column-gap: 11px;
-    align-items: baseline;
-    padding: 9px 10px 10px;
-    border-radius: 11px;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    min-width: 0;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
   .moon-model-row[data-chosen] {
-    background: var(--muted);
-  }
-  @media (hover: hover) {
-    .moon-model-row:not([data-chosen], [data-short]):hover {
-      background: rgb(from var(--foreground) r g b / 0.035);
-      transition-duration: 60ms;
-    }
+    --moon-sand-ink: var(--moon-live, var(--moon-brand));
   }
   .moon-model-row[data-short] {
     cursor: default;
   }
+  .moon-model-wait {
+    display: contents;
+  }
+  .moon-model-picture {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-top: 12px;
+    border-bottom: 1px solid var(--moon-border-strong);
+  }
+  /* its piece of the line, when it's the one */
+  .moon-model-picture::after {
+    content: "";
+    position: absolute;
+    inset: auto 3px -1.5px;
+    height: 2px;
+    background: var(--moon-live, var(--moon-brand));
+    scale: 0 1;
+    transition: scale var(--moon-tempo-mark) var(--moon-ease-quiet);
+  }
+  .moon-model-row[data-chosen] .moon-model-picture::after {
+    scale: 1;
+  }
+  .moon-model-ticket {
+    position: relative;
+    display: block;
+    margin: 4px 1px 0;
+    padding: 5px 6px 7px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 16px;
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-model-row:not([data-short]):hover .moon-model-ticket {
+      background: var(--moon-well);
+      transition-duration: 60ms;
+    }
+  }
+  @container (width < 440px) {
+    .moon-model-ticket {
+      margin-inline: 0;
+      padding-inline: 4px;
+    }
+  }
+  .moon-model-name {
+    display: flex;
+    gap: 4px;
+  }
+  .moon-model-name > strong {
+    order: -1;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    min-width: 0;
+    font-weight: 580;
+    overflow-wrap: anywhere;
+  }
+  .moon-model-row[data-chosen] strong {
+    color: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 90%, var(--foreground));
+  }
+  .moon-model-row[data-short] .moon-model-ticket {
+    align-self: start;
+    color: var(--muted-foreground);
+  }
+  .moon-model-price,
+  .moon-model-time {
+    display: block;
+  }
+  .moon-model-time {
+    color: var(--muted-foreground);
+    white-space: nowrap;
+  }
+  .moon-model-wait[data-running] .moon-model-time {
+    color: var(--foreground);
+  }
   .moon-model-dot {
-    align-self: center;
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
+    flex: none;
+    display: block;
+    margin-top: 2px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1.5px rgb(from var(--foreground) r g b / 0.42);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--muted-foreground) 70%, transparent);
     outline: none;
   }
   .moon-model-dot[data-checked] {
-    box-shadow: inset 0 0 0 5px var(--foreground);
+    box-shadow: inset 0 0 0 3.5px var(--moon-live, var(--moon-brand));
   }
+  /* still there for a screen reader, which has to hear why it can't be had */
   .moon-model-dot[data-disabled] {
-    box-shadow: inset 0 0 0 1.5px var(--border);
+    box-shadow: none;
   }
-  .moon-model-row:has(.moon-model-dot:focus-visible) {
+  /* three side by side on the smallest phone: the name needs the room, and its colour says which it is */
+  @container (width < 316px) {
+    .moon-model-list:not([data-many]) .moon-model-dot {
+      position: absolute;
+      box-shadow: none;
+    }
+  }
+  .moon-model-row:has(.moon-model-dot:focus-visible) .moon-model-ticket {
     outline: 2px solid var(--ring);
-    outline-offset: -1px;
+    outline-offset: 2px;
   }
-  .moon-model-row > strong {
-    font-weight: 560;
-    overflow-wrap: anywhere;
-  }
-  .moon-model-row[data-short] > strong {
-    font-weight: 500;
-    color: var(--muted-foreground);
-  }
-  .moon-model-price {
-    font-weight: 560;
-  }
-  .moon-model-note {
-    grid-column: 2 / -1;
-    font-size: 13px;
-    line-height: 18px;
+  .moon-model-foot {
+    display: grid;
+    gap: 3px;
+    padding: 12px 16px 15px;
     color: var(--muted-foreground);
     text-wrap: pretty;
   }
-  .moon-model-row[data-short] > .moon-model-note {
-    color: var(--moon-warning);
-  }
-  .moon-model-wait {
-    grid-column: 2 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 82px;
-    align-items: center;
-    margin-top: 5px;
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--muted-foreground);
-  }
-  .moon-model-wait > span:last-child {
-    text-align: end;
-  }
-  /* its whole length is there from the start; the run fills it */
-  .moon-model-wait > span:first-child {
-    --model-run: 1;
-    position: relative;
-    display: block;
-    min-width: 5px;
-    height: 5px;
-    overflow: hidden;
-    border-radius: 2.5px;
-    background: rgb(from var(--foreground) r g b / 0.1);
-  }
-  .moon-model-wait i {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to right, rgb(from var(--moon-brand) r g b / 0.36) var(--model-first), var(--moon-brand) var(--model-first));
-    clip-path: inset(0 calc(100% - var(--model-run) * 100%) 0 0);
-  }
-  [dir="rtl"] .moon-model-wait i {
-    transform: scaleX(-1);
-  }
-  .moon-model-wait > [data-running] + span {
+  .moon-model-foot strong {
+    font-weight: 560;
     color: var(--foreground);
   }
-  .moon-model-foot {
-    margin-top: 8px;
-    padding: 10px 10px 0;
-    border-top: 1px solid var(--border);
-    font-size: 13px;
-    line-height: 19px;
-  }
-  .moon-model-foot > p + p {
-    color: var(--muted-foreground);
-  }
-  .moon-model-foot > p > span {
+  .moon-model-foot > p > :not(:first-child),
+  .moon-model-foot > p > strong:only-child:not(:first-child) {
     margin-inline-start: 7px;
-    font-weight: 500;
-    color: var(--foreground);
+  }
+  .moon-model-foot > p > strong + span {
+    margin-inline-start: 7px;
   }
   .moon-model-panel {
-    width: min(340px, var(--available-width, 340px));
-    padding: 12px 8px 12px;
+    width: min(412px, var(--available-width, 412px));
+    max-width: none;
+    padding: 0;
   }
-  @media (pointer: coarse) {
-    .moon-model-row {
-      padding-block: 12px;
-    }
+
+  /* ---- the timers */
+  .moon-sand {
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 3px;
+    direction: ltr;
+  }
+  .moon-sand-timer {
+    position: relative;
+    display: block;
+    flex: none;
+    transform: translateY(var(--moon-sand-lift, 0)) rotate(var(--moon-sand-turn, 0deg));
+  }
+  /* a grain is in the colour of its timer, and a pale one is the time before the first word */
+  .moon-sand-grains {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--moon-sand-ink);
+    text-decoration-color: color-mix(in oklab, var(--moon-sand-ink) 30%, var(--card));
+  }
+  .moon-sand-coins {
+    display: block;
+    flex: none;
+    overflow: visible;
+    fill: none;
+    stroke: var(--moon-sand-ink);
+  }
+  .moon-model-row[data-short] .moon-sand-timer {
+    opacity: 0.6;
   }
 }
