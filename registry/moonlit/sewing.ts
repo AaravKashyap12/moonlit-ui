@@ -137,3 +137,92 @@ export function sew(word: string): Sewn {
   put();
   return { strokes, width: Math.max(1, r1(x * NARROW)), end: [r1(x * NARROW), y] };
 }
+
+/* ------------------------------------------------------------------ what the thread itself looks like */
+
+/** A way as places a little way apart, with how far along each is. Only M, C and L, as everything here is. */
+function walk(d: string, every = 0.7) {
+  const at: [x: number, y: number, along: number][] = [];
+  const go = (x: number, y: number) => {
+    const last = at[at.length - 1];
+    at.push([x, y, last ? last[2] + Math.hypot(x - last[0], y - last[1]) : 0]);
+  };
+  for (const [, c, list] of d.matchAll(/([MCL])([^MCL]*)/g)) {
+    const n = (list!.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+    if (c !== "C") for (let i = 0; i + 1 < n.length; i += 2) go(n[i]!, n[i + 1]!);
+    else
+      for (let i = 0; i + 5 < n.length; i += 6) {
+        const [x0, y0] = at[at.length - 1]!;
+        const [x1, y1, x2, y2, x3, y3] = n.slice(i, i + 6) as [number, number, number, number, number, number];
+        const steps = Math.max(2, Math.ceil((Math.hypot(x1 - x0, y1 - y0) + Math.hypot(x2 - x1, y2 - y1) + Math.hypot(x3 - x2, y3 - y2)) / every));
+        for (let k = 1; k <= steps; k++) {
+          const t = k / steps;
+          const u = 1 - t;
+          go(u ** 3 * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t ** 3 * x3, u ** 3 * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t ** 3 * y3);
+        }
+      }
+  }
+  return at;
+}
+
+/**
+ * Two strands twisted together, along a way through a word, as the outlines of its stitches in the order they're sewn.
+ * Every turn of the strands is a small slanting piece, with a hair of light between it and the next. At the end of a
+ * stitch the thread goes down through the paper, and comes up a little further on; it does the same where it turns back
+ * on itself. `wide` is how thick it is, where a small letter is 32 tall.
+ */
+export function strands(d: string, { wide = 5.6, stitch = 19, twist = 2.9 }: { wide?: number; /** 0 is a length that lies loose. */ stitch?: number; twist?: number } = {}): string[] {
+  const at = walk(d);
+  const long = at[at.length - 1]?.[2] ?? 0;
+  const R = wide / 2;
+  // a dot is one stitch, across
+  if (long < 2) {
+    const [x, y] = at[0] ?? [0, 0];
+    return [`M${r1(x - R)} ${r1(y)}a${r1(R)} ${r1(R)} 0 1 0 ${r1(wide)} 0a${r1(R)} ${r1(R)} 0 1 0 ${r1(-wide)} 0Z`];
+  }
+  let i = 1;
+  const place = (k: number) => {
+    while (i > 1 && at[i - 1]![2] > k) i--;
+    while (i < at.length - 1 && at[i]![2] < k) i++;
+    const [a, b] = [at[i - 1]!, at[i]!];
+    const t = (k - a[2]) / (b[2] - a[2] || 1);
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t] as const;
+  };
+  // where it turns back on itself
+  const ends = [0];
+  for (let k = 3; stitch && k < long - 3; k += 0.5) {
+    const [p, q, r] = [place(k - 1.4), place(k), place(k + 1.4)];
+    const [a, b] = [[q[0] - p[0], q[1] - p[1]] as const, [r[0] - q[0], r[1] - q[1]] as const];
+    if (a[0] * b[0] + a[1] * b[1] < 0.3 * Math.hypot(...a) * Math.hypot(...b) && k - ends[ends.length - 1]! > 4) ends.push(k);
+  }
+  ends.push(long);
+  const out: string[] = [];
+  for (let e = 1; e < ends.length; e++) {
+    const [from, whole] = [ends[e - 1]!, ends[e]! - ends[e - 1]!];
+    const many = stitch ? Math.max(1, Math.round(whole / stitch)) : 1;
+    for (let q = 0; q < many; q++) {
+      const a = from + (whole * q) / many + (q ? 0.7 : 0);
+      const b = from + (whole * (q + 1)) / many - (q < many - 1 ? 0.7 : 0);
+      const turns = Math.max(1, Math.round((b - a) / twist));
+      /** A place on one side of it, thinner towards the ends of the stitch. */
+      const side = (k: number, s: number) => {
+        const on = Math.min(b, Math.max(a, k));
+        const w = s * R * Math.min(1, Math.sqrt(Math.min(on - a, b - on) / (stitch ? 2.6 : 1.4) + 0.14));
+        const [x, y] = place(on);
+        const [p, n] = [place(Math.max(a, on - 1.5)), place(Math.min(b, on + 1.5))];
+        const l = Math.hypot(n[0] - p[0], n[1] - p[1]) || 1;
+        return [x - ((n[1] - p[1]) / l) * w, y + ((n[0] - p[0]) / l) * w] as const;
+      };
+      let one = "";
+      for (let j = 0; j < turns; j++) {
+        const [u, v] = [a + ((b - a) * j) / turns, a + ((b - a) * (j + 1)) / turns];
+        const [l, r] = [j ? 0.36 : -9, j < turns - 1 ? 0.36 : -9];
+        // leaning forward: the far side of a turn is a little ahead of the near one
+        const [u0, u1, d0, d1] = [u + 1.3 + l, v + 1.3 - r, u - 1.3 + l, v - 1.3 - r];
+        one += `M${[side(u0, 1), side((u0 + u1) / 2, 1), side(u1, 1), side(d1, -1), side((d0 + d1) / 2, -1), side(d0, -1)].map(([x, y]) => `${r1(x)} ${r1(y)}`).join("L")}Z`;
+      }
+      out.push(one);
+    }
+  }
+  return out;
+}

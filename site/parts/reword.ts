@@ -3,7 +3,7 @@ import type { Part } from "./types";
 export const part: Part = {
   id: "reword",
   name: "Reword",
-  purpose: "Changes one word in a headline: it’s sewn in with red thread, and the needle is still in it.",
+  purpose: "Changes one word in a headline: it’s sewn in with blue thread, and the needle is still in it.",
   behaviour:
     "The word is one length of thread, and the needle lies under it, so you can see which word isn’t finished with even while it stands still. To change it the thread is pulled out from the end back to the beginning, and the same needle sews the next word, while the rest of the sentence makes room. Writing the thread has no letters for is woven on a label instead, in your own typeface.",
   file: "registry/moonlit/reword.tsx",
@@ -32,7 +32,8 @@ export const part: Part = {
     ["duration", "number", "Milliseconds a change takes: 2100 when it’s sewn, 980 when it isn’t"],
     ["rounds", "number = 3", "Times through before it rests. 0 goes on for ever"],
     ["rule", "boolean = true", "The needle and the end of the thread under the word, or in a plain one a line"],
-    ["--moon-reword-ink", "CSS colour", "The thread, and the cloth of a label. Red"],
+    ["--moon-reword-ink", "CSS colour", "The thread, and the label. Your own live colour, if left out"],
+    ["--moon-reword-paper", "CSS colour = var(--card)", "What it’s sewn on. Where one stitch lies over another there’s a hair of it between them"],
     ["--moon-reword-line", "CSS colour", "The line in a plain one. The live blue"],
   ],
   motion: [

@@ -2,16 +2,16 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { sew, sews, type Sewn } from "./sewing";
+import { sew, sews, strands, type Sewn } from "./sewing";
 import "./moonlit.css";
 import "./reword.css";
 
 /*
  * Reword: one word in a sentence, changing.
  *
- * The word is sewn into the sentence with a single thread, and the needle is still in it: you can see that this is the
- * one that isn’t finished with, even while it stands still. To change it the thread is pulled out, from the end back to
- * the beginning, and the same thread sews the next one. The rest of the sentence moves up to make room.
+ * The word is sewn into the sentence with a single blue thread, and the needle is still in it: you can see that this is
+ * the one that isn’t finished with, even while it stands still. To change it the thread is pulled out, from the end
+ * back to the beginning, and the same thread sews the next one. The rest of the sentence moves up to make room.
  *
  * The thread has an alphabet of its own (sewing.ts). A word it can’t spell, from any other writing, is woven on a
  * label instead, in your own typeface: there the threads lie level, and slide along into the next word. Or the word can
@@ -60,7 +60,6 @@ function tail({ end: [x, y], width }: Sewn, rule: boolean) {
   const to = Math.max(width * 0.34, 34);
   return rule ? `M${x} ${y}C${x + 8} ${y - 7} ${x + 12} ${y + 15} ${x - 9} 77C${x - (x - to) * 0.36} 89 ${to + (x - to) * 0.3} 73 ${to} 82` : `M${x} ${y}L${x + 0.1} ${y}`;
 }
-const LONG = 40;
 /** How much room a sewn word takes, in em: with the bend of the thread after it, where there is one. */
 const room = (s: Sewn, rule: boolean) => (s.width + (rule ? 9 : 0)) * EM;
 
@@ -402,8 +401,10 @@ export function Reword({ words, look, hold = 2400, duration, rounds = 3, rule = 
     };
   }, [next]);
 
-  const pieces = now ? [...now.strokes, tail(now, rule)] : [];
-  const more = coming ? [...coming.sewn.strokes, tail(coming.sewn, rule)] : [];
+  const way = (s: Sewn | undefined | null) => (s ? [...s.strokes, tail(s, rule)] : []);
+  const [pieces, more] = [way(now), way(coming?.sewn)];
+  // and how the thread looks there: in stitches, and what is left of it loose
+  const sewnAs = useMemo(() => [now, coming?.sewn].map((s) => (s ? [...s.strokes.flatMap((d) => strands(d)), ...(rule ? strands(tail(s, rule), { wide: 4.4, stitch: 0 }) : [])] : [])), [now, coming, rule]);
   const wide = Math.max(now?.width ?? 0, coming?.sewn.width ?? 0);
   return (
     <span
@@ -440,14 +441,10 @@ export function Reword({ words, look, hold = 2400, duration, rounds = 3, rule = 
               ))}
             </defs>
           )}
-          {[pieces, more].map((list, k) => (
-            <g key={k} mask={coming ? `url(#${id}-${k ? "next" : "now"})` : undefined}>
-              {["shade", "thread", "ply"].map((layer) => (
-                <g key={layer} data-layer={layer}>
-                  {list.map((d, i) => (
-                    <path key={i} d={d} />
-                  ))}
-                </g>
+          {sewnAs.map((stitches, k) => (
+            <g key={k} data-layer={k ? undefined : "thread"} mask={coming ? `url(#${id}-${k ? "next" : "now"})` : undefined}>
+              {stitches.map((d, i) => (
+                <path key={i} className="moon-reword-stitch" d={d} />
               ))}
             </g>
           ))}
@@ -460,15 +457,14 @@ export function Reword({ words, look, hold = 2400, duration, rounds = 3, rule = 
   );
 }
 
-/** Where the thread ends there is a needle, with its eye on the end of it. At rest it lies through the cloth, under the word. */
+/** Where the thread ends there is a needle, with its eye on the end of it. At rest it lies through the paper, under the word. */
 function Needle({ at, rule }: { at: Sewn; rule: boolean }) {
   const [x, y, lean] = rule ? [Math.max(at.width * 0.34, 34), 82, 172] : [at.end[0], at.end[1], -24];
   return (
     <g className="moon-reword-needle" data-lean={lean} transform={`translate(${x} ${y}) rotate(${lean})`}>
-      <path d={`M-4 0C-3.4 -2.7 2 -3.1 8 -2.5L${LONG} 0L8 2.5C2 3.1 -3.4 2.7 -4 0Z`} data-layer="shade" />
-      <path d={`M-4 0C-3.4 -2.7 2 -3.1 8 -2.5L${LONG} 0L8 2.5C2 3.1 -3.4 2.7 -4 0Z`} data-layer="steel" />
-      <path d={`M9 -1L${LONG - 6} -0.2`} data-layer="shine" />
-      <ellipse cx={1.6} rx={3.3} ry={1.15} data-layer="eye" />
+      <path data-layer="steel" d="M-8.8 0C-8.8 -2.4 -2.5 -2.7 7.5 -2.4L29 -2L52 0L29 2L7.5 2.4C-2.5 2.7 -8.8 2.4 -8.8 0Z" />
+      <path data-layer="shade" d="M8 0.6L30 0.5L48 0.1L30 1.5L8 2Z" />
+      <ellipse data-layer="eye" cx={-0.6} rx={5.4} ry={1} />
     </g>
   );
 }
