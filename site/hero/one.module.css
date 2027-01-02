@@ -1,7 +1,7 @@
 .one {
   --gut: clamp(20px, 6.4vw, 104px);
   --all: max(100svh, 680px);
-  --pic: clamp(300px, 47svh, 600px);
+  --pic: clamp(290px, 43svh, 580px);
   /* what stays in sight under the picture: what it has to say */
   --foot: 64px;
   --sky: calc(var(--all) - var(--pic) - var(--foot));
@@ -12,7 +12,7 @@
 .top { padding-inline: var(--gut); }
 .over { position: relative; }
 .air { position: absolute; z-index: 0; inset: 0; width: 100%; height: calc(100% + 1px); pointer-events: none; }
-.words { position: relative; z-index: 3; display: flex; height: var(--sky); flex-direction: column; justify-content: center; padding: 52px var(--gut) 62px; pointer-events: none; }
+.words { position: relative; z-index: 3; display: flex; height: var(--sky); flex-direction: column; justify-content: center; padding: 46px var(--gut) 62px; pointer-events: none; }
 .words > * { max-width: 640px; pointer-events: auto; }
 .words .sub { max-width: 500px; margin-top: 16px; }
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
@@ -21,6 +21,7 @@
 .part { position: relative; z-index: 1; }
 .part :global(.moon-tray) { border-radius: 0; padding: 0; background: none; box-shadow: none; }
 .part :global(.moon-trip-view) { height: var(--pic); border-radius: 0; }
+.part :global([data-slot="moon-trip-view"]) { background: linear-gradient(90deg, #3f70dc, #4474de 44%, #35569f 55%, #1b2a62 63%, #070d20 74%, #050a19); }
 .part :global(.moon-trip-told) { inset-inline-start: var(--gut); }
 .part :global(.moon-trip-view ~ *) { width: calc(100% - var(--gut) * 2); margin-inline: auto; }
 .part :global(.moon-trip-view + *) { min-height: var(--foot); padding-inline: 0 !important; font-size: 14.5px; line-height: 21px; }

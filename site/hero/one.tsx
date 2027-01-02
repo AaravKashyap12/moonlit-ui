@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { sunOn } from "@/registry/moonlit/sun";
 import { SAMPLE_LEGS, Trip } from "@/registry/moonlit/trip";
 import { cn } from "@/lib/utils";
 import { SOURCE_URL } from "@/site/config";
@@ -19,6 +20,15 @@ import s from "./one.module.css";
  * lines it is made of run on upwards, thinner and thinner, until they are paper. A hand pulls the first train late,
  * and the rest of the day slides on into the night. Reach in, and the trains are yours.
  */
+const EARLIER = { leaves: new Date(2027, 2, 12, 8, 10), arrives: new Date(2027, 2, 12, 9, 52) };
+/** The hours its picture goes from and to, worked out as the part does, so that the two skies are one. */
+const SKY = (() => {
+  const day = new Date(2027, 2, 12), hour = (t: Date) => (t.getTime() - day.getTime()) / 36e5;
+  const start = hour(SAMPLE_LEGS[0].leaves), end = Math.max(...SAMPLE_LEGS.flatMap((l) => [l.arrives, ...(l.later ?? []).map((o) => o.arrives)].map(hour)));
+  const from = Math.min(start - (end - start) * 0.075, hour(EARLIER.leaves) - 0.2);
+  return { from, to: end + (end - from) * 0.104, sun: sunOn(day) };
+})();
+
 export function One() {
   const box = useRef<HTMLDivElement>(null), pointer = useRef<SVGSVGElement>(null);
   const [theirs, setTheirs] = useState(false);
@@ -60,7 +70,7 @@ export function One() {
     <section aria-labelledby="first-title" className={s.one} data-theirs={theirs || undefined}>
       <Top className={s.top} />
       <div className={s.over}>
-      <Air className={s.air} />
+      <Air {...SKY} className={s.air} />
       <div className={s.words}>
         <h1 id="first-title" className={h.head}>This is one <span>component.</span></h1>
         <p className={cn(h.sub, s.sub)}>Moonlit UI is a library of free, <a href={SOURCE_URL}>open-source</a> React components. In this one, pull a train late and see where you’d end up.</p>
@@ -71,7 +81,7 @@ export function One() {
       </div>
       </div>
       <div ref={box} className={s.part} onPointerEnter={reach} onPointerDownCapture={reach} onKeyDownCapture={reach}>
-        <Trip legs={SAMPLE_LEGS} earlier={{ leaves: new Date(2027, 2, 12, 8, 10), arrives: new Date(2027, 2, 12, 9, 52) }} locale="en-GB" />
+        <Trip legs={SAMPLE_LEGS} earlier={EARLIER} locale="en-GB" />
         <svg ref={pointer} aria-hidden viewBox="0 0 20 20" className={s.hand}><path d="M2.2 1.6l14 6.5-5.9 1.8-2.6 5.6z" fill="#0c0d10" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>
       </div>
     </section>

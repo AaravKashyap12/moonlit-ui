@@ -337,9 +337,9 @@ function bench() {
     const top = G.y + inner * 0.56;
     g.globalCompositeOperation = "destination-out"; g.fillRect((G.x - inner) * k, top * k, inner * 2 * k, inner * k); g.globalCompositeOperation = "source-over";
     g.fillRect((G.x - inner) * k, top * k, inner * 2 * k, 0.9 * k);
-    for (let i = -7; i <= 7; i++) g.fillRect((G.x + i * 15 - 0.45) * k, top * k, 0.9 * k, (i % 2 ? 5 : 9) * k);
+    for (let i = -5; i <= 5; i++) g.fillRect((G.x + i * 15.75 - 0.45) * k, top * k, 0.9 * k, (i % 2 ? 9 : 5) * k);
     g.font = `540 ${10.5 * k}px Inter, sans-serif`; g.textAlign = "center";
-    for (const [i, t] of [[-4, "0"], [0, "20"], [4, "40 mm"]]) g.fillText(t, (G.x + i * 15) * k, (top + 20) * k);
+    for (const [i, t] of [[-3, "0"], [-1, "10"], [1, "20"], [3, "30 mm"]]) g.fillText(t, (G.x + i * 15.75) * k, (top + 20) * k);
     g.restore();
     return flat;
   }

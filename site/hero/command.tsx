@@ -10,7 +10,7 @@ import h from "./hero.module.css";
 export const addCommand = (id: string) => shadcn(`add @moonlit-ui/${id}`);
 
 /** The word at the end of the command. Another one comes up from under it as the last goes, and the line closes to fit. */
-function Word({ children }: { children: string }) {
+function Word({ children, room }: { children: string; room?: number }) {
   const box = useRef<HTMLSpanElement>(null);
   const was = useRef(children);
   const [shown, setShown] = useState<{ now: string; old: string | null }>({ now: children, old: null });
@@ -22,15 +22,15 @@ function Word({ children }: { children: string }) {
     return () => clearTimeout(t);
   }, [children]);
   return (
-    <span ref={box} className={h.word} style={{ "--n": shown.now.length } as React.CSSProperties}>
+    <span ref={box} className={h.word} style={{ "--n": shown.now.length, "--room": Math.max(room ?? 0, shown.now.length) } as React.CSSProperties}>
       {shown.old && <span key={`-${shown.old}`} className={h.gone}>{shown.old}</span>}
       <span key={shown.now} className={shown.old ? h.come : undefined}>{shown.now}</span>
     </span>
   );
 }
 
-/** One line to run. Press it anywhere and it is on the clipboard. */
-export function Command({ id, name, className }: { id: string; name: string; className?: string }) {
+/** One line to run. Press it anywhere and it is on the clipboard. `room`: letters to keep free for the longest of the names, so that the line stays as it is when they change. */
+export function Command({ id, name, room, className }: { id: string; name: string; room?: number; className?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -49,7 +49,7 @@ export function Command({ id, name, className }: { id: string; name: string; cla
   return (
     <div className={cn(h.command, className)}>
       <button type="button" onClick={copy} aria-label={`Copy the command that adds ${name}: ${value}`} className={h.line}>
-        <span className={h.code}><span>{front}</span><Word>{back}</Word></span>
+        <span className={h.code}><span>{front}</span><Word room={room}>{back}</Word></span>
         <CopyMark state={state} className="ms-auto" />
       </button>
       <span role="status" className="sr-only">{state === "copied" ? "Copied" : state === "failed" ? "The browser wouldn’t let it be copied. Select it and copy it by hand." : ""}</span>

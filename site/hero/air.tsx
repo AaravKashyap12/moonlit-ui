@@ -24,29 +24,29 @@ const cloud = (x: number, y: number) => {
   return mix(mix(grain(i, j), grain(i + 1, j), u), mix(grain(i, j + 1), grain(i + 1, j + 1), u), v);
 };
 
-type Hours = { /** The hours at the two ends, and when the sun is up. */ from?: number; to?: number; rises?: number; sets?: number };
-/** `day` and `night`: how far up it goes at either end, in px. */
-export function Air({ from = 7.9, to = 24.3, rises = 6.3, sets = 17.97, className }: Hours & { className?: string }) {
+/** `from` and `to`: the hours at the two ends of the picture. `sun`: when it is up that day. */
+export function Air({ from, to, sun: { rises, sets }, className }: { from: number; to: number; sun: { rises: number; sets: number }; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = ref.current!, c = el.getContext("2d")!;
     const draw = () => {
-      const k = Math.min(2, devicePixelRatio || 1), w = el.clientWidth, h = el.clientHeight, small = w < 760;
+      const k = Math.min(2, devicePixelRatio || 1), w = el.clientWidth, h = el.clientHeight;
       if (!w || !h) return;
       el.width = Math.round(w * k); el.height = Math.round(h * k);
       c.setTransform(k, 0, 0, k, 0, 0);
       const ink = c.createLinearGradient(0, 0, w, 0);
-      for (let i = 0; i <= 64; i++) ink.addColorStop(i / 64, `rgb(${top(from + ((to - from) * i) / 64, rises, sets).join(" ")})`);
+      for (let i = 0; i <= 96; i++) ink.addColorStop(i / 96, `rgb(${top(from + ((to - from) * i) / 96, rises, sets).join(" ")})`);
       c.fillStyle = ink;
-      // on a phone the words go from edge to edge, so the night stays under them
-      const day = small ? 34 : 62, night = small ? 54 : Math.min(h - 84, 340);
+      // it may only rise where there are no words: to the right of them, if there is room, and otherwise not at all
+      const words = Math.min(104, Math.max(20, w * 0.064)) + 600, room = w - words;
+      const day = w < 760 ? 34 : 58, night = room < 260 ? day + 12 : Math.min(h - 84, 380), from0 = room < 260 ? 0.4 : (words - 150) / w;
       const gap = 4.6;
       // from the picture upwards, and the first of it is solid, so that there is no join
       c.fillRect(0, h - 3, w, 4);
       for (let y = 0, n = 0; y < h; y += gap, n++) {
         const base = Math.round((h - y - gap / 2) * k) / k;
         const half = (x: number) => {
-          const v = x / w, reach = mix(day, night, smooth(0.36, 0.86, v) ** 1.25);
+          const v = x / w, reach = mix(day, night, smooth(from0, 0.9, v) ** 1.35);
           // the cloud makes the edge of it ragged, and leaves the foot alone
           const lies = (cloud(x / 290 + 3, y / 34) * 0.6 + cloud(x / 110 + 8, y / 13) * 0.4 - 0.5) * 0.62;
           const t = 1.12 - y / reach + lies * smooth(0, 46, y);

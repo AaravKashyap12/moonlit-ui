@@ -1,5 +1,6 @@
 /*
- * The moon with the hare in front of it, from our mark, cut in one line for each part: site/hero/moon-lines.ts.
+ * The moon with the hare in front of it, from our mark, cut in one line for each part: public/art/moon-day.svg and
+ * moon-night.svg, and site/hero/moon-lines.ts, which says which line is which.
  *
  *   node tools/art/moon-lines.mjs
  *
@@ -49,7 +50,7 @@ function cut({ parts, mark, night }) {
   const SHE = { scale: 0.96, x: 0.03, y: 0.77 };
   const inside = (x, y) => y > R * (0.765 - 0.07 * Math.exp(-(((x / R - 0.02) / 0.44) ** 2)) + 0.05 * (x / R + 0.3) ** 2) || shapes.some((p) => pen.isPointInPath(p, (x / R - SHE.x) / SHE.scale, (y / R - SHE.y) / SHE.scale));
   /** 0 outside her, 1 inside, and in between for a hair's breadth, so that a line swells into her. */
-  const she = (x, y) => { let n = 0; for (let i = -3; i <= 3; i++) for (const j of [-1.6, 0, 1.6]) n += inside(x + i * 1.1, y + j); return n / 21; };
+  const she = (x, y) => { let n = 0; for (let i = -4; i <= 4; i++) for (const j of [-1.6, 0, 1.6]) n += inside(x + i * 1.5, y + j); return smooth(0, 1, n / 27); };
   const width = (x, y) => {
     const d = dark(x / R, y / R), q = she(x, y);
     return PITCH * (night ? mix(0.86 - 0.66 * d, 0.045, q) : mix(0.085 + 0.44 * d, 0.9, q));
@@ -77,11 +78,11 @@ function cut({ parts, mark, night }) {
     // a point where there is something to say: at the ends, every so often, and close together where she begins
     const xs = [l.a];
     let was = width(l.a, l.y), last = l.a;
-    for (let x = l.a + 1.5; x < l.b - 1; x += 1.5) { const w = width(x, l.y); if (Math.abs(w - was) > 0.42 || x - last > 17) { xs.push(x); was = w; last = x; } }
+    for (let x = l.a + 1.5; x < l.b - 1; x += 1.5) { const w = width(x, l.y); const tip = Math.min(x - l.a, l.b - x); if (Math.abs(w - was) > 0.3 || x - last > 18 || (tip < 15 && x - last > 2.9)) { xs.push(x); was = w; last = x; } }
     xs.push(l.b);
     const up = [], foot = [];
     xs.forEach((x, i) => {
-      const end = Math.min(1, Math.min(x - l.a, l.b - x) / 10), half = i && i < xs.length - 1 ? Math.max(0.2, (width(x, l.y) / 2) * (0.35 + 0.65 * end)) : 0;
+      const end = clamp(Math.min(x - l.a, l.b - x) / 15), half = i && i < xs.length - 1 ? Math.max(0.18, (width(x, l.y) / 2) * Math.sqrt(1 - (1 - end) ** 2)) : 0;
       const y = l.y + Math.sin(x * 0.017 + l.row * 1.7) * 0.4 + Math.sin(x * 0.05 + l.row) * 0.2;
       up.push(`${+x.toFixed(1)} ${+(y - half).toFixed(1)}`); if (half) foot.unshift(`${+x.toFixed(1)} ${+(y + half).toFixed(1)}`);
     });
@@ -96,10 +97,13 @@ const page = await browser.newPage();
 const [day, night] = [await page.evaluate(cut, { parts, mark, night: false }), await page.evaluate(cut, { parts, mark, night: true })];
 await browser.close();
 if (day.length !== parts.length) throw new Error(`${day.length} lines for ${parts.length} parts`);
-fs.writeFileSync(path.join(root, "site/hero/moon-lines.ts"), `// Made by tools/art/moon-lines.mjs. Don't change it by hand.
-/** One line of the moon: the part it stands for, which rule it is on, where it begins and ends, how many KB of code the part is, and its shape by day and by night. The middle of the moon is 0, 0. */
-export type MoonLine = [id: string, row: number, from: number, to: number, kb: number, day: string, night: string];
+for (const [name, lines, ink] of [["day", day, "#0c0d10"], ["night", night, "#dfe5f4"]])
+  fs.writeFileSync(path.join(root, `public/art/moon-${name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-350 -350 700 700" fill="${ink}"><path d="${lines.map((l) => l[5]).join("")}"/></svg>`);
+fs.writeFileSync(path.join(root, "site/hero/moon-lines.ts"), `// Made by tools/art/moon-lines.mjs, with public/art/moon-day.svg and moon-night.svg. Don't change it by hand.
+/** One line of the moon: the part it stands for, which rule it is on, where it begins and ends, and how many KB of code the part is. The middle of the moon is 0, 0. */
+export type MoonLine = [id: string, row: number, from: number, to: number, kb: number];
 export const MOON = { radius: 336, pitch: 6.72, first: ${(-336 + 6.72 * 0.6).toFixed(3)} };
-export const lines: MoonLine[] = ${JSON.stringify(day.map((l, i) => [...l, night[i][5]]))};
+export const lines: MoonLine[] = ${JSON.stringify(day.map((l) => l.slice(0, 5)))};
 `);
-console.log(parts.length, "parts,", day.length, "lines,", (fs.statSync(path.join(root, "site/hero/moon-lines.ts")).size / 1024).toFixed(0), "KB");
+const kb = (f) => (fs.statSync(path.join(root, f)).size / 1024).toFixed(0);
+console.log(parts.length, "parts,", day.length, "lines,", kb("public/art/moon-day.svg"), "and", kb("public/art/moon-night.svg"), "KB");

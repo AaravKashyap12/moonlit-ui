@@ -35,8 +35,15 @@ const World = ({ small }: { small: boolean }) => <Globe label="Where our team is
 /** What lies on it. `w` and `t` are how wide and tall the part is; `at` is where the drawing lies on it, in hundredths of its width: across, down, how wide, and its own proportions. */
 type Lying = { id: string; art: string; w: number; t: number; z: number; at: [x: number, y: number, w: number, r: number]; state?: string; part?: (small: boolean) => React.ReactNode; act?: Act; name?: string };
 const TABLE: Lying[] = [
-  { id: "weather", art: "weather", w: 560, t: 522, z: 0.74, at: [0.89, 0.89, 98.2, 1.6] },
-  { id: "globe", art: "globe", w: 520, t: 568, z: 1.16, at: [5.01, 5.01, 89.98, 1], part: (small) => <World small={small} /> },
+  { id: "weather", art: "weather", w: 560, t: 522, z: 0.74, at: [0.89, 0.89, 98.2, 1.6], act: async (h) => {
+    // the afternoon goes, the lamp comes on in the house, and it snows
+    await h.drag(h.find(".moon-weather-knob")?.parentElement, [0.03, 0.4], [0.6, 0.4], 2300);
+    await h.wait(500);
+  } },
+  { id: "globe", art: "globe", w: 520, t: 568, z: 1.16, at: [5.01, 5.01, 89.98, 1], part: (small) => <World small={small} />, act: async (h) => {
+    await h.drag(h.find(".moon-globe-view"), [0.3, 0.62], [0.52, 0.56], 1300);
+    await h.wait(900);
+  } },
   { id: "seats", art: "seats", w: 440, t: 670, z: 0.88, at: [0, 7.9, 100, 440 / 552] },
   { id: "loupe", art: "quay", w: 640, t: 480, z: 0.76, at: [0.78, 0.78, 98.4, 1.5] },
   { id: "turntable", art: "turntable", w: 560, t: 632, z: 1.08, at: [0.89, 0.89, 98.22, 450 / 350], act: async (h) => {
@@ -68,7 +75,7 @@ const TABLE: Lying[] = [
 const touch = { x: 0, y: 0 };
 const quiet = () => new Promise<void>((ok) => ("requestIdleCallback" in window ? requestIdleCallback(() => ok(), { timeout: 1600 }) : setTimeout(ok, 120)));
 
-function Thing({ of, alive, up, small, onReach, className }: { of: Lying; alive: boolean; up: boolean; small: boolean; onReach: (id: string, on: boolean) => void; className?: string }) {
+function Thing({ of, alive, up, small, onReach, className }: { of: Lying; alive: boolean; up: boolean; small: boolean; onReach: (id: string, on: boolean, now?: boolean) => void; className?: string }) {
   const Proof = demos[of.id].Proof, part = useRef<HTMLDivElement>(null), opening = useRef<Opening | null>(null);
   // a drawing opens only once there is something finished under it
   const [ready, setReady] = useState(false);
@@ -99,15 +106,16 @@ function Thing({ of, alive, up, small, onReach, className }: { of: Lying; alive:
       data-open={open || undefined}
       className={cn(s.cell, className)}
       onPointerEnter={(e) => { if (!e.nativeEvent.isTrusted) return; Object.assign(touch, { x: e.clientX, y: e.clientY }); onReach(of.id, true); }}
-      onPointerDownCapture={(e) => e.nativeEvent.isTrusted && onReach(of.id, true)}
+      onPointerMove={(e) => { if (e.nativeEvent.isTrusted && !on) Object.assign(touch, { x: e.clientX, y: e.clientY }); }}
+      onPointerDownCapture={(e) => { if (!e.nativeEvent.isTrusted || on) return; Object.assign(touch, { x: e.clientX, y: e.clientY }); onReach(of.id, true, true); }}
       onPointerLeave={(e) => e.nativeEvent.isTrusted && onReach(of.id, false)}
-      onFocus={(e) => e.target.matches(":focus-visible") && onReach(of.id, true)}
+      onFocus={(e) => e.target.matches(":focus-visible") && onReach(of.id, true, true)}
     >
+      <a href={`/components/${of.id}`} className={s.name}>{name}</a>
       <div className={s.thing} style={{ "--w": `${of.w}px`, "--t": `${of.t}px`, "--z": of.z } as React.CSSProperties}>
         <i aria-hidden className={s.plate} style={{ "--day": `url(/art/plate-${of.art}.avif)`, "--night": `url(/art/plate-${of.art}-night.avif)`, left: `${x}%`, marginTop: `${y}%`, width: `${w}%`, aspectRatio: r } as React.CSSProperties} />
         <div ref={part} className={s.part} inert={!alive || undefined}>{up && (of.part ? of.part(small) : <Proof state={of.state ?? lightById[of.id].first} />)}</div>
       </div>
-      <a href={`/components/${of.id}`} className={s.name}>{name}</a>
     </div>
   );
 }
@@ -161,14 +169,16 @@ export function Plates() {
     return () => void (here = false);
   }, [small]);
 
-  const back = useRef(0);
-  const reach = useCallback((id: string, on: boolean) => {
+  const back = useRef(0), meant = useRef(0);
+  /** A hand that only crosses a thing on its way to another hasn't reached for it: it has to stay a moment, or press. */
+  const reach = useCallback((id: string, on: boolean, now = false) => {
     clearTimeout(back.current);
+    clearTimeout(meant.current);
     setTheirs(true);
-    if (on) return wake(id);
+    if (on) { if (now) return wake(id); meant.current = window.setTimeout(() => wake(id), 75); return; }
     back.current = window.setTimeout(() => { if (table.current?.contains(document.activeElement) && document.activeElement !== document.body) return; setTheirs(false); }, 2600);
   }, [wake]);
-  useEffect(() => () => clearTimeout(back.current), []);
+  useEffect(() => () => { clearTimeout(back.current); clearTimeout(meant.current); }, []);
 
   // one hand, which goes round the table for as long as nobody else does
   const from = useRef(0);
@@ -191,13 +201,13 @@ export function Plates() {
         el.dataset.byHand = "";
         try {
           const box = cell.querySelector(`.${s.plate}`)!;
-          await hand.to(box, ...(SPOT[of.id] ?? [0.5, 0.5]), from.current === 1 ? 620 : 1100);
+          await hand.to(box, ...(SPOT[of.id] ?? [0.5, 0.5]), from.current === 1 ? 560 : 900);
           const at = pointer.current!.getBoundingClientRect();
           Object.assign(touch, { x: at.left, y: at.top });
           wake(of.id);
-          await hand.wait(900);
+          await hand.wait(820);
           await act?.(hand);
-          await hand.wait(500);
+          await hand.wait(320);
         } catch (e) { if (!(e instanceof Stopped)) throw e; } finally { hand.stop(); delete el.dataset.byHand; }
       }
     })();
@@ -214,7 +224,7 @@ export function Plates() {
           <p className={cn(h.sub, s.sub)}>Free, <a href={SOURCE_URL}>open-source</a> React components. They’re drawings until you touch them.</p>
           <div className={s.go}>
             <a href="/components" className={h.button}>Browse components<ArrowRight aria-hidden /></a>
-            <Command id={last} name={lightById[last].name} />
+            <Command id={last} name={lightById[last].name} room={9} />
           </div>
           <button type="button" aria-pressed={still} onClick={() => setStill(!still)} className={s.still}>{still ? <Play aria-hidden /> : <Pause aria-hidden />}{still ? "Start the hand" : "Stop the hand"}</button>
         </div>
