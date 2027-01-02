@@ -1,6 +1,7 @@
 "use client";
 
 import NumberFlow from "@number-flow/react";
+import { Bell } from "@/registry/moonlit/bell";
 import { NotificationSettings } from "@/registry/moonlit/notification-settings";
 import { usePressed } from "./tile";
 import type { Demo } from "./types";
@@ -11,36 +12,26 @@ function Proof({ state }: { state: string }) {
   return <NotificationSettings key={state} defaultValue={state === "quiet" ? { ...QUIET, quiet: [8, 20] } : undefined} className="mx-auto max-w-[760px]" />;
 }
 
-/** Tile: three nights' marks are swept into the morning. */
-const DAYS = [
-  [0.05, 0.14, 0.24, 0.42, 0.55, 0.9],
-  [0.1, 0.2, 0.47, 0.63, 0.86, 0.95],
-  [0.03, 0.17, 0.28, 0.5, 0.7, 0.92],
-];
+/** Tile: last week, a dot for each time. Then it is made quieter, and what wouldn’t have come goes grey. */
 function Tile({ run }: { run: number }) {
-  const quiet = !usePressed(run, 1100);
+  const quiet = !usePressed(run, 1500);
   return (
-    <div className="moon-panel w-[252px] px-4 pt-3 pb-4 text-[12px]/[17px]">
-      <p className="flex items-baseline gap-2 text-muted-foreground">
-        <span className="text-[22px]/[28px] font-[580] tracking-[-0.03em] text-foreground tabular-nums">
-          <NumberFlow value={quiet ? 11 : 18} />
+    <div className="flex w-[222px] items-start justify-between [--moon-bell-dot:6.25px]">
+      <p className="text-[12.5px]/[17px] text-muted-foreground">
+        <span className="block text-[28px]/[34px] font-[580] tracking-[-0.045em] text-foreground tabular-nums">
+          <NumberFlow value={quiet ? 42 : 274} />
         </span>
-        {quiet ? "instead of 18" : "last week"}
+        {quiet ? (
+          <>
+            instead
+            <br />
+            of 274
+          </>
+        ) : (
+          "last week"
+        )}
       </p>
-      <div className="moon-pings mt-2" style={{ height: 66, "--row": "22px" } as React.CSSProperties}>
-        <span className="moon-pings-quiet" style={{ left: 0, width: "33%", opacity: quiet ? 1 : 0 }} />
-        {DAYS.map((day, d) => (
-          <span key={d} className="contents">
-            <span className="moon-pings-day" style={{ "--day": d } as React.CSSProperties} />
-            {day.map((x, i) => (
-              <i key={i} className="moon-pings-mark" data-open={(i + d) % 3 === 0 ? "" : undefined} data-as={quiet && x < 0.33 ? "kept" : "now"} style={{ "--x": quiet && x < 0.33 ? 0.33 : x, "--day": d } as React.CSSProperties} />
-            ))}
-            <b className="moon-pings-sum" data-empty={quiet ? undefined : ""} style={{ "--x": 0.33, "--day": d } as React.CSSProperties}>
-              {day.filter((x) => x < 0.33).length}
-            </b>
-          </span>
-        ))}
-      </div>
+      <Bell all={274} left={quiet ? 42 : 274} opened={54} ring={run > 0 && !quiet} className="!border-0 [&>svg]:!bg-none" />
     </div>
   );
 }

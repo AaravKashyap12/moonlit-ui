@@ -3,9 +3,9 @@ import type { Part } from "./types";
 export const part: Part = {
   id: "api-keys",
   name: "API keys",
-  purpose: "Every key, what has been using it, and a safe way to find out if anybody would miss it.",
+  purpose: "Every key, cut by how much it’s used, and a safe way to find out if anybody would miss it.",
   behaviour:
-    "Each key has its last ninety days beside it, and the names of what called it. Switch one off and it says what would stop, and offers to try it for five minutes, after which it comes back by itself. The ones nothing has used for months can go together, and are kept for a week. A new one is shown once.",
+    "Each key has a tooth for every week, as tall as it was used, and the names of what called it. One in use has its bow in colour, and one that nobody has used for months has gone pale. Switch one off and it says what would stop, and offers to try it for five minutes, after which it comes back by itself. Its place stays empty, with a dotted line round it, so you can see what’s missing. The ones nobody uses can go together, and are kept for a week. A new one is a blank, and is shown once.",
   file: "registry/moonlit/api-keys.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
   states: [
@@ -19,6 +19,7 @@ export const part: Part = {
     "Switched off is not gone: there is a week to change your mind",
     "Asks what a new key is for, as that is what nobody remembers",
     "The whole of a key is shown once, with something to copy it",
+    "The last four letters are on its bow, as you have them in your notes",
   ],
   keys: [
     ["Tab", "From one key to the next"],
@@ -31,10 +32,12 @@ export const part: Part = {
     ["onSwitch", "(id, on, trial) => void", ""],
     ["onMake", "({ name, can }) => Promise<string>", "Makes one, and gives back the whole of it"],
     ["now, locale", "Date, string", ""],
+    ["CutKey", "{ days, ends, idle, out }", "From cut-key: one key, without the list"],
   ],
   motion: [
+    ["A key", "is lifted out by its bow · 420 ms, and lies down again · 620 ms"],
     ["What would stop", "opens under the key · 520 ms · cubic-bezier(.2,.8,.12,1)"],
-    ["Reduced motion", "it is open"],
+    ["Reduced motion", "a key is there or it isn’t, and what would stop is open"],
   ],
   rules: [
     "End a trial on your server as well. A closed laptop shouldn’t keep the till shut.",

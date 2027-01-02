@@ -1,12 +1,13 @@
 "use client";
 
-import { KeyRound, Plus, Undo2 } from "lucide-react";
+import { Plus, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { CheckboxItem } from "./checkbox";
 import { Told } from "./count";
 import { CopyButton } from "./copy-button";
+import { CutKey } from "./cut-key";
 import { Field, FieldError, FieldLabel } from "./field";
 import { Input } from "./input";
 import { Switch } from "./switch";
@@ -17,10 +18,11 @@ import "./api-keys.css";
 /*
  * API keys, and what would stop.
  *
- * Nobody ever takes an old key away, because nobody knows what it is holding up. So each has its last ninety days
- * beside it, and what has been using it by name. Switch one off and it says first what would stop, and offers to try
- * it for five minutes: if somebody shouts, it comes back by itself. The ones that nothing has used since the summer
- * can all go at once, and are kept for a week in case.
+ * Nobody ever takes an old key away, because nobody knows what it is holding up. So each is a key that is cut by its
+ * own use, a tooth for every week, and lies in a place of its own with what has been using it by name. One that is in
+ * use has its bow in colour, and one that nobody has used for months has gone pale. Switch one off and it says first what would stop, and offers to try it for
+ * five minutes: if somebody shouts, it comes back by itself. What is switched off leaves its place empty, and the ones
+ * that nothing has used since the summer can all go at once. They are kept for a week in case.
  */
 
 export type ApiKey = {
@@ -52,6 +54,7 @@ export type ApiKeysProps = Omit<React.ComponentProps<"section">, "children"> & {
   locale?: string;
 };
 
+const NONE: number[] = [];
 const NUMBERS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 
 /** Every key, what has used it, and a way to find out if anybody would miss it. */
@@ -187,20 +190,20 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
         )}
       </div>
 
-      <ul className="moon-panel mt-[5px] px-4 @[560px]:px-5">
+      <div className="moon-keycase moon-panel mt-[5px]">
+        <ul>
         {keys.map((k) => {
           const is = off[k.id];
           const days = quiet(k);
-          const most = Math.max(1, ...k.calls);
           const live = daily(k) > 0;
           const secs = typeof is === "number" ? Math.max(0, Math.round((is - (clock || is)) / 1000)) : 0;
           return (
-            <li key={k.id} className="border-b border-border/70 py-3.5 last:border-0">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-2.5 @[660px]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)_auto]">
+            <li key={k.id} className="moon-keycase-one">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-2 @[660px]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_106px]">
                 <div className="min-w-0">
                   <p className="flex flex-wrap items-baseline gap-x-2">
                     <span className={cn("text-[14px]/[20px] font-[560] transition-colors duration-300", is !== undefined && "text-muted-foreground")}>{k.name}</span>
-                    <span className="font-mono text-[12px] text-muted-foreground">…{k.ends}</span>
+                    <span className="sr-only">ending in {k.ends}</span>
                   </p>
                   <p className="text-[13px]/[18px] text-pretty text-muted-foreground tabular-nums">
                     {is === "off"
@@ -217,27 +220,18 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
                   </p>
                 </div>
                 <div className="order-last col-span-2 @[660px]:order-none @[660px]:col-span-1">
-                  <span aria-hidden className="moon-api-strip" data-off={is === undefined ? undefined : ""}>
-                    <svg viewBox={`0 0 ${Math.max(1, k.calls.length)} 34`} preserveAspectRatio="none">
-                      {k.calls.map((c, i) => c > 0 && <rect key={i} x={i + 0.12} width=".76" y={34 - Math.max(2, (c / most) * 31)} height={Math.max(2, (c / most) * 31)} />)}
-                    </svg>
-                    {k.calls.length > 0 && days > 20 && (
-                      <span className="moon-api-quiet" style={{ "--from": (k.calls.length - days) / k.calls.length } as React.CSSProperties}>
-                        {days >= k.calls.length ? "Never" : `Since ${day.format(now.getTime() - days * 864e5)}, nothing`}
-                      </span>
-                    )}
-                  </span>
+                  <CutKey days={k.calls} ends={k.ends} idle={k.calls.length >= idle && days >= idle} out={is !== undefined} />
                 </div>
                 {is === undefined ? (
-                  <Switch size="sm" checked aria-label={`${k.name} on`} onCheckedChange={() => (live ? setAsking(asking === k.id ? null : k.id) : turn([k.id], "off"))} />
+                  <Switch size="sm" checked className="justify-self-end" aria-label={`${k.name} on`} onCheckedChange={() => (live ? setAsking(asking === k.id ? null : k.id) : turn([k.id], "off"))} />
                 ) : (
-                  <Button variant="secondary" size="sm" register={false} onClick={() => turn([k.id], "on")} aria-label={`Put back ${k.name}`}>
+                  <Button variant="secondary" size="sm" className="justify-self-end" register={false} onClick={() => turn([k.id], "on")} aria-label={`Put back ${k.name}`}>
                     <Undo2 /> Put back
                   </Button>
                 )}
               </div>
               {asking === k.id && (
-                <div className="moon-arrive mt-3 rounded-[10px] bg-(--moon-warning-soft) px-3.5 py-3" role="alert">
+                <div className="moon-keycase-ask moon-arrive" role="alert">
                   <p className="text-pretty">
                     <span className="font-[570]">{k.uses?.length ? `${names.format(k.uses).replace(/^./, (c) => c.toUpperCase())} would stop.` : "Something would stop."}</span> That is {count.format(daily(k))} calls a day.
                   </p>
@@ -258,11 +252,14 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
           );
         })}
         {!keys.length && (
-          <li className="flex items-center gap-3 py-6 text-muted-foreground">
-            <KeyRound className="size-5" aria-hidden /> There are none yet. Make one when something needs to get in.
+          <li className="moon-keycase-one grid items-center gap-x-6 gap-y-2 text-muted-foreground @[660px]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_106px]">
+            <p className="text-pretty">There are none yet. Make one when something needs to get in.</p>
+            <CutKey days={NONE} out />
           </li>
         )}
-      </ul>
+        </ul>
+        {keys.some((k) => k.calls.length > 0) && <p className="moon-keycase-foot">A tooth for each week, as tall as the key was used.</p>}
+      </div>
     </section>
   );
 }

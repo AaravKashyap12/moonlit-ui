@@ -1,8 +1,9 @@
 "use client";
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ModelChoices, ModelPicker, type ModelChoice } from "@/registry/moonlit/model-picker";
+import { pour, SandTimer } from "@/registry/moonlit/sand-timer";
 import type { Demo } from "./types";
 
 const MODELS: ModelChoice[] = [
@@ -18,11 +19,7 @@ const bare = MODELS.map(({ record: _, ...m }) => m);
 
 function Choices(props: Partial<React.ComponentProps<typeof ModelChoices>>) {
   const [value, setValue] = useState("everyday");
-  return (
-    <div className="rounded-2xl bg-card p-2 py-3 shadow-[0_0_0_1px_var(--moon-border-strong)]">
-      <ModelChoices models={MODELS} ask={ASK} month={MONTH} value={value} onChange={setValue} {...props} />
-    </div>
-  );
+  return <ModelChoices models={MODELS} ask={ASK} month={MONTH} value={value} onChange={setValue} {...props} />;
 }
 function FromButton() {
   const [value, setValue] = useState("everyday");
@@ -60,46 +57,47 @@ function State({ state }: { state: string }) {
 }
 function Proof({ state }: { state: string }) {
   return (
-    <div className="mx-auto w-full max-w-[360px]">
+    <div className="mx-auto w-full max-w-[440px]">
       <State key={state} state={state} />
     </div>
   );
 }
 
-/** Tile: three waits set off together, three times as fast as they really are. */
+const SHELF = [
+  { name: "Quick", price: "0.4p", wait: 3.9, first: 0.1 },
+  { name: "Everyday", price: "3.5p", wait: 8.4, first: 0.11 },
+  { name: "Thorough", price: "21p", wait: 23.5, first: 0.38 },
+];
+/** At rest they are four seconds in: one is done, and as many grains have run in each of the others. */
+const REST = 4;
+/** Tile: three of them turned over together, and run four times as fast as they really do. */
 function Tile({ run }: { run: number }) {
-  const rows = [
-    ["Quick", "0.4p", 3.9],
-    ["Everyday", "3.5p", 8.4],
-    ["Thorough", "21p", 23.5],
-  ] as const;
-  const [s, setS] = useState(24);
+  const shelf = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!run || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timers = [...shelf.current!.querySelectorAll(".moon-sand")];
     const start = performance.now();
     let raf = requestAnimationFrame(function step(t) {
-      const now = Math.max(0, ((t - start) / 1000) * 3);
-      setS(now);
-      if (now < 24) raf = requestAnimationFrame(step);
+      const ms = Math.max(0, t - start);
+      const turned = ms < 420 ? (1 - (1 - ms / 420) ** 3) * 180 : 0;
+      timers.forEach((timer, i) => pour(timer, turned ? 1 : Math.min(1, ((ms - 420) / 1000) * (4 / SHELF[i]!.wait)), turned));
+      if (ms < 6500) raf = requestAnimationFrame(step);
     });
-    return () => (cancelAnimationFrame(raf), setS(24));
+    return () => (cancelAnimationFrame(raf), timers.forEach((timer, i) => pour(timer, Math.min(1, REST / SHELF[i]!.wait))));
   }, [run]);
   return (
-    <div className="moon-model grid w-[232px] gap-3.5">
-      {rows.map(([name, price, wait]) => (
-        <div key={name}>
-          <div className="flex justify-between">
-            <strong className="font-[560]">{name}</strong>
-            <span className="moon-model-price">{price}</span>
-          </div>
-          <span className="moon-model-wait !mt-1 !grid-cols-[minmax(0,1fr)_34px]">
-            <span style={{ width: `${(wait / 23.5) * 100}%`, "--model-first": name === "Thorough" ? "38%" : "10%", "--model-run": Math.min(1, s / wait) } as React.CSSProperties}>
-              <i />
+    <div ref={shelf} className="moon-model w-[232px] !overflow-visible">
+      <div className="grid grid-cols-[64px_78px_90px] items-end">
+        {SHELF.map((m, i) => (
+          <div key={m.name} className="moon-model-row !block text-center !cursor-[inherit]" data-chosen={i === 1 || undefined}>
+            <span className="flex justify-center">
+              <SandTimer grains={Math.round(m.wait * 10)} first={m.first} gone={Math.min(1, REST / m.wait)} />
             </span>
-            <span>{Math.round(Math.min(s, wait))} s</span>
-          </span>
-        </div>
-      ))}
+            <strong className="mt-1.5 block text-[12.5px]/[16px] font-[560] tracking-[-0.01em]">{m.name}</strong>
+            <span className="block text-[12.5px]/[16px] text-muted-foreground">{m.price}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

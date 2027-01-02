@@ -7,6 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "./button";
 import { costOf, holdsOf, waitOf, type ModelAsk, type ModelChoice } from "./model-cost";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { coinFor, grainFor, pour, SandTimer, sizeOf, type Coin } from "./sand-timer";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./model-picker.css";
@@ -14,10 +15,11 @@ import "./model-picker.css";
 /*
  * Model picker: what choosing costs you, for the question you're asking.
  *
- * "£12 for a million tokens" and "slower" are nothing you can feel. Here each
- * price is for the question that's written, and each wait is run for you, at
- * its real speed: they all set off as it opens, and the quick one is home while
- * the slow one is still thinking. Point at one to run it again.
+ * "£12 for a million tokens" and "slower" are nothing you can feel. So each model is a sand timer, with a grain in it for
+ * every tenth of a second it would take over this question, and beside it are the coins it would cost. They are all
+ * turned over as it opens and run at their real speed: the quick one is done while the slow one is still on the pale
+ * grains, which are the time before the first word. Point at one to turn it over again. One that can't hold the
+ * question is full to the top, and what it can't hold lies in a heap beside it. The one you've chosen is in colour.
  */
 
 export { costOf, holdsOf, waitOf, type ModelAsk, type ModelChoice } from "./model-cost";
@@ -25,6 +27,8 @@ type Words = {
   title: string;
   model: string;
   money: (pounds: number) => string;
+  /** When it costs nothing. */
+  free: string;
   seconds: (s: number) => string;
   /** While it runs: "2 of 24 s". */
   running: (s: number, of: number) => string;
@@ -41,6 +45,7 @@ const WORDS: Words = {
   title: "For this question",
   model: "Model",
   money,
+  free: "Free",
   seconds,
   running: (s, of) => `${of < 9.95 ? s.toFixed(1) : Math.floor(s)} of ${seconds(of)}`,
   wait: (all, first) => `about ${all}, the first word after ${first}`,
@@ -61,94 +66,173 @@ export type ModelChoicesProps = Omit<React.ComponentProps<"div">, "children" | "
   words?: Partial<Words>;
 };
 
+/** How many stand side by side before there's a second shelf. */
+const acrossFor = (n: number) => (n <= 4 ? n : Math.ceil(n / Math.ceil(n / 4)));
+
 /** The models, with what each would cost and how long it would take over this question. */
 export function ModelChoices({ models, ask, month, value, onChange, words: wordsProp, className, ...props }: ModelChoicesProps) {
   const uid = useId();
   const words = { ...WORDS, ...wordsProp };
   const [near, setNear] = useState<string | null>(null);
-  const longest = Math.max(...models.filter((m) => holdsOf(m, ask) === 1).map((m) => waitOf(m, ask)), 0.1);
+  const able = models.filter((m) => holdsOf(m, ask) === 1);
+  const longest = Math.max(...able.map((m) => waitOf(m, ask)), 0.1);
+  // a tenth of a second, unless they take a great deal longer or less than that is good for
+  const grain = grainFor(longest);
+  const coin = coinFor(Math.max(...able.map((m) => costOf(m, ask) * 100), 0));
   const chosen = models.find((m) => m.id === value);
   const shown = models.find((m) => m.id === near) ?? chosen;
   const by = shown && chosen && month ? costOf(shown, month) - costOf(chosen, month) : 0;
+  const price = (n: number) => (n > 0 ? words.money(n) : words.free);
+  const pictures = models.map((m) => {
+    const part = holdsOf(m, ask);
+    return part === 1 ? { grains: Math.max(1, Math.round(waitOf(m, ask) / grain)), coins: (costOf(m, ask) * 100) / coin } : { grains: 0, over: part };
+  });
+  const across = acrossFor(models.length);
   return (
     <div data-slot="moon-model-choices" className={cn("moon-model", className)} {...props}>
       <p id={`${uid}-title`} className="moon-model-title">
         {words.title}
       </p>
-      <RadioGroup aria-labelledby={`${uid}-title`} value={value} onValueChange={(v) => onChange(v as string)} className="moon-model-list">
-        {models.map((m) => {
-          const part = holdsOf(m, ask);
-          const fits = part === 1;
+      <RadioGroup
+        aria-labelledby={`${uid}-title`}
+        value={value}
+        onValueChange={(v) => onChange(v as string)}
+        className="moon-model-list"
+        data-many={models.length > 3 || undefined}
+        // each has the room its picture takes, and never less than its ticket does
+        style={{ "--model-across": models.length <= 4 ? pictures.map((p) => `minmax(0, ${Math.max(86, sizeOf(p).wide + 8)}fr)`).join(" ") : `repeat(${across}, minmax(0, 1fr))` } as React.CSSProperties}
+      >
+        {models.map((m, i) => {
+          const fits = holdsOf(m, ask) === 1;
           return (
             <label key={m.id} data-chosen={m.id === value || undefined} data-short={!fits || undefined} className="moon-model-row" onPointerEnter={(e) => e.pointerType === "mouse" && setNear(m.id)} onPointerLeave={() => setNear(null)}>
-              <Radio.Root value={m.id} disabled={!fits} aria-labelledby={`${uid}-${m.id}`} aria-describedby={`${uid}-${m.id}-more`} className="moon-model-dot" onFocus={(e) => e.currentTarget.matches(":focus-visible") && setNear(m.id)} onBlur={() => setNear(null)}>
-                <Radio.Indicator />
-              </Radio.Root>
-              <strong id={`${uid}-${m.id}`}>{m.name}</strong>
-              {fits && <span className="moon-model-price">{words.money(costOf(m, ask))}</span>}
-              <span id={`${uid}-${m.id}-more`} className="moon-model-note">
-                {fits ? m.note : words.short(part)}
-                {fits && <span className="sr-only">{`. ${words.money(costOf(m, ask))}, ${words.wait(words.seconds(waitOf(m, ask)), words.seconds(m.first))}`}</span>}
+              {fits ? (
+                <Wait model={m} ask={ask} grains={pictures[i]!.grains} coins={pictures[i]!.coins!} coin={coin} again={near === m.id} chosen={m.id === value} words={words} price={price(costOf(m, ask))} name={<Name id={`${uid}-${m.id}`} more={`${uid}-${m.id}-more`} model={m} fits onNear={setNear} />} />
+              ) : (
+                <>
+                  <span className="moon-model-picture" aria-hidden>
+                    <SandTimer {...pictures[i]!} />
+                  </span>
+                  <span className="moon-model-ticket">
+                    <Name id={`${uid}-${m.id}`} more={`${uid}-${m.id}-more`} model={m} fits={false} onNear={setNear} />
+                  </span>
+                </>
+              )}
+              <span id={`${uid}-${m.id}-more`} className="sr-only">
+                {fits ? `${m.note}. ${price(costOf(m, ask))}, ${words.wait(words.seconds(waitOf(m, ask)), words.seconds(m.first))}` : words.short(holdsOf(m, ask))}
               </span>
-              {fits && <Wait model={m} ask={ask} longest={longest} again={near === m.id} words={words} />}
             </label>
           );
         })}
       </RadioGroup>
-      {(models.some((m) => m.record) || month) && shown && (
+      {shown && (
         <div className="moon-model-foot">
-          {models.some((m) => m.record) && <p>{shown.record ?? "\u00a0"}</p>}
+          <p>
+            <strong>{holdsOf(shown, ask) === 1 ? shown.note : shown.name}</strong>
+            {models.some((m) => m.record) && shown.record && <span>{shown.record}</span>}
+          </p>
           {month && (
             <p>
-              {words.month(words.money(costOf(shown, month)))}
-              {Math.abs(by) >= 0.01 && <span>{by > 0 ? words.more(words.money(by)) : words.less(words.money(-by))}</span>}
+              {words.month(price(costOf(shown, month)))}
+              {Math.abs(by) >= 0.01 && <strong>{by > 0 ? words.more(words.money(by)) : words.less(words.money(-by))}</strong>}
             </p>
           )}
+          {models.map((m) => {
+            const part = holdsOf(m, ask);
+            return (
+              part < 1 && (
+                <p key={m.id} aria-hidden>
+                  <strong>{m.name}</strong>
+                  <span>{words.short(part)}</span>
+                </p>
+              )
+            );
+          })}
         </div>
       )}
     </div>
   );
 }
 
+/** What's on a ticket first: its name, and right behind it the one to press, so that it's never taken for the next one's. */
+function Name({ id, more, model, fits, onNear }: { id: string; more: string; model: ModelChoice; fits: boolean; onNear: (id: string | null) => void }) {
+  return (
+    <span className="moon-model-name">
+      <Radio.Root value={model.id} disabled={!fits} aria-labelledby={id} aria-describedby={more} className="moon-model-dot" onFocus={(e) => e.currentTarget.matches(":focus-visible") && onNear(model.id)} onBlur={() => onNear(null)}>
+        <Radio.Indicator />
+      </Radio.Root>
+      <strong id={id}>{model.name}</strong>
+    </span>
+  );
+}
+
+/** How long it takes to turn one over. */
+const TURN = 340;
+const settle = (t: number) => 1 - (1 - t) ** 3;
+
 /** The wait, run at the speed it really has. Drawn straight to the page, since nothing else has to know. */
-function Wait({ model, ask, longest, again, words }: { model: ModelChoice; ask: ModelAsk; longest: number; again: boolean; words: Words }) {
+function Wait({ model, ask, grains, coins, coin, again, chosen, words, price, name }: { model: ModelChoice; ask: ModelAsk; grains: number; coins: number; coin: Coin; again: boolean; chosen: boolean; words: Words; price: string; name: React.ReactNode }) {
   const el = useRef<HTMLSpanElement>(null);
+  const glass = useRef<HTMLSpanElement>(null);
   const time = useRef<HTMLSpanElement>(null);
   const say = useRef(words);
   useEffect(() => {
     say.current = words;
   });
   const wait = waitOf(model, ask);
-  const last = useRef(again);
+  const first = Math.min(1, model.first / wait);
+  const was = useRef({ opened: false, again, chosen });
+  const busy = useRef(false);
+  const stop = useRef(() => {});
   useEffect(() => {
-    // it runs when it opens and when it's pointed at, and not when the pointer goes
-    const left = last.current && !again;
-    last.current = again;
-    if (left || !el.current || !time.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const [bar, text] = [el.current, time.current];
+    // it's turned over when they open, when it's pointed at, and when it's picked unless it's running already
+    const now = was.current;
+    was.current = { opened: true, again, chosen };
+    const asked = !now.opened || (again && !now.again) || (chosen && !now.chosen && !busy.current);
+    if (!asked || !glass.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    stop.current();
+    const [timer, box, text] = [glass.current, el.current!, time.current!];
     const start = performance.now();
     let raf = 0;
     const step = (t: number) => {
-      const s = Math.min(wait, Math.max(0, (t - start) / 1000));
-      bar.style.setProperty("--model-run", String(s / wait));
+      const ms = Math.max(0, t - start);
+      const s = Math.min(wait, ms / 1000);
+      const turning = ms < TURN;
+      pour(timer, turning ? 1 : s / wait, turning ? settle(ms / TURN) * 180 : 0);
+      box.style.setProperty("--model-run", String(s / wait));
       text.textContent = s === wait ? say.current.seconds(wait) : say.current.running(s, wait);
-      bar.toggleAttribute("data-running", s < wait);
+      box.toggleAttribute("data-running", s < wait);
+      busy.current = s < wait;
       if (s < wait) raf = requestAnimationFrame(step);
     };
-    raf = requestAnimationFrame(step);
-    return () => {
+    stop.current = () => {
       cancelAnimationFrame(raf);
-      bar.style.removeProperty("--model-run");
-      bar.removeAttribute("data-running");
+      busy.current = false;
+      stop.current = () => {};
+      pour(timer, 1);
+      box.style.removeProperty("--model-run");
+      box.removeAttribute("data-running");
       text.textContent = say.current.seconds(wait);
     };
-  }, [again, wait]);
+    raf = requestAnimationFrame(step);
+  }, [again, chosen, wait, first]);
+  useEffect(
+    () => () => {
+      stop.current();
+      was.current.opened = false;
+    },
+    [wait, first],
+  );
   return (
-    <span className="moon-model-wait" aria-hidden>
-      <span ref={el} style={{ width: `${(wait / longest) * 100}%`, "--model-first": `${(model.first / wait) * 100}%` } as React.CSSProperties}>
-        <i />
+    <span ref={el} className="moon-model-wait">
+      <span className="moon-model-picture" aria-hidden>
+        <SandTimer ref={glass} grains={grains} first={first} coins={coins} coin={coin} />
       </span>
-      <span ref={time}>{words.seconds(wait)}</span>
+      <span className="moon-model-ticket">
+        {name}
+        <span className="moon-model-price" aria-hidden>{price}</span>
+        <span ref={time} className="moon-model-time" aria-hidden>{words.seconds(wait)}</span>
+      </span>
     </span>
   );
 }
