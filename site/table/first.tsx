@@ -23,7 +23,7 @@ import s from "./first.module.css";
  * there is always something that is first, and the command in the middle is always for that one.
  *
  * Until somebody reaches in, one hand goes round and does it for them. It is heard as anybody's hand is: what opens under
- * it opens under yours. When it has been everywhere it stays with the first. On a phone it is the middle of the window
+ * it opens under yours. When it has shown three of them it rests, and the third stays. On a phone it is the middle of the window
  * that wakes them, and a finger.
  */
 
@@ -35,9 +35,13 @@ type Lying = {
   load: () => Promise<{ demo: Demo }>;
   /** How its drawing runs: that is how it opens. */
   grain: Grain;
-  /** Where the hand comes down on it, across and down its drawing, and what it does there. */
-  spot: readonly [x: number, y: number];
-  act: Act;
+  /** How long it goes on by itself when it is new: the globe turns round to you. It does that under its drawing. */
+  settle?: number;
+  /** Puts it back as it is drawn, by its own controls. Without this it is taken away and a new one laid down. */
+  back?: (part: Element) => void;
+  /** Where the hand comes down on it, across and down its drawing, and what it does there. Only the ones it shows have this. */
+  spot?: readonly [x: number, y: number];
+  act?: Act;
 };
 const TABLE: Lying[] = [
   {
@@ -46,21 +50,16 @@ const TABLE: Lying[] = [
     spot: [0.37, 0.56],
     // the sky, pulled along: the sun goes down, the lamp comes on in the house, and it snows
     act: async (h) => { await h.drag(h.find(".moon-weather-view"), [0.37, 0.56], [0.94, 0.5], 2600); },
+    back: (part) => void part.querySelector(".moon-weather-knob")?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })),
   },
   {
     id: "trip", state: "plan", load: () => import("@/site/demos/trip"),
     grain: { as: "ruled", pitch: 6.746, first: 8.37 },
-    spot: [0.14, 0.72],
-    // the first train, half an hour late: the boat goes without you, and the day runs on into the dark
-    act: async (h) => {
-      const view = h.find(".moon-trip-view");
-      await h.drag(view, [0.14, 0.72], [0.1785, 0.72], 1100);
-      await h.wait(1500);
-    },
   },
   {
     id: "globe", state: "team", load: () => import("@/site/demos/globe"),
     grain: { as: "ball", lines: 82, lean: 20, r: 270.6, x: 300, y: 300 },
+    settle: 2600,
     spot: [0.3, 0.62],
     act: async (h) => {
       await h.drag(h.find(".moon-globe-view"), [0.3, 0.62], [0.52, 0.56], 1400);
@@ -83,22 +82,12 @@ const TABLE: Lying[] = [
   {
     id: "turntable", state: "deck", load: () => import("@/site/demos/turntable"),
     grain: { as: "rings", pitch: 7.13, first: 6, x: 230.5, y: 234.4 },
-    spot: [0.56, 0.2],
-    // turned by the hand, as you would to see what is on it. Nothing sounds
-    act: async (h) => {
-      const disc = h.find(".moon-turntable-record");
-      if (!disc) return;
-      const [cx, cy] = h.at(disc), r = disc.getBoundingClientRect().width * 0.41, from = -0.72;
-      await h.to(disc, 0.5 + Math.cos(from) * 0.41, 0.5 + Math.sin(from) * 0.41);
-      await h.press();
-      await h.draw((q) => [cx + Math.cos(from + q * 1.5) * r, cy + Math.sin(from + q * 1.5) * r], 1500);
-      h.release();
-      await h.wait(900);
-    },
   },
 ];
 /** Which of them is the first, where there is a table and on a phone. */
 const FIRST = { table: "weather", phone: "globe" };
+/** The ones the hand shows, in this order: its way from one to the next goes past the words and never over them. By the third it is plain what the others are. */
+const SHOWN = ["weather", "globe", "model-picker"].map((id) => TABLE.find((t) => t.id === id)!);
 const LONGEST = Math.max(...TABLE.map((t) => t.id.length));
 
 /** One column, and a finger instead of a pointer. */
@@ -110,27 +99,28 @@ const rest = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
 if (typeof window !== "undefined" && matchMedia(NARROW).matches) void import("@/site/demos/globe");
 
 /** One of them: its drawing, and the part over it. */
-function Drawn({ of, Proof, turn = 0, alive, onSaid, onOpening }: { of: Lying; Proof?: Demo["Proof"]; turn?: number; alive: boolean; onSaid: (id: string, open: boolean) => void; onOpening: (id: string, o: Opening | null) => void }) {
+function Drawn({ of, Proof, turn = 0, alive, onShut, onReady, onOpening }: { of: Lying; Proof?: Demo["Proof"]; turn?: number; alive: boolean; onShut: (id: string) => void; onReady: () => void; onOpening: (id: string, o: Opening | null) => void }) {
   const part = useRef<HTMLDivElement>(null), { name } = lightById[of.id];
   const opening = useRef<Opening | null>(null);
   useEffect(() => {
-    const o = (opening.current = new Opening(part.current!, of.grain, (open) => onSaid(of.id, open)));
+    const o = (opening.current = new Opening(part.current!, of.grain, () => onShut(of.id), onReady));
     onOpening(of.id, o);
-    return () => { o.stop(); onOpening(of.id, null); };
-  }, [of, onSaid, onOpening]);
+    return () => { o.close(); onOpening(of.id, null); };
+  }, [of, onShut, onReady, onOpening]);
   // it may open once there is something finished in it, and not before
   useEffect(() => {
     if (!Proof) return;
     let frame = 0, left = 2;
     const look = () => { if (part.current?.firstElementChild) left--; if (left > 0) frame = requestAnimationFrame(look); else opening.current?.has(true, calm()); };
     look();
+    opening.current?.stir(of.settle ?? 400);
     return () => { cancelAnimationFrame(frame); opening.current?.has(false); };
   }, [Proof, turn, of]);
   return (
     <div role="group" aria-label={name} data-thing={of.id} data-alive={alive || undefined} className={cn(s.thing, s[of.id])}>
       <a href={`/components/${of.id}`} className={s.name}>{name}<span className="sr-only">: its page. What follows is the part itself</span></a>
       <i aria-hidden className={s.drawn} />
-      <div ref={part} data-part className={s.part}>{Proof && <Proof key={turn} state={of.state} />}</div>
+      <div className={s.case}><div ref={part} data-part className={s.part}>{Proof && <Proof key={turn} state={of.state} />}</div></div>
     </div>
   );
 }
@@ -155,7 +145,7 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
   }, []);
   /** A place in the window, in the part's own pixels, and never outside it. */
   const inside = (id: string, x: number, y: number): Point => {
-    const box = table.current!.querySelector(`[data-thing="${id}"] > [data-part]`)!.getBoundingClientRect();
+    const box = table.current!.querySelector(`[data-thing="${id}"] [data-part]`)!.getBoundingClientRect();
     return { x: Math.min(box.width, Math.max(0, x - box.left)), y: Math.min(box.height, Math.max(0, y - box.top)) };
   };
 
@@ -197,18 +187,19 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
   }, []);
   useEffect(() => () => { const h = hand.current; clearTimeout(h.stays); clearTimeout(h.long); clearTimeout(h.away); }, []);
 
+  /** The ones that somebody has pressed something in: only what has been done has to be put back. */
   const used = useRef(new Set<string>());
-  /** It is a drawing again. What was done with it is put back out of sight, so that the next time it starts as it is drawn. A phone lets it go. */
-  const onSaid = useCallback((id: string, open: boolean) => {
-    if (open) return void used.current.add(id);
+  /** It is a drawing again. What was done with it is put back out of sight, so that the next time it starts as it is drawn. */
+  const onShut = useCallback((id: string) => {
     if (!used.current.has(id)) return;
     void (async () => {
-      await rest(700);
-      await quiet(3000);
+      const { back } = TABLE.find((t) => t.id === id)!;
+      if (!back) { await rest(700); await quiet(3000); }
       const cell = table.current?.querySelector(`[data-thing="${id}"]`);
       // unless somebody has been back since: then it waits until they have gone again
       if (!cell || hand.current.over === id || openings.current.get(id)?.isLive || cell.contains(document.activeElement)) return;
       used.current.delete(id);
+      if (back) return back(cell);
       setUp((was) => (was[id] ? { ...was, [id]: { ...was[id], turn: was[id].turn + 1 } } : was));
     })();
   }, []);
@@ -225,9 +216,11 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
   }, [bring]);
 
   /* ---- somebody's own hand */
-  const somebody = useRef(false);
+  const [somebody, setSomebody] = useState(false);
   const thing = (e: { target: EventTarget }) => (e.target as Element).closest?.<HTMLElement>("[data-thing]") ?? null;
-  const reach = () => { clearTimeout(hand.current.away); setTheirs(true); };
+  /** The hand that goes round, while it does. It lets go of everything in the same moment as somebody else comes. */
+  const mine = useRef<Hand | null>(null);
+  const reach = () => { clearTimeout(hand.current.away); mine.current?.stop(); setTheirs(true); };
   /** They have gone: the hand comes back in a moment, unless the keyboard is still in one of them. */
   const leave = () => {
     clearTimeout(hand.current.away);
@@ -236,7 +229,12 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
   const keyboard = (id: string | null) => !!id && !!table.current?.querySelector(`[data-thing="${id}"] :focus-visible`);
   const passes = (e: React.PointerEvent) => {
     if (!e.nativeEvent.isTrusted || e.pointerType === "touch" || hand.current.narrow) return;
-    somebody.current = true;
+    setSomebody(true);
+    // what lies near the hand is woken before it gets there
+    for (const [it, o] of openings.current) {
+      const b = table.current!.querySelector(`[data-thing="${it}"] > i`)!.getBoundingClientRect();
+      if (Math.hypot(Math.max(0, b.left - e.clientX, e.clientX - b.right), Math.max(0, b.top - e.clientY, e.clientY - b.bottom)) < 200) o.stir();
+    }
     const id = thing(e)?.dataset.thing ?? null, h = hand.current;
     if (id) reach();
     // nothing of theirs to let go of, or something that they haven't
@@ -244,26 +242,45 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
     else if (h.over) leave();
     at(id, e.clientX, e.clientY);
   };
+  /** The press that woke one of them, until it is let go of or handed on. */
+  const held = useRef<PointerEvent | null>(null);
+  /** It is given to what has come under the finger, which can go on with it: one pull wakes a globe and turns it. */
+  const handOn = useCallback(() => {
+    const e = held.current, under = e && document.elementFromPoint(e.clientX, e.clientY);
+    if (!e || !under?.closest("[data-part]")) return;
+    held.current = null;
+    const { clientX, clientY, pointerId, pointerType, isPrimary, pressure, width, height } = e;
+    // a finger belongs to whatever it came down on, until it is told otherwise
+    if (pointerType === "touch") under.setPointerCapture(pointerId);
+    under.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, composed: true, view: window, clientX, clientY, pointerId, pointerType, isPrimary, pressure, width, height, button: 0, buttons: 1 }));
+  }, []);
   const press = (e: React.PointerEvent) => {
-    if (!e.nativeEvent.isTrusted) return;
     const cell = thing(e), id = cell?.dataset.thing, { clientX: x, clientY: y } = e;
+    if (id) used.current.add(id);
+    if (!e.nativeEvent.isTrusted) return;
     if (!id) { if (e.pointerType === "touch" && theirs && !hand.current.narrow) { at(null, x, y); leave(); } return; }
     if ((e.target as Element).closest("a")) return;
     if (hand.current.narrow) come(id, x, y);
     else { reach(); at(id, x, y, true); }
-    const part = cell.querySelector("[data-part]")!;
-    if (part.contains(e.target as Node)) return;
-    // the press that woke it is given to what has come under the finger, which can go on with it
-    const under = document.elementFromPoint(x, y);
-    if (!under || !part.contains(under)) return;
-    const { pointerId, pointerType, isPrimary, pressure, width, height, button, buttons } = e.nativeEvent;
-    // a finger belongs to whatever it came down on, until it is told otherwise
-    if (pointerType === "touch") under.setPointerCapture(pointerId);
-    under.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, composed: true, view: window, clientX: x, clientY: y, pointerId, pointerType, isPrimary, pressure, width, height, button, buttons }));
+    if (e.button || cell.querySelector("[data-part]")!.contains(e.target as Node)) return;
+    held.current = e.nativeEvent;
+    handOn();
   };
+  /** Drawn along before it is there: it will be there where the finger is by then. */
+  const pull = (e: React.PointerEvent) => {
+    const id = thing(e)?.dataset.thing;
+    if (held.current?.pointerId !== e.pointerId || !e.nativeEvent.isTrusted || !id) return;
+    held.current = e.nativeEvent;
+    openings.current.get(id)?.follow(inside(id, e.clientX, e.clientY));
+    handOn();
+  };
+  const lift = () => void (held.current = null);
   const focus = (e: React.FocusEvent | React.KeyboardEvent) => {
     const id = thing(e)?.dataset.thing;
-    if (!id || isHand() || !(e.target as Element).matches(":focus-visible")) return;
+    if (id && e.type === "keydown" && e.nativeEvent.isTrusted) used.current.add(id);
+    if (isHand() || !(e.target as Element).matches(":focus-visible")) return;
+    setSomebody(true);
+    if (!id) return;
     const box = (e.target as Element).getBoundingClientRect();
     if (hand.current.narrow) return come(id, box.left + box.width / 2, box.top + box.height / 2);
     reach();
@@ -281,7 +298,7 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
   useEffect(() => {
     if (!narrow) return;
     const all = [...table.current!.querySelectorAll<HTMLElement>("[data-thing]")].filter((c) => c.offsetParent), near = sight.current;
-    let frame = 0, finger = innerWidth * 0.5;
+    let frame = 0, finger = innerWidth * 0.5, touched = false;
     const look = () => {
       frame = 0;
       for (const c of all) {
@@ -293,15 +310,15 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
         } else if (!near.get(id) && top < innerHeight * 0.56 && bottom > 90) {
           const box = c.querySelector(`.${s.drawn}`)!.getBoundingClientRect();
           come(id, finger, Math.max(innerHeight * 0.1, (box.top + box.bottom) / 2));
-        } else if (!near.has(id)) {
-          // it is laid ready as it comes in at the foot of the window
+        } else if (touched && !near.has(id)) {
+          // it is laid ready as it comes in at the foot of the window. Not before a finger has been here: a second one costs Safari a hundred megabytes
           near.set(id, false);
           void quiet(1200).then(() => { if (near.has(id)) void bring(id); });
         }
       }
     };
     const ask = () => { frame ||= requestAnimationFrame(look); };
-    const touch = (e: TouchEvent) => { finger = e.touches[0]?.clientX ?? finger; };
+    const touch = (e: TouchEvent) => { finger = e.touches[0]?.clientX ?? finger; touched = true; ask(); };
     look();
     addEventListener("scroll", ask, { passive: true });
     addEventListener("resize", ask);
@@ -317,35 +334,31 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
     };
   }, [narrow, bring, come]);
 
-  /* ---- a table: the first is there at once, and the rest are laid ready while the hand rests, so that they answer at once too. As soon as somebody's own pointer moves, they may be wanted any moment */
-  const busy = useRef(false);
+  /* ---- a table: the first is there at once. The rest are laid ready one by one: by the hand, on its way to each, or as soon as there is somebody who may want any of them */
   useEffect(() => {
     if (narrow !== false) return;
-    let here = true;
     void (async () => {
       await bring(TABLE[0].id);
       // where nothing may move by itself the first is real from the start, so that it is plain what the others are
       if (calm()) { const b = table.current!.querySelector(`[data-thing="${TABLE[0].id}"]`)!.getBoundingClientRect(); at(TABLE[0].id, b.left + b.width / 2, b.top + b.height / 2, true); }
-      for (let i = 0; i < 22 && !somebody.current; i++) await rest(50);
-      for (const { id, load } of TABLE.slice(1)) {
-        await load();
-        while (here && busy.current && !somebody.current) await rest(50);
-        await quiet(400);
-        if (!here) return;
-        await bring(id);
-        await rest(30);
-      }
+      await rest(1100);
+      for (const { load } of TABLE) await load();
     })();
-    return () => void (here = false);
   }, [narrow, bring, at]);
+  useEffect(() => {
+    if (narrow !== false || !(somebody || still || calm())) return;
+    let here = true;
+    void (async () => { for (const { id } of TABLE) { await quiet(400); if (!here) return; await bring(id); await rest(30); } })();
+    return () => void (here = false);
+  }, [narrow, somebody, still, bring]);
 
-  /* ---- and one hand, which goes round it once, for as long as nobody else does */
+  /* ---- and one hand, which shows some of them, for as long as nobody else does */
   const round = useRef(0);
   useEffect(() => {
     const el = table.current, svg = pointer.current;
     if (!el || !svg || still || theirs || narrow !== false || calm()) return;
-    let gone = false, near = true, mine: Hand | null = null;
-    const io = new IntersectionObserver(([e]) => { near = e.intersectionRatio > 0.35; if (!near) mine?.stop(); }, { threshold: [0, 0.35] });
+    let gone = false, near = true;
+    const io = new IntersectionObserver(([e]) => { near = e.intersectionRatio > 0.35; if (!near) mine.current?.stop(); }, { threshold: [0, 0.35] });
     io.observe(el);
     if (!svg.dataset.x) {
       // it was painted with the page, on the first of them: it goes on from there
@@ -355,10 +368,11 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
     void (async () => {
       while (!gone) {
         if (!near || document.hidden || hand.current.held) { await rest(250); continue; }
-        const first = round.current === 0, home = round.current >= TABLE.length, of = TABLE[home ? 0 : round.current];
+        const n = round.current, of = SHOWN[n];
+        // it has done: what it had last stays, and the arrow is put away
+        if (!of) return svg.removeAttribute("data-here");
         const cell = el.querySelector<HTMLElement>(`[data-thing="${of.id}"]`)!, drawn = cell.querySelector(`.${s.drawn}`)!;
-        if (home && hand.current.alive === of.id) return svg.removeAttribute("data-here");
-        const it = (mine = new Hand(el, cell.querySelector<HTMLElement>("[data-part]")!, svg));
+        const it = (mine.current = new Hand(el, cell.querySelector<HTMLElement>("[data-part]")!, svg));
         // on its way it passes over others, and leaves them be
         let where: Point = { x: 0, y: 0 };
         it.moved = (x, y) => {
@@ -368,28 +382,27 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
         };
         el.dataset.byHand = "";
         try {
-          await it.to(drawn, ...of.spot, first ? 1 : undefined);
+          await it.to(drawn, ...of.spot!, n ? undefined : 1);
           // slower than it is for anybody else, since this is there to be seen
           at(of.id, where.x, where.y, 400);
           for (let i = 0; i < 60 && !openings.current.get(of.id)?.isLive; i++) await it.wait(25);
           await it.wait(480);
-          if (!home) {
-            busy.current = true;
-            await of.act(it);
-            busy.current = false;
-            await it.wait(first ? 1500 : 900);
-          }
+          await of.act!(it);
+          // the next is laid ready while this one is looked at
+          const next = SHOWN[n + 1]?.id;
+          if (next) { void bring(next); openings.current.get(next)?.stir(4000); }
+          await it.wait(1500);
           round.current++;
-        } catch (e) { if (!(e instanceof Stopped)) throw e; } finally { busy.current = false; it.stop(); delete el.dataset.byHand; }
+        } catch (e) { if (!(e instanceof Stopped)) throw e; } finally { it.stop(); delete el.dataset.byHand; }
       }
     })();
-    return () => { gone = true; mine?.stop(); io.disconnect(); };
-  }, [still, theirs, narrow, at]);
+    return () => { gone = true; mine.current?.stop(); io.disconnect(); };
+  }, [still, theirs, narrow, at, bring]);
 
   const hold = (held: boolean) => () => void (hand.current.held = held);
   return (
     <div ref={table} data-theirs={theirs || undefined} data-still={still || undefined} className={s.first}
-      onPointerOver={passes} onPointerMove={passes} onPointerLeave={passes} onPointerDownCapture={press} onFocus={focus} onKeyDown={focus} onBlur={blur}>
+      onPointerOver={passes} onPointerMove={passes} onPointerLeave={passes} onPointerDownCapture={press} onPointerMoveCapture={pull} onPointerUpCapture={lift} onPointerCancelCapture={lift} onFocus={focus} onKeyDown={focus} onBlur={blur}>
       <nav aria-label="Pages" className={s.links}>
         <a href="/components">Components</a>
         <a href="/agents">For agents</a>
@@ -410,7 +423,7 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
           {still ? "Start the hands" : "Stop the hands"}
         </button>
       </div>
-      {TABLE.map((of) => <Drawn key={of.id} of={of} {...up[of.id]} alive={alive === of.id} onSaid={onSaid} onOpening={onOpening} />)}
+      {TABLE.map((of) => <Drawn key={of.id} of={of} {...up[of.id]} alive={alive === of.id} onShut={onShut} onReady={handOn} onOpening={onOpening} />)}
       <svg ref={pointer} aria-hidden data-here="" viewBox="0 0 20 20" className={s.hand}><path d="M2.2 1.6l14 6.5-5.9 1.8-2.6 5.6z" fill="#0c0d10" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>
     </div>
   );

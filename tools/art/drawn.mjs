@@ -145,6 +145,13 @@ function bench() {
     // the light along her back, and her eye
     swap("c = mix(c, chalk, smoothstep(px, -px, d) * smoothstep(-px, px, e2) * .5 * (1. - grey * .6));", `c = mix(c, ${LIT}, smoothstep(px, -px, d + px * ${night ? ".3" : "1.1"}) * smoothstep(-px, px, e2) * ${night ? ".95" : "ruled(p.y / (px * 2.6), .62, .3)"});`);
     swap("c = mix(c, chalk, smoothstep(px, -px, length(p - vec2(hx, hy) - vec2(.196, -.690) * .150) - .0024));", `c = mix(c, ${LIT}, smoothstep(px, -px, length(p - vec2(hx, hy) - vec2(.196, -.690) * .150) - .0024));`);
+    // in light a line may be soft. In ink it has an edge, as fine as the screen it is for
+    swap("float soft = px * 1.5 / gap;", `float soft = px * ${(0.8 / k).toFixed(3)} / gap;`);
+    swap("px * 1.4 / max(px * 4.4, .0105)) * .85)", `px * ${(0.8 / k).toFixed(3)} / max(px * 4.4, .0105)))`);
+    swap("px * 1.4 / (max(px * 4.6, .0112) * (1. + dd * 3.2))) * .9)", `px * ${(0.8 / k).toFixed(3)} / (max(px * 4.6, .0112) * (1. + dd * 3.2))))`);
+    swap("vec3 c = mix(sky, chalk, line * .94);", "vec3 c = mix(sky, chalk, line);");
+    // the grass along the brow is too fine for it: in ink it is crumbs
+    swap("float grass = noise(vec2(p.x * 150., 3.)) * .0065 * (1. - lying);", "float grass = 0.;");
     // the land is cut a little deeper than it is in the light
     swap("float a = mix(.10, .20, day)", "float a = mix(.10, .25, day)");
     swap("float a = mix(.13, .24, day)", "float a = mix(.13, .34, day)");
@@ -427,7 +434,7 @@ for (const name of names) for (const night of [false, true]) for (const [suffix,
     for (let i = 0; i < width * height; i++) for (let c = 0; c < 3; c++) flat[i * 3 + c] = paper[c] + ((ink[c] - paper[c]) * raw[i * 4 + 3]) / 255;
     await sharp(flat, { raw: { width, height, channels: 3 } }).png().toFile(path.join(png, `${file}.png`));
   }
-  const { size } = await made.avif({ quality: 60, effort: 6 }).toFile(path.join(root, `public/art/${file}.avif`));
+  const { size } = await made.avif({ quality: 42, effort: 6 }).toFile(path.join(root, `public/art/${file}.avif`));
   console.log(file, `${width} × ${height}`, `(${w} × ${tall})`, `${(size / 1024).toFixed(0)} KB`);
 }
 await browser.close();

@@ -4,7 +4,7 @@
 
 /* ---- one thing: its drawing, and over it the part (opening.ts). Only what is drawn answers, until all of it is there */
 .thing { position: relative; z-index: 1; width: var(--w); pointer-events: none; }
-.thing:has(> .part[data-live]) { z-index: 2; }
+.thing:has(.part[data-live]) { z-index: 2; }
 .thing[data-alive] { z-index: 3; pointer-events: auto; }
 .drawn {
   position: absolute;
@@ -157,6 +157,9 @@
     --first: round(down, min(36px + max(0px, var(--side)) * 0.5, 50% - 612px), 1px);
     height: calc(var(--h) + 190px);
   }
+  /* asleep (opening.ts): the part lies just past the end of its case, so that it takes itself to be out of sight */
+  .case[data-asleep] { height: 1px; overflow: hidden; }
+  .case[data-asleep] > .part { margin-top: 2px; }
   .links { position: absolute; z-index: 4; top: 18px; left: 50%; translate: -50% 0; }
   .words { position: absolute; top: calc(var(--h) * 0.46); left: 50%; translate: -50% -50%; }
   .thing { position: absolute; }
