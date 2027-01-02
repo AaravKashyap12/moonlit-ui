@@ -201,7 +201,7 @@
     aspect-ratio: 1;
     border-radius: 50%;
     background: var(--moon-live, var(--moon-brand));
-    color: var(--moon-brand-foreground);
+    color: var(--moon-live-foreground, var(--moon-brand-foreground));
     font-size: 10px;
     line-height: 1;
     font-weight: 620;

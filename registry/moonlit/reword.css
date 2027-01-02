@@ -57,8 +57,8 @@
   .moon-reword[data-look="woven"] {
     --thread: calc(1em / 20);
     padding: 0 0.34em;
-    color: var(--moon-brand-foreground);
-    background: repeating-linear-gradient(var(--moon-reword-ink) 0 calc(var(--thread) * 0.72), color-mix(in oklab, var(--moon-reword-ink) 84%, var(--moon-brand-foreground)) calc(var(--thread) * 0.72) var(--thread));
+    color: var(--moon-live-foreground, var(--moon-brand-foreground));
+    background: repeating-linear-gradient(var(--moon-reword-ink) 0 calc(var(--thread) * 0.72), color-mix(in oklab, var(--moon-reword-ink) 84%, var(--moon-live-foreground, var(--moon-brand-foreground))) calc(var(--thread) * 0.72) var(--thread));
   }
   .moon-reword[data-look="woven"]::before,
   .moon-reword[data-look="woven"]::after {
@@ -66,7 +66,7 @@
     position: absolute;
     inset-block: 0.07em;
     width: 0.09em;
-    background: repeating-linear-gradient(160deg, transparent 0 0.075em, var(--moon-brand-foreground) 0.075em 0.105em, transparent 0.105em 0.15em);
+    background: repeating-linear-gradient(160deg, transparent 0 0.075em, var(--moon-live-foreground, var(--moon-brand-foreground)) 0.075em 0.105em, transparent 0.105em 0.15em);
   }
   .moon-reword[data-look="woven"]::before {
     inset-inline-start: 0.06em;
