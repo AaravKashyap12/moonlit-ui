@@ -33,6 +33,6 @@ test("nothing found leaves the page alone, and closing puts it all back", async 
   await expect(page.getByRole("heading", { name: "Fire" })).toBeHidden();
   await field.press("Escape");
   await expect(page.getByRole("heading", { name: "Fire" })).toBeVisible();
-  await page.waitForTimeout(700);
-  expect(await page.locator(".moon-find-page [style]").evaluateAll((l) => l.map((e) => e.getAttribute("style")).filter(Boolean))).toEqual([]);
+  // on a slow machine it is still unfolding after a second
+  await expect.poll(() => page.locator(".moon-find-page [style]").evaluateAll((l) => l.map((e) => e.getAttribute("style")).filter(Boolean))).toEqual([]);
 });

@@ -187,7 +187,8 @@ export function Engraved({ view: [w, h], draw, className, style, ...props }: Omi
   }, [draw, w, h]);
   return (
     <span ref={box} aria-hidden className={cn("relative block w-full", className)} style={{ aspectRatio: `${w} / ${h}`, ...style }} {...props}>
-      <canvas ref={canvas} className="absolute top-0 left-0 block max-w-none" style={INKS} />
+      {/* it has no size until it is drawn: left alone a canvas is 300 px wide, and one further down the page would stick out of a phone */}
+      <canvas ref={canvas} width={0} height={0} className="absolute top-0 left-0 block max-w-none" style={INKS} />
     </span>
   );
 }
