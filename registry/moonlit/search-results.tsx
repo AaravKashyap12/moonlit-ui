@@ -14,9 +14,10 @@ import "./search-results.css";
  * Search results that say which of your words is to blame.
  *
  * “2 results” leaves somebody guessing which word to take out. Here the whole shop stands on its shelves and stays
- * there, and what you asked for is lit. Every word you typed is above it with the number there would be without it, and
- * the one that is keeping most from you is marked: what it hides stands in the shade, in its own place, with its name
- * on. Look at another word to see what that one hides. Press it and it is lifted out, and the lights come on.
+ * there, drawn in pale ink, and what you asked for is lit. Every word you typed is above it with the number there would
+ * be without it, and the one that is keeping most from you is marked: what it hides has its name on, in its own place,
+ * and is still out. Look at another word to see what that one hides. Press it and it is lifted out, and the lights
+ * come on.
  */
 
 export type SearchItem = {
@@ -29,7 +30,7 @@ export type SearchItem = {
   words?: string;
   /** For “under 40” and “over 100”. */
   price?: number;
-  /** A picture, a little wider than it is tall. It is shown in the light when it’s found, and in the shade when it isn’t. */
+  /** A picture, a little wider than it is tall, that stands on the foot of it. What changes in it when it’s found can go by --moon-lamp, which is 1 then, and 0 when it isn’t. */
   picture?: React.ReactNode;
 };
 export type SearchResultsProps = Omit<React.ComponentProps<"section">, "children"> & {
@@ -157,7 +158,7 @@ export function SearchResults({ items = LAMPS, defaultQuery = "brass reading lam
                   onClick={() => press(w)}
                 >
                   <span className={cn("text-[15px]/[20px] font-[560] tracking-[-0.012em]", gone && "text-(--moon-subtle-foreground)")}>{w.text}</span>
-                  <span className={cn("text-[12px]/[16px] tabular-nums", worst.includes(w) ? "font-[520] text-(--moon-search-gold-ink)" : "text-muted-foreground")}>{gone ? "Put it back" : more === found.length ? (found.length ? "Changes nothing" : worst.includes(w) ? `${bring} without ${worst.length === 2 ? "both" : "these"}` : "None without it") : `${more} without it`}</span>
+                  <span className={cn("text-[12px]/[16px] tabular-nums", worst.includes(w) ? "font-[520]" : "text-muted-foreground")}>{gone ? "Put it back" : more === found.length ? (found.length ? "Changes nothing" : worst.includes(w) ? `${bring} without ${worst.length === 2 ? "both" : "these"}` : "None without it") : `${more} without it`}</span>
                 </button>
               );
             })}
@@ -193,7 +194,7 @@ export function SearchResults({ items = LAMPS, defaultQuery = "brass reading lam
         )}
       </div>
 
-      <ul className="moon-search-shelves" data-plain={items.some((i) => i.picture) ? undefined : ""}>
+      <ul className="moon-search-shelves moon-panel" data-plain={items.some((i) => i.picture) ? undefined : ""}>
         {list.map((i, k) => {
           const is = found.includes(i) ? "found" : ghosts.includes(i) ? "kept" : "rest";
           return (

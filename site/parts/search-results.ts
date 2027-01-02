@@ -5,7 +5,7 @@ export const part: Part = {
   name: "Search results",
   purpose: "What a search found, and which of the words is keeping the rest from you.",
   behaviour:
-    "The whole shop stands on its shelves and stays there, and what was asked for is lit. Every word somebody typed is above it with the number there would be without it, and the one keeping most from them is marked: what it hides stands in the shade with its name on. Look at another word to see what that one hides. Press it and it is lifted out, and the lights come on.",
+    "The whole shop stands on its shelves and stays there, drawn in pale ink, and what was asked for is lit. Every word somebody typed is above it with the number there would be without it, and the one keeping most from them is marked: what it hides has its name on, and is still out. Look at another word to see what that one hides. Press it and it is lifted out, and the lights come on.",
   file: "registry/moonlit/search-results.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -33,7 +33,8 @@ export const part: Part = {
     ["noun", "[one, many] = [\"lamp\", \"lamps\"]", "What is being looked for"],
     ["currency, locale", "string", "How prices are written"],
     ["shelves", "number = 24", "Up to how many things are all kept on show. With more, or without pictures, only what was found and what a word is hiding"],
-    ["--moon-search-paint", "a colour", "What the shelves are painted. Everything else on them is mixed from it, except the light"],
+    ["--moon-engraved-warm", "a colour", "The light, which is the one warm thing in it. The rest is your ink, and your own colour for the word that is to blame"],
+    ["--moon-lamp", "1 or 0", "Set on each thing, for a picture of your own: 1 when it’s what was asked for"],
   ],
   motion: [
     ["A light", "is on in 170 ms, each a moment after the one before, and goes out in 620, as a wire cools"],
@@ -43,7 +44,7 @@ export const part: Part = {
   rules: [
     "Put the plain words people would use in words, not only the name you gave it.",
     "Keep the order the same whatever is typed, so what comes back comes back where it was.",
-    "Cut your pictures out, with nothing behind them, so that it’s the shelf that is lit and not a white box.",
+    "Cut your pictures out, with nothing behind them, so that they stand on the shelf. Drawn in one ink they stay quiet, however many there are.",
   ],
   usage: {
     imports: `import { SearchResults } from "@/components/moonlit/search-results";`,

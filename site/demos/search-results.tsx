@@ -19,27 +19,25 @@ function Proof({ state }: { state: string }) {
   return <SearchResults key={state} defaultQuery={ASKED[state]} className="mx-auto max-w-[1040px]" />;
 }
 
-const SIX: [LampKind, LampInk, LampInk][] = [["desk", "brass", "brass"], ["desk", "green", "black"], ["bedside", "paper", "oak"], ["desk", "red", "black"], ["clip", "blue", "black"], ["desk", "black", "black"]];
+const THREE: [LampKind, LampInk, LampInk, string][] = [["desk", "brass", "brass", "col-start-1 w-[121px] -ms-[13px]"], ["bedside", "paper", "oak", "w-[93px] -ms-[26px]"], ["desk", "black", "black", "w-[112px] -ms-[31px]"]];
 /** Tile: one word is lifted out, and the lights come on. */
 function Tile({ run }: { run: number }) {
   const off = usePressed(run, 2650);
   return (
-    <div className="moon-tray w-[248px] !rounded-[17px] !p-1">
-      <div className="flex gap-1.5 px-2 pt-1.5 pb-2">
-        <span className="moon-search-word bg-card !px-2.5 !py-1" data-off={off ? "" : undefined} data-blame={off ? undefined : ""}>
-          <span className={`text-[13px]/[18px] font-[560] ${off ? "text-(--moon-subtle-foreground)" : ""}`}>brass</span>
+    <div className="w-[222px]">
+      <div className="-mx-0.5 flex items-center gap-1.5">
+        <span className="moon-search-word !px-2.5 !py-1" data-off={off ? "" : undefined} data-blame={off ? undefined : ""}>
+          <span className={`text-[13px]/[18px] font-[560] tracking-[-0.012em] ${off ? "text-(--moon-subtle-foreground)" : ""}`}>brass</span>
         </span>
-        <span className="moon-search-word bg-card !px-2.5 !py-1">
-          <span className="text-[13px]/[18px] font-[560]">lamp</span>
+        <span className="moon-search-word !px-2.5 !py-1">
+          <span className="text-[13px]/[18px] font-[560] tracking-[-0.012em]">lamp</span>
         </span>
-        <span className="ms-auto self-center pe-1 text-[12.5px] text-muted-foreground">{off ? "6 found" : "1 found"}</span>
+        <span className="ms-auto text-[12.5px] text-muted-foreground">{off ? "3 found" : "1 found"}</span>
       </div>
-      <div className="moon-search-shelves !min-h-0 !grid-cols-3 !gap-[5px] !p-1.5">
-        {SIX.map(([kind, shade, stem], i) => (
-          <span key={i} className="moon-search-item !rounded-[5px]" data-is={off || !i ? "found" : "kept"} style={{ "--k": i * 1.6 } as React.CSSProperties}>
-            <span className="moon-search-picture px-1.5 pt-1">
-              <Lamp kind={kind} shade={shade} stem={stem} />
-            </span>
+      <div className="mt-5 flex items-end border-b border-foreground">
+        {THREE.map(([kind, shade, stem, place], i) => (
+          <span key={i} className={`moon-search-item flex-none ${place} ${i ? "" : "z-10"}`} data-is={off || !i ? "found" : "kept"} style={{ "--k": i * 2.4 } as React.CSSProperties}>
+            <Lamp kind={kind} shade={shade} stem={stem} />
           </span>
         ))}
       </div>
