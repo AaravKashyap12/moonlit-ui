@@ -473,9 +473,9 @@ export function Kanban<T extends KanbanCard>({
     }
     // how fast it was going as it left the hand
     const end = g.trail[g.trail.length - 1];
-    // on a slow machine the one before it may be longer ago than that, or only where the card was pressed, and is still the last that is known of the hand
-    const before = g.trail[g.trail.length - 2] ?? g.down;
-    const start = g.trail.find((p) => end && p !== end && end.t - p.t < 90) ?? (end && end.t - before.t < 300 ? before : end);
+    // two points a few milliseconds apart say nothing. On a slow machine they may be all there is of the last 90: then the one before them counts, or where the card was pressed
+    const apart = (p: { t: number }, most: number) => !!end && end.t - p.t > 8 && end.t - p.t < most;
+    const start = g.trail.find((p) => apart(p, 90)) ?? [g.down, ...g.trail].reverse().find((p) => apart(p, 300)) ?? end;
     const ms = end && start ? end.t - start.t : 0;
     const speed = ms > 8 && now - end!.t < 70 ? { x: ((end!.x - start!.x) / ms / zoomOf()) * 1000, y: ((end!.y - start!.y) / ms / zoomOf()) * 1000 } : { x: 0, y: 0 };
     let to = h.to ?? h.from;

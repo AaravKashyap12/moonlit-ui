@@ -20,6 +20,8 @@ async function flick(page: Page, card: string, dx: number, every = 8) {
       await new Promise((done) => setTimeout(done, every));
     }
     const end = x + (dx * (performance.now() - start)) / 90;
+    // a browser that is behind sends the last two at once
+    send(window, "pointermove", end - 2);
     send(window, "pointermove", end);
     send(window, "pointerup", end);
   }, [dx, every] as const);
