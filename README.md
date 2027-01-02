@@ -11,7 +11,7 @@ Free, open-source React components for [shadcn](https://ui.shadcn.com) and Tailw
 Your project needs Tailwind CSS 4 and shadcn set up. Then:
 
 ```sh
-npx shadcn@latest add https://moonlit-ui.me/r/drawer.json
+npx shadcn@latest add @moonlit-ui/drawer
 ```
 
 The code lands in `components/moonlit`. Colours come from your own theme, light and dark, and nothing else in your project is changed.
