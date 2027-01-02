@@ -193,9 +193,6 @@
   .model-picker { top: calc(var(--h) - 400px - var(--far) * 0.1); right: auto; left: round(down, 50% + 440px, 1px); }
 }
 
-@media (hover: none) {
-  .name { color: var(--muted-foreground); opacity: 1; pointer-events: auto; translate: -50% 0; }
-}
 
 /* ---- one column: the globe comes down over the top, then the words, and then one drawing after another */
 @media (max-width: 1100px) {
@@ -204,6 +201,8 @@
   .onPhone { display: inline; }
   .thing { width: 100%; max-width: var(--w); margin-top: 52px; }
   .drawn { mask-size: 100% 100%; }
+  /* nobody can hover here, so the names are there to be seen */
+  .name { color: var(--muted-foreground); opacity: 1; translate: -50% 0; pointer-events: auto; }
   .words { order: -1; max-width: 520px; margin-top: 14px; }
   .globe { --w: 430px; order: -2; margin-top: -232px; }
   .globe .drawn { mask-image: url(/art/drawn-globe-small.avif); }
@@ -220,8 +219,8 @@
   @media (pointer: coarse) { .turntable { --tall: 672px; } }
 }
 @media (max-width: 760px) {
-  /* four are enough to go past */
-  .turntable { display: none; }
+  /* three are enough to go past, and the sand alone costs Safari seventy megabytes while it runs */
+  .turntable, .model-picker { display: none; }
   /* this one keeps its height, however wide it is */
   .trip .drawn { height: 212px; aspect-ratio: auto; }
   .head { font-size: clamp(40px, 13.2vw, 56px); }
@@ -229,8 +228,6 @@
   .word { width: auto; }
   .trip .drawn { mask-image: url(/art/drawn-trip-small.avif); }
   :global(.dark) .trip .drawn { mask-image: url(/art/drawn-trip-small-night.avif); }
-  .model-picker .drawn { mask-image: url(/art/drawn-model-picker-small.avif); }
-  :global(.dark) .model-picker .drawn { mask-image: url(/art/drawn-model-picker-small-night.avif); }
 }
 /* the journey says more the narrower it is */
 @media (max-width: 681px) { .trip { --tall: 556px; } }

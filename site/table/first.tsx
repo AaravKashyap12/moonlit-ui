@@ -385,12 +385,15 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
         if (!of) { svg.removeAttribute("data-here"); return setSomebody(true); }
         const cell = el.querySelector<HTMLElement>(`[data-thing="${of.id}"]`)!, drawn = cell.querySelector(`.${s.drawn}`)!;
         const it = (mine.current = new Hand(el, cell.querySelector<HTMLElement>("[data-part]")!, svg));
-        // on its way it passes over others, and leaves them be
+        // on its way it passes over others, and leaves them be. By where it is, and not by what lies under it: while the page is turned over to the dark, nothing does
         let where: Point = { x: 0, y: 0 };
+        const within = (id: string | null) => {
+          const cell = id && el.querySelector(`[data-thing="${id}"]`), box = cell && (hand.current.alive === id ? cell : cell.querySelector(`.${s.drawn}`)!).getBoundingClientRect();
+          return !!box && where.x >= box.left && where.x <= box.right && where.y >= box.top && where.y <= box.bottom;
+        };
         it.moved = (x, y) => {
           where = { x, y };
-          const over = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-thing]")?.dataset.thing ?? null;
-          at(over === of.id || over === hand.current.over ? over : null, x, y);
+          at([of.id, hand.current.over].find(within) ?? null, x, y);
         };
         el.dataset.byHand = "";
         try {

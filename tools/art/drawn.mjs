@@ -31,7 +31,7 @@ const SIZES = {
   globe: { page: [590, 590], phone: [348, 348] },
   turntable: { page: [590, 458.89] },
   trip: { page: [640, 224], phone: [348, 212] },
-  "model-picker": { page: [330, 0], phone: [330, 0] },
+  "model-picker": { page: [330, 0] },
 };
 /** The ink and the paper, by day and by night: site/table/first.module.css has the same. */
 const INK = { day: ["#262932", "#fafafb"], night: ["#c9d0e0", "#0a0b0e"] };
