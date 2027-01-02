@@ -35,6 +35,9 @@
   position: absolute;
   top: -30px;
   left: -30px;
+  /* none until it is drawn: left alone a canvas is 300 px wide */
+  width: 0;
+  height: 0;
   max-width: none;
   color: var(--foreground);
   border: 0 solid var(--measure-pencil);

@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { parts } from "@/site/parts";
 import { expect, test } from "./watch";
 
@@ -47,4 +48,30 @@ for (const part of parts)
       await expect.poll(() => page.evaluate(sideways), { message: `${state.label} on a small phone` }).toBeLessThanOrEqual(0);
       await expect.poll(() => page.evaluate(broken), { message: `${state.label}: words broken in two on a small phone` }).toEqual([]);
     }
+  });
+
+/** Whether a part draws on a canvas, in its own file or in one it brings along. */
+const draws = (file: string, seen = new Set<string>()): boolean => {
+  if (seen.has(file) || !existsSync(file)) return false;
+  seen.add(file);
+  const text = readFileSync(file, "utf8");
+  return /<canvas/.test(text) || [...text.matchAll(/from "\.\/([\w-]+)"/g)].some(([, name]) => draws(`registry/moonlit/${name}.tsx`, seen));
+};
+
+// most wait with their drawing until they come near, and a canvas that nobody has given a size is 300 px wide. At the top of a page, as above, that is over before it can be seen
+for (const part of parts.filter((p) => draws(p.file)))
+  test(`${part.name}: further down a phone page nothing sticks out that isn't drawn yet`, async ({ page }) => {
+    await page.route("**/preview/**", async (route) => {
+      if (route.request().resourceType() !== "document") return route.continue();
+      const response = await route.fetch();
+      await route.fulfill({ response, body: (await response.text()).replace("</head>", "<style>main { margin-top: 4000px !important }</style></head>") });
+    });
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto(`/preview/${part.id}?state=${part.states[0]!.id}`);
+    await page.waitForLoadState("networkidle");
+    expect(await page.evaluate(sideways)).toBeLessThanOrEqual(0);
+    const loose = await page.locator("main canvas").evaluateAll((all) =>
+      (all as HTMLCanvasElement[]).filter((c) => c.width === 300 && c.height === 150 && c.getBoundingClientRect().width > 0 && c.getBoundingClientRect().right > c.parentElement!.getBoundingClientRect().right + 1).map((c) => c.className || c.parentElement!.className),
+    );
+    expect(loose, "wider than their place").toEqual([]);
   });

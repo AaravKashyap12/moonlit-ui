@@ -51,6 +51,9 @@
 .moon-peel-paper {
   position: absolute;
   z-index: 3;
+  /* none until it is drawn: left alone a canvas is 300 px wide, and further down a phone page it would stick out */
+  width: 0;
+  height: 0;
   max-width: none;
   pointer-events: none;
   /* the component listens for this to know the theme changed */
