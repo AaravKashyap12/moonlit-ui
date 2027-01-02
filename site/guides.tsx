@@ -211,8 +211,8 @@ export function ThemingGuide() {
           head={["Variable", "As made", "What it sets"]}
           rows={[
             ["--moon-live, -foreground", "your primary", "Whatever is in use, chosen or alive, in every part, and what is written on it. If your primary is black, white or grey, it’s our blue"],
-            ["--moon-success, -foreground, -soft", "#2f6a4c", "Done, approved, paid: the ink, the text on it, and its tint"],
-            ["--moon-warning, -foreground, -soft", "#85601a", "Needs a look"],
+            ["--moon-success, -foreground, -soft", "#11733f", "Done, approved, paid: the ink, the text on it, and its tint"],
+            ["--moon-warning, -foreground, -soft", "#8f5600", "Needs a look"],
             ["--moon-ink-oxblood, -green, -blue, -graphite", "#9a2f24 …", "The four inks for Stamp"],
             ["--moon-elevation-control, -float, -overlay, -sheet", "shadows", "How high a thing sits: a control, a menu, a dialog, a card"],
             ["--moon-scrim, --moon-halftone", "22%, 16%", "What a dialog lays over the page"],
