@@ -408,9 +408,13 @@ parts.family = await page.evaluate(() => getComputedStyle(document.querySelector
 async function timers({ w, real, night }) {
   const [ink, paper] = INK[night ? "night" : "day"];
   const p = await open("/preview/model-picker?state=bare", { deviceScaleFactor: real });
-  await p.addStyleTag({ content: `:root { --foreground: ${ink} !important; --card: ${paper} !important; --background: ${paper} !important; --brand: ${ink} !important; --muted-foreground: ${ink} !important; } html, body, body * { background: none !important; } html { background: ${paper} !important; }
-    .moon-model { width: ${w}px !important; } .moon-model-ticket, .moon-model-title, .moon-model-foot { visibility: hidden; } .moon-model-picture { border-bottom-color: ${ink} !important; } .moon-model-picture::after { display: none; } nextjs-portal { display: none; }` });
-  await p.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), night);
+  // the pale grains are pale for being small: there is only one ink
+  await p.evaluate((ink) => { const c = CanvasRenderingContext2D.prototype, arc = c.arc; c.arc = function (x, y, r, ...a) { const pale = this.fillStyle === "#010203"; if (pale) this.fillStyle = ink; return arc.call(this, x, y, pale ? r * 0.58 : r, ...a); }; }, ink);
+  await p.addStyleTag({ content: `:root { --foreground: ${ink} !important; --card: ${paper} !important; --background: ${paper} !important; --brand: ${ink} !important; --primary: ${ink} !important; --moon-live: ${ink} !important; --muted-foreground: ${ink} !important; } html, body, body * { background: none !important; } html { background: ${paper} !important; }
+    .moon-model { width: ${w}px !important; } .moon-model-ticket, .moon-model-title, .moon-model-foot { visibility: hidden; } .moon-model-picture { border-bottom-color: ${ink} !important; } .moon-model-picture::after { display: none; } .moon-sand-grains { text-decoration-color: rgb(1 2 3) !important; } nextjs-portal { display: none; }` });
+  await p.evaluate((dark) => { document.documentElement.classList.toggle("dark", dark); document.querySelector(".moon-model").style.width = "300px"; }, night);
+  await p.waitForTimeout(100);
+  await p.evaluate(() => { document.querySelector(".moon-model").style.width = ""; dispatchEvent(new Event("resize")); });
   await p.waitForTimeout(1500);
   const box = await p.evaluate(() => { const a = document.querySelector(".moon-model").getBoundingClientRect(), b = document.querySelector(".moon-model-picture").getBoundingClientRect(); return { x: a.x, y: a.y, width: a.width, height: Math.ceil(b.bottom - a.y) + 1 }; });
   const shot = await p.screenshot({ clip: box });
