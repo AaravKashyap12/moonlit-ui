@@ -78,7 +78,11 @@ test("let go, it settles from the hand and never from the day it came from", asy
       addEventListener("pointerup", () => requestAnimationFrame(look), { once: true, capture: true });
     });
     await page.mouse.up();
-    await page.waitForTimeout(1100);
+    // until it lies still: seen in one place for ten frames, and no longer on its way
+    await page.waitForFunction(() => {
+      const last = (window as unknown as { seen: number[][] }).seen.slice(-10);
+      return last.length === 10 && last.every((r) => r.every((v, i) => v === last[0]![i])) && !document.querySelector(".moon-events-event[data-landing]");
+    });
     const way = await page.evaluate(() => (window as unknown as { seen: number[][] }).seen);
     return { from: box, hand, way, to: (await event.boundingBox())! };
   };
@@ -86,7 +90,7 @@ test("let go, it settles from the hand and never from the day it came from", asy
 
   // to Friday: the first thing seen is what was in the hand, and from there it only comes closer
   const far = await drop(3, 14);
-  expect(far.way.length).toBeGreaterThan(8);
+  expect(new Set(far.way.map(String)).size, "it is seen on its way").toBeGreaterThan(1);
   expect(near(far.way[0]!, far.hand, 3), `first seen at ${far.way[0]}, let go at ${Object.values(far.hand)}`).toBe(true);
   const reach = Math.hypot(far.hand.x - far.to.x, far.hand.y - far.to.y) + 6;
   for (const [x, y] of far.way) expect(Math.hypot(x! - far.to.x, y! - far.to.y), "on its way to Friday").toBeLessThanOrEqual(reach);

@@ -1,5 +1,5 @@
-import type { Locator, Page } from "@playwright/test";
-import { expect, open, test } from "./watch";
+import type { Page } from "@playwright/test";
+import { expect, open, still, test } from "./watch";
 
 const minute = "Minute";
 /** The first example opens by itself. The other two don't, and this one is rolled up to begin with. */
@@ -8,11 +8,6 @@ const rolled = async (page: Page) => {
   await expect(page.getByRole("listbox", { name: minute })).toHaveAttribute("data-flat", "");
   await page.getByRole("button", { name: "Roll up" }).click();
   await still(page.getByRole("listbox", { name: minute }).locator('[aria-selected="true"]'));
-};
-/** Waits until a thing has stopped moving, however long that takes here. */
-const still = async (what: Locator) => {
-  let was = "";
-  await expect.poll(async () => was === (was = JSON.stringify(await what.boundingBox())), { intervals: [120] }).toBe(true);
 };
 
 test("any minute in two presses", async ({ page }) => {

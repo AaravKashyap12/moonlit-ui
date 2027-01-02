@@ -6,7 +6,7 @@ test("breadcrumb: the list opens round the crumb, and goes to a neighbour", asyn
   await expect(list).toBeVisible();
   await page.waitForTimeout(700);
   await keyboardIsFree(page);
-  const off = await page.evaluate(() => {
+  const off = () => page.evaluate(() => {
     const mid = (el: Element) => {
       const r = document.createRange();
       r.selectNodeContents(el);
@@ -16,7 +16,7 @@ test("breadcrumb: the list opens round the crumb, and goes to a neighbour", asyn
     const [a, b] = [mid(document.querySelector("[data-slot=moon-breadcrumb-page]")!), mid(document.querySelector("[data-here] span")!)];
     return Math.hypot(a[0] - b[0], a[1] - b[1]);
   });
-  expect(off, "the crumb's own line lies on the crumb").toBeLessThan(1);
+  await expect.poll(off, "the crumb's own line lies on the crumb").toBeLessThan(1);
   await page.getByRole("menuitem", { name: "INV-2039" }).click();
   await expect(list).toHaveCount(0);
   await expect(page.getByRole("heading")).toHaveText("INV-2039");
@@ -46,8 +46,8 @@ test.describe("under a finger", () => {
     const here = page.locator("[data-here]");
     await expect(here).toBeVisible();
     await page.waitForTimeout(700);
-    const [a, b] = [(await page.locator("[data-slot=moon-breadcrumb-page]").boundingBox())!, (await here.boundingBox())!];
-    expect(Math.abs(a.y + a.height / 2 - b.y - b.height / 2)).toBeLessThan(1.5);
-    expect(b.height).toBeGreaterThanOrEqual(44);
+    const places = async () => [(await page.locator("[data-slot=moon-breadcrumb-page]").boundingBox())!, (await here.boundingBox())!];
+    await expect.poll(async () => { const [a, b] = await places(); return Math.abs(a.y + a.height / 2 - b.y - b.height / 2); }).toBeLessThan(1.5);
+    expect((await places())[1].height).toBeGreaterThanOrEqual(44);
   });
 });

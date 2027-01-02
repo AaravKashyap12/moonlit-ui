@@ -5,25 +5,29 @@ const cards = (page: Page, column: string) => page.getByRole("list", { name: col
 const names = (page: Page, column: string) => cards(page, column).evaluateAll((all) => all.map((b) => b.getAttribute("aria-label")));
 /**
  * Picks a card up, and lets go of it while it is moving. It is done inside the page: sent one by one from
- * outside, the moves arrive slowly on a busy machine, and a flick turns into a drag.
+ * outside, the moves arrive slowly on a busy machine, and a flick turns into a drag. And each is marked with when
+ * the hand was there, as a browser does it, and not with when the page was done with the one before.
  */
 async function flick(page: Page, card: string, dx: number, every = 8) {
   await page.getByRole("button", { name: card, exact: true }).evaluate(async (grip, [dx, every]) => {
     const box = grip.getBoundingClientRect();
     const [x, y] = [box.x + box.width / 2, box.y + 20];
-    const send = (on: EventTarget, type: string, at: number) => on.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: "mouse", button: 0, clientX: at, clientY: y }));
     const start = performance.now();
-    send(grip, "pointerdown", x);
-    // where a hand going at a steady speed would be by now, however late "now" is
-    for (let now = 0; now < 90; now = performance.now() - start) {
-      send(window, "pointermove", x + (dx * now) / 90);
+    /** The hand, this many ms after it took hold: it goes at a steady speed. */
+    const send = (on: EventTarget, type: string, now: number) => {
+      const e = new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: "mouse", button: 0, clientX: x + (dx * now) / 90, clientY: y });
+      Object.defineProperty(e, "timeStamp", { value: start + now });
+      on.dispatchEvent(e);
+    };
+    send(grip, "pointerdown", 0);
+    // where it would be by now, however late "now" is
+    let now = 0;
+    for (; now < 90; now = performance.now() - start) {
+      send(window, "pointermove", now);
       await new Promise((done) => setTimeout(done, every));
     }
-    const end = x + (dx * (performance.now() - start)) / 90;
     // a browser that is behind sends the last two at once
-    send(window, "pointermove", end - 2);
-    send(window, "pointermove", end);
-    send(window, "pointerup", end);
+    for (const [type, at] of [["pointermove", now - 2], ["pointermove", now], ["pointerup", now]] as const) send(window, type, at);
   }, [dx, every] as const);
 }
 

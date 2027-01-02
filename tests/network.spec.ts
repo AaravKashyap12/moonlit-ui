@@ -59,10 +59,10 @@ for (const width of [420, 390, 375, 360, 340, 320])
     await open(page, "/preview/network?state=shop");
     await expect(page.locator(".moon-network-chip")).toHaveCount(13);
     await expect(page.locator(".moon-network-thread")).toHaveCount(14);
-    // once it hangs still: before that everything is on its way, and there is nothing to say about it
+    // once it hangs still: before that everything is on its way, and there is nothing to say about it. On a slow machine two looks a quarter of a second apart can fall into one frame
     const places = () => page.locator(".moon-network-chip").evaluateAll((all) => all.map((el) => el.getBoundingClientRect()).map((r) => `${Math.round(r.x)} ${Math.round(r.y)}`).join());
     let was = "";
-    await expect.poll(async () => [was, (was = await places())].every((now, _, all) => now && now === all[0]), { timeout: 8000, intervals: [250] }).toBe(true);
+    await expect.poll(async () => [was, (was = await places())].every((now, _, all) => now && now === all[0]), { timeout: 25_000, intervals: [800] }).toBe(true);
     expect(await behind(page)).toEqual([]);
     expect(await page.evaluate(() => (scrollTo(9999, 0), scrollX))).toBe(0);
   });

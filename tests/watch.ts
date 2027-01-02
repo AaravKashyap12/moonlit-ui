@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type Locator, type Page } from "@playwright/test";
 
 /** A page that fails the test if anything on it goes wrong out of sight. */
 export const test = base.extend({
@@ -27,10 +27,20 @@ export const test = base.extend({
 /** Opens a page and waits until React has taken it over, so the first key pressed is not lost. */
 export async function open(page: Page, url: string) {
   await page.goto(url);
-  await page.waitForFunction(() => {
-    const el = document.querySelector("main button, main input, main a, main [tabindex]");
+  await alive(page, "main button, main input, main a, main [tabindex]");
+}
+
+/** Waits until React has taken over the first of these there is. Only then do things have all their names, and hear anybody. */
+export const alive = (page: Page, what: string) =>
+  page.waitForFunction((what) => {
+    const el = document.querySelector(what);
     return !!el && Object.keys(el).some((k) => k.startsWith("__react"));
-  });
+  }, what);
+
+/** Waits until a thing has stopped moving, however long that takes here. */
+export async function still(what: Locator) {
+  let was = "";
+  await expect.poll(async () => was === (was = JSON.stringify(await what.boundingBox())), { intervals: [250] }).toBe(true);
 }
 
 /** Some parts open once by themselves, to be seen: that must never take the keyboard, and what does so on the way gives it straight back. */

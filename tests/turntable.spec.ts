@@ -16,11 +16,10 @@ test("Start puts the needle on the first song, and Stop keeps its place", async 
   test.skip(await silent(page), "no sound card");
   await expect(heard(page)).toHaveAttribute("aria-valuetext", /^Low water, 0:0[1-9]/, SUNG);
   await page.getByRole("button", { name: "Stop" }).click();
-  await page.waitForTimeout(1300);
-  // it slows down to a stop, and stays there
-  let kept = "";
-  // on a slow machine a second of music can take two: it has stopped when nothing has changed for three
-  await expect.poll(async () => { const was = kept; kept = (await heard(page).getAttribute("aria-valuetext"))!; return kept === was; }, { intervals: [3000], timeout: 30_000 }).toBe(true);
+  // it slows down to a stop, and stays there. On a slow machine it creeps for a good while, and only the record shows it
+  let turned = "";
+  await expect.poll(async () => turned === (turned = (await page.locator(".moon-turntable-rotor").getAttribute("style"))!), { intervals: [1000], timeout: 30_000 }).toBe(true);
+  const kept = (await heard(page).getAttribute("aria-valuetext"))!;
   await page.waitForTimeout(700);
   await expect(heard(page)).toHaveAttribute("aria-valuetext", kept);
 });

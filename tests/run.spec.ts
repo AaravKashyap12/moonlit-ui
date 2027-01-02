@@ -64,19 +64,24 @@ test("opened, each piece lands in its own row; closing, none leaves the card", a
   for (const o of off) expect(o).toBeLessThan(1.2);
   await page.waitForTimeout(500);
   await expect(page.locator(".moon-run")).toHaveAttribute("data-landed", "true");
+  // every ten milliseconds of it, each with everything held at that same moment: a slow machine draws only a few, and the bars a frame behind the card
   const worst = await page.evaluate(async () => {
-    document.querySelector<HTMLElement>(".moon-run-more")!.click();
+    const card = document.querySelector(".moon-run")!;
+    card.querySelector<HTMLElement>(".moon-run-more")!.click();
+    const moving = () => document.getAnimations().filter((a): a is CSSTransition => a instanceof CSSTransition && card.contains((a.effect as KeyframeEffect).target));
+    while (!moving().some((a) => a.transitionProperty === "grid-template-rows")) await new Promise(requestAnimationFrame);
+    const all = moving();
+    all.forEach((a) => a.pause());
     let most = -Infinity;
-    const end = performance.now() + 700;
-    while (performance.now() < end) {
-      await new Promise(requestAnimationFrame);
-      const foot = document.querySelector(".moon-run")!.getBoundingClientRect().bottom;
-      for (const bar of document.querySelectorAll(".moon-run-strip > i")) most = Math.max(most, bar.getBoundingClientRect().bottom - foot);
+    for (let t = 0; t <= Math.max(...all.map((a) => Number(a.effect!.getComputedTiming().endTime))); t += 10) {
+      all.forEach((a) => (a.currentTime = t));
+      const foot = card.getBoundingClientRect().bottom;
+      for (const bar of card.querySelectorAll(".moon-run-strip > i")) most = Math.max(most, bar.getBoundingClientRect().bottom - foot);
     }
+    all.forEach((a) => a.play());
     return most;
   });
-  // Safari's engine on Linux draws so few frames that the bars can be one behind the card's edge
-  expect(worst).toBeLessThanOrEqual(process.platform === "linux" ? 10 : 0);
+  expect(worst).toBeLessThanOrEqual(0);
 });
 
 test("caught half open, it turns round without a jump", async ({ page }) => {

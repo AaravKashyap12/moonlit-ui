@@ -30,8 +30,11 @@ test("it opens in daylight, and night comes to the window and the header at the 
   await expect(header).not.toHaveClass(/\bdark\b/);
 });
 
+/** The scene at the foot takes its time, and on GitHub's machines up to twice as long. */
+const PLAYED = { timeout: process.env.CI ? 45_000 : 20_000 };
+
 test("the hand sends the email and asks for one thing more, and never takes the keyboard", async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(process.env.CI ? 150_000 : 60_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, front);
   await toNight(page);
@@ -41,8 +44,8 @@ test("the hand sends the email and asks for one thing more, and never takes the 
     w.taken = [];
     addEventListener("focusin", (e) => w.taken.push((e.target as Element).tagName));
   });
-  await expect(page.getByText("Sent to 2,310 people").first()).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText("4.2 is out:")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Sent to 2,310 people").first()).toBeVisible(PLAYED);
+  await expect(page.getByText("4.2 is out:")).toBeVisible(PLAYED);
   expect(await page.evaluate(() => [(window as unknown as { taken: string[] }).taken, scrollY])).toEqual([[], at]);
 });
 
