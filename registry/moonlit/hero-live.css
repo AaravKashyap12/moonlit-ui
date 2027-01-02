@@ -43,16 +43,99 @@
   .moon-hero-word[aria-pressed="true"][data-running] > i {
     animation: moon-hero-run var(--stay) linear;
   }
-  /* a word put right: the old one is struck out, the new one is written after it */
-  .moon-hero-was {
-    background: linear-gradient(currentColor, currentColor) 0 58% / 0 1.5px no-repeat;
-    transition:
-      background-size 420ms var(--moon-ease-pen),
-      opacity var(--moon-tempo-swap) var(--moon-ease-quiet);
+
+  /* ---- the packing bench ---- */
+  .moon-packing {
+    font-family: inherit;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .moon-hero-was[data-out] {
-    background-size: 100% 1.5px;
-    opacity: 0.6;
+  .moon-packing-pot[data-press] {
+    cursor: pointer;
+  }
+  .moon-packing-pot > g {
+    transition: translate var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  @media (hover: hover) {
+    .moon-packing-pot[data-press]:hover > g {
+      translate: 0 -4px;
+      transition-duration: var(--moon-tempo-hover);
+    }
+  }
+  .moon-packing-size > rect {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+    opacity: 0.9;
+  }
+  .moon-packing-size > text {
+    font-size: 11px;
+    font-weight: 560;
+    text-anchor: end;
+    fill: #5870ad;
+  }
+  /* the box comes up from flat, and is another size when it has to be */
+  .moon-packing-box {
+    transform: scaleY(0);
+    opacity: 0;
+    transition:
+      transform var(--moon-tempo-sheet) var(--moon-ease-quiet),
+      opacity 160ms linear;
+  }
+  .moon-packing-box[data-here] {
+    transform: none;
+    opacity: 1;
+  }
+  .moon-packing-box rect {
+    transition:
+      x 460ms var(--moon-ease-quiet),
+      y 460ms var(--moon-ease-quiet),
+      width 460ms var(--moon-ease-quiet),
+      height 460ms var(--moon-ease-quiet);
+  }
+  /* its flaps stand up and out, seen nearly from their ends, and come over when it is shut */
+  .moon-packing-box .moon-packing-flap {
+    transform: rotate(-140deg) scaleX(0.36);
+    transition: transform 760ms cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  .moon-packing-box .moon-packing-flap[data-right] {
+    transform: rotate(140deg) scaleX(0.36);
+  }
+  .moon-packing-front {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path var(--moon-tempo-sheet) var(--moon-ease-quiet);
+  }
+  .moon-packing-tape {
+    transform: scaleY(0);
+    transition: transform 220ms var(--moon-ease-quiet);
+  }
+  .moon-packing-label {
+    opacity: 0;
+    translate: 0 -8px;
+    transition:
+      opacity 200ms linear,
+      translate var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-packing[data-shut] .moon-packing-front {
+    clip-path: inset(0);
+  }
+  .moon-packing[data-shut] .moon-packing-flap,
+  .moon-packing[data-shut] .moon-packing-flap[data-right] {
+    transform: none;
+    transition-delay: 260ms;
+  }
+  .moon-packing[data-shut] .moon-packing-flap[data-right] {
+    transition-delay: 380ms;
+  }
+  .moon-packing[data-shut] .moon-packing-tape {
+    transform: none;
+    transition: transform 420ms var(--moon-ease-quiet) 1020ms;
+  }
+  .moon-packing[data-shut] .moon-packing-label {
+    opacity: 1;
+    translate: none;
+    transition-delay: 1360ms;
   }
 }
 @keyframes moon-hero-run {
@@ -61,7 +144,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .moon-hero-was {
-    transition: none;
+  .moon-packing :is(.moon-packing-box, .moon-packing-box rect, .moon-packing-flap, .moon-packing-front, .moon-packing-tape, .moon-packing-label, .moon-packing-pot > g) {
+    transition: none !important;
   }
 }

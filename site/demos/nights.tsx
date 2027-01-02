@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Nights } from "@/registry/moonlit/nights";
 import { Count } from "@/registry/moonlit/count";
+import { NightsView } from "@/registry/moonlit/nights-view";
 import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
@@ -18,32 +19,24 @@ function Proof({ state }: { state: string }) {
   );
 }
 
-const ROWS = [
-  [0.3, 0.86], [0.42, 0.88], [0.24, 0.84], [0.5, 0.86], [0.62, 1], [0.58, 0.97], [0.34, 0.85], [0.28, 0.86], [0.46, 0.88], [0.4, 0.84], [0.55, 0.88], [0.66, 1], [0.52, 0.96], [0.36, 0.86], [0.44, 0.87], [0.3, 0.85], [0.5, 0.86], [0.48, 0.88],
-];
-/** Tile: the bedtime is pulled up, and the nights get their beginning back. */
+/** Four weeks of October: when they slept, and when they woke. */
+const WEEKS = [
+  [23.3, 30.7], [23.9, 30.8], [23.1, 30.6], [24.3, 30.7], [25.1, 32.6], [25.4, 32.4], [23.7, 30.8], [23.2, 30.7], [24.2, 30.8], [23.9, 30.6], [24.5, 30.7], [25.3, 32.7], [25, 32.3],
+  [23.5, 30.7], [24, 30.8], [23.2, 30.7], [24.1, 29.2], [24.4, 30.8], [25.2, 32.6], [24.9, 32.4], [23.6, 30.7], [24.2, 29.4], [23.3, 30.8], [24.5, 30.7], [24.1, 30.7], [25.5, 32.7],
+].map(([from, to], i) => ({ day: new Date(2026, 9, 5 + i, 12), from, to }));
+/** Tile: the bedtime is pulled up, and the lamps go out as it passes them. */
 function Tile({ run }: { run: number }) {
-  const bed = usePressed(run, 700) ? 0.7 : 0.27;
-  const short = ROWS.filter(([a, b]) => b - Math.min(a, bed) < 0.55).length;
+  const bed = usePressed(run, 3000) ? 23 : 26.3;
   return (
-    <div className="w-[240px]">
-      <p className="flex items-baseline gap-2 text-[12.5px] text-muted-foreground">
-        <span className="text-[25px]/[30px] font-[580] tracking-[-0.035em] text-foreground tabular-nums">
-          <Count to={short} ms={900} />
-        </span>
-        short nights
-      </p>
-      <div className="moon-nights mt-2 !h-[112px] !cursor-default" style={{ "--n": ROWS.length } as React.CSSProperties}>
-        {ROWS.map(([a, b], i) => {
-          const style = { "--x": (i + 0.5) / ROWS.length, "--a": a, "--b": b, "--c": Math.min(a, bed), "--late": `${i * 22}ms` } as React.CSSProperties;
-          return (
-            <span key={i} className="contents">
-              <i className="moon-nights-more" data-none={a <= bed ? "" : undefined} style={style} />
-              <i className="moon-nights-night" data-enough={b - Math.min(a, bed) >= 0.55 ? "" : undefined} style={style} />
-            </span>
-          );
-        })}
-        <span className="moon-nights-bed !cursor-default" style={{ top: `calc(${bed * 100}% - 11px)`, transition: "top 700ms cubic-bezier(.2,.8,.12,1)" }} />
+    <div className="moon-tray w-[248px] !rounded-[17px] !p-1">
+      <div className="relative h-[162px] overflow-hidden rounded-[13px]">
+        <NightsView className="absolute inset-0" nights={WEEKS} top={21.9} foot={33.1} bed={bed} duration={1700} />
+        <p className="absolute start-3 top-[71px] flex items-baseline gap-1.5 text-white">
+          <span className="text-[29px]/[34px] font-[540] tracking-[-0.045em] tabular-nums">
+            <Count to={WEEKS.filter((n) => n.to - Math.min(n.from, bed) < 7).length} ms={1300} />
+          </span>
+          <span className="text-[12px] font-[480]">short nights</span>
+        </p>
       </div>
     </div>
   );

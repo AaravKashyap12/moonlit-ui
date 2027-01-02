@@ -50,8 +50,10 @@ const told = [...fs.readdirSync("site/parts").map((f) => fs.readFileSync(`site/p
 const tally = (re) => { const n = new Map(); for (const [, a, b, c] of text.matchAll(re)) n.set(a ?? b ?? c, (n.get(a ?? b ?? c) ?? 0) + 1); return n; };
 const said = tally(/(--[\w-]+)/g), set = tally(/(--[\w-]+)["']?(?: as \w+)?\]?\s*:|setProperty\(\s*["'`](--[\w-]+)|@property\s+(--[\w-]+)/g);
 const readAs = [...text.matchAll(/`(--[\w-]+-)\$\{/g)].map((m) => m[1]);
+// moonlit.css comes with every part, and a new one may take the place of an old one: what the Stamp from before read stays in it
+const KEPT = new Set(["--moon-font-stamp", "--moon-ink-blend"]);
 for (const [n, times] of set)
-  if (said.get(n) === times && !BASE.test(n) && !n.startsWith("--number-flow-") && !told.includes(n) && !readAs.some((r) => n.startsWith(r))) problems.push(`${[...css, ...code].find(([, t]) => t.includes(n))[0]}: sets ${n}, and nothing reads it`);
+  if (said.get(n) === times && !KEPT.has(n) && !BASE.test(n) && !n.startsWith("--number-flow-") && !told.includes(n) && !readAs.some((r) => n.startsWith(r))) problems.push(`${[...css, ...code].find(([, t]) => t.includes(n))[0]}: sets ${n}, and nothing reads it`);
 // what people are told about a part has to hold where they install it: a variable something reads, and no class that only this site has
 const globals = fs.readFileSync("app/globals.css", "utf8");
 const ours = [...globals.matchAll(/@utility ([\w-]+)|^  \.([a-z][\w-]*) \{/gm)].map((m) => m[1] ?? m[2]);

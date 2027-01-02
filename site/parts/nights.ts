@@ -5,7 +5,7 @@ export const part: Part = {
   name: "Nights",
   purpose: "Every night of a season, and what going to bed earlier would have done to them.",
   behaviour:
-    "Each night hangs from the hour it began to the hour it ended. Across them is the time you mean to be in bed by. Pull it up, and every night that began later gets its missing hour back where it was, while the number of short ones falls. Point at a night to hear about it, or draw across some to take them together.",
+    "It is all one sky, from the evening at the top to the morning at the foot, and each night is a slice of it. Lamplight hangs down to when you slept: bright if it cost you the night, and low if it didn’t. Daylight comes up to when you woke. The dark between them is your sleep. Across it all is the time you mean to be in bed by. Pull it up and the lamps go out as it passes, while the number of short nights falls. Point at a night to hear about it, or draw across some to take them together.",
   file: "registry/moonlit/nights.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "motion"],
   states: [
@@ -15,6 +15,8 @@ export const part: Part = {
   checklist: [
     "The number is a count of nights, not a score",
     "Shows how much later the weekends run, which is what makes Monday hard",
+    "The sun comes up when it did on that date, and there is a moon for each week, as it was",
+    "Where a lamp would have gone out sooner, a trace of it stays, so you can see what you got back",
     "The bedtime is one slider, taken hold of anywhere along its line, or by its label with a finger",
     "Before it is moved it lies where it changes nothing",
     "Midnight is not the end of a day here: one in the morning belongs to the evening before",
@@ -32,12 +34,13 @@ export const part: Part = {
     ["locale", "string", ""],
   ],
   motion: [
-    ["In bed by eleven", "goes through the nights from the first to the last · 1.3 s · cubic-bezier(.2,.8,.12,1)"],
-    ["Under a hand", "the nights and the number keep up"],
+    ["In bed by eleven", "the line goes up like a blind, and each lamp goes out as it passes · 1.4 s, slowing all the way"],
+    ["Under a hand", "the lamps and the number keep up · 130 ms"],
     ["Reduced motion", "they are simply as they would be"],
   ],
   rules: [
     "About ninety nights is the most that can be told apart on a phone.",
+    "It looks the same in light and in dark, because it is a picture of the night.",
     "Don’t praise or scold. It is their sleep, and they can count.",
   ],
   usage: {
