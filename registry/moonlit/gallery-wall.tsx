@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { HandClock } from "./hand-clock";
 import "./moonlit.css";
 import "./gallery-wall.css";
 
@@ -196,7 +197,7 @@ export function GalleryWall({ pictures, label, gap = 18, frames = ["black", "whi
   }, [key, put]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* taken by the edge */
-  const hold = useRef<{ id: number; i: number; off: number; moved: number; x: number; y: number; t: number } | null>(null);
+  const hold = useRef<{ id: number; i: number; off: number; moved: number; x: number; y: number; clock: HandClock } | null>(null);
   const angle = (i: number, e: React.PointerEvent) => {
     const slot = els.current[i]!.parentElement!.getBoundingClientRect();
     return (Math.atan2(slot.left + slot.width / 2 - e.clientX, Math.max(24, e.clientY - slot.top + 8)) * 180) / Math.PI;
@@ -205,7 +206,7 @@ export function GalleryWall({ pictures, label, gap = 18, frames = ["black", "whi
     if (e.button) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const q = m.current.swings[i];
-    hold.current = { id: e.pointerId, i, off: q.a - angle(i, e), moved: 0, x: e.clientX, y: e.clientY, t: performance.now() };
+    hold.current = { id: e.pointerId, i, off: q.a - angle(i, e), moved: 0, x: e.clientX, y: e.clientY, clock: new HandClock(e) };
   };
   const move = (i: number) => (e: React.PointerEvent) => {
     const h = hold.current;
@@ -220,13 +221,11 @@ export function GalleryWall({ pictures, label, gap = 18, frames = ["black", "whi
     if (h.moved < 5) return;
     const q = m.current.swings[i];
     const a = clamp(angle(i, e) + h.off, -24, 24);
-    const now = performance.now();
-    const dt = Math.max(6, now - h.t) / 1000;
-    q.v += ((a - q.a) / dt - q.v) * 0.4;
+    const dt = Math.max(6, h.clock.since(e)) / 1000;
+    q.v += ((a - q.a) / dt - q.v) * h.clock.weight(0.4);
     q.a = a;
     q.held = true;
     q.rest = false;
-    h.t = now;
     run();
   };
   const up = (i: number) => (e: React.PointerEvent) => {
@@ -237,7 +236,7 @@ export function GalleryWall({ pictures, label, gap = 18, frames = ["black", "whi
     if (!q.held) return;
     q.held = false;
     // put back gently it stays as it was put; let go of on the move, it swings, and finds level
-    const gentle = Math.abs(q.v) < 14 || performance.now() - h.t > 80;
+    const gentle = Math.abs(q.v) < 14 || h.clock.since(e) > 80;
     if (m.current.calm || (gentle && Math.abs(q.a) < 5)) return set(i, q.a);
     q.v = gentle ? 0 : clamp(q.v, -60, 60);
     q.bias = (Math.random() - 0.5) * 1.5;

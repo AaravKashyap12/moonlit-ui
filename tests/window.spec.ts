@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { makeRoom, type Box } from "../registry/moonlit/make-room";
 import { inkOn, OKLCH } from "./ink";
 import { expect, open, sound, test } from "./look";
+import { still } from "./watch";
 
 test.use({ actionTimeout: 5000 });
 const win = (page: Page, name: string) => page.getByRole("region", { name });
@@ -20,7 +21,7 @@ test("the place it will land is drawn, and that is where it goes", async ({ page
   await page.mouse.move(room.x + room.width - 8, room.y + room.height / 2, { steps: 10 });
   const landing = page.locator(".moon-room-landing");
   await expect(landing).toHaveText("Right side");
-  await page.waitForTimeout(420);
+  await still(landing);
   const drawn = (await landing.boundingBox())!;
   await page.mouse.up();
   await expect.poll(async () => (await at(page, "To Priya")).width).toBe(Math.round(drawn.width));

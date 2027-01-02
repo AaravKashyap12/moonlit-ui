@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import { Children, isValidElement, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "./button";
+import { HandClock } from "./hand-clock";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
 import "./carousel.css";
@@ -204,13 +205,14 @@ export function Carousel({
   }, [slideSize, gap, x, step, width]);
 
   // ---- pointer: track 1:1, release into a spring ----
-  const drag = useRef<{ id: number; startX: number; base: number; t0: number; moved: boolean } | null>(null);
+  /** `speed` is the strip's, in px/s, by the last move alone. */
+  const drag = useRef<{ id: number; startX: number; base: number; clock: HandClock; speed: number; moved: boolean } | null>(null);
   const swallowClick = useRef(false);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || count < 2) return;
     anim.current?.stop(); // catch it mid-coast, right where it is
-    drag.current = { id: e.pointerId, startX: e.clientX, base: rawOf(x.get()), t0: performance.now(), moved: false };
+    drag.current = { id: e.pointerId, startX: e.clientX, base: rawOf(x.get()), clock: new HandClock(e), speed: 0, moved: false };
     swallowClick.current = false;
   };
 
@@ -225,7 +227,9 @@ export function Carousel({
       e.currentTarget.setPointerCapture(e.pointerId);
       e.currentTarget.dataset.dragging = "";
     }
+    const was = x.get();
     x.set(display(d.base + (e.clientX - d.startX)));
+    d.speed = ((x.get() - was) / Math.max(1, d.clock.since(e))) * 1000;
   };
 
   const release = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
@@ -246,10 +250,12 @@ export function Carousel({
       return settle(indexRef.current, "throw", 0);
     }
     swallowClick.current = true;
-    const v = x.getVelocity(); // px/s, 0 if the pointer had stopped
+    const still = d.clock.since(e);
+    // px/s, 0 if the pointer had stopped. The strip's own counts on a move in every frame, which a page that is behind hasn't had
+    const v = !d.clock.late ? x.getVelocity() : still > 50 ? 0 : d.speed;
     const cur = x.get();
     const dx = e.clientX - d.startX;
-    const elapsed = Math.max(1, performance.now() - d.t0);
+    const elapsed = Math.max(1, d.clock.at);
     let target = Math.round(-(cur + (reduce ? 0 : v * PROJECT)) / s);
     if (target === indexRef.current && (Math.abs(dx) / elapsed > FLICK_SPEED || Math.abs(dx) > s * FLICK_SHARE)) {
       target = indexRef.current - Math.sign(dx);

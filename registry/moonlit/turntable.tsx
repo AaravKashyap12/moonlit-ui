@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { cn } from "@/lib/utils";
+import { HandClock } from "./hand-clock";
 import { pressAhead } from "./press-ahead";
 import { unhurried, type Work } from "./unhurried";
 import "./moonlit.css";
@@ -496,7 +497,7 @@ export function Turntable({
     /** Where the needle should come down: seconds on the side. `song` starts it cleanly on a song. */
     aim: null as { at: number; song: boolean } | null,
     jumped: false,
-    hand: null as { id: number; last: number; t: number; v: number } | null,
+    hand: null as { id: number; last: number; t: number; v: number; clock: HandClock } | null,
     grab: 0,
     failed: null as number | null,
     still: false,
@@ -894,7 +895,7 @@ export function Turntable({
     e.currentTarget.setPointerCapture(e.pointerId);
     wake();
     const s = m.current;
-    s.hand = { id: e.pointerId, last: angleOf(e), t: performance.now(), v: 0 };
+    s.hand = { id: e.pointerId, last: angleOf(e), t: performance.now(), v: 0, clock: new HandClock(e) };
     s.slip = 0;
     run();
     tell(true);
@@ -902,18 +903,21 @@ export function Turntable({
   const turnDisc = (e: React.PointerEvent) => {
     const s = m.current;
     if (!s.hand || s.hand.id !== e.pointerId) return;
-    const now = performance.now();
     const a = angleOf(e);
     const by = mod(a - s.hand.last + Math.PI, TAU) - Math.PI;
-    const dt = Math.max(4, now - s.hand.t) / 1000;
+    const dt = Math.max(4, s.hand.clock.since(e)) / 1000;
     s.hand.v += (((by / TAU) * TURN) / dt - s.hand.v) * 0.55;
     s.hand.last = a;
-    s.hand.t = now;
+    s.hand.t = performance.now();
     s.rot += by;
     if (s.mode === "down") s.pos += (by / TAU) * TURN;
   };
-  const freeDisc = () => {
-    m.current.hand = null;
+  const freeDisc = (e: React.PointerEvent) => {
+    const s = m.current;
+    const still = s.hand?.clock.since(e) ?? 0;
+    // held still, its speed dies away frame by frame, and a page that is behind has drawn hardly any
+    if (s.hand?.clock.late && still > 40) s.rate *= Math.exp(-(still - 40) * 0.04);
+    s.hand = null;
     tell(true);
   };
 

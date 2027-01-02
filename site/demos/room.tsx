@@ -134,6 +134,9 @@ export function useShown(open: boolean, theirs: React.RefObject<boolean>, close:
       if (!theirs.current && on && !taken(on)) on.blur();
     };
     const steps = [30, 90, 200, 320].map((ms) => window.setTimeout(back, ms));
+    // on a slow machine the list takes it later than that
+    const onFocus = () => void steps.push(window.setTimeout(back, 30));
+    document.addEventListener("focusin", onFocus);
     // a pointer comes to rest on one of the rows
     const rest = window.setTimeout(() => {
       if (theirs.current || taken(document.activeElement)) return;
@@ -157,6 +160,7 @@ export function useShown(open: boolean, theirs: React.RefObject<boolean>, close:
     return () => {
       steps.forEach(clearTimeout);
       clearTimeout(rest);
+      document.removeEventListener("focusin", onFocus);
       window.removeEventListener("pointermove", onMove, true);
       window.removeEventListener("wheel", go);
       window.removeEventListener("touchmove", go);

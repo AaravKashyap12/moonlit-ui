@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, expect, type Locator, type Page } from "@playwright/test";
 
 /** A page that fails the test if anything on it goes wrong out of sight. */
 export const test = base.extend({
@@ -27,14 +27,51 @@ export const test = base.extend({
 /** Opens a page and waits until React has taken it over, so the first key pressed is not lost. */
 export async function open(page: Page, url: string) {
   await page.goto(url);
-  await page.waitForFunction(() => {
-    const el = document.querySelector("main button, main input, main a, main [tabindex]");
-    return !!el && Object.keys(el).some((k) => k.startsWith("__react"));
-  });
+  await alive(page, "main button, main input, main a, main [tabindex]");
 }
 
-/** Some parts open once by themselves, to be seen: that must never take the keyboard. */
-export const keyboardIsFree = (page: Page) => page.evaluate(() => document.activeElement === document.body);
+/** Waits until React has taken over the first of these there is. Only then do things have all their names, and hear anybody. */
+export const alive = (page: Page, what: string) =>
+  page.waitForFunction((what) => {
+    const el = document.querySelector(what);
+    return !!el && Object.keys(el).some((k) => k.startsWith("__react"));
+  }, what);
+
+/** Waits until a thing has stopped moving, however long that takes here: it is in one place for five frames running. */
+export const still = (what: Locator) =>
+  what.evaluate(async (el) => {
+    let was = "";
+    for (let n = 0; n < 5; ) {
+      await new Promise(requestAnimationFrame);
+      const { x, y, width, height } = el.getBoundingClientRect();
+      const now = [x, y, width, height].join();
+      n = now === was ? n + 1 : 0;
+      was = now;
+    }
+  });
+
+/** Some parts open once by themselves, to be seen: that must never take the keyboard, and what does so on the way gives it straight back. */
+export const keyboardIsFree = (page: Page) => expect.poll(() => page.evaluate(() => document.activeElement === document.body), "the keyboard is free").toBe(true);
+
+/** As on an old phone: a frame only every so many ms. Said before the page is opened, and window.drawn is how many there have been. */
+export const slowly = (page: Page, every: number) =>
+  page.addInitScript((every) => {
+    const waiting = new Map<number, FrameRequestCallback>();
+    let id = 0;
+    Object.assign(window, { drawn: 0 });
+    window.requestAnimationFrame = (f) => {
+      if (!waiting.size)
+        setTimeout(() => {
+          const now = performance.now(), all = [...waiting.values()];
+          waiting.clear();
+          (window as unknown as { drawn: number }).drawn++;
+          for (const f of all) f(now);
+        }, every);
+      waiting.set(++id, f);
+      return id;
+    };
+    window.cancelAnimationFrame = (n) => void waiting.delete(n);
+  }, every);
 
 /** Presses there, and says what got the press: it must be what lies there, not something that was being dragged before. */
 export async function whatIsPressed(page: Page, x: number, y: number) {

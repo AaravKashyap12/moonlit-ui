@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, open, test } from "./watch";
+import { alive, expect, open, test } from "./watch";
 
 /** Opens a state, whether or not there's anything in it to press. */
 async function see(page: Page, url: string) {
   await page.goto(url);
   await expect(page.locator("main > div > *").first()).toBeVisible();
+  await alive(page, "main > div > *");
 }
 
 /**

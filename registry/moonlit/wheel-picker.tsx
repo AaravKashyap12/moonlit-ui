@@ -3,6 +3,7 @@
 import { Grid3x3, Rows3 } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { HandClock } from "./hand-clock";
 import "./moonlit.css";
 import "./wheel-picker.css";
 
@@ -161,7 +162,7 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
   const said = useRef(value);
   /** What it has reported and not yet been given back: on a slow machine they come back late. */
   const sent = useRef<string[]>([]);
-  const rows = useRef<{ y: number; pos: number; at: number; trail: [number, number][]; moved: boolean; touch: boolean } | null>(null);
+  const rows = useRef<{ y: number; pos: number; at: number; clock: HandClock; trail: [number, number][]; moved: boolean; touch: boolean } | null>(null);
 
   const nearest = useCallback(
     (at: number) => {
@@ -381,14 +382,18 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
     const i = y * page.cols + c - page.lead;
     return c >= 0 && c < page.cols && i >= 0 && i < n && !options[i].disabled ? i : null;
   };
-  const release = () => {
+  const release = (e: React.PointerEvent) => {
     const g = rows.current;
     const s = m.current;
     if (!g) return;
     rows.current = null;
     s.held = false;
-    const old = g.trail.find(([, t]) => performance.now() - t < 90);
-    const v = old && performance.now() - old[1] > 8 ? (s.pos - old[0]) / (performance.now() - old[1]) : 0;
+    g.clock.since(e);
+    const ago = ([, t]: [number, number]) => g.clock.at - t;
+    // a page that is behind may have heard of nothing in the last 90 ms, or only as it was let go: then the one before counts
+    const late = g.clock.late ? (g.trail.find((p) => ago(p) > 8 && ago(p) < 90) ?? [...g.trail].reverse().find((p) => ago(p) > 8 && ago(p) < 300)) : undefined;
+    const old = late ?? g.trail.find((p) => ago(p) < 90);
+    const v = old && ago(old) > 8 ? (s.pos - old[0]) / ago(old) : 0;
     const fast = Math.abs(v) > 0.0035;
     const reach = s.pos + (fast ? v * 325 : 0);
     turnTo(nearest(loop ? reach : clamp(reach, 0, n - 1)), fast ? 325 : 110);
@@ -483,7 +488,7 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
           e.currentTarget.setPointerCapture(e.pointerId);
           if (flat) return setHot(cellAt(e));
           const s = m.current;
-          rows.current = { y: e.clientY, pos: s.pos, at: e.timeStamp, trail: [[s.pos, performance.now()]], moved: Math.abs(s.to - s.pos) > 0.3, touch: e.pointerType === "touch" };
+          rows.current = { y: e.clientY, pos: s.pos, at: e.timeStamp, clock: new HandClock(e), trail: [[s.pos, 0]], moved: Math.abs(s.to - s.pos) > 0.3, touch: e.pointerType === "touch" };
           Object.assign(s, { held: true, to: s.pos, turning: true });
           wished.current = null;
           go();
@@ -501,7 +506,9 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
           // past either end it gives, and comes back
           if (!loop) to = to < 0 ? to * 0.35 : to > n - 1 ? n - 1 + (to - n + 1) * 0.35 : to;
           s.pos = s.to = to;
-          g.trail = [...g.trail.filter(([, t]) => performance.now() - t < 90), [to, performance.now()]];
+          g.clock.since(e);
+          const { at, late } = g.clock;
+          g.trail = [...g.trail.filter(([, t]) => at - t < (late ? 300 : 90)), [to, at]];
         }}
         onPointerUp={(e) => {
           if (flat) {
@@ -522,7 +529,7 @@ function Drum({ column, options, place, of, value, flat, away, onFlat, onUnder, 
             if (!off) show(true);
             return;
           }
-          release();
+          release(e);
         }}
         onPointerCancel={release}
         onPointerLeave={() => setHot(null)}

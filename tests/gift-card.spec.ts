@@ -21,7 +21,9 @@ const contrast = (page: import("@playwright/test").Page) =>
 test("the amount is hidden until the card is tilted, and hidden again after", async ({ page }) => {
   await open(page, "/preview/gift-card");
   test.skip(!(await graphicsCard(page)), "without a graphics card there is no pattern, and the amount is printed");
-  await page.waitForTimeout(3200); // the hint has been and gone
+  // the hint has been, and has gone again
+  await page.waitForTimeout(3200);
+  await expect.poll(() => page.locator("[style*='--moon-gift-x']").first().evaluate((el) => ["x", "y"].map((way) => (el as HTMLElement).style.getPropertyValue(`--moon-gift-${way}`)))).toEqual(["0.000", "0.000"]);
   const card = page.getByRole("group", { name: "Gift card from Northfield Studio" });
   await expect(card).toHaveAccessibleDescription(/^£50\. Number 4821 7730 0516\./);
   const flat = await contrast(page);

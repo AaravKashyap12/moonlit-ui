@@ -3,6 +3,7 @@
 import { Minus, Plus } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { HandClock } from "./hand-clock";
 import { keepGl, type KeptGl } from "./kept-gl";
 import "./moonlit.css";
 import "./loupe.css";
@@ -184,7 +185,7 @@ export function Loupe({
   const wide = Math.round(Math.min(size, Math.max(120, box * 0.44)) || size);
 
   const m = useRef({ x: defaultAt.x, y: defaultAt.y, vx: 0, vy: 0, to: null as { x: number; y: number } | null, zoom: defaultZoom, zoomTo: defaultZoom, raf: 0, last: 0, lens: null as KeptGl<Glass> | null, best: null as HTMLImageElement | null, paper: [1, 1, 1], calm: false });
-  const drag = useRef<{ id: number; dx: number; dy: number; px: number; py: number; t: number; touch: boolean } | null>(null);
+  const drag = useRef<{ id: number; dx: number; dy: number; px: number; py: number; clock: HandClock; touch: boolean } | null>(null);
   const pinch = useRef(new Map<number, { x: number; y: number }>());
 
   /** Puts the loupe where it is, and draws what is under it. */
@@ -376,7 +377,7 @@ export function Loupe({
     const touch = e.pointerType !== "mouse";
     // a finger holds it from below, so what it is looking at can be seen
     const lift = touch ? wide / 2 + 26 : 0;
-    drag.current = { id: e.pointerId, dx: on && !touch ? cx - px : 0, dy: on && !touch ? cy - py : -lift, px, py, t: performance.now(), touch };
+    drag.current = { id: e.pointerId, dx: on && !touch ? cx - px : 0, dy: on && !touch ? cy - py : -lift, px, py, clock: new HandClock(e), touch };
     s.vx = s.vy = 0;
     setHeld(true);
     if (!on || touch) s.to = { x: clamp(px / b.width, 0, 1), y: clamp((py - lift) / b.height, 0, 1) };
@@ -402,13 +403,13 @@ export function Loupe({
     const py = e.clientY - b.top;
     if (Math.hypot(px - d.px, py - d.py) < 0.5) return;
     const s = m.current;
-    const now = performance.now();
-    const dt = Math.max(6, now - d.t) / 1000;
+    const dt = Math.max(6, d.clock.since(e)) / 1000;
+    const part = d.clock.weight(0.4);
     const x = clamp((px + d.dx) / b.width, 0, 1);
     const y = clamp((py + d.dy) / b.height, 0, 1);
-    s.vx += ((px - d.px) / b.width / dt - s.vx) * 0.4;
-    s.vy += ((py - d.py) / b.height / dt - s.vy) * 0.4;
-    Object.assign(d, { px, py, t: now });
+    s.vx += ((px - d.px) / b.width / dt - s.vx) * part;
+    s.vy += ((py - d.py) / b.height / dt - s.vy) * part;
+    Object.assign(d, { px, py });
     if (s.to) s.to = { x, y };
     else {
       s.x = x;
@@ -422,7 +423,7 @@ export function Loupe({
     if (!d || d.id !== e.pointerId) return;
     const s = m.current;
     // it was held still before it was let go
-    if (performance.now() - d.t > 70 || s.calm || s.to) s.vx = s.vy = 0;
+    if (d.clock.since(e) > 70 || s.calm || s.to) s.vx = s.vy = 0;
     drag.current = null;
     setHeld(false);
     run();

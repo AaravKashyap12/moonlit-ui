@@ -11,9 +11,11 @@ const lines = (page: import("@playwright/test").Page) => page.evaluate(() => {
 test("every line but the last is full, no date ends one, and nothing is cropped", async ({ page }) => {
   await open(page, "/preview/album");
   for (const press of ["Smaller", "Smaller", null]) {
-    const { wide, ends } = await lines(page);
-    ends.slice(0, -1).forEach((e) => expect(Math.abs(e.right - wide)).toBeLessThan(1.5));
-    expect(ends.some((e) => e.day)).toBe(false);
+    await expect(async () => {
+      const { wide, ends } = await lines(page);
+      ends.slice(0, -1).forEach((e) => expect(Math.abs(e.right - wide)).toBeLessThan(1.5));
+      expect(ends.some((e) => e.day)).toBe(false);
+    }).toPass({ timeout: 25_000 });
     if (press) await page.getByRole("button", { name: press }).click();
     await page.waitForTimeout(850);
   }
