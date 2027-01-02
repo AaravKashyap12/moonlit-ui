@@ -34,7 +34,7 @@ export const part: Part = {
     ["rule", "boolean = true", "The needle and the end of the thread under the word, or in a plain one a line"],
     ["--moon-reword-ink", "CSS colour", "The thread, and the label. Your own live colour, if left out"],
     ["--moon-reword-paper", "CSS colour = var(--card)", "What it’s sewn on. Where one stitch lies over another there’s a hair of it between them"],
-    ["--moon-reword-line", "CSS colour", "The line in a plain one. The live blue"],
+    ["--moon-reword-line", "CSS colour", "The line in a plain one. Your own live colour, if left out"],
   ],
   motion: [
     ["Sewn", "2.1 s: out in 0.8, in again in 1.3, and the needle slows down for the last of it"],

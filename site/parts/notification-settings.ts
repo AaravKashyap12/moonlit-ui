@@ -36,7 +36,7 @@ export const part: Part = {
     ["dailyAt", "number = 17", "The hour the daily message comes"],
     ["days", "string[]", "Short names for the days, in order"],
     ["defaultView", "\"all\" | \"day\" | \"kind\"", "How the week is drawn to begin with. All of it in one line, if left out"],
-    ["--moon-brand", "CSS colour", "The dots and marks that count. Your theme’s own, if left out"],
+    ["--moon-live", "CSS colour", "The dots and marks that count. Your theme’s own, if left out"],
   ],
   motion: [
     ["Make it quieter", "one after another they leave, or travel to their hour · 1.7 s in all, and it can be turned back half way"],
