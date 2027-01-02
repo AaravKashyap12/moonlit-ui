@@ -3,6 +3,7 @@
 import { Pause, Play, StepBack, StepForward } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { HandClock } from "./hand-clock";
 import "./moonlit.css";
 import "./loop-disc.css";
 
@@ -116,7 +117,7 @@ export function LoopDisc({ label, frames, disc, steps, pace = 12, push = true, d
   const view = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   /** Everything is counted in drawings: where it is, and how many go by in a second. */
-  const m = useRef({ pos: 0, v: 0, motor: defaultPlaying, until: 0, hand: null as { id: number; last: number; t: number } | null, raf: 0, last: 0, art: null as CanvasImageSource | null, drawn: "", seen: false, met: false, calm: false, to: null as number | null });
+  const m = useRef({ pos: 0, v: 0, motor: defaultPlaying, until: 0, hand: null as { id: number; last: number; t: number; clock: HandClock } | null, raf: 0, last: 0, art: null as CanvasImageSource | null, drawn: "", seen: false, met: false, calm: false, to: null as number | null });
   const tell = useRef(onPlayingChange);
   tell.current = onPlayingChange;
 
@@ -286,24 +287,28 @@ export function LoopDisc({ label, frames, disc, steps, pace = 12, push = true, d
     s.until = 0;
     s.to = null;
     s.v = 0;
-    s.hand = { id: e.pointerId, last: angle(e), t: performance.now() };
+    s.hand = { id: e.pointerId, last: angle(e), t: performance.now(), clock: new HandClock(e) };
     run();
   };
   const move = (e: React.PointerEvent) => {
     const s = m.current;
     if (!s.hand || s.hand.id !== e.pointerId) return;
-    const now = performance.now();
+    const { clock } = s.hand;
     const a = angle(e);
     const by = mod(a - s.hand.last + n / 2, n) - n / 2;
-    const dt = Math.max(5, now - s.hand.t) / 1000;
+    const dt = Math.max(5, clock.since(e)) / 1000;
     s.pos += by;
-    s.v += (by / dt - s.v) * 0.35;
+    s.v += (by / dt - s.v) * clock.weight(0.35);
     s.hand.last = a;
-    s.hand.t = now;
+    s.hand.t = performance.now();
   };
   const up = (e: React.PointerEvent) => {
     const s = m.current;
     if (s.hand?.id !== e.pointerId) return;
+    const { clock } = s.hand;
+    const still = clock.since(e);
+    // held still, its speed dies away frame by frame, and a page that is behind has drawn hardly any
+    if (clock.late && still > 60) s.v *= Math.exp(-(still - 60) * 0.025);
     s.hand = null;
     // a push goes further than the hand did
     s.v = clamp(s.v * 1.25, -34, 34);

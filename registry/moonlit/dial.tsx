@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { HandClock } from "./hand-clock";
 import "./moonlit.css";
 import "./dial.css";
 
@@ -132,7 +133,7 @@ export function Dial({
     const angle = (x: number, y: number) => (Math.atan2(y - cy, x - cx) * 180) / Math.PI;
     const span = max - min;
     let before = angle(e.clientX, e.clientY);
-    let when = performance.now();
+    const clock = new HandClock(e);
     /** Value per second, as it was turning just now. */
     let speed = 0;
     // how far it has been turned, which past either end is further than it can go
@@ -146,10 +147,9 @@ export function Dial({
       before = now;
       // over the very middle an inch is half a turn: ignore it
       if (Math.hypot(m.clientX - cx, m.clientY - cy) < 5) return;
-      const t = performance.now();
+      const took = clock.since(m);
       const step = (by / SWEEP) * span;
-      speed = speed * 0.6 + (step / Math.max(0.004, (t - when) / 1000)) * 0.4;
-      when = t;
+      speed += (step / Math.max(0.004, took / 1000) - speed) * clock.weight(0.4);
       turned = Math.min(max + span * 0.12, Math.max(min - span * 0.12, turned + step));
       paint(Math.min(max, Math.max(min, turned)));
       set(turned);
@@ -166,7 +166,7 @@ export function Dial({
         settle(to, () => onValueCommit?.(to));
       };
       // still turning as it was let go: it runs on, and slows
-      if (m.type !== "pointerup" || calm() || performance.now() - when > 60 || Math.abs(speed) < span * 0.35) return rest();
+      if (m.type !== "pointerup" || calm() || clock.since(m) > 60 || Math.abs(speed) < span * 0.35) return rest();
       let v = Math.max(-span * 4, Math.min(span * 4, speed)), last = performance.now();
       const run = (t: number) => {
         const dt = Math.min(0.032, (t - last) / 1000);

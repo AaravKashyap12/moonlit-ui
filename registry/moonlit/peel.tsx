@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "./button";
+import { HandClock, type Heard } from "./hand-clock";
 import { unhurried, type Work } from "./unhurried";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
@@ -913,7 +914,10 @@ class Seal {
   private creased = false;
   private raf = 0;
   private last = 0;
+  private clock: HandClock | null = null;
+  /** When the hand last moved it, and for how long it has since the last frame, in ms by that clock. */
   private movedAt = 0;
+  private moved = 0;
   private slow = 0;
   private plates: Plates | null = null;
   private platesOn: Press | null = null;
@@ -1041,8 +1045,11 @@ class Seal {
     this.v = { phi: 0, len: 0, flap: 0, ease: 0 };
   }
 
-  grab(x: number, y: number) {
+  grab(x: number, y: number, e: Heard) {
     if (!this.w) return; // there is no paper to hold yet
+    this.clock = new HandClock(e);
+    this.movedAt = -Infinity;
+    this.moved = 0;
     const p = this.pose;
     const rolled = this.open || (p.flap < 0.5 && p.len > this.full * 0.3);
     if (rolled) this.grip = { kind: "roll", from: this.along(x, y) + p.len, px: x, py: y };
@@ -1073,7 +1080,7 @@ class Seal {
     this.grip = { kind: "tip", dx: c.x - x, dy: c.y - y, px: x, py: y, x, y, pinch, pulled: false };
   }
 
-  drag(x: number, y: number): void {
+  drag(x: number, y: number, e: Heard): void {
     const g = this.grip;
     if (!g) return;
     if (g.kind === "wait") {
@@ -1085,32 +1092,33 @@ class Seal {
       const sy = Math.abs(dy) > 1.5 ? (dy < 0 ? 1 : -1) : this.pose.sy;
       if (sx !== this.pose.sx || sy !== this.pose.sy) this.turnTo(sx, sy);
       this.hold(g.x, g.y, false);
-      return this.drag(x, y);
+      return this.drag(x, y, e);
     }
     if (g.kind === "tip" && !g.pulled) {
       this.hold(g.x, g.y, g.pinch); // it may have risen under the finger since it was taken
       this.grip = { ...(this.grip as typeof g), pulled: true };
-      return this.drag(x, y);
+      return this.drag(x, y, e);
     }
     g.px = x;
     g.py = y;
-    this.movedAt = performance.now();
+    this.moved += this.clock!.since(e);
+    this.movedAt = this.clock!.at;
     this.wake();
   }
 
-  /** Let go. Says whether the seal is now open. */
-  drop(cancelled = false): boolean {
+  /** Let go, or with no event taken out of the hand. Says whether the seal is now open. */
+  drop(e: Heard | null): boolean {
     const g = this.grip;
     this.grip = null;
     if (!g || g.kind === "wait") {
       this.wake();
       return this.open;
     }
-    const still = cancelled || performance.now() - this.movedAt > 70;
-    if (still) this.v = { phi: 0, len: 0, flap: 0, ease: 0 };
+    if (e) this.clock!.since(e);
+    if (!e || this.clock!.at - this.movedAt > 70) this.v = { phi: 0, len: 0, flap: 0, ease: 0 };
     const p = this.pose;
     const len = p.len + this.v.len * 0.16; // where the throw would carry it
-    const next = cancelled ? this.open : g.kind === "roll" ? len > this.full * 0.55 : this.tip(clamp(len, 0, this.reach(p.phi)), 1, 0).gone / this.reach(p.phi) > 0.42;
+    const next = !e ? this.open : g.kind === "roll" ? len > this.full * 0.55 : this.tip(clamp(len, 0, this.reach(p.phi)), 1, 0).gone / this.reach(p.phi) > 0.42;
     this.go(next);
     return next;
   }
@@ -1207,9 +1215,13 @@ class Seal {
       p.len = over > 0 ? this.full + 5 * (1 - Math.exp(-over / 30)) : Math.max(this.lift, len);
     }
     if (g.kind !== "wait") {
-      this.v.len = mix(this.v.len, (p.len - was.len) / dt, 0.45);
-      if (g.kind === "tip") this.v.phi = mix(this.v.phi, (p.phi - was.phi) / dt, 0.3);
+      // a page that is behind draws a good way at once, and that took the hand as long as it took
+      const clock = this.clock!;
+      const took = clock.late ? Math.max(dt, this.moved / 1000) : dt;
+      this.v.len = mix(this.v.len, (p.len - was.len) / took, clock.weight(0.45, this.moved));
+      if (g.kind === "tip") this.v.phi = mix(this.v.phi, (p.phi - was.phi) / took, clock.weight(0.3, this.moved));
     }
+    this.moved = 0;
     return busy;
   }
 
@@ -1606,7 +1618,7 @@ export function Peel({
     pointer.current = null;
     const s = seal.current!;
     root.current!.removeAttribute("data-held");
-    const next = s.drop(cancelled);
+    const next = s.drop(cancelled ? null : e);
     if (dragged.current && next !== latest.current.open) request(next, "drag");
     const p = s.pose;
     setHinge(s.strip ? (p.sx > 0 ? "left" : "right") : p.sy > 0 ? "top" : "bottom");
@@ -1627,7 +1639,7 @@ export function Peel({
       dragged.current = false;
       e.currentTarget.setPointerCapture(e.pointerId);
       root.current!.dataset.held = "";
-      seal.current!.grab(...at(e));
+      seal.current!.grab(...at(e), e);
     },
     onPointerMove: (e) => {
       const p = pointer.current;
@@ -1640,7 +1652,7 @@ export function Peel({
       }
       if (p.id !== e.pointerId) return;
       if (!dragged.current && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 4) dragged.current = true;
-      if (dragged.current) seal.current!.drag(...at(e));
+      if (dragged.current) seal.current!.drag(...at(e), e);
     },
     onPointerUp: (e) => letGo(e, false),
     onPointerCancel: (e) => {
@@ -1681,7 +1693,7 @@ export function Peel({
             pointer.current = null;
             dragged.current = true;
             root.current!.removeAttribute("data-held");
-            seal.current!.drop(true);
+            seal.current!.drop(null);
           }
         }}
       >

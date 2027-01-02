@@ -3,6 +3,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { HandClock } from "./hand-clock";
 import { keepGl, type KeptGl } from "./kept-gl";
 import "./moonlit.css";
 import "./globe.css";
@@ -233,7 +234,7 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
   const start = defaultView ?? (places.length ? { lat: places.reduce((s, p) => s + p.lat, 0) / places.length * 0.7, lon: places[0].lon } : { lat: 24, lon: 10 });
   const m = useRef({ lat: clamp(start.lat, -TILT, TILT), lon: start.lon, vLat: 0, vLon: 0, to: null as { lat: number; lon: number } | null, sun: [0, 0, 1] as [number, number, number], raf: 0, last: 0, sphere: null as KeptGl<Sphere> | null, size: 0, calm: false, met: false, places, links, chosen });
   Object.assign(m.current, { places, links, chosen });
-  const hold = useRef<{ id: number; x: number; y: number; t: number; moved: number } | null>(null);
+  const hold = useRef<{ id: number; x: number; y: number; clock: HandClock; moved: number } | null>(null);
 
   /* the clock: set after the page is alive, so a server and a browser never disagree about the time */
   useEffect(() => {
@@ -443,7 +444,7 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
   /* ---- turned by hand */
   const down = (e: React.PointerEvent) => {
     if (e.button) return;
-    hold.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+    hold.current = { id: e.pointerId, x: e.clientX, y: e.clientY, clock: new HandClock(e), moved: 0 };
     const s = m.current;
     s.to = null;
     s.vLat = s.vLon = 0;
@@ -452,7 +453,6 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
     const h = hold.current;
     const s = m.current;
     if (!h || h.id !== e.pointerId) return;
-    const t = performance.now();
     const [dx, dy] = [e.clientX - h.x, e.clientY - h.y];
     h.moved += Math.hypot(dx, dy);
     if (h.moved < 4) return;
@@ -460,12 +460,13 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
     // the ground stays under the finger, near the middle
     const per = 57.3 / (s.size / 2 / REACH);
     const by = -dx * per / Math.max(0.35, Math.cos(s.lat * RAD));
-    const dt = Math.max(6, t - h.t) / 1000;
+    const dt = Math.max(6, h.clock.since(e)) / 1000;
+    const part = h.clock.weight(0.4);
     s.lon = wrap(s.lon + by);
     s.lat = clamp(s.lat + dy * per, -TILT, TILT);
-    s.vLon += (by / dt - s.vLon) * 0.4;
-    s.vLat += ((dy * per) / dt - s.vLat) * 0.4;
-    Object.assign(h, { x: e.clientX, y: e.clientY, t });
+    s.vLon += (by / dt - s.vLon) * part;
+    s.vLat += ((dy * per) / dt - s.vLat) * part;
+    Object.assign(h, { x: e.clientX, y: e.clientY });
     run();
   };
   const up = (e: React.PointerEvent) => {
@@ -473,7 +474,7 @@ export function Globe({ ref, label, places = [], links = [], defaultView, at, ti
     if (!h || h.id !== e.pointerId) return;
     hold.current = null;
     const s = m.current;
-    if (performance.now() - h.t > 60 || s.calm) s.vLat = s.vLon = 0;
+    if (h.clock.since(e) > 60 || s.calm) s.vLat = s.vLon = 0;
     s.vLon = clamp(s.vLon, -420, 420);
     s.vLat = clamp(s.vLat, -160, 160);
     if (h.moved < 4 && !(e.target as Element).closest("button")) choose(null);

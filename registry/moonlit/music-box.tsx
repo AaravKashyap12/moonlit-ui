@@ -3,6 +3,7 @@
 import { Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { HandClock } from "./hand-clock";
 import { pressAhead } from "./press-ahead";
 import "./moonlit.css";
 import "./music-box.css";
@@ -450,7 +451,7 @@ export function MusicBox({
   const id = useId();
   const none = useRef(new Set<string>());
 
-  const m = useRef({ pos: 0, v: 0, motor: false, grip: null as { id: number; last: number; t: number } | null, ring: new Float32Array(ROWS), hover: null as { c: number; r: number } | null, raf: 0, last: 0, k: 1, w: 0, comb: null as Comb | null, dark: false, seen: true, calm: false, strip, patches: none.current, color, told: 0 });
+  const m = useRef({ pos: 0, v: 0, motor: false, grip: null as { id: number; last: number; t: number; clock: HandClock } | null, ring: new Float32Array(ROWS), hover: null as { c: number; r: number } | null, raf: 0, last: 0, k: 1, w: 0, comb: null as Comb | null, dark: false, seen: true, calm: false, strip, patches: none.current, color, told: 0 });
   Object.assign(m.current, { strip, patches: patches ?? none.current, color });
   const calls = useRef({ onPlayingChange, onStripChange });
   calls.current = { onPlayingChange, onStripChange };
@@ -600,26 +601,30 @@ export function MusicBox({
     setMotor(false);
     const s = m.current;
     s.v = 0;
-    s.grip = { id: e.pointerId, last: angle(e), t: performance.now() };
+    s.grip = { id: e.pointerId, last: angle(e), t: performance.now(), clock: new HandClock(e) };
     run();
   };
   const turn = (e: React.PointerEvent) => {
     const s = m.current;
     if (!s.grip || s.grip.id !== e.pointerId) return;
-    const now = performance.now();
+    const { clock } = s.grip;
     const a = angle(e);
     const by = ((mod(a - s.grip.last + Math.PI, Math.PI * 2) - Math.PI) / (Math.PI * 2)) * PER_TURN;
-    const dt = Math.max(4, now - s.grip.t) / 1000;
+    const dt = Math.max(4, clock.since(e)) / 1000;
     s.grip.last = a;
-    s.grip.t = now;
+    s.grip.t = performance.now();
     const from = s.pos;
     s.pos += by;
-    s.v += (by / dt - s.v) * 0.3;
+    s.v += (by / dt - s.v) * clock.weight(0.3);
     pass(from, s.pos, dt);
   };
   const leave = (e: React.PointerEvent) => {
     const s = m.current;
     if (s.grip?.id !== e.pointerId) return;
+    const { clock } = s.grip;
+    const still = clock.since(e);
+    // held still, its speed dies away frame by frame, and a page that is behind has drawn hardly any
+    if (clock.late && still > 50) s.v *= Math.exp(-(still - 50) * 0.03);
     s.grip = null;
     s.v = clamp(s.v, -4, 9);
   };
