@@ -141,7 +141,7 @@
     width: auto;
     height: 1px;
     margin-top: -0.5px;
-    background: repeating-linear-gradient(to right, var(--foreground) 0 2px, transparent 2px 5px);
+    background: repeating-linear-gradient(in srgb to right, var(--foreground) 0 2px, transparent 2px 5px);
   }
   .moon-progress-ring-spin circle {
     animation: none;

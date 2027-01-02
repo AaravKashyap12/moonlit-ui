@@ -73,7 +73,7 @@
   line-height: 18px;
   outline: none;
   /* the guides, one for each level it lies in */
-  background-image: repeating-linear-gradient(to right, var(--border) 0 1px, transparent 1px var(--moon-json-step));
+  background-image: repeating-linear-gradient(in srgb to right, var(--border) 0 1px, transparent 1px var(--moon-json-step));
   background-position: 12px 0;
   background-repeat: no-repeat;
   background-size: calc(var(--level) * var(--moon-json-step) - 6px) 100%;

@@ -114,7 +114,7 @@
   transition-duration: var(--moon-tempo-hover);
 }
 .moon-events-day[data-against] {
-  background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--plot-ink) 7%, transparent) 0 1px, transparent 1px 6px);
+  background: repeating-linear-gradient(in srgb -45deg, color-mix(in oklab, var(--plot-ink) 7%, transparent) 0 1px, transparent 1px 6px);
 }
 .moon-events-day[data-shut] {
   background: color-mix(in oklab, var(--plot-ink) 4%, transparent);

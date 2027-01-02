@@ -163,7 +163,7 @@
     border-radius: 1px;
   }
   .moon-address-part[data-need]::after {
-    background: repeating-linear-gradient(90deg, var(--gap) 0 2.5px, transparent 2.5px 5.5px);
+    background: repeating-linear-gradient(in srgb 90deg, var(--gap) 0 2.5px, transparent 2.5px 5.5px);
   }
   .moon-address-part:hover::after {
     background-color: rgb(28 34 51 / 0.14);
