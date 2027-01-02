@@ -107,10 +107,10 @@
   --moon-plate-m: rgb(241 242 246 / 0.22);
 }
 
-/* The parts' own tokens (registry/moonlit/moonlit.css) mix a few colours from the theme; the site sets those to its exact values. */
+/* The parts' own tokens (registry/moonlit/moonlit.css) mix a few colours from the theme; the site sets those to its exact values.
+   Not in the example on the Theming page: that shows what the parts make of somebody else's theme. */
 :root,
-.light,
-.dark {
+:is(.light, .dark):not([data-tryout]) {
   --moon-subtle-foreground: var(--subtle-foreground);
   --moon-border-strong: var(--border-strong);
   --moon-live: var(--brand);

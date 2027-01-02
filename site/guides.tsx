@@ -1,21 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from "@/registry/moonlit/badge";
-import { Button } from "@/registry/moonlit/button";
-import { CheckboxItem } from "@/registry/moonlit/checkbox";
-import { Field, FieldDescription, FieldLabel } from "@/registry/moonlit/field";
-import { Input } from "@/registry/moonlit/input";
-import { Slider } from "@/registry/moonlit/slider";
-import { Switch } from "@/registry/moonlit/switch";
-import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
-import { useTheme } from "@/registry/moonlit/use-theme";
 import { cn } from "@/lib/utils";
-import { CodeBlock, Command, focus, hair, Heading, OnThisPage, Sidebar, Table, usePm } from "@/site/docs";
+import { CodeBlock, Command, Heading, OnThisPage, Sidebar, Table, usePm } from "@/site/docs";
 import { A } from "@/site/letter";
 import { FOLDER, installCommand, shadcn } from "@/site/prompt";
 import { LIBRARY_NAME, REGISTRY_NAME, REGISTRY_URL } from "@/site/config";
 import { cssOf, THEMES } from "@/site/themes";
+import { TryTheme } from "@/site/try-theme";
 
 /* The two guides: getting a part into a project, and making it look like yours. They share the part pages' frame (site/docs.tsx). */
 
@@ -146,96 +138,6 @@ export function InstallationGuide() {
 
 /* ---------- theming ---------- */
 
-const TEMPI = [
-  ["quick", "Quicker", 0.6],
-  ["made", "As made", 1],
-  ["slow", "Slower", 1.7],
-] as const;
-const TIMES = { hover: 280, leave: 440, release: 260, open: 340, close: 220, sheet: 520, mark: 360, swap: 400, drift: 640, turn: 760 };
-
-function Swatch({ colours }: { colours: { background: string; primary: string } }) {
-  return <span aria-hidden className="size-3.5 rounded-full shadow-[inset_0_0_0_1px_rgb(from_var(--foreground)_r_g_b/0.2)]" style={{ background: `linear-gradient(135deg, ${colours.background} 50%, ${colours.primary} 50%)` }} />;
-}
-
-/** Real parts in a theme of the reader's choosing. */
-function Tryout({ theme, setTheme }: { theme: (typeof THEMES)[number]; setTheme: (id: string) => void }) {
-  const { resolvedTheme: resolved } = useTheme();
-  const [tempo, setTempo] = useState<string>("made");
-  const c = theme[resolved === "dark" ? "dark" : "light"];
-  const by = TEMPI.find(([id]) => id === tempo)![2];
-  const vars = {
-    ...Object.fromEntries(Object.entries(c).map(([n, v]) => [`--${n}`, v])),
-    // the site names a few of its own shades; in this panel they are mixed from the theme, as they are in a project
-    "--subtle-foreground": c["muted-foreground"],
-    "--border-strong": `rgb(from ${c.foreground} r g b / 0.15)`,
-    "--brand": c.primary,
-    "--brand-foreground": c["primary-foreground"],
-    "--brand-soft": `rgb(from ${c.primary} r g b / 0.06)`,
-    "--destructive-soft": `rgb(from ${c.destructive} r g b / 0.08)`,
-    ...(by === 1 ? {} : { ...Object.fromEntries(Object.entries(TIMES).map(([n, ms]) => [`--moon-tempo-${n}`, `${Math.round(ms * by)}ms`])), "--moon-duration-glide": `${700 * by}ms`, "--moon-duration-snap": `${420 * by}ms` }),
-  } as React.CSSProperties;
-  return (
-    <div className={cn("overflow-hidden rounded-[16px]", hair)}>
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <div role="radiogroup" aria-label="Theme" className="flex flex-wrap items-center gap-1">
-          {THEMES.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="radio"
-              aria-checked={t.id === theme.id}
-              onClick={() => setTheme(t.id)}
-              className={cn("flex h-9 items-center gap-2 rounded-[9px] px-3 text-[13.5px] text-muted-foreground quiet hover:text-foreground aria-checked:bg-foreground/[0.06] aria-checked:text-foreground", focus)}
-            >
-              <Swatch colours={t[resolved === "dark" ? "dark" : "light"]} />
-              {t.name}
-            </button>
-          ))}
-        </div>
-        <Tabs value={tempo} onValueChange={(v) => setTempo(String(v))}>
-          <TabsList aria-label="Tempo">
-            {TEMPI.map(([id, label]) => (
-              <TabsTab key={id} value={id}>
-                {label}
-              </TabsTab>
-            ))}
-          </TabsList>
-        </Tabs>
-      </div>
-      <div data-tryout className={cn(resolved === "dark" ? "dark" : "light", "border-t-[0.5px] border-foreground/12 bg-background px-4 py-8 text-foreground sm:px-10 sm:py-10")} style={vars}>
-        <div className="mx-auto w-full max-w-[460px] rounded-[14px] bg-card p-5 text-card-foreground shadow-(--moon-elevation-sheet) sm:p-6">
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-[17px] leading-6 font-medium tracking-[-0.01em]">Print run</p>
-            <span className="flex gap-2">
-              <Badge phase={0.5}>On press</Badge>
-              <Badge tone="destructive">Late</Badge>
-            </span>
-          </div>
-          <div className="mt-5 flex flex-col gap-5">
-            <Field name="title">
-              <FieldLabel>Title</FieldLabel>
-              <Input defaultValue="Winter catalogue" />
-              <FieldDescription>Printed on the spine.</FieldDescription>
-            </Field>
-            <Slider label="Copies, in hundreds" defaultValue={12} min={2} max={24} ticks={{ minor: 1, major: 2 }} />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <CheckboxItem defaultChecked>Fold and stitch</CheckboxItem>
-              <label className="flex items-center gap-3 text-sm">
-                Rush
-                <Switch />
-              </label>
-            </div>
-          </div>
-          <div className="mt-6 flex justify-end gap-2">
-            <Button variant="secondary">Save draft</Button>
-            <Button>Send to press</Button>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 const ONE = `:root {
   --moon-tempo-open: 200ms; /* menus open quicker */
   --moon-success: #1f6f5c; /* a greener green */
@@ -257,7 +159,7 @@ export function ThemingGuide() {
     >
       <Heading id="try">Try it</Heading>
       <P>These are the real parts. Choose a theme, use them, and change how quickly they move.</P>
-      <Tryout theme={theme} setTheme={setId} />
+      <TryTheme theme={theme} setTheme={setId} />
       <div className="mt-3">
         <CodeBlock short code={cssOf(theme)} label={`Copy ${theme.name}`} />
       </div>

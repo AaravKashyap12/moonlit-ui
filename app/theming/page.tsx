@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { sheet } from "@/site/moon";
 import { pageMeta } from "@/site/seo";
 import { ThemingGuide } from "@/site/guides";
 import { SiteFooter } from "@/site/footer";
@@ -9,6 +10,7 @@ export const metadata: Metadata = pageMeta({ title: "Themes, dark mode and motio
 export default function Page() {
   return (
     <>
+      <link rel="stylesheet" href={sheet("theming")} precedence="moon" />
       <SiteHeader />
       <main>
         <ThemingGuide />

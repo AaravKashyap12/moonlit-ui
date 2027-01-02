@@ -39,8 +39,10 @@ function reach(roots: string[], stop: (f: string) => boolean = () => false) {
 export const order = () => [...fs.readFileSync("site/sheets.css", "utf8").matchAll(/@import "\.\.\/(registry\/moonlit\/[^"]+)";/g)].map((m) => m[1]);
 const inOrder = (files: Set<string>) => order().filter((f) => files.has(f));
 
+/** The example on the Theming page. */
+const TRY = "site/try-theme.tsx";
 /** An example is not the frame: it brings its own. */
-const example = (f: string) => f.startsWith("site/demos/") && !/\/(lazy-demo|index|types)\.tsx?$/.test(f);
+const example = (f: string) => f === TRY || (f.startsWith("site/demos/") && !/\/(lazy-demo|index|types)\.tsx?$/.test(f));
 const FRAME = ["app/layout.tsx", "app/not-found.tsx", "app/error.tsx", ...["", "[id]/"].map((d) => `app/components/${d}page.tsx`), ...["agents", "about", "sponsor", "installation", "theming", "preview/[id]", "preview/[id]/[state]"].map((d) => `app/${d}/page.tsx`)];
 
 export const frame = () => inOrder(reach(FRAME, example));
@@ -50,6 +52,8 @@ const beside = (files: Set<string>) => {
 };
 /** What these parts' examples need, over the frame. */
 export const ofParts = (ids: string[]) => beside(reach(ids.map((id) => `site/demos/${id}.tsx`)));
+/** What the example on the Theming page needs, over the frame. */
+export const ofTheming = () => beside(reach([TRY]));
 /** What a page of its own needs: what it uses itself, and the parts it shows. */
 export const ofPage = (page: string, ids: string[] = []) => beside(new Set([...reach([page], example), ...reach(ids.map((id) => `site/demos/${id}.tsx`))]));
 
