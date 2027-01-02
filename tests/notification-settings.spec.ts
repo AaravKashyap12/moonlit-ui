@@ -86,4 +86,14 @@ test("a page that starts quiet says what quiet costs", async ({ page }) => {
   await expect(page.locator("main")).toContainText("Of the 54 you opened, 51 still come.");
 });
 
+test.describe("before its script is there", () => {
+  test.use({ javaScriptEnabled: false });
+  test("each of its switches has its name", async ({ page }) => {
+    await page.goto("/components/notification-settings");
+    const switches = page.locator("main").getByRole("switch");
+    await expect(switches).not.toHaveCount(0);
+    for (const one of await switches.all()) await expect(one).toHaveAccessibleName(/^(Notifications|Quiet hours)/);
+  });
+});
+
 sound("notification-settings", ["loud", "quiet"]);

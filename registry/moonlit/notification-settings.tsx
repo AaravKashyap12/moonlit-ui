@@ -325,11 +325,12 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
       {/* when they came, and the hours they may not */}
       <div className="moon-panel mt-[5px] px-4 pt-3 pb-3">
         <div className="flex items-center gap-4">
-          <label htmlFor={id} className="min-w-0 flex-1">
+          <label id={`${id}-name`} htmlFor={id} className="min-w-0 flex-1">
             <span className="font-[560]">Quiet hours</span>
             <span className="block text-[13px]/[18px] text-muted-foreground tabular-nums">{choice.quiet ? `From ${clock(from)} until ${clock(until)}. What came in the night waits for the morning, as one.` : "Pull midnight in from either end. The night’s will wait for the morning, as one."}</span>
           </label>
-          <Switch id={id} size="sm" disabled={!choice.on} checked={!!choice.quiet} onCheckedChange={(on) => set({ ...choice, quiet: on ? [8, 22] : null })} />
+          {/* said here as well: by itself it finds its label only once the script is there */}
+          <Switch id={id} aria-labelledby={`${id}-name`} size="sm" disabled={!choice.on} checked={!!choice.quiet} onCheckedChange={(on) => set({ ...choice, quiet: on ? [8, 22] : null })} />
         </div>
 
         <div className="mt-3 grid grid-cols-[52px_minmax(0,1fr)_26px]">
