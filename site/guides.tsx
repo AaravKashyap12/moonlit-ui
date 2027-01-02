@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { CodeBlock, Command, focus, hair, Heading, OnThisPage, Sidebar, Table, usePm } from "@/site/docs";
 import { A } from "@/site/letter";
 import { FOLDER, installCommand, shadcn } from "@/site/prompt";
-import { LIBRARY_NAME, REGISTRY_URL } from "@/site/config";
+import { LIBRARY_NAME, REGISTRY_NAME, REGISTRY_URL } from "@/site/config";
 import { cssOf, THEMES } from "@/site/themes";
 
 /* The two guides: getting a part into a project, and making it look like yours. They share the part pages' frame (site/docs.tsx). */
@@ -37,15 +37,9 @@ function Guide({ id, title, lede, toc, children }: { id: string; title: string; 
 }
 
 const P = ({ children, className }: { children: React.ReactNode; className?: string }) => <p className={cn("max-w-[680px] text-[15px] leading-[24px] text-pretty text-muted-foreground [&:not(:first-child,h2+*)]:mt-4 [&+:not(h2)]:mt-4", className)}>{children}</p>;
-const C = ({ children }: { children: React.ReactNode }) => <code className="rounded-[5px] bg-muted px-1.5 py-0.5 font-mono text-[12.5px] text-foreground">{children}</code>;
+const C = ({ children }: { children: React.ReactNode }) => <code className="rounded-[5px] bg-muted px-1.5 py-0.5 font-mono text-[12.5px] whitespace-nowrap text-foreground">{children}</code>;
 
 /* ---------- installation ---------- */
-
-const NAMED = `{
-  "registries": {
-    "@moonlit-ui": "${REGISTRY_URL}/{name}.json"
-  }
-}`;
 
 const FIRST = `import { Button } from "@/components/moonlit/button";
 
@@ -95,13 +89,16 @@ export function InstallationGuide() {
 
       <Heading id="names">Install by name</Heading>
       <P>
-        If you’ll use more than one or two, give the library a name in your <C>components.json</C>:
+        {LIBRARY_NAME} is in shadcn’s directory, so the names work in any shadcn project, with nothing to set up. Ask for as many as you like at once:
       </P>
-      <CodeBlock code={NAMED} label="Copy registry" />
-      <P>Then ask for as many as you like at once:</P>
-      <Command cmd={shadcn("add @moonlit-ui/dialog @moonlit-ui/field @moonlit-ui/table", pm)} pm={pm} setPm={setPm} />
+      <Command cmd={shadcn(`add ${["dialog", "field", "table"].map((id) => `${REGISTRY_NAME}/${id}`).join(" ")}`, pm)} pm={pm} setPm={setPm} />
       <P>
-        A part’s name is the last word of its page’s address: the page at <C>/components/date</C> is <C>@moonlit-ui/date</C>.
+        A part’s name is the last word of its page’s address: the page at <C>/components/date</C> is <C>{REGISTRY_NAME}/date</C>. It takes shadcn 4.7 or newer, which <C>@latest</C> always is.
+      </P>
+      <P>If a project can’t read shadcn’s directory, give the part’s address in place of its name:</P>
+      <Command cmd={shadcn(`add ${REGISTRY_URL}/date.json`, pm)} pm={pm} setPm={setPm} />
+      <P>
+        Where shadcn’s site can’t be reached at all, copy the part <A href="#hand">by hand</A>.
       </P>
 
       <Heading id="fonts">Fonts</Heading>
@@ -135,9 +132,11 @@ export function InstallationGuide() {
         head={["What you see", "What to do"]}
         rows={[
           ["No colour, or clear backgrounds", <>Your theme has no value for a variable the part reads. Check that your stylesheet has shadcn’s, such as <C>--card</C> and <C>--border</C>.</>],
+          ["All the text in Times", <>In a new Next.js project, shadcn’s set-up can leave <C>--font-sans</C> pointing at itself. In <C>globals.css</C>, set it to <C>var(--font-geist-sans)</C>, the font that Next.js brings.</>],
           ["Stays light in dark mode", <>Dark colours apply under a <C>.dark</C> class, as in shadcn. Make sure your theme switch puts it on <C>&lt;html&gt;</C>.</>],
           ["Can’t find @/lib/utils", <>Run shadcn’s <C>init</C>; it creates that file. If yours is somewhere else, set <C>aliases.utils</C> in components.json.</>],
-          ["Squeezed into a narrow strip", <>Most parts are as wide as what they stand in. In a new Next.js project the body is a flex column, and there a <C>main</C> with <C>margin:&nbsp;0&nbsp;auto</C> shrinks to its content. Give it <C>width:&nbsp;100%</C> as well, or <C>w-full</C>.</>],
+          ["A folder called @components", <>The shadcn command is older than 4.7. Delete that folder, and add the part again with <C>shadcn@latest</C>.</>],
+          ["Squeezed into a narrow strip", <>Most parts are as wide as what they stand in. In a new Next.js project the body is a flex column, and there a <C>main</C> with <C>margin: 0 auto</C> shrinks to its content. Give it <C>width: 100%</C> as well, or <C>w-full</C>.</>],
           ["No movement at all", "Your system asks for reduced motion. The parts follow it, and change without travelling."],
         ].map(([a, b]) => [<span key="a" className="font-sans text-[14px] whitespace-normal">{a}</span>, b])}
       />

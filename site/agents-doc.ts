@@ -1,7 +1,7 @@
 import { partGroups, parts } from "@/site/parts";
 import type { Part } from "@/site/parts/types";
 import { agentPrompt, installCommand, landsIn } from "@/site/prompt";
-import { LIBRARY_NAME, SOURCE_URL } from "@/site/config";
+import { LIBRARY_NAME, REGISTRY_URL, SOURCE_URL } from "@/site/config";
 
 /*
  * What a coding agent reads. A short index first (llms.txt and agents.md), then
@@ -101,9 +101,10 @@ export function agentsDoc(origin: string) {
     `## How to use a part`,
     ``,
     `1. Find it in the list below and open its page. The page has an example, its props and when to use something else.`,
-    `2. Run its install command in the project.`,
+    `2. Run its install command in the project. If the name isn't found there, use the part's address instead: \`${REGISTRY_URL}/<part>.json\`.`,
     `3. Start from the example on its page.`,
     `4. Put it in something with a width, because most parts take theirs from there. A \`main\` with \`mx-auto max-w-5xl\` needs \`w-full\` as well: in a new Next.js project the body is a flex column, and without it \`main\` shrinks to its content.`,
+    `5. In a new Next.js project, look at the font as well. If \`globals.css\` says \`--font-sans: var(--font-sans)\` and no font in \`layout.tsx\` has \`--font-sans\` as its \`variable\`, all text is in Times. Write \`--font-sans: var(--font-geist-sans)\` there.`,
     ``,
     `## Rules for every part`,
     ``,

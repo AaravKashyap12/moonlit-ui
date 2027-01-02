@@ -1,5 +1,5 @@
 import type { Part } from "@/site/parts/types";
-import { LIBRARY_NAME, REGISTRY_URL } from "@/site/config";
+import { LIBRARY_NAME, REGISTRY_NAME } from "@/site/config";
 
 /*
  * The one source for every install command and agent prompt on the site. The
@@ -14,7 +14,7 @@ export type PM = (typeof PMS)[number];
 export const shadcn = (rest: string, pm: PM = "npm") => `${{ pnpm: "pnpm dlx", npm: "npx", yarn: "yarn dlx", bun: "bunx --bun" }[pm]} shadcn@latest ${rest}`;
 
 /** The command that installs a part, by its id. */
-export const installCommand = (id: string, pm?: PM) => shadcn(`add ${REGISTRY_URL}/${id}.json`, pm);
+export const installCommand = (id: string, pm?: PM) => shadcn(`add ${REGISTRY_NAME}/${id}`, pm);
 
 /** The one folder every part goes into, in the project's own components folder. */
 export const FOLDER = "components/moonlit";

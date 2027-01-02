@@ -152,6 +152,17 @@ test("search finds a part by another name", async ({ page }) => {
   await expect(page).toHaveURL(/\/components\/combobox/);
 });
 
+test("a part is asked for by its name, in the words of each package manager", async ({ page }) => {
+  await open(page, "/components/button");
+  for (const [pm, runs] of [["npm", "npx"], ["yarn", "yarn dlx"], ["bun", "bunx --bun"], ["pnpm", "pnpm dlx"]]) {
+    const command = `${runs} shadcn@latest add @moonlit-ui/button`;
+    await page.getByRole("radio", { name: pm, exact: true }).first().click();
+    await expect(page.getByLabel("Command", { exact: true }).first()).toHaveText(command);
+    // the one beside the preview goes along, and what it copies is what it shows
+    await expect(page.getByRole("button", { name: `Copy: ${command}`, exact: true })).toBeVisible();
+  }
+});
+
 test("the guides: every link inside them leads somewhere, and a theme changes the parts", async ({ page, request }) => {
   for (const guide of ["/installation", "/theming"]) {
     await open(page, guide);
