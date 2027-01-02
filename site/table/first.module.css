@@ -1,0 +1,254 @@
+/* the first screen: a few quiet words, and five things round them, drawn */
+.first { --ink: #262932; position: relative; isolation: isolate; }
+:global(.dark) .first { --ink: #c9d0e0; }
+
+/* ---- one thing: its drawing, and over it the part (opening.ts). Only what is drawn answers, until all of it is there */
+.thing { position: relative; z-index: 1; width: var(--w); pointer-events: none; }
+.thing:has(> .part[data-live]) { z-index: 2; }
+.thing[data-alive] { z-index: 3; pointer-events: auto; }
+.drawn {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: calc(100% - 10px);
+  background: var(--ink);
+  mask-repeat: no-repeat;
+  pointer-events: auto;
+  touch-action: pan-y;
+  forced-color-adjust: none;
+}
+/* out of sight, and not clipped: a part that can tell that it is out of sight stops drawing, and doesn't always hear when it no longer is */
+.part { position: relative; min-height: var(--tall, 0); opacity: 0; }
+.part[data-live] { opacity: 1; pointer-events: auto; }
+.part > * { max-width: none; }
+.weather .drawn { aspect-ratio: 420 / 262.5; mask-image: image-set(url(/art/drawn-weather-plain.avif) 1x, url(/art/drawn-weather.avif) 2x); }
+:global(.dark) .weather .drawn { mask-image: image-set(url(/art/drawn-weather-plain-night.avif) 1x, url(/art/drawn-weather-night.avif) 2x); }
+.trip .drawn { aspect-ratio: 610 / 213.5; mask-image: image-set(url(/art/drawn-trip-plain.avif) 1x, url(/art/drawn-trip.avif) 2x); }
+:global(.dark) .trip .drawn { mask-image: image-set(url(/art/drawn-trip-plain-night.avif) 1x, url(/art/drawn-trip-night.avif) 2x); }
+.globe .drawn { aspect-ratio: 590 / 590; mask-image: image-set(url(/art/drawn-globe-plain.avif) 1x, url(/art/drawn-globe.avif) 2x); }
+:global(.dark) .globe .drawn { mask-image: image-set(url(/art/drawn-globe-plain-night.avif) 1x, url(/art/drawn-globe-night.avif) 2x); }
+.model-picker .drawn { aspect-ratio: 330 / 176; mask-image: image-set(url(/art/drawn-model-picker-plain.avif) 1x, url(/art/drawn-model-picker.avif) 2x); }
+:global(.dark) .model-picker .drawn { mask-image: image-set(url(/art/drawn-model-picker-plain-night.avif) 1x, url(/art/drawn-model-picker-night.avif) 2x); }
+.turntable .drawn { aspect-ratio: 590 / 458.89; mask-image: image-set(url(/art/drawn-turntable-plain.avif) 1x, url(/art/drawn-turntable.avif) 2x); }
+:global(.dark) .turntable .drawn { mask-image: image-set(url(/art/drawn-turntable-plain-night.avif) 1x, url(/art/drawn-turntable-night.avif) 2x); }
+/* the corners of its square are the table */
+.globe .drawn { border-radius: 50%; }
+.model-picker .part { border-radius: 18px; padding: 5px; background: var(--moon-tray); box-shadow: 0 0 0 1px var(--border); }
+.model-picker .part > * { overflow: hidden; border-radius: 13px; background: var(--card); box-shadow: 0 0 0 1px var(--border); }
+
+/* its name, which goes to its page, for whoever has reached for it */
+.name {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 50%;
+  border-radius: 6px;
+  padding: 8px 4px;
+  font-size: 13px;
+  font-weight: 520;
+  line-height: 18px;
+  white-space: nowrap;
+  outline-offset: -3px;
+  opacity: 0;
+  translate: -50% -4px;
+  transition: opacity 260ms, translate 420ms var(--moon-ease-quiet);
+}
+.name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.first[data-theirs] .thing[data-alive] .name,
+.name:focus-visible { opacity: 1; translate: -50% 0; pointer-events: auto; }
+
+.hand {
+  position: absolute;
+  z-index: 5;
+  top: -2px;
+  left: -2px;
+  width: 21px;
+  height: 21px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgb(12 13 16 / 0.28));
+  transform-origin: 2px 2px;
+  opacity: 0;
+  transition: opacity 260ms;
+}
+.hand[data-here] { opacity: 1; }
+.first[data-theirs] .hand[data-here],
+.first[data-still] .hand[data-here] { opacity: 0; }
+
+/* ---- the words */
+.links { display: flex; align-items: center; gap: 2px; color: var(--muted-foreground); font-size: 13.5px; letter-spacing: -0.01em; }
+.links a { display: flex; height: 36px; align-items: center; border-radius: 8px; padding: 0 10px; font-weight: 480; transition: color 280ms; }
+.links a:hover { color: var(--foreground); }
+.theme { color: inherit; }
+.theme:hover { color: var(--foreground); }
+.words { position: relative; z-index: 4; width: 100%; max-width: 560px; margin: 0 auto; text-align: center; }
+.brand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 20px; font-size: 15px; font-weight: 600; letter-spacing: -0.028em; }
+.head { font-family: var(--font-host), var(--font-inter), sans-serif; font-size: 58px; font-weight: 500; line-height: 1.02; letter-spacing: -0.045em; }
+.head span { color: color-mix(in oklab, var(--foreground) 56%, var(--background)); }
+/* a line for each of its two sentences */
+.sub { max-width: 312px; margin: 18px auto 0; color: var(--muted-foreground); font-size: 16.5px; line-height: 25px; letter-spacing: -0.01em; text-wrap: pretty; }
+.sub a { border-radius: 3px; text-decoration: underline; text-decoration-color: rgb(from currentColor r g b / 0.35); text-underline-offset: 3px; transition: color 240ms; }
+.sub a:hover { color: var(--foreground); }
+.go { display: flex; width: fit-content; max-width: 100%; flex-direction: column; align-items: center; gap: 12px; margin: 24px auto 0; }
+
+.button {
+  display: inline-flex;
+  height: 42px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 12px;
+  padding: 0 17px;
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 14.5px;
+  font-weight: 520;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  outline-offset: 3px;
+  transition: scale 260ms var(--moon-ease-quiet);
+}
+.button:active { scale: 0.97; transition-duration: 90ms; }
+.button svg { width: 15px; height: 15px; transition: translate 380ms var(--moon-ease-quiet); }
+@media (hover: hover) { .button:hover svg { translate: 3px 0; } }
+
+/* the command, and the one word of it that changes */
+.command { min-width: 0; max-width: 100%; }
+.line {
+  display: inline-flex;
+  height: 42px;
+  max-width: 100%;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  padding: 0 13px 0 15px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(12 13 16 / 0.05);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  outline-offset: 3px;
+  transition: color 280ms, scale 260ms var(--moon-ease-quiet), box-shadow 280ms;
+}
+.line:hover { box-shadow: 0 0 0 1px var(--border-strong), 0 1px 2px rgb(12 13 16 / 0.05); }
+.line:active { scale: 0.985; transition-duration: 90ms; }
+.code { display: inline-flex; min-width: 0; text-align: start; }
+.word { display: inline-grid; justify-items: start; overflow: clip; overflow-clip-margin: 2px; width: calc(var(--room) * (1ch - 0.01em)); color: var(--foreground); font-weight: 560; }
+.word > span { grid-area: 1 / 1; }
+.onPhone { display: none; }
+.gone { animation: gone 260ms var(--moon-ease-quiet) forwards; }
+.come { animation: come 460ms 60ms var(--moon-ease-quiet) backwards; }
+@keyframes gone { to { translate: 0 -1.2em; opacity: 0; } }
+@keyframes come { from { translate: 0 1.2em; opacity: 0; } }
+
+.still { display: inline-flex; height: 32px; align-items: center; gap: 6px; margin-top: 10px; border-radius: 9px; padding: 0 10px; color: var(--subtle-foreground); font-size: 12.5px; outline-offset: 0; transition: color 240ms; }
+.still svg { width: 10px; height: 10px; fill: currentColor; stroke-width: 0; }
+.still:hover { color: var(--foreground); }
+
+/* ---- where there is room for a table. What runs off the edge keeps to the edge, and the rest to the middle: a wider window shows more of the table, and nothing on it is ever drawn larger than it is */
+@media (min-width: 1101px) {
+  .first {
+    /* how tall the window is, how much lower than 900, and how much wider on each side than 1440 */
+    --h: max(100svh, 720px);
+    --low: min(0px, var(--h) - 900px);
+    --side: calc((100vw - 1440px) / 2);
+    --in: calc(min(0px, var(--side)) + max(0px, var(--side)) * 0.5);
+    /* the first of them, which is never up against the words */
+    --first: round(down, min(36px + max(0px, var(--side)) * 0.5, 50% - 612px), 1px);
+    height: calc(var(--h) + 210px);
+  }
+  .links { position: absolute; z-index: 4; top: 18px; left: 50%; translate: -50% 0; }
+  .words { position: absolute; top: calc(var(--h) * 0.46); left: 50%; translate: -50% -50%; }
+  .thing { position: absolute; }
+  .weather { --w: 430px; top: calc(40px + var(--low) * 0.3); left: var(--first); }
+  .globe { --w: 600px; top: calc(-150px + var(--low) * 0.3); right: round(down, -150px + min(0px, var(--side)), 1px); }
+  .turntable { --w: 600px; top: calc(var(--h) - 370px); left: round(down, -178px + min(0px, var(--side)), 1px); }
+  .trip { --w: 620px; top: max(var(--h) - 216px, var(--h) * 0.46 + 213px); left: round(down, 50% - 310px, 1px); }
+  .model-picker { --w: 340px; top: calc(var(--h) - 340px); right: round(down, 40px + var(--in), 1px); }
+  /* these three stand at the foot of the window: their names are over them */
+  .turntable > .name, .trip > .name, .model-picker > .name { top: auto; bottom: 100%; translate: -50% 4px; }
+  .turntable > .name { left: 64%; }
+  .first[data-theirs] .thing[data-alive] .name, .name:focus-visible { translate: -50% 0; }
+  /* it is here before its script is: on the first of them, where it will begin */
+  .hand:not([data-x]) { top: calc(40px + var(--low) * 0.3 + 5px + 147px - 2px); left: calc(var(--first) + 5px + 155px - 2px); }
+}
+
+/* no room for all three along the foot: the timers go up under the globe */
+@media (min-width: 1101px) and (max-width: 1300px) {
+  .model-picker { top: calc(var(--h) * 0.46 + 24px); right: 8px; }
+}
+/* and where there is a great deal of room nothing runs off it any more: all of them lie round the words */
+@media (min-width: 2200px) {
+  .first { --first: round(down, 50% - 840px, 1px); --far: max(0px, var(--h) - 1100px); }
+  .weather { top: calc(70px + var(--far) * 0.3); }
+  .hand:not([data-x]) { top: calc(70px + var(--far) * 0.3 + 5px + 147px - 2px); }
+  .globe { top: calc(-60px + var(--far) * 0.3); right: auto; left: round(down, 50% + 330px, 1px); }
+  .turntable { top: calc(var(--h) - 520px - var(--far) * 0.1); left: round(down, 50% - 920px, 1px); }
+  .trip { top: calc(var(--h) - 300px - var(--far) * 0.1); }
+  .model-picker { top: calc(var(--h) - 400px - var(--far) * 0.1); right: auto; left: round(down, 50% + 440px, 1px); }
+}
+
+@media (hover: none) {
+  .name { color: var(--muted-foreground); opacity: 1; pointer-events: auto; translate: -50% 0; }
+}
+
+/* ---- one column: the globe comes down over the top, then the words, and then one drawing after another */
+@media (max-width: 1100px) {
+  .first { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0 16px; }
+  .links, .hand, .still, .onTable { display: none; }
+  .onPhone { display: inline; }
+  .thing { width: 100%; max-width: var(--w); margin-top: 52px; }
+  .drawn { mask-size: 100% 100%; }
+  .words { order: -1; max-width: 520px; margin-top: 14px; }
+  .globe { --w: 430px; order: -2; margin-top: -232px; }
+  .globe .drawn { mask-image: url(/art/drawn-globe-small.avif); }
+  :global(.dark) .globe .drawn { mask-image: url(/art/drawn-globe-small-night.avif); }
+  /* it hangs over the top of the page, and there is no room under it for the hours, or for its name */
+  .globe :global(.moon-globe-foot) { display: none; }
+  .globe > .name:not(:focus-visible) { opacity: 0; pointer-events: none; }
+  /* how tall each is when it is there, so that nothing under it moves when it comes */
+  .globe { --tall: min(430px, 100vw - 32px); }
+  .weather { --w: 430px; --tall: calc((min(430px, 100vw - 32px) - 10px) * 0.625 + 178px); }
+  .trip { --w: 620px; --tall: 556px; }
+  .model-picker { --w: 340px; --tall: 293px; }
+  .turntable { --w: 600px; --tall: 646px; }
+  @media (pointer: coarse) { .turntable { --tall: 672px; } }
+}
+@media (max-width: 760px) {
+  /* four are enough to go past */
+  .turntable { display: none; }
+  /* this one keeps its height, however wide it is */
+  .trip .drawn { height: 212px; aspect-ratio: auto; }
+  .head { font-size: clamp(40px, 13.2vw, 56px); }
+  .line { font-size: 12px; padding: 0 11px 0 13px; gap: 9px; }
+  .word { width: auto; }
+  .trip .drawn { mask-image: url(/art/drawn-trip-small.avif); }
+  :global(.dark) .trip .drawn { mask-image: url(/art/drawn-trip-small-night.avif); }
+  .model-picker .drawn { mask-image: url(/art/drawn-model-picker-small.avif); }
+  :global(.dark) .model-picker .drawn { mask-image: url(/art/drawn-model-picker-small-night.avif); }
+}
+/* the journey says more the narrower it is */
+@media (max-width: 511px) { .trip { --tall: 573px; } }
+@media (max-width: 477px) { .trip { --tall: 600px; } }
+@media (max-width: 420px) {
+  /* and the sky is taller here */
+  .weather { --tall: calc((100vw - 42px) * 0.7125 + 178px); }
+  .weather .drawn { aspect-ratio: 16 / 11.4; mask-image: url(/art/drawn-weather-small.avif); }
+  :global(.dark) .weather .drawn { mask-image: url(/art/drawn-weather-small-night.avif); }
+}
+@media (max-width: 375px) { .trip { --tall: 618px; } }
+@media (max-width: 341px) { .trip { --tall: 736px; } }
+@media (max-width: 326px) { .weather { --tall: calc((100vw - 42px) * 0.7125 + 197px); } }
+@media (max-width: 325px) { .trip { --tall: 775px; } }
+@media (max-width: 374px) {
+  .line { font-size: 10.6px; padding: 0 9px 0 11px; gap: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hand, .still { display: none; }
+}
+@media (scripting: none) {
+  .hand, .still { display: none; }
+}
+@media (forced-colors: active) {
+  .first { --ink: CanvasText; }
+}
