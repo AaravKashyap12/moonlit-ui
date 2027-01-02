@@ -1,32 +1,128 @@
-/* reword: the place the word stands in. The lines are drawn over it in reword.tsx. */
+/* reword: the place a word stands in, and the thread it is put there with. What moves is drawn by reword.tsx. */
 @layer components {
   .moon-reword {
-    /* what the lines are drawn in while they are on the move */
-    --moon-reword-ink: var(--moon-brand);
+    /* the thread, and the cloth when it’s woven: red, mixed from the red your theme has */
+    --moon-reword-ink: oklch(from var(--moon-ink-oxblood) 0.55 0.19 calc(h + 1));
+    /* in a plain one, the line, and what the lines are drawn in while they are on the move */
+    --moon-reword-line: var(--moon-brand);
     position: relative;
     display: inline-block;
     white-space: pre;
     vertical-align: baseline;
   }
-  .moon-reword-text { display: inline-block; }
-  /* one of the lines stays, under the word, as long as the word is: this is the one that changes */
-  .moon-reword::after {
+  .dark .moon-reword {
+    --moon-reword-ink: oklch(from var(--moon-ink-oxblood) 0.64 0.19 calc(h - 4));
+  }
+  .moon-reword-text {
+    display: inline-block;
+  }
+
+  /* ---- sewn */
+  .moon-reword[data-look="sewn"] > .moon-reword-text {
+    /* the word itself, to be read aloud and selected: what is seen of it is the thread */
+    width: 100%;
+    overflow: hidden;
+    color: transparent;
+    /* clipped, but it still stands on the line */
+    clip-path: inset(0);
+    vertical-align: bottom;
+  }
+  .moon-reword-thread {
+    position: absolute;
+    left: 0;
+    overflow: visible;
+    max-width: none;
+    pointer-events: none;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .moon-reword-thread [data-layer="shade"] {
+    stroke: color-mix(in oklab, var(--moon-reword-ink) 46%, #000);
+    stroke-opacity: 0.3;
+    stroke-width: 5.6;
+    transform: translateY(1.6px);
+  }
+  .moon-reword-thread [data-layer="thread"] {
+    stroke: var(--moon-reword-ink);
+    stroke-width: 5.2;
+  }
+  /* the twist in it */
+  .moon-reword-thread [data-layer="ply"] {
+    stroke: #fff;
+    stroke-opacity: 0.4;
+    stroke-width: 1.35;
+    stroke-dasharray: 1.6 3.7;
+  }
+  .moon-reword-needle [data-layer="shade"] {
+    fill: #000;
+    fill-opacity: 0.2;
+    stroke: none;
+  }
+  .moon-reword-needle [data-layer="steel"] {
+    fill: color-mix(in oklab, var(--foreground) 46%, #c9ccd4);
+  }
+  .moon-reword-needle [data-layer="shine"] {
+    stroke: #fff;
+    stroke-opacity: 0.75;
+    stroke-width: 0.8;
+  }
+  .moon-reword-needle [data-layer="eye"] {
+    fill: var(--moon-reword-ink);
+  }
+
+  /* ---- woven: a label, with the word in it in your own typeface, and a few stitches at either end to hold it */
+  .moon-reword[data-look="woven"] {
+    --thread: calc(1em / 20);
+    --moon-reword-cloth: oklch(from var(--moon-reword-ink) 0.52 0.18 h);
+    padding: 0 0.34em;
+    border-radius: 0.05em;
+    color: #fff8ea;
+    background:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 0.011em, transparent 0.011em 0.03em),
+      repeating-linear-gradient(rgb(255 255 255 / 0.09) 0 calc(var(--thread) * 0.5), rgb(0 0 0 / 0.13) calc(var(--thread) * 0.8) var(--thread)),
+      linear-gradient(90deg, rgb(0 0 0 / 0.3), transparent 0.13em calc(100% - 0.13em), rgb(0 0 0 / 0.3)),
+      var(--moon-reword-cloth);
+    box-shadow: 0 0.03em 0.07em rgb(40 10 6 / 0.3);
+  }
+  .moon-reword[data-look="woven"]::before,
+  .moon-reword[data-look="woven"]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0.07em;
+    width: 0.09em;
+    background: repeating-linear-gradient(160deg, transparent 0 0.075em, #fff8ea 0.075em 0.105em, transparent 0.105em 0.15em);
+  }
+  .moon-reword[data-look="woven"]::before {
+    inset-inline-start: 0.02em;
+  }
+  .moon-reword[data-look="woven"]::after {
+    inset-inline-end: 0.02em;
+  }
+
+  /* ---- plain: one of the lines stays, under the word, as long as the word is */
+  .moon-reword[data-look="plain"]:not([data-rule="none"])::after {
     content: "";
     position: absolute;
     inset-inline: 0.02em;
     /* just clear of a g or a p, whatever the line height */
     bottom: calc(0.5lh - 0.62em);
     height: max(1.5px, 0.052em);
-    background: var(--moon-reword-ink);
+    background: var(--moon-reword-line);
   }
-  .moon-reword[data-rule="none"]::after { content: none; }
   .moon-reword > canvas {
     position: absolute;
     pointer-events: none;
     max-width: none;
   }
   /* only there while a word is changing, so it never makes a page wider */
-  .moon-reword:not([data-lines]) > canvas { display: none; }
-  .moon-reword[data-lines] > .moon-reword-text { color: transparent; }
-  .moon-reword[data-lines] > .moon-reword-text::selection { background: transparent; }
+  .moon-reword:not([data-lines]) > canvas {
+    display: none;
+  }
+  .moon-reword[data-lines] > .moon-reword-text {
+    color: transparent;
+  }
+  .moon-reword[data-lines] > .moon-reword-text::selection {
+    background: transparent;
+  }
 }
