@@ -5,7 +5,7 @@ export const part: Part = {
   name: "Window",
   purpose: "Several things open in one room, moved by hand, where nothing ever covers anything.",
   behaviour:
-    "Put a window down where another one lies, and that one makes room: it moves over by as little as will do, and goes back if you change your mind. Throw one and the place it’s going to is drawn ahead of it: a side, a corner, the whole room, or just here. Let go when the drawing is right. On a table they’re papers, in the light of a window.",
+    "Put a window down where another one lies, and that one makes room: it moves over by as little as will do, and goes back if you change your mind. Throw one and the place it’s going to is drawn ahead of it: a side, a corner, the whole room, or just here. Let go when the drawing is right. They’re drawn as papers, with an edge in ink, and the shade of each is a few level lines. The one in your hand is in your live colour, and its shade is further off.",
   file: "registry/moonlit/window.tsx",
   deps: ["lucide-react"],
   states: [
@@ -35,7 +35,6 @@ export const part: Part = {
   ],
   props: [
     ["WindowRoom", "children", "The room. Give it a size"],
-    ["table", "boolean", "On WindowRoom: an oak table in the light of a window, with papers on it"],
     ["overlap", "boolean", "On WindowRoom: they may cover each other, as windows do elsewhere"],
     ["Window", "title, icon, children", "One window"],
     ["defaultPlace", "{ x, y, width, height }", "Where it is to begin with, in px"],
@@ -58,7 +57,7 @@ export const part: Part = {
   ],
   usage: {
     imports: `import { Window, WindowRoom } from "@/components/moonlit/window";`,
-    code: `<WindowRoom table className="h-dvh">
+    code: `<WindowRoom className="h-dvh">
   <Window title="Letter" defaultPlace={{ x: 40, y: 40, width: 340, height: 240 }} onClose={close}>
     <Letter />
   </Window>

@@ -161,7 +161,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
     ["duration","Duration field","Takes how long something will take, beside how long it took before.","hope","duration input"],
     ["split","Split field","Splits a bill, and shows who is paying for whom.","even","split bill component"],
     ["text-size","Text size","Finds the size somebody can read with ease, by an optician’s chart.","chart","font size picker"],
-    ["opening","Opening hours","Sets when a place is open, on a shop front with a window for each day, and says who could never come.","week","opening hours input"],
+    ["opening","Opening hours","Sets when a place is open, with a window and its shutters for each day, and says who could never come.","week","opening hours input"],
     ["currency","Currency field","Says what a price abroad will cost you, by each way to pay.","yen","currency converter"],
   ]],
   ["navigation", "Navigation", [

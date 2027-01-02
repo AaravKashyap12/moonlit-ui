@@ -6,24 +6,51 @@
     isolation: isolate;
   }
   .moon-window {
+    --edge: color-mix(in oklab, var(--foreground) 58%, var(--card));
     position: absolute;
     top: 0;
     left: 0;
     display: flex;
     flex-direction: column;
-    border-radius: 10px;
-    background: var(--card);
     color: var(--card-foreground);
-    box-shadow: var(--moon-elevation-sheet);
     font-size: 13.5px;
     line-height: 20px;
-    transition: background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  /* the paper, and under it its shade: a few level lines, to the right of it and below */
+  .moon-window::before,
+  .moon-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 3px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1px var(--edge);
+    pointer-events: none;
+    transition:
+      box-shadow var(--moon-tempo-hover) var(--moon-ease-quiet),
+      background-color var(--moon-tempo-hover) var(--moon-ease-quiet);
+  }
+  .moon-window::before {
+    inset: 6px 0 0 6px;
+    z-index: -2;
+    border-radius: 0;
+    background: repeating-linear-gradient(color-mix(in oklab, var(--foreground) 62%, transparent) 0 1px, transparent 1px 3px);
+    box-shadow: none;
+    translate: 4px 5px;
+    transition: translate var(--moon-tempo-open) var(--moon-ease-quiet);
   }
   .moon-window[data-front] {
-    box-shadow: var(--moon-elevation-float);
+    --edge: var(--foreground);
+  }
+  .moon-window[data-held]::after {
+    box-shadow: inset 0 0 0 1.5px var(--moon-live, var(--moon-brand));
+  }
+  .moon-window[data-held]::before {
+    translate: 9px 12px;
   }
   /* where they may cover each other it thins on the move, and what is under it can be seen */
-  .moon-room[data-overlap] .moon-window[data-held] {
+  .moon-room[data-overlap] .moon-window[data-held]::after {
     background: rgb(from var(--card) r g b / 0.6);
   }
   .moon-window[data-held] {
@@ -36,6 +63,7 @@
     align-items: center;
     gap: 2px;
     padding-inline: 4px 6px;
+    border-bottom: 1px solid var(--border);
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -65,6 +93,9 @@
   }
   .moon-window[data-front] .moon-window-title {
     color: var(--foreground);
+  }
+  .moon-window[data-held] .moon-window-title {
+    color: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 90%, var(--foreground));
   }
   .moon-window-title > span {
     overflow: hidden;
@@ -113,7 +144,6 @@
     min-height: 0;
     flex: 1;
     overflow: auto;
-    border-radius: 0 0 10px 10px;
     transition: opacity var(--moon-tempo-hover) var(--moon-ease-quiet);
   }
   .moon-window-body:focus-visible {
@@ -183,7 +213,7 @@
   .moon-room-edge[data-held]::after,
   .moon-room-edge:focus-visible::after {
     height: 64px;
-    background: var(--moon-brand);
+    background: var(--moon-live, var(--moon-brand));
   }
   .moon-room-edge[data-held]:not([data-part="x"])::after,
   .moon-room-edge:focus-visible:not([data-part="x"])::after {
@@ -199,9 +229,10 @@
     z-index: 900;
     display: grid;
     place-items: center;
-    border-radius: 10px;
-    background: rgb(from var(--moon-brand) r g b / 0.09);
-    box-shadow: inset 0 0 0 2px var(--moon-brand);
+    border-radius: 3px;
+    background: repeating-linear-gradient(rgb(from var(--moon-live, var(--moon-brand)) r g b / 0.4) 0 1px, transparent 1px 4px);
+    outline: 1.5px dashed var(--moon-live, var(--moon-brand));
+    outline-offset: -1px;
     pointer-events: none;
     opacity: 0;
     transition:
@@ -210,7 +241,7 @@
       width var(--moon-tempo-open) var(--moon-ease-quiet),
       height var(--moon-tempo-open) var(--moon-ease-quiet);
   }
-  /* where nothing is covered it's drawn on the table, under what is in your hand */
+  /* where nothing is covered it's drawn on the room itself, under what is in your hand */
   .moon-room:not([data-overlap]) > .moon-room-landing {
     z-index: 840;
   }
@@ -220,7 +251,7 @@
   .moon-room-landing > span {
     padding: 0 11px;
     border-radius: 9px;
-    background: var(--moon-brand);
+    background: var(--moon-live, var(--moon-brand));
     color: var(--moon-brand-foreground);
     font-size: 13px;
     font-weight: 540;
@@ -229,75 +260,12 @@
   .moon-room-landing > span:empty {
     display: none;
   }
-
-  /* ---- an oak table, and papers */
-  .moon-room[data-table] {
-    --card: #fffdf6;
-    --card-foreground: #33261a;
-    --foreground: #33261a;
-    --muted-foreground: #6b5540;
-    --moon-brand: #17777a;
-    --moon-brand-foreground: #fff;
-    background: #cb9b65;
-    color: var(--foreground);
-  }
-  .dark .moon-room[data-table] {
-    --card: #2f2921;
-    --card-foreground: #f5ecda;
-    --foreground: #f5ecda;
-    --muted-foreground: #c9b799;
-    --moon-brand: #6fbdae;
-    --moon-brand-foreground: #10302c;
-    background: #5d452d;
-  }
-  .moon-room[data-table]::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--moon-room-table) center / cover;
-  }
-  .dark .moon-room[data-table]::before {
-    filter: brightness(0.46) saturate(0.86);
-  }
-  .moon-room[data-table] .moon-window {
-    border-radius: 4px;
-    box-shadow:
-      0 0 0 0.5px rgb(60 34 8 / 0.24),
-      0 1px 2px rgb(60 34 8 / 0.36),
-      0 9px 20px -9px rgb(60 34 8 / 0.62);
-    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
-  }
-  .moon-room[data-table] .moon-window-body {
-    border-radius: 0 0 4px 4px;
-  }
-  /* picked up, its shadow is further off */
-  .moon-room[data-table] .moon-window[data-held] {
-    box-shadow:
-      0 0 0 0.5px rgb(60 34 8 / 0.2),
-      0 4px 6px rgb(60 34 8 / 0.2),
-      0 26px 38px -14px rgb(60 34 8 / 0.62);
-  }
-  .moon-room[data-table] .moon-room-landing {
-    border-radius: 5px;
-    background: rgb(255 248 224 / 0.3);
-    box-shadow: none;
-    outline: 2px dashed #fff8e0;
-    outline-offset: -1px;
-  }
-  .moon-room[data-table] .moon-room-landing > span {
-    background: #33261a;
-    color: #fff8e0;
-  }
-  .moon-room[data-table] .moon-room-edge::after {
-    background: rgb(255 248 224 / 0.86);
-    box-shadow: 0 1px 2px rgb(60 34 8 / 0.5);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .moon-room-edge::after,
-  .moon-window,
+  .moon-window::before,
+  .moon-window::after,
   .moon-window-body,
   .moon-room-landing {
     transition: none;

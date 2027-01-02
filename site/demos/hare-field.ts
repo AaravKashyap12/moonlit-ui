@@ -1,14 +1,50 @@
-/* A photograph for the examples: a hare in a field, early. The text of an SVG, 320 by 220. */
+import { box, chance, disc, levels, outline, rowsFor, soft, under, type Inks, type Thing } from "@/registry/moonlit/levels";
 
-const r = (n: number) => Math.round(n * 10) / 10;
-const chance = (n: number) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-export function hare() {
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice"><rect width="320" height="220" fill="#dff0e6"/><circle cx="62" cy="52" r="22" fill="#fff6d2"/><path d="M0 92c40 -20 90 -22 140 -8s110 4 180 -14v60H0z" fill="#9cc4a0"/><path d="M0 108c60 -14 120 -6 170 -2s100 -4 150 -12v40H0z" fill="#6ea37a"/>`;
-  for (const [x, y, q] of [[228, 96, 1], [252, 92, 1.3], [282, 94, 0.9], [24, 106, 0.8]]) s += `<path d="M${x} ${y}v8" stroke="#5b4630" stroke-width="3"/><ellipse cx="${x}" cy="${y - 8 * q}" rx="${10 * q}" ry="${12 * q}" fill="#4c7d58"/>`;
-  s += `<path d="M0 124c80 -12 220 -12 320 0v96H0z" fill="#ecca68"/><path d="M0 150c90 -10 230 -10 320 0v70H0z" fill="#e2b94e"/>`;
-  for (let i = 0; i < 70; i++) { const x = chance(i * 3 + 1) * 320, y = 132 + chance(i * 5 + 2) * 86; s += `<path d="M${r(x)} ${r(y)}l${r(-2 + chance(i) * 4)} ${r(-8 - (y - 130) * 0.14)}" stroke="${i % 3 ? "#c99a32" : "#f8e29a"}" stroke-width="1.8" stroke-linecap="round"/>`; }
-  for (const [x, y] of [[40, 176], [58, 190], [262, 186], [286, 172], [246, 200], [84, 200]]) s += `<path d="M${x} ${y}v14" stroke="#5f8a4e" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#e2503d"/><circle cx="${x - 1.5}" cy="${y - 1.5}" r="1.6" fill="#f58a78"/>`;
-  s += `<g transform="translate(160 196)"><ellipse cy="2" rx="40" ry="6" fill="#8a6418" opacity=".35"/><path d="M-30 0c-10 -4 -10 -18 0 -20c-4 -24 16 -42 34 -42c6 0 12 -4 14 -10c-6 -12 -10 -34 -3 -36c7 -1 9 16 9 28c4 -14 12 -28 17 -25c5 4 -3 20 -9 29c10 2 16 10 16 17c0 7 -8 9 -16 8c-3 9 -6 15 -5 23c1 9 5 14 11 18l1 10z" fill="#9a7048"/><path d="M4 -62c6 0 12 -4 14 -10c-6 -12 -10 -34 -3 -36c3 0 5 3 6 8c-2 10 -1 20 1 30c0 10 -14 16 -22 22c-14 10 -24 26 -20 48h-10c-10 -4 -10 -18 0 -20c-4 -24 16 -42 34 -42z" fill="#b88a5c"/><circle cx="33" cy="-66" r="2.6" fill="#2a1a10"/><circle cx="32.2" cy="-66.8" r=".9" fill="#fff"/><path d="M-36 -8a7 7 0 1 0 6 -11" fill="#fff6e4"/><path d="M0 0c2 -14 -4 -24 -14 -28" stroke="#7d5836" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
-  for (let i = 0; i < 22; i++) { const x = 104 + i * 5.4; s += `<path d="M${r(x)} 212l${r(-3 + chance(i) * 6)} ${r(-18 - chance(i * 3) * 12)}" stroke="${i % 2 ? "#d4a63c" : "#f4d98a"}" stroke-width="2.2" stroke-linecap="round"/>`; }
-  return s + "</svg>";
+/* An engraving for the examples: a hare in a field of wheat, with the moon coming up behind it. 320 by 220. */
+
+const HARE = "M30 199C20 168 32 138 62 124C78 117 88 112 95 101C98 97 99 93 99 89C90 73 82 50 86 42C93 37 104 58 109 79C108 60 112 36 120 33C127 36 124 60 120 80C130 82 139 89 145 98C150 105 151 110 146 113C139 118 130 119 123 121C124 135 123 149 119 163C118 181 118 198 122 210L132 217L132 221L106 221C106 205 103 190 98 180C99 194 95 206 86 211L106 214C112 216 112 221 106 221L40 221C28 220 26 210 30 199Z";
+const r1 = (n: number) => Math.round(n * 10) / 10;
+export function hare(inks: Inks, tall: number, wide: number) {
+  const [X, Y] = [104, -6];
+  const moved = outline(HARE).map(([x, y]) => [x + X, y * 0.94 + Y] as const);
+  const [mx, my, r] = [74, 70, 25];
+  const night = inks.ink !== inks.paper && /^rgb\((2[0-4]\d|25[0-5])/.test(inks.ink);
+  const things: Thing[] = [
+    { of: box(0, 0, 320, 150), in: "live", dark: (x, y) => { const far = Math.hypot(x - mx, y - my); return far < r + 1 ? 0 : night ? 0.72 - 0.6 * Math.min(1, (far - r) / 130) : 0.14 + 0.5 * Math.min(1, (far - r) / 200); } },
+    { of: disc(mx, my, r), dark: night ? 1 : 0, edge: night ? 1 : false },
+    { of: under((x) => 138 - 20 * soft(x, 0, 250, 0, 90, 1) - 9 * soft(x, 0, 20, 0, 60, 1), 0, 320, 158, 6), dark: (x, y) => 0.4 + 0.3 * soft(x, y, 300, 130, 90, 30), in: "pale" },
+    { of: under((x) => 150 + 2 * Math.sin(x * 0.03), 0, 320, 220, 8), dark: (_, y) => 0.06 + 0.16 * ((y - 150) / 70) },
+    // light along its back, and dark under the chin and between the legs
+    { of: moved, dark: (x, y) => 0.5 + 0.34 * soft(x, y, X + 104, 168, 16, 46) + 0.24 * soft(x, y, X + 60, 196, 40, 14) - 0.36 * soft(x, y, X + 44, 140, 22, 30) - 0.3 * soft(x, y, X + 112, 92, 16, 14) + 0.16 * soft(x, y, X + 116, 50, 8, 26), edge: 1.1 },
+  ];
+  const line = (d: string, wide: number, ink = inks.ink) => `<path fill="none" stroke="${ink}" stroke-width="${wide}" stroke-linecap="round" d="${d}"/>`;
+  const at = (x: number, y: number) => `${r1(x + X)} ${r1(y * 0.94 + Y)}`;
+  // wheat, and its ears: behind the hare, and then in front of it
+  const wheat = (n: number, seed: number, from: number, size: number, clear: (x: number) => boolean) =>
+    Array.from({ length: n }, (_, i) => {
+      const [x, y] = [chance(seed + i * 3) * 330 - 5, from + chance(seed + i * 5) * 16];
+      if (clear(x)) return "";
+      const h = size * (0.8 + chance(seed + i) * 0.5);
+      const lean = (chance(seed + i * 7) - 0.3) * 9;
+      const ear = Array.from({ length: 5 }, (_, k) => `M${r1(x + lean * (0.72 + k * 0.07))} ${r1(y - h * (0.7 + k * 0.075))}l${k % 2 ? 2.2 : -2.2} ${r1(-h * 0.07)}`).join("");
+      return `M${r1(x)} ${r1(y)}Q${r1(x + lean * 0.2)} ${r1(y - h * 0.6)} ${r1(x + lean)} ${r1(y - h)}${ear}`;
+    }).join("");
+  const over = [
+    // the haunch, the cheek, inside the ears, and the whiskers
+    line(`M${at(44, 168)}C${at(52, 146)} ${at(84, 146)} ${at(93, 176)}`, 1.6, inks.paper),
+    line(`M${at(45, 170)}C${at(53, 149)} ${at(83, 149)} ${at(92, 178)}`, 1),
+    line(`M${at(118, 74)}C${at(119, 60)} ${at(120, 50)} ${at(120.5, 42)}`, 1.8, inks.paper),
+    line(`M${at(139, 109)}l17 -3M${at(139, 111)}l18 2M${at(138, 113)}l15 6`, 0.6),
+    `<circle cx="${r1(128 + X)}" cy="${r1(95 * 0.94 + Y)}" r="4.4" fill="${inks.paper}"/><circle cx="${r1(128.4 + X)}" cy="${r1(95 * 0.94 + Y)}" r="3.1" fill="${inks.ink}"/><circle cx="${r1(127.4 + X)}" cy="${r1(94 * 0.94 + Y)}" r=".9" fill="${inks.paper}"/>`,
+    line(wheat(40, 11, 212, 38, (x) => x > X + 16 && x < X + 142), 0.7),
+    line(wheat(18, 71, 226, 28, () => false), 0.9),
+  ].join("");
+  return levels(things, 320, 220, rowsFor(220 * Math.max(tall / 220, wide / 320)), inks, { line: 1, step: 2, over, crop: true });
 }
+
+/** High and low water through a day, under a line that is now. 300 by 112. */
+export const height = (h: number) => 58 - 30 * Math.cos(((h - 7.2) / 12.42) * 2 * Math.PI);
+export const tide = (inks: Inks, tall: number) =>
+  levels([{ of: under((x) => height((x / 300) * 24), 0, 300, 112, 4), in: "live", dark: (_, y) => 0.26 + 0.5 * ((y - 28) / 84) }], 300, 112, rowsFor(tall), inks, {
+    over: `<path fill="none" stroke="${inks.live}" stroke-width="1.6" vector-effect="non-scaling-stroke" d="M${Array.from({ length: 73 }, (_, i) => `${r1((i / 72) * 300)} ${r1(height(i / 3))}`).join("L")}"/><path stroke="${inks.ink}" stroke-width="1.2" vector-effect="non-scaling-stroke" d="M191 4V112"/>`,
+  });

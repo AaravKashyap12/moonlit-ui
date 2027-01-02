@@ -5,7 +5,6 @@ import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffe
 import { cn } from "@/lib/utils";
 import { useKeepFocus } from "./keep-focus";
 import { makeRoom, stack } from "./make-room";
-import { tableTop } from "./table-top";
 import "./moonlit.css";
 import "./window.css";
 
@@ -18,6 +17,9 @@ import "./window.css";
  * moved over before it arrives, by as little as will do, and goes back if you change your mind. Let go when the drawing
  * is right. It can't end up half out of sight, and beside a window that already has one side it takes exactly what is
  * left. Take the edge between two of them and both change at once.
+ *
+ * They're drawn as papers: an edge in ink, and the shade each throws is a few level lines. In your hand one is in the
+ * live colour, and its shade is further off.
  */
 
 export type WindowPlace = { x: number; y: number; width: number; height: number };
@@ -62,13 +64,11 @@ type Room = {
 const RoomContext = createContext<Room | null>(null);
 
 export type WindowRoomProps = React.ComponentProps<"div"> & {
-  /** They lie on an oak table in the light of a window, and are papers. */
-  table?: boolean;
   /** They may cover each other, as windows do elsewhere. */
   overlap?: boolean;
 };
 /** The room the windows are in. Give it a size. */
-export function WindowRoom({ table, overlap, className, children, style, ...props }: WindowRoomProps) {
+export function WindowRoom({ overlap, className, children, ...props }: WindowRoomProps) {
   const el = useRef<HTMLDivElement>(null);
   const ghost = useRef<HTMLDivElement>(null);
   const all = useRef(new Map<string, Held>());
@@ -134,12 +134,11 @@ export function WindowRoom({ table, overlap, className, children, style, ...prop
     o.observe(r);
     return () => o.disconnect();
   }, [spread, overlap]);
-  const wood = useMemo(() => (table ? `url("data:image/svg+xml,${encodeURIComponent(tableTop())}")` : undefined), [table]);
   // a window that is shut hands the keyboard to the one now in front
   const keep = useKeepFocus<HTMLDivElement>((r) => r.querySelector<HTMLElement>("[data-front] .moon-window-title"), el);
   return (
     <RoomContext value={room}>
-      <div ref={keep} data-slot="moon-room" data-table={table ? "" : undefined} data-overlap={overlap ? "" : undefined} className={cn("moon-room", className)} style={wood ? ({ "--moon-room-table": wood, ...style } as React.CSSProperties) : style} {...props}>
+      <div ref={keep} data-slot="moon-room" data-overlap={overlap ? "" : undefined} className={cn("moon-room", className)} {...props}>
         {children}
         <Edges />
         <div ref={ghost} aria-hidden className="moon-room-landing">
