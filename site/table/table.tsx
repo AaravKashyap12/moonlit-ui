@@ -9,17 +9,16 @@ import { Thing } from "./things";
 import s from "./table.module.css";
 
 /*
- * A table, not a grid. The best of what is in the library lies round a few
- * quiet words, near the size it is, and runs off the edges, because a table is
- * larger than what you can see of it. No boxes and no rules: all the colour on
- * the page is the things' own. Every one of them works. Hands use them until
- * the reader reaches in.
+ * A table, not a grid. The best of what is in the library lies round a few quiet words, near the size it is, and runs
+ * off the edges, because a table is larger than what you can see of it. No boxes and no rules: all the colour on the
+ * page is the things' own. The first five are drawn until they are reached for (first.tsx). The rest, under them, lie
+ * there as they are, and hands use them until the reader reaches in.
  */
 export function Table() {
   const [still, setStill] = useState(false);
   return (
     <Quiet value={still}>
-      <section aria-labelledby="table-title" className={s.table}>
+      <section aria-labelledby="table-title" data-still={still || undefined} className={s.table}>
         <First still={still} onStill={setStill} />
         <More />
       </section>

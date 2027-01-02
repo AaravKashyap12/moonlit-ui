@@ -11,10 +11,6 @@ export const dynamicParams = false;
 const files: Record<string, () => string[]> = {
   all: order,
   home: () => ofPage("app/page.tsx", HOME_PARTS),
-  // the three first screens to choose from: the home page with the parts each of them adds
-  "hero-a": () => ofPage("app/hero/a/page.tsx", [...HOME_PARTS, "clock", "trip", "dial", "switch", "stepper"]),
-  "hero-b": () => ofPage("app/hero/b/page.tsx", [...HOME_PARTS, "trip"]),
-  "hero-c": () => ofPage("app/hero/c/page.tsx", HOME_PARTS),
   ...Object.fromEntries(lightGroups.map((g) => [`group-${g.id}`, () => ofParts(g.parts.map((p) => p.id))])),
   ...Object.fromEntries(lightParts.map((p) => [p.id, () => ofParts([p.id])])),
 };

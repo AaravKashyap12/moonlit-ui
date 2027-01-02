@@ -1,12 +1,8 @@
 .table {
-  --gold: #f2a100;
   position: relative;
   overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
-}
-:global(.dark) .table {
-  --gold: #ffc24a;
 }
 
 /* ---- one thing */
@@ -16,9 +12,6 @@
 }
 .inside {
   min-width: 0;
-}
-.gold :global([data-slot="moon-rating"]) {
-  --foreground: var(--gold);
 }
 .hand {
   position: absolute;
@@ -79,154 +72,11 @@
   justify-self: end;
 }
 
-/* ---- the words: quiet, and out of the way of the things */
-.words {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  text-align: center;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.028em;
-}
-.head {
-  margin-top: 20px;
-  font-family: var(--font-host), var(--font-inter), sans-serif;
-  font-size: 58px;
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.045em;
-}
-.head span {
-  color: color-mix(in oklab, var(--foreground) 56%, var(--background));
-}
-.sub a {
-  border-radius: 3px;
-  text-decoration: underline;
-  text-decoration-color: rgb(from currentColor r g b / 0.35);
-  text-underline-offset: 3px;
-  transition: color 240ms;
-}
-.sub a:hover {
-  color: var(--foreground);
-}
-.sub {
-  max-width: 400px;
-  margin: 18px auto 0;
-  color: var(--muted-foreground);
-  font-size: 16.5px;
-  line-height: 25px;
-  letter-spacing: -0.01em;
-}
-.go {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 24px;
-}
-.button {
-  display: inline-flex;
-  height: 42px;
-  align-items: center;
-  gap: 8px;
-  border-radius: 12px;
-  padding: 0 17px;
-  font-size: 14.5px;
-  font-weight: 520;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  outline-offset: 3px;
-  transition: scale 260ms var(--moon-ease-quiet);
-}
-.button:active {
-  scale: 0.97;
-  transition-duration: 90ms;
-}
-.button svg {
-  width: 15px;
-  height: 15px;
-  transition: translate 380ms var(--moon-ease-quiet);
-}
-.main {
-  background: var(--foreground);
-  color: var(--background);
-}
-.plain {
-  background: var(--card);
-  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgb(12 13 16 / 0.05);
-}
-@media (hover: hover) {
-  .main:hover svg {
-    translate: 3px 0;
-  }
-}
-.still {
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  gap: 6px;
-  margin-top: 14px;
-  border-radius: 9px;
-  padding: 0 10px;
-  color: var(--subtle-foreground);
-  font-size: 12.5px;
-  outline-offset: 0;
-  transition: color 240ms;
-}
-.still svg {
-  width: 10px;
-  height: 10px;
-  fill: currentColor;
-  stroke-width: 0;
-}
-.still:hover {
-  color: var(--foreground);
-}
-
 /* ---- where there is room for a table */
 @media (min-width: 1101px) {
-  .first {
-    /* the height of the window; how much shorter than 900 it is; how far things move out when it is narrow; how much larger they are when it is wide */
-    --h: max(100svh, 720px);
-    --s: min(0px, var(--h) - 900px);
-    --x: max(0px, (1440px - 100vw) / 2);
-    --k: 1;
-    min-height: calc(var(--h) + 390px * var(--k));
-  }
   .thing {
     width: var(--w);
-    zoom: calc(var(--z) * var(--k, 1));
   }
-  .words {
-    position: absolute;
-    top: calc(var(--h) * 0.5);
-    left: 50%;
-    width: 520px;
-    translate: -50% -53%;
-  }
-  .first > .cell {
-    position: absolute;
-  }
-  .weather { top: calc(-64px + var(--s) * 0.35); left: calc(54px - var(--x)); }
-  .globe { top: calc(-118px + var(--s) * 0.3); right: calc(-118px - var(--x)); }
-  .turntable { top: calc(var(--h) - 364px * var(--k)); left: calc(-168px - var(--x)); }
-  .loupe { top: calc(var(--h) - 124px * var(--k)); left: 50%; translate: -52% 0; }
-  .seats { top: calc(var(--h) - 250px * var(--k)); right: calc(118px - var(--x)); }
-  .quiet { top: calc(var(--h) * 0.5 - 84px); left: calc(66px - var(--x) * 0.3); }
-  .count { top: calc(var(--h) * 0.5 - 24px); left: calc(62px - var(--x) * 0.3); }
-  .dial { top: calc(var(--h) * 0.5 - 96px); left: calc(340px - var(--x)); }
-  .team { top: calc(84px + var(--s) * 0.35); left: 50%; translate: -50% 0; }
-  .sky { top: calc(var(--h) * 0.5 + 40px); right: calc(330px - var(--x) * 0.8); }
-  .stars { top: calc(var(--h) * 0.5 + 46px); right: calc(92px - var(--x) * 0.3); }
-
   .more {
     display: grid;
     max-width: 1440px;
@@ -255,56 +105,31 @@
   .fewer { grid-column: 2 / 6; }
   .signature { grid-column: 6 / 11; margin-top: -24px; }
 }
-@media (min-width: 1101px) and (max-height: 770px) {
-  .count { display: none; }
-}
-@media (min-width: 1700px) {
-  .first { --k: 1.16; }
-}
-@media (min-width: 2100px) {
-  .first { --k: 1.36; }
-}
 .few {
   display: grid;
   justify-items: center;
   gap: 52px;
 }
 
-/* ---- on a tablet or a phone: the globe comes down over the top, then the words, then one thing after another */
+/* ---- on a tablet or a phone: one thing after another */
 @media (max-width: 1100px) {
-  .first,
   .more {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
     justify-items: center;
     gap: 76px 28px;
-    padding: 0 24px;
+    padding: 76px 24px 40px;
   }
-  .more { padding-block: 76px 40px; }
   .thing {
     width: min(var(--w), 100%);
     margin: 0 auto;
   }
   .cell:has(.thing) { width: 100%; }
-  .globe {
-    order: -2;
-    grid-column: 1 / -1;
-    max-width: 440px;
-    margin-top: -236px;
-  }
-  .words { order: -1; grid-column: 1 / -1; margin-top: -28px; }
-  .weather, .turntable, .loupe, .seats, .kanban, .week, .bars, .flow { grid-column: 1 / -1; }
+  .kanban, .week, .bars, .flow { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
-  .first,
   .more { grid-template-columns: minmax(0, 1fr); gap: 68px 0; padding-inline: 16px; }
-  .head { font-size: clamp(42px, 13.2vw, 56px); }
-  .words { margin-top: -20px; }
-}
-@media (max-width: 350px) {
-  .button { padding: 0 13px; font-size: 14px; }
-  .main svg { display: none; }
 }
 @media (hover: none) {
   .cell .name {
@@ -315,6 +140,5 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hand,
-  .still { display: none; }
+  .hand { display: none; }
 }

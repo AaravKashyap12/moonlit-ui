@@ -211,8 +211,8 @@ export class Opening {
     const near = 1 - Math.exp(-ms / (this.r < 140 ? 22 : 190));
     this.from.x += (this.hand.x - this.from.x) * near;
     this.from.y += (this.hand.y - this.from.y) * near;
-    // at once, and then slowly
-    const full = this.full(), [to, slow] = { open: [full * 1.05, this.slow], spot: [SPOT, 46], shut: [-80, 205] }[this.doing];
+    // at once, and then slowly. A hand that comes back while it is going finds it where it is
+    const full = this.full(), [to, slow] = { open: [full * 1.05, this.slow], spot: [Math.max(SPOT, this.r), 46], shut: [-80, 205] }[this.doing];
     this.r += (to - this.r) * (1 - Math.exp(-ms / slow));
     this.frame = 0;
     if (this.doing === "open" && this.r >= full) this.r = full;

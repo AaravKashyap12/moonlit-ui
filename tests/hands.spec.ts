@@ -1,8 +1,9 @@
 import { expect, open, test } from "./watch";
 
 /*
- * The page where hands use the parts. They are the page's, not the reader's: they may never take the
- * keyboard, write to the clipboard, move the page, or get between the reader and what they are dragging.
+ * The table on the home page, where hands use the parts. They are the page's, not the reader's: they may never take
+ * the keyboard, write to the clipboard, move the page, or get between the reader and what they are dragging. The one
+ * hand on the first screen has tests of its own, in drawings.spec.ts.
  */
 test("the hands use the parts, and keep off what is the reader's", async ({ page }) => {
   await page.setViewportSize({ width: 1470, height: 804 });
@@ -18,20 +19,21 @@ test("the hands use the parts, and keep off what is the reader's", async ({ page
     }, 40);
   });
   await open(page, "/");
+  // down the table, to where most of them lie in the window together
+  const down = await page.locator("[data-cell=password]").evaluate((e) => (e.scrollIntoView({ block: "center", behavior: "instant" }), scrollY));
   const state = () => page.locator("[data-cell]").evaluateAll((all) => all.map((c) => [...c.querySelectorAll("[aria-checked],[aria-pressed],[aria-selected],[aria-valuenow],input")].map((x) => [x.getAttribute("aria-checked"), x.getAttribute("aria-pressed"), x.getAttribute("aria-selected"), x.getAttribute("aria-valuenow"), (x as HTMLInputElement).value].join()).join("|")));
   const first = await state();
   const changed = new Set<number>();
   await expect(async () => {
     (await state()).forEach((s, i) => s !== first[i] && changed.add(i));
-    // some of them only show a name or turn a globe, which leaves no value to read
-    expect(changed.size, "parts a hand has changed").toBeGreaterThan(3);
-    expect(Object.keys(await page.evaluate(() => (window as unknown as { seen: { used: object } }).seen.used)).length, "parts a hand has used").toBeGreaterThan(5);
+    expect(changed.size, "parts a hand has changed").toBeGreaterThan(2);
+    expect(Object.keys(await page.evaluate(() => (window as unknown as { seen: { used: object } }).seen.used)).length, "parts a hand has used").toBeGreaterThan(3);
   }).toPass({ timeout: 50_000, intervals: [150] });
   const seen = await page.evaluate(() => (window as unknown as { seen: { clipboard: number; keyboard: number; most: number } }).seen);
   expect(seen.clipboard).toBe(0);
   expect(seen.keyboard).toBe(0);
   expect(seen.most).toBeLessThanOrEqual(4);
-  expect(await page.evaluate(() => scrollY)).toBe(0);
+  expect(await page.evaluate(() => scrollY)).toBe(down);
 });
 
 for (const [when, ready] of [
@@ -81,26 +83,28 @@ test("the hands can be stopped", async ({ page }) => {
 });
 
 test("a hand that loses its part goes nowhere, and not to the corner of the page", async ({ page }) => {
+  test.setTimeout(60_000);
   await page.setViewportSize({ width: 1470, height: 804 });
   await open(page, "/");
-  // every pointer, at every moment for a while, as parts wake and are taken from under it
-  const stray = await page.evaluate(async () => {
-    let near = 0;
-    const until = performance.now() + 9000;
-    let taken = false;
-    while (performance.now() < until) {
+  await page.locator("[data-cell=tabs]").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+  // every pointer, at every moment for a while, as parts wake and one is taken from under a hand that is on its way to it
+  const [stray, taken] = await page.evaluate(async () => {
+    let near = 0, taken = 0;
+    const end = performance.now() + 30_000;
+    while (performance.now() < (taken ? Math.min(end, taken + 4000) : end)) {
       await new Promise(requestAnimationFrame);
-      for (const h of document.querySelectorAll("[data-cell] svg[data-here]")) {
+      for (const h of document.querySelectorAll("[data-cell] svg[data-here], [data-thing] ~ svg[data-here]")) {
         const r = h.getBoundingClientRect();
         if (Math.abs(r.left) < 12 && Math.abs(r.top) < 12) near++;
       }
-      const stars = document.querySelector("[data-cell=rating][data-by-hand] [data-slot=moon-rating]");
-      if (stars && !taken) {
-        taken = true;
-        stars.replaceWith(stars.cloneNode(true));
+      const tabs = document.querySelector("[data-cell=tabs][data-by-hand] [role=tablist]");
+      if (tabs && !taken) {
+        taken = performance.now();
+        tabs.replaceWith(tabs.cloneNode(true));
       }
     }
-    return near;
+    return [near, taken] as const;
   });
+  expect(taken, "it was taken").toBeGreaterThan(0);
   expect(stray).toBe(0);
 });

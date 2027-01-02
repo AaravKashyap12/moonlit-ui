@@ -30,7 +30,7 @@ const SIZES = {
   weather: { page: [420, 262.5], phone: [348, 247.95] },
   globe: { page: [590, 590], phone: [348, 348] },
   turntable: { page: [590, 458.89] },
-  trip: { page: [610, 213.5], phone: [348, 212] },
+  trip: { page: [640, 224], phone: [348, 212] },
   "model-picker": { page: [330, 0], phone: [330, 0] },
 };
 /** The ink and the paper, by day and by night: site/table/first.module.css has the same. */

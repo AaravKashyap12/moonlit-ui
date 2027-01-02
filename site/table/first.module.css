@@ -23,7 +23,7 @@
 .part > * { max-width: none; }
 .weather .drawn { aspect-ratio: 420 / 262.5; mask-image: image-set(url(/art/drawn-weather-plain.avif) 1x, url(/art/drawn-weather.avif) 2x); }
 :global(.dark) .weather .drawn { mask-image: image-set(url(/art/drawn-weather-plain-night.avif) 1x, url(/art/drawn-weather-night.avif) 2x); }
-.trip .drawn { aspect-ratio: 610 / 213.5; mask-image: image-set(url(/art/drawn-trip-plain.avif) 1x, url(/art/drawn-trip.avif) 2x); }
+.trip .drawn { aspect-ratio: 640 / 224; mask-image: image-set(url(/art/drawn-trip-plain.avif) 1x, url(/art/drawn-trip.avif) 2x); }
 :global(.dark) .trip .drawn { mask-image: image-set(url(/art/drawn-trip-plain-night.avif) 1x, url(/art/drawn-trip-night.avif) 2x); }
 .globe .drawn { aspect-ratio: 590 / 590; mask-image: image-set(url(/art/drawn-globe-plain.avif) 1x, url(/art/drawn-globe.avif) 2x); }
 :global(.dark) .globe .drawn { mask-image: image-set(url(/art/drawn-globe-plain-night.avif) 1x, url(/art/drawn-globe-night.avif) 2x); }
@@ -155,7 +155,7 @@
     --in: calc(min(0px, var(--side)) + max(0px, var(--side)) * 0.5);
     /* the first of them, which is never up against the words */
     --first: round(down, min(36px + max(0px, var(--side)) * 0.5, 50% - 612px), 1px);
-    height: calc(var(--h) + 210px);
+    height: calc(var(--h) + 190px);
   }
   .links { position: absolute; z-index: 4; top: 18px; left: 50%; translate: -50% 0; }
   .words { position: absolute; top: calc(var(--h) * 0.46); left: 50%; translate: -50% -50%; }
@@ -163,7 +163,8 @@
   .weather { --w: 430px; top: calc(40px + var(--low) * 0.3); left: var(--first); }
   .globe { --w: 600px; top: calc(-150px + var(--low) * 0.3); right: round(down, -150px + min(0px, var(--side)), 1px); }
   .turntable { --w: 600px; top: calc(var(--h) - 370px); left: round(down, -178px + min(0px, var(--side)), 1px); }
-  .trip { --w: 620px; top: max(var(--h) - 216px, var(--h) * 0.46 + 213px); left: round(down, 50% - 310px, 1px); }
+  /* wide enough for the parts of the journey to lie in one row */
+  .trip { --w: 650px; top: max(var(--h) - 227px, var(--h) * 0.46 + 213px); left: round(down, 50% - 325px, 1px); }
   .model-picker { --w: 340px; top: calc(var(--h) - 340px); right: round(down, 40px + var(--in), 1px); }
   /* these three stand at the foot of the window: their names are over them */
   .turntable > .name, .trip > .name, .model-picker > .name { top: auto; bottom: 100%; translate: -50% 4px; }
@@ -209,7 +210,7 @@
   /* how tall each is when it is there, so that nothing under it moves when it comes */
   .globe { --tall: min(430px, 100vw - 32px); }
   .weather { --w: 430px; --tall: calc((min(430px, 100vw - 32px) - 10px) * 0.625 + 178px); }
-  .trip { --w: 620px; --tall: 556px; }
+  .trip { --w: 650px; --tall: 489px; }
   .model-picker { --w: 340px; --tall: 293px; }
   .turntable { --w: 600px; --tall: 646px; }
   @media (pointer: coarse) { .turntable { --tall: 672px; } }
@@ -228,6 +229,7 @@
   :global(.dark) .model-picker .drawn { mask-image: url(/art/drawn-model-picker-small-night.avif); }
 }
 /* the journey says more the narrower it is */
+@media (max-width: 681px) { .trip { --tall: 556px; } }
 @media (max-width: 511px) { .trip { --tall: 573px; } }
 @media (max-width: 477px) { .trip { --tall: 600px; } }
 @media (max-width: 420px) {
