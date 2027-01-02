@@ -73,14 +73,18 @@ for (const [when, ready] of [
     await expect.poll(async () => Math.abs(Number(await input.inputValue()) - 66 - off!)).toBeLessThan(3);
   });
 
-test("the hands can be stopped", async ({ page }) => {
-  await open(page, "/");
-  await page.getByRole("button", { name: "Stop the hands" }).click();
-  await page.waitForTimeout(400);
-  await expect(page.locator("[data-by-hand]")).toHaveCount(0);
-  await page.waitForTimeout(2500);
-  await expect(page.locator("[data-by-hand]")).toHaveCount(0);
-});
+for (const width of [1280, 390])
+  test(`the hands can be stopped, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, "/");
+    await page.getByRole("button", { name: "Stop the hands" }).click();
+    await page.waitForTimeout(400);
+    await expect(page.locator("[data-by-hand]")).toHaveCount(0);
+    // there are more of them further down, and they have heard it, too
+    await page.locator("[data-cell=slider]").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(4000);
+    await expect(page.locator("[data-by-hand]")).toHaveCount(0);
+  });
 
 test("a hand that loses its part goes nowhere, and not to the corner of the page", async ({ page }) => {
   test.setTimeout(60_000);

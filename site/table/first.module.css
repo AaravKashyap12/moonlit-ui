@@ -197,7 +197,7 @@
 /* ---- one column: the globe comes down over the top, then the words, and then one drawing after another */
 @media (max-width: 1100px) {
   .first { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0 16px; }
-  .links, .hand, .still, .onTable { display: none; }
+  .links, .hand, .onTable { display: none; }
   .onPhone { display: inline; }
   .thing { width: 100%; max-width: var(--w); margin-top: 52px; }
   .drawn { mask-size: 100% 100%; }
