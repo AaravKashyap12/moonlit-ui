@@ -103,6 +103,7 @@ export function agentsDoc(origin: string) {
     `1. Find it in the list below and open its page. The page has an example, its props and when to use something else.`,
     `2. Run its install command in the project.`,
     `3. Start from the example on its page.`,
+    `4. Put it in something with a width, because most parts take theirs from there. A \`main\` with \`mx-auto max-w-5xl\` needs \`w-full\` as well: in a new Next.js project the body is a flex column, and without it \`main\` shrinks to its content.`,
     ``,
     `## Rules for every part`,
     ``,
