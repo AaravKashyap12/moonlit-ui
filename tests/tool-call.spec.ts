@@ -30,7 +30,11 @@ test("each value sets off from its word and lands in the call, and nothing spill
       const places = [...document.querySelectorAll(".moon-tool-place[data-said]")];
       if (places.length && !first)
         first = places.map((p) => {
+          // put back to where it sets off from: on a slow machine the first frame there is may find it half way
+          const [move] = p.getAnimations(), now = move?.currentTime ?? null;
+          if (move) move.currentTime = 0;
           const a = mid(p.firstElementChild!), b = mid(document.querySelector(`.moon-tool-value[data-value="${(p as HTMLElement).dataset.value}"]`)!);
+          if (move) move.currentTime = now;
           return Math.hypot(a[0] - b[0], a[1] - b[1]);
         });
     }

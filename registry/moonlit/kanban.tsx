@@ -367,7 +367,7 @@ export function Kanban<T extends KanbanCard>({
   };
 
   /* ---- carrying it by hand ---- */
-  type Grab = { id: string; pointer: number; /** Somebody's own mouse or finger, and not a script's. */ theirs: boolean; touch: boolean; x: number; y: number; dx: number; dy: number; trail: { t: number; x: number; y: number }[]; timer?: number; at: { x: number; y: number } };
+  type Grab = { id: string; pointer: number; /** Somebody's own mouse or finger, and not a script's. */ theirs: boolean; touch: boolean; x: number; y: number; dx: number; dy: number; trail: { t: number; x: number; y: number }[]; down: { t: number; x: number; y: number }; timer?: number; at: { x: number; y: number } };
   const grab = useRef<Grab | null>(null);
   const live = useRef({ cards, held, columns });
   live.current = { cards, held, columns };
@@ -473,7 +473,9 @@ export function Kanban<T extends KanbanCard>({
     }
     // how fast it was going as it left the hand
     const end = g.trail[g.trail.length - 1];
-    const start = g.trail.find((p) => end && end.t - p.t < 90) ?? end;
+    // two points a few milliseconds apart say nothing. On a slow machine they may be all there is of the last 90: then the one before them counts, or where the card was pressed
+    const apart = (p: { t: number }, most: number) => !!end && end.t - p.t > 8 && end.t - p.t < most;
+    const start = g.trail.find((p) => apart(p, 90)) ?? [g.down, ...g.trail].reverse().find((p) => apart(p, 300)) ?? end;
     const ms = end && start ? end.t - start.t : 0;
     const speed = ms > 8 && now - end!.t < 70 ? { x: ((end!.x - start!.x) / ms / zoomOf()) * 1000, y: ((end!.y - start!.y) / ms / zoomOf()) * 1000 } : { x: 0, y: 0 };
     let to = h.to ?? h.from;
@@ -503,7 +505,7 @@ export function Kanban<T extends KanbanCard>({
     if (heldRef.current) land();
     const box = e.currentTarget.getBoundingClientRect();
     const touch = e.pointerType !== "mouse";
-    const g: Grab = { id, pointer: e.pointerId, theirs: e.nativeEvent.isTrusted, touch, x: e.clientX, y: e.clientY, dx: e.clientX - box.left, dy: e.clientY - box.top, trail: [], at: { x: e.clientX, y: e.clientY } };
+    const g: Grab = { id, pointer: e.pointerId, theirs: e.nativeEvent.isTrusted, touch, x: e.clientX, y: e.clientY, dx: e.clientX - box.left, dy: e.clientY - box.top, trail: [], down: { t: e.nativeEvent.timeStamp, x: e.clientX, y: e.clientY }, at: { x: e.clientX, y: e.clientY } };
     grab.current = g;
     if (touch)
       g.timer = window.setTimeout(() => {

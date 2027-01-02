@@ -504,12 +504,13 @@ export function Network({ nodes, links, label, taken: takenProp, defaultTaken, o
     let quiet = 0;
     let last = performance.now();
     const frame = (t: number) => {
-      const steps = clamp(Math.round((t - last) / 8.33), 1, 5);
+      // as many as the time that has passed, or on a slow machine it would all fall in slow motion
+      const steps = clamp(Math.round((t - last) / 8.33), 1, 30);
       last = t;
       let speed = 0;
       for (let k = 0; k < steps; k++) speed = stepRef.current(1 / 120);
-      quiet = speed < 9 && !pull.current ? quiet + 1 : 0;
-      if (quiet > 14) {
+      quiet = speed < 9 && !pull.current ? quiet + steps : 0;
+      if (quiet > 28) {
         loop.current = 0;
         draw((d) => d + 1);
         return;

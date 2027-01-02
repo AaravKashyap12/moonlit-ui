@@ -28,11 +28,9 @@ test("by keyboard, and it comes to rest", async ({ page }) => {
   const lane = page.getByRole("button", { name: /^Long Lane/ });
   await expect(lane).toHaveAccessibleName(/^Long Lane ?, cut off$/);
   await expect(page.getByRole("button", { name: /^Castle/ })).toHaveAccessibleName(/holds up/); // there is still the way by Market Street
-  await page.waitForTimeout(2500);
-  const rest = () => lane.evaluate((el) => el.style.transform);
-  const was = await rest();
-  await page.waitForTimeout(400);
-  expect(await rest()).toBe(was);
+  // two looks nearly half a second apart find it in the same place
+  let was = "";
+  await expect.poll(async () => was === (was = await lane.evaluate((el) => el.style.transform)), { intervals: [400] }).toBe(true);
 });
 
 /** Threads that run behind a chip they are not joined to, which would read as being joined to it. */
