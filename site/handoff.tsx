@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Search } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
@@ -135,13 +135,7 @@ function Handoff({ brief }: { brief: Brief }) {
             $
           </span>
           <code className="min-w-0 flex-1 pt-[7px] font-mono text-[12.5px] leading-[19px] text-foreground select-all [overflow-wrap:anywhere]">
-            {/* wrap after a slash or a space, never mid-word unless it must */}
-            {command.split(/(?<=\/)/).map((piece, i) => (
-              <Fragment key={i}>
-                {i > 0 && <wbr />}
-                {piece}
-              </Fragment>
-            ))}
+            {command}
           </code>
           <CopyButton value={command} label={`Copy: ${command}`} />
         </div>
