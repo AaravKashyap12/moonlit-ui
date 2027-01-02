@@ -16,28 +16,6 @@ const PASSWORDS = ["summer2026", "a hare on 3 hills", "Password1987!"];
 
 /** What a hand does with each. Nothing here makes a sound until the reader asks for one. */
 const ACTS: Record<string, Act> = {
-  globe: async (h) => {
-    const back = turn("globe", 2);
-    await h.drag(h.find(".moon-globe-view"), back ? [0.36, 0.5] : [0.62, 0.52], back ? [0.6, 0.48] : [0.34, 0.47], 1500);
-    await h.wait(1200);
-  },
-  weather: async (h) => {
-    const back = turn("weather", 2);
-    const day = h.find(".moon-weather-knob")?.parentElement;
-    await h.drag(day, back ? [0.62, 0.4] : [0.03, 0.4], back ? [0.03, 0.4] : [0.62, 0.4], 3200);
-    await h.wait(1200);
-  },
-  loupe: async (h) => {
-    const back = turn("loupe", 2);
-    await h.drag(h.find(".moon-loupe-body"), [0.5, 0.5], back ? [0.05, 0.42] : [0.98, 0.62], 2000);
-    await h.wait(1000);
-  },
-  seats: async (h) => {
-    const free = (row: string, seat: number) => h.all(".moon-seats-seat").find((b) => b.getAttribute("aria-label")?.startsWith(`Row ${row}, seat ${seat},`) && !b.getAttribute("aria-label")!.includes("taken"));
-    const [row, seat] = ([["A", 2], ["G", 5], ["C", 11]] as const)[turn("seats", 3)];
-    await h.click(free(row, seat), 0.6, 0.6);
-    await h.wait(2000);
-  },
   kanban: async (h) => {
     const card = h.find('[aria-label="Welcome email in five languages"]');
     if (!card) return;
@@ -107,12 +85,12 @@ const ACTS: Record<string, Act> = {
   },
 };
 
-/** One of the larger parts, lying on the table. `w` is how wide it is drawn, and `z` how much of its full size it is given, where there is room for a table. */
-export function Thing({ id, state, w, z = 1, className }: { id: string; state?: string; w: number; z?: number; className?: string }) {
+/** One of the larger parts, lying on the table. `w` is how wide it is, where there is room for it. */
+export function Thing({ id, state, w, className }: { id: string; state?: string; w: number; className?: string }) {
   const Proof = demos[id].Proof;
   return (
     <Cell id={id} act={ACTS[id]} rest={4200} className={className}>
-      <div className={styles.thing} style={{ "--w": `${w}px`, "--z": z } as React.CSSProperties}>
+      <div className={styles.thing} style={{ "--w": `${w}px` } as React.CSSProperties}>
         <Proof state={state ?? partById[id].first} />
       </div>
     </Cell>

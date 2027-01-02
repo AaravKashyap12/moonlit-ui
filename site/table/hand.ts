@@ -14,6 +14,9 @@ let taught = false;
 let holder: { stop(): void } | null = null;
 /** A real button or finger is down somewhere: until it is up, no hand says anything. */
 let person = false;
+let clicking = false;
+/** Whether what is heard just now is a hand's doing, for whoever listens for the keyboard. */
+export const isHand = () => clicking;
 
 /** The browser only lets a real pointer be captured. For the hand's own ids, capture is kept here. */
 function teach() {
@@ -60,6 +63,8 @@ export class Hand {
   private down = false;
   private over: Element | null = null;
   private stopped = false;
+  /** Told where it is, in the window, each time it has moved. */
+  moved?: (x: number, y: number) => void;
 
   /** `part`: the only thing it may touch. The rest of the square, with its link and its copy button, is not its business. */
   constructor(private cell: HTMLElement, private part: HTMLElement, private el: SVGSVGElement | null) {
@@ -141,6 +146,7 @@ export class Hand {
     this.x = x;
     this.y = y;
     this.show();
+    this.moved?.(...this.client());
     this.fire("pointermove", this.down ? 1 : 0, dx, dy);
   }
 
@@ -195,12 +201,14 @@ export class Hand {
     const target = on && off ? (on.contains(off) ? on : off.contains(on) ? off : on) : null;
     // a click on a label gives its field the keyboard, whoever clicked: it goes straight back to where it was
     const had = document.activeElement;
+    clicking = true;
     (target ?? el).dispatchEvent(new MouseEvent("click", { ...this.init("click", 0, x, y), button: 0, detail: 1 }));
     const has = document.activeElement;
     if (has !== had && has instanceof HTMLElement && this.cell.contains(has)) {
       has.blur();
       if (had instanceof HTMLElement && had !== document.body) had.focus({ preventScroll: true });
     }
+    clicking = false;
   };
   /** Follows a path while pressed. `path` gives a place in the cell for each moment from 0 to 1. */
   draw = async (path: (k: number) => At, ms: number, soft = true) => {
