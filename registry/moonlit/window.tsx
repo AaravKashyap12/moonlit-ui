@@ -32,6 +32,11 @@ const NEAR = 26;
 const LEAST = { width: 200, height: 130 };
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v: number, a: number, b: number) => (a > b ? a : Math.min(b, Math.max(a, v)));
+/** Where one comes to rest is on whole pixels, or everything on it is smeared over two of them. What was between two of them stays as it was. */
+const whole = ({ x, y, width, height }: WindowPlace): WindowPlace => {
+  const [left, top] = [Math.round(x), Math.round(y)];
+  return { x: left, y: top, width: Math.round(x + width) - left, height: Math.round(y + height) - top };
+};
 
 type Held = {
   zone: Zone | null;
@@ -295,7 +300,7 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
   }, []);
   const glide = useCallback(
     (place: WindowPlace, speed?: [number, number]) => {
-      goal.current = place;
+      goal.current = whole(place);
       const end = () => {
         halt();
         put({ ...goal.current });
@@ -340,11 +345,12 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
       settle: () => {
         if (!side.current) return;
         halt();
-        goal.current = placeOf(side.current);
+        goal.current = whole(placeOf(side.current));
         put({ ...goal.current });
       },
       home: () => within(home.current),
-      go: (to, { stay, now }) => {
+      go: (asked, { stay, now }) => {
+        const to = whole(asked);
         // what it was pushed to is its place from now on. How large it wants to be is not forgotten
         if (stay) home.current = { ...home.current, x: to.x, y: to.y };
         const g = goal.current;
@@ -359,7 +365,7 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
     raise(id);
     const look = () => {
       halt();
-      const p = side.current ? placeOf(side.current) : within(goal.current);
+      const p = whole(side.current ? placeOf(side.current) : within(goal.current));
       goal.current = p;
       put({ ...p });
     };
@@ -378,7 +384,7 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
   useEffect(mark, [zone, mark]);
   // the room may be found only after the first window in it
   useEffect(() => {
-    const p = side.current ? placeOf(side.current) : within(goal.current);
+    const p = whole(side.current ? placeOf(side.current) : within(goal.current));
     goal.current = p;
     put({ ...p });
   }, [placeOf, within, put]);
