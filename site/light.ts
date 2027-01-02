@@ -92,7 +92,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
     ["status-page","Status page","What works, what didn’t, and what that was to the person reading.","well","status page"],
     ["contact","Contact page","How to reach somebody, and the hour you would hear from them.","day","contact page"],
     ["product","Product page","One thing in a shop, at any age, and what it will have cost by then.","new","product page"],
-    ["api-keys","API keys","Every key, what has been using it, and a safe way to find out if anybody would miss it.","five","API keys page"],
+    ["api-keys","API keys","Every key, cut by how much it’s used, and a safe way to find out if anybody would miss it.","five","API keys page"],
     ["trip","Journey","A journey with its changes, and how late any part of it can be before the rest falls down.","plan","trip itinerary"],
     ["availability","When to meet","An hour for people in different places, and whose turn it is to be put out by it.","usual","team availability planner"],
   ]],

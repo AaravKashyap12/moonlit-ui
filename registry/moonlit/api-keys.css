@@ -1,43 +1,181 @@
-/* api-keys: ninety days of each, and what happens if it stops */
+/* api keys: each key in a place cut out for it, in a case lined with mustard felt */
 @layer components {
-  .moon-api-strip {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 34px;
-    border-bottom: 1px solid var(--moon-border-strong);
+  .moon-keycase {
+    --moon-keycase-felt: #ecbd4c;
+    --moon-keycase-light: #f7d784;
+    --moon-keycase-place: #c7942a;
+    --moon-keycase-line: rgb(74 46 0 / 0.16);
+    --foreground: #2c1c02;
+    --muted-foreground: #5a3e08;
+    --card: #fffaf0;
+    --primary: #2c1c02;
+    --primary-foreground: #fff;
     overflow: hidden;
+    border-radius: 13px;
+    background: linear-gradient(100deg, var(--moon-keycase-light), var(--moon-keycase-felt) 62%);
+    color: var(--foreground);
   }
-  .moon-api-strip > svg {
+  .dark .moon-keycase {
+    --moon-keycase-felt: #5f4a1b;
+    --moon-keycase-light: #705824;
+    --moon-keycase-place: #40310f;
+    --moon-keycase-line: rgb(255 240 200 / 0.14);
+    --foreground: #fff3d4;
+    --muted-foreground: #dcc68f;
+    --card: #3a2d10;
+    --primary: #fff3d4;
+    --primary-foreground: #2c1c02;
+  }
+  .moon-keycase-one {
+    padding: 13px 16px;
+  }
+  .moon-keycase-one + .moon-keycase-one {
+    border-top: 1px solid var(--moon-keycase-line);
+  }
+  .moon-keycase-foot {
+    padding: 10px 16px 13px;
+    border-top: 1px solid var(--moon-keycase-line);
+    font-size: 12.5px;
+    line-height: 17px;
+    color: var(--muted-foreground);
+  }
+  @container (width >= 560px) {
+    .moon-keycase-one,
+    .moon-keycase-foot {
+      padding-inline: 20px;
+    }
+  }
+  /* what would stop, on a card that is put on the case */
+  .moon-keycase-ask {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--card);
+    box-shadow: 0 1px 3px rgb(74 46 0 / 0.3);
+  }
+
+  /* ---- one key */
+  .moon-cutkey {
+    --cap: #d8402f;
+    --cap-light: #f0705c;
+    --cap-dark: #a82c1e;
+    --cap-ink: #fff;
+    --steel: #d7dee2;
+    --steel-light: #f7fafb;
+    --steel-dark: #9aa6ad;
+    --steel-deep: #6f7c84;
     display: block;
     width: 100%;
-    height: 100%;
+    overflow: visible;
   }
-  .moon-api-strip rect {
-    fill: var(--moon-brand);
-    transition: fill 400ms var(--moon-ease-quiet);
+  .moon-cutkey[data-cap="1"] {
+    --cap: #2f6fb0;
+    --cap-light: #5e9ad4;
+    --cap-dark: #204f80;
   }
-  .moon-api-strip[data-off] rect {
-    fill: color-mix(in oklab, var(--muted-foreground) 45%, var(--card));
+  .moon-cutkey[data-cap="2"] {
+    --cap: #f4ecd8;
+    --cap-light: #fffdf4;
+    --cap-dark: #cdbf9c;
+    --cap-ink: #4a3a12;
   }
-  /* since then, nothing */
-  .moon-api-quiet {
-    position: absolute;
-    inset-block: 0;
-    right: 0;
-    left: calc(var(--from) * 100%);
-    display: grid;
-    place-items: center start;
-    padding-inline-start: 10px;
-    border-inline-start: 1px dashed var(--moon-border-strong);
-    font-size: 12px;
-    line-height: 16px;
-    white-space: nowrap;
-    color: var(--muted-foreground);
+  .moon-cutkey[data-cap="3"] {
+    --cap: #257350;
+    --cap-light: #4c9c78;
+    --cap-dark: #174f36;
+  }
+  .moon-cutkey[data-cap="4"] {
+    --cap: #3a3f45;
+    --cap-light: #666d75;
+    --cap-dark: #22262a;
+  }
+  .moon-cutkey[data-cap="5"] {
+    --cap: #c4527c;
+    --cap-light: #e284a6;
+    --cap-dark: #93335a;
+  }
+  .moon-cutkey[data-idle] {
+    --steel: #b7a189;
+    --steel-light: #d9c9b3;
+    --steel-dark: #937c64;
+    --steel-deep: #6e5a45;
+  }
+  .moon-cutkey-place {
+    fill: var(--moon-keycase-place);
+  }
+  .moon-cutkey-itself {
+    transform-box: view-box;
+    transform-origin: 46px 46px;
+    transition:
+      transform 620ms var(--moon-ease-quiet),
+      opacity 160ms linear;
+  }
+  /* lifted out of its place, by the cap */
+  .moon-cutkey[data-out] .moon-cutkey-itself {
+    opacity: 0;
+    transform: translate(-6px, -34px) rotate(-9deg) scale(1.06);
+    transition:
+      transform 420ms var(--moon-ease-quiet),
+      opacity 220ms linear 130ms;
+  }
+  .moon-cutkey-steel {
+    fill: var(--steel);
+  }
+  .moon-cutkey-steel[data-side="light"] {
+    fill: var(--steel-light);
+  }
+  .moon-cutkey-steel[data-side="dark"] {
+    fill: var(--steel-dark);
+  }
+  .moon-cutkey-steel[data-side="deep"] {
+    fill: var(--steel-deep);
+  }
+  .moon-cutkey-edge {
+    fill: none;
+    stroke: var(--steel-light);
+    stroke-width: 2.6;
+    stroke-linejoin: round;
+  }
+  .moon-cutkey-cap {
+    fill: var(--cap);
+  }
+  .moon-cutkey-cap[data-side="light"] {
+    fill: var(--cap-light);
+  }
+  .moon-cutkey-cap[data-side="dark"] {
+    fill: var(--cap-dark);
+  }
+  .moon-cutkey-hole {
+    fill: var(--moon-keycase-place);
+  }
+  .moon-cutkey-lip {
+    fill: none;
+    stroke: #000;
+    stroke-width: 2.4;
+    stroke-opacity: 0.26;
+  }
+  .moon-cutkey-ends {
+    fill: var(--cap-ink);
+    font-family: var(--moon-font-mono, ui-monospace, Menlo, monospace);
+    font-size: 16.5px;
+    font-weight: 600;
+  }
+  .moon-cutkey-web {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.15;
+    stroke-opacity: 0.86;
   }
   .moon-api-secret {
     border-radius: 10px;
     background: var(--moon-well);
     box-shadow: inset 0 0 0 1px var(--moon-border-strong);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .moon-cutkey[data-out] .moon-cutkey-itself,
+    .moon-cutkey-itself {
+      transform: none;
+      transition: opacity 100ms linear;
+    }
   }
 }

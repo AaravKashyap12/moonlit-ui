@@ -1,4 +1,4 @@
-import { expect, open, test } from "./watch";
+import { expect, open, sound, test } from "./look";
 
 test("api keys: the idle ones go together, and one in use says what would stop", async ({ page }) => {
   await open(page, "/preview/api-keys?state=five");
@@ -35,3 +35,22 @@ test("api keys: a trial ends by itself, and a new one is shown once", async ({ p
   await expect(main).toContainText("The kiosk. Copy it now, as we can’t show it again.");
   await expect(main.getByRole("listitem").first()).toContainText("Made just now, and not used yet");
 });
+
+test("api keys: each is cut by its own use, and one that is off leaves its place empty", async ({ page }) => {
+  await open(page, "/preview/api-keys?state=five");
+  const main = page.locator("main");
+  const one = (ends: string) => main.getByRole("listitem").filter({ hasText: ends });
+  const cut = (ends: string) => one(ends).locator(".moon-cutkey-steel").first().getAttribute("d");
+  const all = await Promise.all(["4kq7", "9mzt", "c2hd", "w8ra", "j5vn"].map(cut));
+  expect(new Set(all).size).toBe(5);
+  await expect(main.locator(".moon-cutkey[data-idle]")).toHaveCount(2);
+  const key = one("j5vn").locator(".moon-cutkey-itself");
+  const place = (await one("j5vn").locator(".moon-cutkey-place").boundingBox())!;
+  await one("j5vn").getByRole("switch").click();
+  await expect(key).toHaveCSS("opacity", "0");
+  // and its place stays where it was
+  const then = (await one("j5vn").locator(".moon-cutkey-place").boundingBox())!;
+  expect(Math.abs(then.x - place.x) + Math.abs(then.width - place.width)).toBeLessThan(1);
+});
+
+sound("api-keys", ["five", "tidy", "none"]);
