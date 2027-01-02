@@ -5,7 +5,7 @@ export const part: Part = {
   name: "Article",
   purpose: "A piece of writing that is as long as the time somebody has for it.",
   behaviour:
-    "It comes on a paper that is folded like a concertina, with its picture on it. Pull that out as far as you have time. Whoever writes it says of each sentence whether it could be done without: as the paper folds up those sentences leave, the least needed first, and they come back marked as with a pen. Where something was left out there is a small fold, and pressing it opens only that. The heading, the opening and the point of it are always there.",
+    "It comes on a paper that is folded like a concertina, with its picture on it, engraved in your own inks. Pull that out as far as you have time. Whoever writes it says of each sentence whether it could be done without: as the paper folds up those sentences leave, the least needed first, and they come back marked as with a pen. Where something was left out there is a small fold, and pressing it opens only that. The heading, the opening and the point of it are always there.",
   file: "registry/moonlit/article.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "motion"],
   states: [
@@ -31,6 +31,7 @@ export const part: Part = {
     ["blocks", "ArticleBlock[]", "Paragraphs of sentences, headings and figures. [3, \"…\"] goes first, [2, \"…\"] next, and a plain sentence stays"],
     ["title, opening, by, published", "", ""],
     ["cover, coverAlt", "string", "The address of a picture for the paper, about four and a half times as wide as it’s tall, and what’s on it"],
+    ["ArticlePaper", "{ picture, open }", "The paper by itself. picture is an address, or a function that is given your theme’s inks and how large it will be seen, and returns an SVG"],
     ["changed", "{ on, what }", "What is different since it was published"],
     ["pace", "number = 210", "Words a minute"],
     ["defaultMinutes, onMinutesChange", "number", "Left out, it begins whole"],

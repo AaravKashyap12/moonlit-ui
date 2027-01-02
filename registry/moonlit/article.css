@@ -46,7 +46,7 @@
     bottom: 12px;
     left: 0;
     width: calc(var(--wide) + 0.6px);
-    background: var(--picture);
+    background: var(--picture, none) var(--card);
     background-size: calc(100% * var(--leaves)) 100%;
     background-position: calc(var(--i) / (var(--leaves) - 1) * 100%) 0;
     transform: translateX(calc(var(--i) * var(--wide))) skewY(calc(-1 * var(--lean)));
@@ -55,31 +55,25 @@
   .moon-article-leaf[data-side="away"] {
     transform: translate(calc(var(--i) * var(--wide)), calc(-1 * var(--rise))) skewY(var(--lean));
   }
-  /* the light comes from the left: one side of a fold catches it, and the other is in the shade. The edge isn’t printed */
+  /* the light comes from the left: one side of a fold is white, and the other is in the shade. Its edge is a line */
   .moon-article-leaf::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: #fff;
-    opacity: calc(0.17 * var(--s));
+    border-block: 1px solid var(--foreground);
   }
   .moon-article-leaf[data-side="away"]::after {
-    background: #2b1a10;
-    opacity: calc(0.42 * var(--s));
+    background: rgb(from var(--foreground) r g b / calc(0.11 * var(--s)));
   }
-  .moon-article-leaf::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-block: clamp(3px, 0.7cqw, 5px) solid #fffdf4;
+  .dark .moon-article-leaf[data-side="away"]::after {
+    background: rgb(0 0 0 / calc(0.5 * var(--s)));
   }
-  .moon-article-shade {
-    position: absolute;
-    bottom: 1px;
-    left: -1%;
-    width: calc(var(--leaves) * var(--wide) + 3%);
-    height: 20px;
-    background: radial-gradient(closest-side, rgb(43 26 16 / 0.36), transparent);
+  .moon-article-leaf:first-of-type::after,
+  .moon-article-leaf:nth-of-type(2)::after {
+    border-inline-start: 1px solid var(--foreground);
+  }
+  .moon-article-leaf:last-of-type::after {
+    border-inline-end: 1px solid var(--foreground);
   }
 
   /* ---- its edge, to take hold of */
@@ -105,11 +99,11 @@
     margin-inline-start: -7px;
     border-radius: 6px;
     background:
-      linear-gradient(90deg, transparent 5px, #b9a98a 5px 6.5px, transparent 6.5px 10px, #b9a98a 10px 11.5px, transparent 11.5px) center / 100% 16px no-repeat,
-      #fffdf4;
+      linear-gradient(90deg, transparent 5px, currentColor 5px 6px, transparent 6px 10px, currentColor 10px 11px, transparent 11px) center / 100% 16px no-repeat,
+      var(--card);
     box-shadow:
-      0 0 0 1px rgb(43 26 16 / 0.16),
-      0 2px 6px rgb(43 26 16 / 0.28);
+      0 0 0 1px var(--foreground),
+      0 2px 5px rgb(from var(--foreground) r g b / 0.16);
     transition: transform var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
   .moon-article-thumb:is(:hover, [data-dragging])::after {
@@ -122,12 +116,9 @@
 
   /* what has just come back is marked, as with a pen, and the mark dries */
   .moon-article-new {
-    --pen: #ffe173;
+    --pen: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 20%, transparent);
     border-radius: 2px;
     animation: moon-article-new 1700ms var(--moon-ease-quiet);
-  }
-  .dark .moon-article-new {
-    --pen: #6b5510;
   }
   /* what was left out is folded in here */
   .moon-article-cut {
@@ -145,12 +136,15 @@
     display: block;
     width: 100%;
     height: 100%;
-    fill: #ffdb69;
+    fill: var(--card);
+    stroke: var(--moon-live, var(--moon-brand));
+    stroke-width: 1.5;
+    stroke-linejoin: round;
     overflow: visible;
     transition: scale var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
   .moon-article-cut [data-side="away"] {
-    fill: #d6a234;
+    fill: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 32%, var(--card));
   }
   .moon-article-cut:hover > svg {
     scale: 1.18 1;

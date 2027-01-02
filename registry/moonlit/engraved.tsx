@@ -66,6 +66,18 @@ function isLight(colour: string) {
   return 0.3 * r + 0.59 * g + 0.11 * b > 127;
 }
 
+/** Put on an element, these are the inks of your theme, and can be read off it as colours, whatever they are mixed from. */
+export const INKS: React.CSSProperties = {
+  caretColor: "var(--moon-live, var(--moon-brand))",
+  columnRuleColor: "var(--card)",
+  outlineColor: "var(--moon-engraved-warm, #ffd257)",
+  textDecorationColor: "color-mix(in oklab, var(--muted-foreground) 62%, var(--card))",
+};
+export const inksOf = (el: Element) => {
+  const css = getComputedStyle(el);
+  return { ink: css.color, live: css.caretColor, warm: css.outlineColor, pale: css.textDecorationColor, paper: css.columnRuleColor };
+};
+
 /** Everything that is drawn, told at once when the theme or the screen changes, and as it comes near. */
 const all = new Map<Element, (near?: boolean) => void>();
 let eye: IntersectionObserver | null = null;
@@ -129,8 +141,7 @@ export function Engraved({ view: [w, h], draw, className, style, ...props }: Omi
       // a page may show a part smaller than it is: then there are fewer real pixels to draw with
       const shown = el.getBoundingClientRect().width / wide || 1;
       const real = Math.min((window.devicePixelRatio || 1) * shown, 2400 / wide);
-      const css = getComputedStyle(paper);
-      const inks = { ink: css.color, live: css.caretColor, warm: css.outlineColor, pale: css.textDecorationColor, paper: css.columnRuleColor };
+      const inks = inksOf(paper);
       const key = [wide, real.toFixed(4), ...Object.values(inks)].join();
       if (key === made) return;
       made = key;
@@ -169,12 +180,7 @@ export function Engraved({ view: [w, h], draw, className, style, ...props }: Omi
   }, [draw, w, h]);
   return (
     <span ref={box} aria-hidden className={cn("relative block w-full", className)} style={{ aspectRatio: `${w} / ${h}`, ...style }} {...props}>
-      {/* its inks are read from it, so they can be anything a colour can be */}
-      <canvas
-        ref={canvas}
-        className="absolute top-0 left-0 block max-w-none"
-        style={{ caretColor: "var(--moon-live, var(--moon-brand))", columnRuleColor: "var(--card)", outlineColor: "var(--moon-engraved-warm, #ffd257)", textDecorationColor: "color-mix(in oklab, var(--muted-foreground) 62%, var(--card))" }}
-      />
+      <canvas ref={canvas} className="absolute top-0 left-0 block max-w-none" style={INKS} />
     </span>
   );
 }
