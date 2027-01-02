@@ -3,9 +3,10 @@
 import { Contact } from "@/registry/moonlit/contact";
 import { usePressed } from "./tile";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 const no = async () => {
-  await new Promise((r) => setTimeout(r, 300));
+  await wait(300);
   throw new Error("");
 };
 function Proof({ state }: { state: string }) {

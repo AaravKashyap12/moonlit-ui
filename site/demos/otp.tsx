@@ -5,6 +5,7 @@ import { OtpInput } from "@/registry/moonlit/otp-input";
 import { Button } from "@/registry/moonlit/button";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 type Status = "idle" | "checking" | "wrong" | "ok";
 
@@ -45,15 +46,12 @@ function CodeCard({
         }}
         aria-labelledby={heading}
         aria-describedby={msg}
-        onComplete={(code) => {
+        onComplete={async (code) => {
           setStatus("checking");
-          return new Promise<boolean>((resolve) =>
-            setTimeout(() => {
-              const ok = code === answer;
-              setStatus(ok ? "ok" : "wrong");
-              resolve(ok);
-            }, 420),
-          );
+          await wait(420);
+          const ok = code === answer;
+          setStatus(ok ? "ok" : "wrong");
+          return ok;
         }}
       />
       <p

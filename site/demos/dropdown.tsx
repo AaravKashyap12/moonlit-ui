@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { KbdShortcut } from "@/registry/moonlit/kbd";
 import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 function InvoiceRow({ children, status }: { children: React.ReactNode; status: string }) {
   return (
@@ -90,7 +91,7 @@ function Invoices() {
                 <Ellipsis />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60" onPointerDownCapture={mine} onKeyDownCapture={mine}>
-                <DropdownMenuItem done={`Sent to ${r.to.split(" ")[0]}`} onClick={() => new Promise((ok) => setTimeout(ok, 700)).then(() => change(r.no, { sent: true }))}>
+                <DropdownMenuItem done={`Sent to ${r.to.split(" ")[0]}`} onClick={() => wait(700).then(() => change(r.no, { sent: true }))}>
                   <Send /> Send reminder <DropdownMenuShortcut keys={["R"]} />
                 </DropdownMenuItem>
                 <DropdownMenuItem done="Link copied" onClick={() => navigator.clipboard?.writeText(`https://example.com/${r.no.toLowerCase()}`).catch(() => {})}>

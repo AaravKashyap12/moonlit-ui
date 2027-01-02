@@ -3,9 +3,10 @@
 import { Booking } from "@/registry/moonlit/booking";
 import { usePressed } from "./tile";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 const gone = async () => {
-  await new Promise((r) => setTimeout(r, 400));
+  await wait(400);
   throw new Error("");
 };
 function Proof({ state }: { state: string }) {

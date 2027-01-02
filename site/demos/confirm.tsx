@@ -5,6 +5,7 @@ import { Button } from "@/registry/moonlit/button";
 import { animate, useMotionValue } from "motion/react";
 import { ConfirmDialog, FillingBin } from "@/registry/moonlit/confirm-dialog";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 const project = "Northfield rebrand";
 
@@ -52,7 +53,7 @@ function Proof({ state }: { state: string }) {
             Everyone on the team loses its 48 files, 3 shared links and every comment. This can’t be undone.
           </>
         }
-        onConfirm={() => new Promise((resolve) => setTimeout(resolve, 500)).then(() => setDeleted(true))}
+        onConfirm={() => wait(500).then(() => setDeleted(true))}
       />
       <p role="status" className="sr-only">
         {deleted ? `${project} was deleted.` : ""}

@@ -6,6 +6,7 @@ import { Button } from "@/registry/moonlit/button";
 import { useToast } from "@/registry/moonlit/toast";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 function Proof() {
   const toast = useToast();
@@ -55,7 +56,7 @@ function Proof() {
             size="sm"
             variant="secondary"
             onClick={() =>
-              toast.promise(new Promise((resolve) => setTimeout(resolve, 1600)), {
+              toast.promise(wait(1600), {
                 loading: { title: "Exporting 128 invoices…", type: "loading" },
                 success: { title: "Export ready", description: "invoices-2026.csv", type: "success" },
                 error: { title: "Export failed", description: "Nothing was downloaded. Try again.", type: "error" },

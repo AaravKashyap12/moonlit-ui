@@ -3,10 +3,11 @@
 import { Checkout } from "@/registry/moonlit/checkout";
 import { usePressed } from "./tile";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 const FILLED = { email: "name@example.com", name: "Sample Person", address: "1 Sample Street", town: "Bristol", postcode: "BS1 0AA", number: "4242 4242 4242 4242", expiry: "04/29", cvc: "123" };
 const no = async () => {
-  await new Promise((r) => setTimeout(r, 500));
+  await wait(500);
   throw new Error("");
 };
 function Proof({ state }: { state: string }) {

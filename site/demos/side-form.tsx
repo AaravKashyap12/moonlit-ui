@@ -5,6 +5,7 @@ import { SideField, SideForm } from "@/registry/moonlit/side-form";
 import { cn } from "@/lib/utils";
 import { Ware, wares } from "./snaps";
 import type { Demo } from "./types";
+import { wait } from "./wait";
 
 const more = { pears: { paper: "Rough", left: "11", note: "The green one is a little darker than in the book." }, swifts: { paper: "Smooth", left: "4", note: "" }, fern: { paper: "Smooth", left: "0", note: "Print again in March." } };
 type Id = (typeof wares)[number]["id"];
@@ -61,7 +62,7 @@ function Shop({ state }: { state: string }) {
             onOpenChange={(on) => setAt(on ? w.id : null)}
             container={screen}
             onSave={async (values) => {
-              await new Promise((r) => setTimeout(r, 450));
+              await wait(450);
               const price = parseFloat(String(values.get("price")).replace(/[^\d.]/g, ""));
               setNames((n) => ({ ...n, [w.id]: { name: String(values.get("name")), price: Number.isFinite(price) ? price.toFixed(2) : n[w.id].price } }));
             }}
