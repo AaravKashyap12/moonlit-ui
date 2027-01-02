@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-mention {
-    --live: #2f5bff;
+    --live: var(--moon-live, #2f5bff);
     width: 100%;
     max-width: 440px;
     padding: 5px;
@@ -17,7 +17,7 @@
     box-shadow: 0 0 0 1px var(--border);
   }
   .dark .moon-mention {
-    --live: #92a9ff;
+    --live: color-mix(in srgb, var(--moon-live-deep, #2f5bff) 52.4%, white);
   }
   .moon-mention-panel {
     position: relative;

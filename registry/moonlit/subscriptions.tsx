@@ -215,7 +215,7 @@ export function Subscriptions({ subscriptions = SAMPLE_SUBSCRIPTIONS, now = new 
         </div>
         <p className="mt-2 text-[12px]/[16px] text-muted-foreground">
           <span aria-hidden className="me-1.5 inline-block size-2.5 translate-y-px rounded-[3px] bg-(--moon-brand)" />
-          The more you open it, the deeper the blue. It was {money.format(began)} in {when.format(start)}.
+          The more you open it, the deeper the colour. It was {money.format(began)} in {when.format(start)}.
         </p>
         <p className="sr-only" aria-live="polite">
           {shown ? `${shown.name}, ${money.format(price(shown, now.getTime()))}. ${rise(shown)} ${about(shown)}.${ended.includes(shown.id) ? " Ended." : ""}` : ""}

@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-pad {
-    --live: #2f5bff;
+    --live: var(--moon-live, #2f5bff);
     width: 100%;
     max-width: 380px;
     padding: 5px;
@@ -16,7 +16,7 @@
     box-shadow: 0 0 0 1px var(--border);
   }
   .dark .moon-pad {
-    --live: #7f9bff;
+    --live: var(--moon-live, #7f9bff);
   }
   .moon-pad[data-disabled] {
     opacity: 0.55;

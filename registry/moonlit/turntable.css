@@ -165,13 +165,11 @@
 
   .moon-turntable-ring {
     fill: none;
-    stroke: var(--moon-brand);
+    stroke: color-mix(in srgb, var(--moon-live-deep, #2f5bff) 69.4%, white);
     stroke-width: 1.3;
     opacity: 0;
     transition: opacity 160ms var(--moon-ease-quiet);
   }
-  .dark .moon-turntable-ring,
-  .moon-turntable-ring { stroke: #6f8dff; }
 
   /* the arm */
   .moon-turntable-base {
@@ -231,7 +229,7 @@
     stroke-width: 2;
     stroke-linecap: round;
   }
-  .moon-turntable-live { fill: #5b7cff; }
+  .moon-turntable-live { fill: color-mix(in srgb, var(--moon-live-deep, #2f5bff) 79%, white); }
   .moon-turntable-shade {
     color: #000;
     filter: blur(1.6px);

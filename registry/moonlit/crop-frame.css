@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-crop {
-    --crop-live: #2f5bff;
+    --crop-live: var(--moon-live-deep, #2f5bff);
     container-type: inline-size;
     width: 100%;
     max-width: 480px;

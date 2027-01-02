@@ -72,10 +72,9 @@ test("a bell has a dot for each time it rang, a few left in colour when it may r
   expect(await dots("Someone names you")).toMatchObject({ all: 21, strong: 20 });
   expect((await dots("Builds and checks")).wide).toBeGreaterThan((await dots("Someone names you")).wide * 1.8);
   await page.getByRole("button", { name: "Make it quieter" }).click();
-  await page.waitForTimeout(200);
   // never, once a day on each of the seven, and as it was
-  expect(await dots("Builds and checks")).toMatchObject({ all: 94, strong: 0 });
-  expect(await dots("Replies")).toMatchObject({ all: 40, strong: 7 });
+  await expect.poll(() => dots("Builds and checks")).toMatchObject({ all: 94, strong: 0 });
+  await expect.poll(() => dots("Replies")).toMatchObject({ all: 40, strong: 7 });
   await expect(page.getByRole("radiogroup", { name: "Replies" })).toContainText("17:00");
   expect(await dots("Someone names you")).toMatchObject({ all: 21, strong: 20 });
   await page.getByRole("switch", { name: "Notifications" }).click();

@@ -50,6 +50,7 @@ export const part: Part = {
     "Mark only what is really unusual, or nobody will look.",
     "Keep to five or six items; the rest belongs in settings.",
     "To change team or project, use a Workspace switcher.",
+    "Set --moon-account-screen to light the screens in another colour.",
   ],
   usage: {
     imports: `import { Settings } from "lucide-react";

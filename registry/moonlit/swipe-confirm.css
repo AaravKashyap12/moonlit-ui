@@ -2,7 +2,7 @@
 
 @layer components {
   .moon-swipe {
-    --swipe-live: #2f5bff;
+    --swipe-live: var(--moon-live, #2f5bff);
     container-type: inline-size;
     width: 100%;
     max-width: 420px;
@@ -20,7 +20,7 @@
     -webkit-user-select: none;
   }
   .dark .moon-swipe {
-    --swipe-live: #7f9bff;
+    --swipe-live: var(--moon-live, #7f9bff);
   }
   .moon-swipe[data-tone="danger"] {
     --swipe-live: var(--destructive);

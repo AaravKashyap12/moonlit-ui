@@ -46,6 +46,7 @@ The parts are listed by hand in one place, `site/parts/index.ts`. `node tools/li
 - Nothing in `registry/moonlit` may import from the site. `npm run check` tests this.
 - Class names, slots, keyframes and variables start with `moon-`, so they can't collide with someone's project.
 - Use the theme's own colours (`bg-card`, `text-muted-foreground`, `border`). Never write one in.
+- Whatever is in use, chosen or alive is `var(--moon-live, var(--moon-brand))`, and nothing else is. What is written on it is `var(--moon-live-foreground, var(--moon-brand-foreground))`. Only a picture keeps a colour of its own. `npm run check` tests this.
 - It has to work with a keyboard, a screen reader, touch and reduced motion.
 - Motion answers at once and settles slowly. Please don't make it snappier.
 - An icon shows what its button does. No sparkles, wands, brains or robots, and no em dashes in the words. `npm run check` tests this.

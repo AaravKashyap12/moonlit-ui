@@ -31,7 +31,7 @@ export const part: Part = {
     ["title", "ReactNode", "The heading"],
     ["other", "{ text, label, href } | null", "The last line, for a question that isn’t there"],
     ["defaultOpen", "number = 0", "The question answered at first"],
-    ["--moon-brand, --moon-engraved-warm", "CSS colours", "What is in colour in each, and the sun outside the door"],
+    ["--moon-live, --moon-engraved-warm", "CSS colours", "What is in colour in each, and the sun outside the door"],
     ["--moon-questions-ground", "CSS colour = var(--background)", "What the page behind it is. On a phone the answer stays in sight, and the questions go by under it"],
   ],
   motion: [
