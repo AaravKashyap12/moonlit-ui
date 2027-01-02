@@ -55,6 +55,7 @@ test("each answer has a thing beside it, in ink, and the one part in colour is t
       thing.evaluate((el) => {
         const n = { ink: 0, blue: 0, warm: 0, other: 0 };
         for (const c of el.querySelectorAll("canvas")) {
+          if (!c.width) continue; // not drawn yet
           const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
           for (let i = 0; i < data.length; i += 4) {
             // a hair along an edge is never a whole pixel of ink
