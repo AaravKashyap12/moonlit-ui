@@ -37,7 +37,7 @@ function Tile({ run }: { run: number }) {
     };
   }, [run]);
   return (
-    <div className="w-[302px] [--tall:158px]" style={{ zoom: 0.82 }}>
+    <div className="w-[302px] [--tall:142px]" style={{ zoom: 0.82 }}>
       <OpeningHours name="The Paper Shop" value={v} className="[&_.moon-opening-foot]:hidden [&_.moon-opening-sign]:h-[39px] [&_.moon-opening-sign]:pt-[7px] [&_dl]:hidden [&_ul]:hidden" />
     </div>
   );
