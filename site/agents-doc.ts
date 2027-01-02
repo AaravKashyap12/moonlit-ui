@@ -104,6 +104,7 @@ export function agentsDoc(origin: string) {
     `2. Run its install command in the project. If the name isn't found there, use the part's address instead: \`${REGISTRY_URL}/<part>.json\`.`,
     `3. Start from the example on its page.`,
     `4. Put it in something with a width, because most parts take theirs from there. A \`main\` with \`mx-auto max-w-5xl\` needs \`w-full\` as well: in a new Next.js project the body is a flex column, and without it \`main\` shrinks to its content.`,
+    `5. In a new Next.js project, look at the font as well. If \`globals.css\` says \`--font-sans: var(--font-sans)\` and no font in \`layout.tsx\` has \`--font-sans\` as its \`variable\`, all text is in Times. Write \`--font-sans: var(--font-geist-sans)\` there.`,
     ``,
     `## Rules for every part`,
     ``,

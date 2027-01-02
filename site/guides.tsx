@@ -132,6 +132,7 @@ export function InstallationGuide() {
         head={["What you see", "What to do"]}
         rows={[
           ["No colour, or clear backgrounds", <>Your theme has no value for a variable the part reads. Check that your stylesheet has shadcn’s, such as <C>--card</C> and <C>--border</C>.</>],
+          ["All the text in Times", <>In a new Next.js project, shadcn’s set-up can leave <C>--font-sans</C> pointing at itself. In <C>globals.css</C>, set it to <C>var(--font-geist-sans)</C>, the font that Next.js brings.</>],
           ["Stays light in dark mode", <>Dark colours apply under a <C>.dark</C> class, as in shadcn. Make sure your theme switch puts it on <C>&lt;html&gt;</C>.</>],
           ["Can’t find @/lib/utils", <>Run shadcn’s <C>init</C>; it creates that file. If yours is somewhere else, set <C>aliases.utils</C> in components.json.</>],
           ["A folder called @components", <>The shadcn command is older than 4.7. Delete that folder, and add the part again with <C>shadcn@latest</C>.</>],
