@@ -13,15 +13,12 @@ type Id = (typeof THINGS)[number];
 
 const thing = (page: Page, id: Id) => page.locator(`[data-thing="${id}"]`);
 const part = (page: Page, id: Id) => thing(page, id).locator("[data-part]");
-/** All of them lie ready, which they do once somebody's pointer has moved. */
-const ready = async (page: Page) => {
-  let n = 0;
-  await expect.poll(async () => {
-    await page.mouse.move(718 + (n++ % 2) * 2, 640);
-    return page.locator("[data-part]").evaluateAll((all) => all.filter((p) => !p.firstElementChild).length);
-  }, { timeout: 30_000 }).toBe(0);
-};
 const stopTheHands = (page: Page) => page.getByRole("button", { name: "Stop the hands" }).click();
+/** The hand is stopped, and all of them lie ready. */
+const ready = async (page: Page) => {
+  await stopTheHands(page);
+  await expect.poll(() => page.locator("[data-part]").evaluateAll((all) => all.filter((p) => !p.firstElementChild).length), { timeout: 30_000 }).toBe(0);
+};
 /** A place on a drawing, in the window. */
 const on = async (page: Page, id: Id, across: number, down: number) => {
   const b = (await thing(page, id).locator("> i").boundingBox())!;
@@ -65,7 +62,6 @@ test("one hand shows three of them, and then rests", async ({ page }) => {
 test("a drawing answers a pointer in the same moment, and closes behind it", async ({ page }) => {
   await open(page, "/");
   await ready(page);
-  await stopTheHands(page);
   await page.mouse.move(720, 640);
   for (const id of ["globe", "turntable", "trip", "model-picker", "weather"] as const) {
     const [x, y] = await on(page, id, 0.4, 0.45);
@@ -91,7 +87,6 @@ test("a drawing answers a pointer in the same moment, and closes behind it", asy
 test("turned round halfway it goes back from where it is, and nothing jumps", async ({ page }) => {
   await open(page, "/");
   await ready(page);
-  await stopTheHands(page);
   // whatever the hand had is theirs to let go of
   const [x, y] = await on(page, "trip", 0.5, 0.4);
   await page.mouse.move(x, y, { steps: 3 });
@@ -135,7 +130,6 @@ test("turned round halfway it goes back from where it is, and nothing jumps", as
 test("what was done with one is put back while nobody looks", async ({ page }) => {
   await open(page, "/");
   await ready(page);
-  await stopTheHands(page);
   const hour = thing(page, "weather").getByRole("slider", { name: "Hour" });
   const [x, y] = await on(page, "weather", 0.3, 0.4);
   await page.mouse.move(x, y, { steps: 3 });
@@ -161,7 +155,6 @@ test("what nobody is near is asleep, and lets go of its graphics. It is awake ag
   });
   await open(page, "/");
   await ready(page);
-  await stopTheHands(page);
   // off the one the hand had
   const [x, y] = await on(page, "trip", 0.5, 0.4);
   await page.mouse.move(x, y, { steps: 3 });
@@ -177,12 +170,24 @@ test("what nobody is near is asleep, and lets go of its graphics. It is awake ag
   await expect(thing(page, "weather").locator("[data-asleep]")).toHaveCount(1);
 });
 
+test("the sand is turned over when somebody comes, and not before", async ({ page }) => {
+  await open(page, "/");
+  let n = 0;
+  const laid = () => page.locator("[data-thing]").evaluateAll((all) => all.filter((t) => t.querySelector("[data-part]")!.firstElementChild).map((t) => (t as HTMLElement).dataset.thing));
+  await expect.poll(async () => { await page.mouse.move(718 + (n++ % 2) * 2, 430); return laid(); }, { timeout: 30_000 }).toEqual(["weather", "trip", "globe", "turntable"]);
+  const [x, y] = await on(page, "model-picker", 0.5, 0.6);
+  await page.mouse.move(x - 40, y, { steps: 3 });
+  await page.mouse.move(x, y);
+  await expect(part(page, "model-picker")).toHaveAttribute("data-live", "", { timeout: 3000 });
+  await expect(thing(page, "model-picker").locator("[data-running]")).not.toHaveCount(0);
+});
+
 test("the command is for whichever was last, and is left alone by somebody who is at it", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => void Object.assign(window, { copied: text }) } }));
   await open(page, "/");
-  await ready(page);
   const [x, y] = await on(page, "globe", 0.4, 0.6);
   await page.mouse.move(x, y, { steps: 4 });
+  await expect.poll(() => alive(page)).toEqual(["globe"]);
   const copy = page.getByRole("button", { name: /^Copy the command that adds Globe/ });
   await expect(copy).toHaveText(/npx shadcn@latest add @moonlit-ui\/\s*globe/);
   await copy.click();
@@ -196,7 +201,6 @@ test("the command is for whichever was last, and is left alone by somebody who i
 test("with a keyboard: the name of each is first and wakes it, and then come its own controls", async ({ page, browserName }) => {
   await open(page, "/");
   await ready(page);
-  await stopTheHands(page);
   // Safari goes past links with Tab, and stops at them with Option
   const next = browserName === "webkit" ? "Alt+Tab" : "Tab";
   const inside = () => page.evaluate(() => { const a = document.activeElement!; return [a.closest<HTMLElement>("[data-thing]")?.dataset.thing ?? null, a.matches("a") ? "name" : "control"]; });
@@ -224,7 +228,6 @@ test("with a keyboard: the name of each is first and wakes it, and then come its
 test("to a screen reader all five are there from the start, each under its own name", async ({ page }) => {
   await open(page, "/");
   await ready(page);
-  await stopTheHands(page);
   await page.mouse.move(720, 640);
   await expect(page.getByRole("group", { name: "Weather", exact: true }).getByRole("slider", { name: "Hour" })).toHaveCount(1);
   await expect(page.getByRole("group", { name: "Journey", exact: true }).getByRole("slider")).not.toHaveCount(0);
@@ -238,7 +241,7 @@ test("where nothing may move by itself, the first is real from the start and the
   await open(page, "/");
   await expect(part(page, "weather")).toHaveCSS("clip-path", "none", { timeout: 6000 });
   await expect(page.getByRole("button", { name: /the hands/ })).toBeHidden();
-  await ready(page);
+  await expect.poll(() => page.locator("[data-part]").evaluateAll((all) => all.filter((p) => !p.firstElementChild).length), { timeout: 30_000 }).toBe(0);
   await page.waitForTimeout(1200);
   await expect(page.locator("[data-by-hand]")).toHaveCount(0);
   expect(await alive(page)).toEqual(["weather"]);

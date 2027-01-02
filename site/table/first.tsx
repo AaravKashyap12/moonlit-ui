@@ -37,6 +37,8 @@ type Lying = {
   grain: Grain;
   /** How long it goes on by itself when it is new: the globe turns round to you. It does that under its drawing. */
   settle?: number;
+  /** It starts as soon as it is there, seen or not: so it isn't laid ready before a hand is near. */
+  late?: boolean;
   /** Puts it back as it is drawn, by its own controls. Without this it is taken away and a new one laid down. */
   back?: (part: Element) => void;
   /** Where the hand comes down on it, across and down its drawing, and what it does there. Only the ones it shows have this. */
@@ -69,6 +71,7 @@ const TABLE: Lying[] = [
   {
     id: "model-picker", state: "bare", load: () => import("@/site/demos/model-picker"),
     grain: { as: "ruled", pitch: 5, first: 2.5 },
+    late: true,
     spot: [0.12, 0.86],
     // each is turned over as it is pointed at, and runs for as long as you would wait
     act: async (h) => {
@@ -145,9 +148,18 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
   const hand = useRef({ over: null as string | null, alive: null as string | null, stays: 0, long: 0, away: 0, narrow: false, held: false });
 
   const onOpening = useCallback((id: string, o: Opening | null) => void (o ? openings.current.set(id, o) : openings.current.delete(id)), []);
+  const laid = useRef(new Set<string>());
   const bring = useCallback(async (id: string) => {
+    if (laid.current.has(id)) return;
+    laid.current.add(id);
     const { demo } = await TABLE.find((t) => t.id === id)!.load();
-    setUp((was) => (was[id] ? was : { ...was, [id]: { Proof: demo.Proof, turn: 0 } }));
+    // it may have gone out of sight while its code came
+    if (laid.current.has(id)) setUp((was) => ({ ...was, [id]: { Proof: demo.Proof, turn: 0 } }));
+  }, []);
+  /** Takes it up again, or all of them. */
+  const clear = useCallback((id?: string) => {
+    for (const it of id ? [id] : laid.current) { laid.current.delete(it); openings.current.get(it)?.drop(); }
+    setUp((was) => (id ? Object.fromEntries(Object.entries(was).filter(([it]) => it !== id)) : {}));
   }, []);
   /** A place in the window, in the part's own pixels, and never outside it. */
   const inside = (id: string, x: number, y: number): Point => {
@@ -188,14 +200,14 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
   useLayoutEffect(() => {
     const it = matchMedia(NARROW), look = () => {
       // all of them are drawings again, and nobody has any of them
-      for (const o of openings.current.values()) o.drop();
+      clear();
       Object.assign(hand.current, { narrow: it.matches, over: null, alive: null });
-      setAlive(null); setUp({}); setNarrow(it.matches);
+      setAlive(null); setNarrow(it.matches);
     };
     look();
     it.addEventListener("change", look);
     return () => it.removeEventListener("change", look);
-  }, []);
+  }, [clear]);
   useEffect(() => () => { const h = hand.current; clearTimeout(h.stays); clearTimeout(h.long); clearTimeout(h.away); }, []);
 
   /** The ones that somebody has pressed something in: only what has been done has to be put back. */
@@ -244,7 +256,7 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
     // what lies near the hand is woken before it gets there
     for (const [it, o] of openings.current) {
       const b = table.current!.querySelector(`[data-thing="${it}"] > i`)!.getBoundingClientRect();
-      if (Math.hypot(Math.max(0, b.left - e.clientX, e.clientX - b.right), Math.max(0, b.top - e.clientY, e.clientY - b.bottom)) < 200) o.stir();
+      if (Math.hypot(Math.max(0, b.left - e.clientX, e.clientX - b.right), Math.max(0, b.top - e.clientY, e.clientY - b.bottom)) < 200) { o.stir(); void bring(it); }
     }
     const id = thing(e)?.dataset.thing ?? null, h = hand.current;
     if (id) reach();
@@ -316,9 +328,7 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
       for (const c of all) {
         const id = c.dataset.thing!, { top, bottom } = c.getBoundingClientRect();
         if (bottom <= 0 || top >= innerHeight) {
-          if (!near.delete(id)) continue;
-          openings.current.get(id)?.drop();
-          setUp(({ [id]: _, ...others }) => others);
+          if (near.delete(id)) clear(id);
         } else if (!near.get(id) && top < innerHeight * 0.56 && bottom > 90) {
           const box = c.querySelector(`.${s.drawn}`)!.getBoundingClientRect();
           come(id, finger, Math.max(innerHeight * 0.1, (box.top + box.bottom) / 2));
@@ -340,11 +350,10 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
       removeEventListener("scroll", ask);
       removeEventListener("resize", ask);
       removeEventListener("touchstart", touch);
-      for (const id of near.keys()) openings.current.get(id)?.drop();
       near.clear();
-      setUp({});
+      clear();
     };
-  }, [narrow, bring, come]);
+  }, [narrow, bring, clear, come]);
 
   /* ---- a table: the first is there at once. The rest are laid ready one by one: by the hand, on its way to each, or as soon as there is somebody who may want any of them */
   useEffect(() => {
@@ -357,12 +366,14 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
       for (const { load } of TABLE) await load();
     })();
   }, [narrow, bring, at]);
+  const [shown, setShown] = useState(false);
   useEffect(() => {
-    if (narrow !== false || !(somebody || still || calm())) return;
+    const all = still || shown || calm();
+    if (narrow !== false || !(somebody || all)) return;
     let here = true;
-    void (async () => { for (const { id } of TABLE) { await quiet(400); if (!here) return; await bring(id); await rest(30); } })();
+    void (async () => { for (const { id, late } of TABLE) { if (late && !all) continue; await quiet(400); if (!here) return; await bring(id); await rest(30); } })();
     return () => void (here = false);
-  }, [narrow, somebody, still, bring]);
+  }, [narrow, somebody, still, shown, bring]);
 
   /* ---- and one hand, which shows some of them, for as long as nobody else does */
   const round = useRef(0);
@@ -382,7 +393,7 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
         if (!near || document.hidden || hand.current.held) { await rest(250); continue; }
         const n = round.current, of = SHOWN[n];
         // it has done: what it had last stays, the arrow is put away, and the rest are laid down for whoever reads on without a pointer
-        if (!of) { svg.removeAttribute("data-here"); return setSomebody(true); }
+        if (!of) { svg.removeAttribute("data-here"); return setShown(true); }
         const cell = el.querySelector<HTMLElement>(`[data-thing="${of.id}"]`)!, drawn = cell.querySelector(`.${s.drawn}`)!;
         const it = (mine.current = new Hand(el, cell.querySelector<HTMLElement>("[data-part]")!, svg));
         // on its way it passes over others, and leaves them be. By where it is, and not by what lies under it: while the page is turned over to the dark, nothing does
@@ -404,8 +415,8 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
           await it.wait(480);
           await of.act!(it);
           // the next is laid ready while this one is looked at
-          const next = SHOWN[n + 1]?.id;
-          if (next) { void bring(next); openings.current.get(next)?.stir(4000); }
+          const next = SHOWN[n + 1];
+          if (next && !next.late) { void bring(next.id); openings.current.get(next.id)?.stir(4000); }
           await it.wait(1500);
           round.current++;
         } catch (e) { if (!(e instanceof Stopped)) throw e; } finally { it.stop(); delete el.dataset.byHand; }
