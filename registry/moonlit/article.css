@@ -11,6 +11,8 @@
     /* all of it goes up with the page except the foot of the paper and the line under it */
     top: calc(34px - var(--tall));
     z-index: 5;
+    /* the handle reaches a little past the paper, and never makes a page wider */
+    overflow-x: clip;
     background: var(--moon-article-ground, var(--background));
   }
   .moon-article-bar::after {
@@ -88,10 +90,8 @@
     direction: ltr;
   }
   .moon-article-thumb {
-    /* more of it is on the paper than beside it, so it never makes a page wider */
     width: 44px;
     height: 100%;
-    margin-left: -10px;
     outline: none;
     cursor: ew-resize;
     touch-action: none;
@@ -99,9 +99,10 @@
   .moon-article-thumb::after {
     content: "";
     position: absolute;
-    inset: auto 4px 22px auto;
+    inset: auto auto 22px 50%;
     width: 17px;
     height: 40px;
+    margin-inline-start: -7px;
     border-radius: 6px;
     background:
       linear-gradient(90deg, transparent 5px, #b9a98a 5px 6.5px, transparent 6.5px 10px, #b9a98a 10px 11.5px, transparent 11.5px) center / 100% 16px no-repeat,

@@ -167,6 +167,15 @@
   .moon-model-dot[data-disabled] {
     box-shadow: none;
   }
+  /* three side by side on the smallest phone: the name needs the room, and the dark ticket says which it is */
+  @container (width < 316px) {
+    .moon-model-list:not([data-many]) .moon-model-ticket > strong {
+      padding-inline-end: 0;
+    }
+    .moon-model-list:not([data-many]) .moon-model-dot {
+      box-shadow: none;
+    }
+  }
   .moon-model-row:has(.moon-model-dot:focus-visible) .moon-model-ticket {
     outline: 2px solid var(--model-ink);
     outline-offset: 2px;

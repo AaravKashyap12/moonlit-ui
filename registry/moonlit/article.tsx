@@ -138,6 +138,8 @@ export function Article({ blocks: blocksProp, pace = 210, defaultMinutes, onMinu
   const back = useRef(new Set<string>());
   /** While it’s being pulled, where the hand is. The sentences go in steps, and the paper doesn’t. */
   const hand = useRef<number | null>(null);
+  /** How far from the edge it was taken hold of. */
+  const held = useRef(0);
   const paper = useRef<HTMLDivElement>(null);
   const picture = useMemo(() => cover ?? printed(inSmall(blocks)), [cover, blocks]);
   const box = useRef<HTMLDivElement>(null);
@@ -202,10 +204,15 @@ export function Article({ blocks: blocksProp, pace = 210, defaultMinutes, onMinu
           onValueChange={(v) => change(v as number)}
           className="moon-article-pull"
           style={{ left: `${SHUT * 100}%`, width: `${(OUT - SHUT) * 100}%` }}
+          onPointerDownCapture={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            const off = e.clientX - (r.left + open * r.width);
+            held.current = Math.abs(off) < 24 ? off : 0;
+          }}
           onPointerMove={(e) => {
             if (!e.currentTarget.querySelector("[data-dragging]")) return;
             const r = e.currentTarget.getBoundingClientRect();
-            hand.current = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+            hand.current = Math.min(1, Math.max(0, (e.clientX - held.current - r.left) / r.width));
             paper.current?.setAttribute("data-held", "");
             paper.current?.style.setProperty("--moon-fold", hand.current.toFixed(4));
           }}

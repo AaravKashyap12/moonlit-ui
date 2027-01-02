@@ -25,17 +25,17 @@ test("article: the paper is as far out as there is time, and its handle is on it
       const leaf = [...document.querySelectorAll(".moon-article-leaf")].at(-1)!.getBoundingClientRect();
       const hand = document.querySelector(".moon-article-thumb")!.getBoundingClientRect();
       const first = document.querySelector(".moon-article-leaf")!.getBoundingClientRect();
-      return { wide: leaf.right - first.left, off: Math.abs(leaf.right - (hand.right - 12)) };
+      return { wide: leaf.right - first.left, off: Math.abs(leaf.right - (hand.left + hand.width / 2)) };
     });
   const out = await ends();
   expect(out.off).toBeLessThan(3);
   const hand = (await page.locator(".moon-article-thumb").boundingBox())!;
-  const [x, y] = [hand.x + hand.width - 12, hand.y + hand.height - 40];
+  const [x, y] = [hand.x + hand.width / 2 + 6, hand.y + hand.height - 40];
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x - 210, y, { steps: 9 });
+  await page.mouse.move(x - 150, y, { steps: 9 });
   // it follows the hand to the pixel, though the sentences go in steps
-  await expect.poll(async () => Math.abs(out.wide - (await ends()).wide - 210)).toBeLessThan(3);
+  await expect.poll(async () => Math.abs(out.wide - (await ends()).wide - 150)).toBeLessThan(3);
   await page.mouse.up();
   await expect(page.locator("main")).toContainText("I have 2 minutes");
   await page.waitForTimeout(700);
