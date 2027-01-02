@@ -85,12 +85,23 @@
       transition-duration: 60ms;
     }
   }
-  .moon-model-ticket > strong {
+  @container (width < 440px) {
+    .moon-model-ticket {
+      margin-inline: 0;
+      padding-inline: 4px;
+    }
+  }
+  .moon-model-name {
+    display: flex;
+    gap: 4px;
+  }
+  .moon-model-name > strong {
+    order: -1;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
     overflow: hidden;
-    padding-inline-end: 13px;
+    min-width: 0;
     font-weight: 580;
     overflow-wrap: anywhere;
   }
@@ -113,10 +124,9 @@
     color: var(--foreground);
   }
   .moon-model-dot {
-    position: absolute;
-    inset-block-start: 7px;
-    inset-inline-end: 5px;
+    flex: none;
     display: block;
+    margin-top: 2px;
     width: 12px;
     height: 12px;
     border-radius: 50%;
@@ -132,10 +142,8 @@
   }
   /* three side by side on the smallest phone: the name needs the room, and its colour says which it is */
   @container (width < 316px) {
-    .moon-model-list:not([data-many]) .moon-model-ticket > strong {
-      padding-inline-end: 0;
-    }
     .moon-model-list:not([data-many]) .moon-model-dot {
+      position: absolute;
       box-shadow: none;
     }
   }

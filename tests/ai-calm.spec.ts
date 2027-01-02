@@ -6,7 +6,7 @@ test.describe("with less motion", () => {
   test.use({ contextOptions: { reducedMotion: "reduce" } });
   test("the waits stand still at their full length, with their seconds", async ({ page }) => {
     await open(page, "/preview/model-picker");
-    const waits = page.locator(".moon-model-wait > span:last-child");
+    const waits = page.locator(".moon-model-wait .moon-model-time");
     await expect(waits).toHaveText(["3.9 s", "8.4 s", "24 s"]);
     await page.locator(".moon-model-row").nth(2).hover();
     await page.waitForTimeout(300);

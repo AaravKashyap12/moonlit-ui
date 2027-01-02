@@ -154,15 +154,15 @@ export function ModelChoices({ models, ask, month, value, onChange, words: words
   );
 }
 
-/** What's on a ticket first: the one to press, and its name. */
+/** What's on a ticket first: its name, and right behind it the one to press, so that it's never taken for the next one's. */
 function Name({ id, more, model, fits, onNear }: { id: string; more: string; model: ModelChoice; fits: boolean; onNear: (id: string | null) => void }) {
   return (
-    <>
+    <span className="moon-model-name">
       <Radio.Root value={model.id} disabled={!fits} aria-labelledby={id} aria-describedby={more} className="moon-model-dot" onFocus={(e) => e.currentTarget.matches(":focus-visible") && onNear(model.id)} onBlur={() => onNear(null)}>
         <Radio.Indicator />
       </Radio.Root>
       <strong id={id}>{model.name}</strong>
-    </>
+    </span>
   );
 }
 
