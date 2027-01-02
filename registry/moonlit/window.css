@@ -35,7 +35,7 @@
     inset: 6px 0 0 6px;
     z-index: -2;
     border-radius: 0;
-    background: repeating-linear-gradient(color-mix(in oklab, var(--foreground) 62%, transparent) 0 1px, transparent 1px 3px);
+    background: repeating-linear-gradient(in srgb, color-mix(in oklab, var(--foreground) 62%, transparent) 0 1px, transparent 1px 3px);
     box-shadow: none;
     translate: 4px 5px;
     transition: translate var(--moon-tempo-open) var(--moon-ease-quiet);
@@ -230,7 +230,7 @@
     display: grid;
     place-items: center;
     border-radius: 3px;
-    background: repeating-linear-gradient(rgb(from var(--moon-live, var(--moon-brand)) r g b / 0.4) 0 1px, transparent 1px 4px);
+    background: repeating-linear-gradient(in srgb, rgb(from var(--moon-live, var(--moon-brand)) r g b / 0.4) 0 1px, transparent 1px 4px);
     outline: 1.5px dashed var(--moon-live, var(--moon-brand));
     outline-offset: -1px;
     pointer-events: none;

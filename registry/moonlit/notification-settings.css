@@ -251,7 +251,7 @@
     top: 0;
     bottom: 0;
     /* shut, as a blind is */
-    background: repeating-linear-gradient(rgb(from var(--foreground) r g b / 0.26) 0 1px, transparent 1px 4px);
+    background: repeating-linear-gradient(in srgb, rgb(from var(--foreground) r g b / 0.26) 0 1px, transparent 1px 4px);
     pointer-events: none;
     transition: width 520ms var(--moon-ease-quiet);
   }

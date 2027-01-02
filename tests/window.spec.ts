@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { makeRoom, type Box } from "../registry/moonlit/make-room";
+import { inkOn, OKLCH } from "./ink";
 import { expect, open, sound, test } from "./look";
 
 test.use({ actionTimeout: 5000 });
@@ -126,6 +127,26 @@ test("a side is shared when that is the only way for all of them to have a place
     await expect.poll(() => covered(page)).toEqual([]);
   }
   await expect(win(page, "The hare").getByRole("status")).toHaveText("Top right");
+});
+
+test("a paper has its shade, however the colours are written", async ({ page }) => {
+  await open(page, "/preview/window?state=loose");
+  const paper = (await win(page, "The hare").boundingBox())!;
+  const shade = { x: paper.x + paper.width + 1, y: paper.y + 40, width: 2, height: paper.height - 60 };
+  for (const colours of ["ours", OKLCH]) {
+    if (colours !== "ours") await page.addStyleTag({ content: colours });
+    const ink = await inkOn(page, shade);
+    expect(ink, "there are lines").toBeGreaterThan(0.1);
+    expect(ink, "and paper between them").toBeLessThan(0.4);
+  }
+});
+
+test("papers that share a room stand on whole pixels", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await open(page, "/preview/window?state=loose");
+  const places = await page.locator(".moon-window").evaluateAll((all) => all.map((w) => [...getComputedStyle(w).translate.split(" "), getComputedStyle(w).width, getComputedStyle(w).height].map(parseFloat)));
+  expect(places).toHaveLength(3);
+  for (const n of places.flat()) expect(n).toBe(Math.round(n));
 });
 
 test("on a phone they stand one under another", async ({ page }) => {

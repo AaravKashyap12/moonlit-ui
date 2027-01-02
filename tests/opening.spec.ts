@@ -1,3 +1,4 @@
+import { inkOn, OKLCH } from "./ink";
 import { expect, open, sound, test } from "./look";
 
 test("somebody can never come, and one late evening lets them", async ({ page }) => {
@@ -80,6 +81,18 @@ test("what is lit is as tall as the hours it's open", async ({ page }) => {
   await page.waitForTimeout(600);
   const [lit, all] = await lane(3).evaluate((el) => [el.querySelector("[data-bar]")!.getBoundingClientRect().height, el.parentElement!.getBoundingClientRect().height]);
   expect(lit / all).toBeCloseTo(11 / 18, 2);
+});
+
+test("a shutter is drawn in hairs, however the colours are written", async ({ page }) => {
+  await open(page, "/preview/opening?state=week");
+  const shut = (await page.locator(".moon-opening-lane").last().boundingBox())!;
+  const slats = { x: shut.x + 24, y: shut.y + shut.height * 0.6, width: shut.width - 30, height: shut.height * 0.3 };
+  for (const colours of ["ours", OKLCH]) {
+    if (colours !== "ours") await page.addStyleTag({ content: colours });
+    const ink = await inkOn(page, slats);
+    expect(ink, "there are slats").toBeGreaterThan(0.02);
+    expect(ink, "and light between them").toBeLessThan(0.12);
+  }
 });
 
 test("down the glass is later, for a key as for a hand", async ({ page }) => {
