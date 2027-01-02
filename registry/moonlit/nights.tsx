@@ -1,10 +1,11 @@
 "use client";
 
 import { Slider } from "@base-ui/react/slider";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Told } from "./count";
+import { NightsView } from "./nights-view";
 import "./moonlit.css";
 import "./block.css";
 import "./nights.css";
@@ -12,10 +13,10 @@ import "./nights.css";
 /*
  * A season of nights.
  *
- * A sleep app gives last night a score, which is too late to do anything about. This draws every night you had, from
- * when you slept to when you woke, and across them the hour you mean to be in bed by. Pull it up, and each night that
- * began later than that gets its missing hour back, there where it was. So “earlier” is not a resolution any more. It
- * is a number of nights.
+ * A sleep app gives last night a score, which is too late to do anything about. This draws every night you had, side
+ * by side, as the one sky they were: lamplight down to when you slept, and daylight up to when you woke. Across them
+ * is the hour you mean to be in bed by. Pull it up and the lamps go out as it passes, and each night gets its missing
+ * hour back, there where it was. So “earlier” is not a resolution any more. It is a number of nights.
  */
 
 export type Night = {
@@ -37,6 +38,8 @@ export type NightsProps = Omit<React.ComponentProps<"section">, "children"> & {
   locale?: string;
 };
 
+/** How much room the hours have at the side, in px. */
+const MARGIN = 48;
 const hours = (t: string) => Number(t.slice(0, 2)) + Number(t.slice(3, 5)) / 60;
 /** Hours run on past midnight, so that 25 is one in the morning. */
 const late = (h: number) => (h < 14 ? h + 24 : h);
@@ -59,24 +62,17 @@ export function Nights({ nights = AUTUMN, need = 7, early = 23, season = "this a
       }),
     [nights],
   );
-  const lo = Math.floor(Math.min(early, ...all.map((n) => n.from))) - 0.5;
-  const hi = Math.max(...all.map((n) => n.to)) + 0.25;
+  const lo = Math.min(Math.floor(Math.min(...all.map((n) => n.from))) - 0.5, early - 1.25);
+  const hi = Math.max(...all.map((n) => n.to)) + 0.6;
   const last = Math.ceil(Math.max(...all.map((n) => n.from)) * 4) / 4;
   const y = (h: number) => (h - lo) / (hi - lo);
 
   const [bed, setBed] = useState(last);
   const [held, setHeld] = useState(false);
-  const [play, setPlay] = useState(false);
   const [near, setNear] = useState<number | null>(null);
   const [reach, setReach] = useState<[number, number] | null>(null);
   const field = useRef<HTMLDivElement>(null);
   const drawn = useRef<{ at: number; x: number; on: boolean } | null>(null);
-  useEffect(() => {
-    if (!play) return;
-    const t = setTimeout(() => setPlay(false), 1700);
-    return () => clearTimeout(t);
-  }, [play]);
-
   const would = all.map((n) => ({ ...n, bed: Math.min(n.from, bed), slept: n.to - Math.min(n.from, bed), was: n.to - n.from }));
   const enough = (h: number) => h >= need - 1 / 120;
   const short = would.filter((n) => !enough(n.slept)).length;
@@ -92,7 +88,7 @@ export function Nights({ nights = AUTUMN, need = 7, early = 23, season = "this a
   };
   const where = (e: React.PointerEvent) => {
     const r = field.current!.getBoundingClientRect();
-    return Math.min(all.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * all.length)));
+    return Math.min(all.length - 1, Math.max(0, Math.floor(((e.clientX - r.left - MARGIN) / (r.width - MARGIN)) * all.length)));
   };
   const dated = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "long" });
   const [a, b] = reach ?? [near, near];
@@ -107,159 +103,138 @@ export function Nights({ nights = AUTUMN, need = 7, early = 23, season = "this a
   const second = changed ? `In bed by ${clock(bed)} you’d have slept ${Math.round(gained)} hours more.` : `You slept ${long(each)} a night, taking them together.`;
   return (
     <section data-slot="moon-nights" aria-label="Your nights" className={cn("moon-tray @container min-w-0 [overflow-wrap:anywhere] text-[13px]/[19px] tracking-[-0.006em] text-foreground", className)} {...props}>
-      <div className="moon-panel px-4 pt-3.5 pb-3.5 @[560px]:px-5 @[560px]:pt-4">
-        <Told
-          to={short}
-          ms={held ? 0 : play ? 1300 : 620}
-          said={`${short} nights ${under} ${second}`}
-          action={
-            <Button
-              size="sm"
-              variant={changed ? "secondary" : "primary"}
-              register={false}
-              className="h-auto min-h-9 max-w-full shrink [&>span]:py-1.5"
-              onClick={() => {
-                setPlay(true);
-                setReach(null);
-                move(changed ? last : early);
-              }}
-            >
-              {changed ? "Put it back" : `In bed by ${named(early)}`}
-            </Button>
-          }
+      <div
+        ref={field}
+        role="group"
+        tabIndex={0}
+        aria-label={`Every night ${season}. The left and right arrows go from one to the next.`}
+        className="moon-nights"
+        data-held={held ? "" : undefined}
+        style={{ "--margin": `${MARGIN}px` } as React.CSSProperties}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return;
+          if (e.key === "Escape") return setNear(null), setReach(null);
+          const by = { ArrowLeft: -1, ArrowRight: 1, Home: -all.length, End: all.length }[e.key];
+          if (!by) return;
+          e.preventDefault();
+          setReach(null);
+          setNear((n) => Math.min(all.length - 1, Math.max(0, n === null ? (by > 0 && by < all.length ? 0 : by < 0 ? 0 : all.length - 1) : n + by)));
+        }}
+        onBlur={() => (setNear(null), setReach(null))}
+        onPointerDown={(e) => {
+          if (e.button || (e.target as Element).closest(".moon-nights-bed")) return;
+          drawn.current = { at: where(e), x: e.clientX, on: false };
+          setReach(null);
+          setNear(where(e));
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (held) return;
+          const at = where(e);
+          const d = drawn.current;
+          if (d && (d.on || Math.abs(e.clientX - d.x) > 6)) {
+            d.on = true;
+            setReach([Math.min(d.at, at), Math.max(d.at, at)]);
+          } else if (e.pointerType === "mouse" || d) setNear((e.target as Element).closest(".moon-nights-bed") ? null : at);
+        }}
+        onPointerUp={() => (drawn.current = null)}
+        onPointerCancel={() => ((drawn.current = null), setNear(null), setReach(null))}
+        onPointerLeave={(e) => e.pointerType === "mouse" && !drawn.current && setNear(null)}
+      >
+        <NightsView
+          className="absolute inset-0 rounded-[inherit]"
+          nights={all}
+          top={lo}
+          foot={hi}
+          bed={bed}
+          need={need}
+          margin={MARGIN}
+          moons={Math.min(Math.max(27.2, last + 1), Math.min(...all.map((n) => n.to)) - 0.7)}
+          hours={Array.from({ length: Math.floor((hi - Math.ceil(lo)) / 2) + 1 }, (_, i) => Math.ceil(lo) + (Math.ceil(lo) % 2) + i * 2)
+            .filter((h) => h < hi)
+            .map((h) => ({ at: h, text: clock(h) }))}
+          months={all.flatMap((n, i) => ((i === 0 || n.day.getMonth() !== all[i - 1].day.getMonth()) && i < all.length - 6 ? [{ at: i, text: n.day.toLocaleDateString(locale, { month: "long" }) }] : []))}
+          duration={held ? 130 : 1400}
+        />
+        {a !== null && b !== null && picked.length > 0 && <span aria-hidden className="moon-nights-reach" style={{ "--a": a / all.length, "--b": (b + 1) / all.length } as React.CSSProperties} />}
+        <Slider.Root
+          orientation="vertical"
+          value={-bed}
+          min={-last}
+          max={-(lo + 0.5)}
+          step={0.25}
+          onValueChange={(v) => {
+            setHeld(true);
+            setNear(null);
+            setReach(null);
+            move(-(v as number));
+          }}
+          onValueCommitted={() => setHeld(false)}
+          className="pointer-events-none absolute inset-x-0"
+          style={{ top: `${y(lo + 0.5) * 100}%`, height: `${(y(last) - y(lo + 0.5)) * 100}%` }}
         >
-          {short === 1 ? "night" : "nights"} {under}
-          <span className="block">
-            {changed ? (
-              <>
-                In bed by {clock(bed)} you’d have slept <span className="font-[560] text-foreground tabular-nums">{Math.round(gained)} hours more</span>.
-              </>
-            ) : (
-              second
-            )}
+          <Slider.Control className="size-full">
+            <Slider.Track className="relative size-full">
+              <Slider.Thumb className="moon-nights-bed pointer-events-auto" data-rest={changed ? undefined : ""} aria-label="In bed by" getAriaValueText={(_, v) => clock(-v)}>
+                <span aria-hidden>In bed by {clock(bed)}</span>
+              </Slider.Thumb>
+            </Slider.Track>
+          </Slider.Control>
+        </Slider.Root>
+        {say && a !== null && b !== null && (
+          <span aria-hidden className="moon-say moon-nights-say" style={{ "--x": ((a + b) / 2 + 0.5) / all.length, "--y": Math.min(0.72, reach ? 0.58 : y(picked[0].to)) } as React.CSSProperties}>
+            <span className="block font-[560] text-foreground">{say.title}</span>
+            <span className="block text-muted-foreground tabular-nums">{say.text}</span>
           </span>
-        </Told>
+        )}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {say ? `${say.title}. ${say.text}` : ""}
+      </p>
 
-        <div className="mt-4 grid grid-cols-[42px_minmax(0,1fr)]">
-          <div aria-hidden className="relative text-[12px] text-(--moon-subtle-foreground) tabular-nums">
-            {Array.from({ length: Math.floor((hi - Math.ceil(lo)) / 2) + 1 }, (_, i) => Math.ceil(lo) + (Math.ceil(lo) % 2) + i * 2)
-              .filter((h) => h < hi)
-              .map((h) => (
-                <span key={h} className="absolute start-0 -translate-y-1/2" style={{ top: `${y(h) * 100}%` }}>
-                  {clock(h)}
-                </span>
-              ))}
-          </div>
-          <div
-            ref={field}
-            role="group"
-            tabIndex={0}
-            aria-label={`Every night ${season}. The left and right arrows go from one to the next.`}
-            className="moon-nights"
-            data-held={held ? "" : undefined}
-            data-looking={picked.length ? "" : undefined}
-            style={{ "--n": all.length } as React.CSSProperties}
-            onKeyDown={(e) => {
-              if (e.target !== e.currentTarget) return;
-              if (e.key === "Escape") return setNear(null), setReach(null);
-              const by = { ArrowLeft: -1, ArrowRight: 1, Home: -all.length, End: all.length }[e.key];
-              if (!by) return;
-              e.preventDefault();
+      <Told
+        className="px-3 pt-2.5 pb-2 @[560px]:px-4"
+        to={short}
+        ms={held ? 0 : 1300}
+        said={`${short} nights ${under} ${second}`}
+        action={
+          <Button
+            size="sm"
+            variant={changed ? "secondary" : "primary"}
+            register={false}
+            className="h-auto min-h-9 max-w-full shrink [&>span]:py-1.5"
+            onClick={() => {
               setReach(null);
-              setNear((n) => Math.min(all.length - 1, Math.max(0, n === null ? (by > 0 && by < all.length ? 0 : by < 0 ? 0 : all.length - 1) : n + by)));
+              move(changed ? last : early);
             }}
-            onBlur={() => (setNear(null), setReach(null))}
-            onPointerDown={(e) => {
-              if (e.button || (e.target as Element).closest(".moon-nights-bed")) return;
-              drawn.current = { at: where(e), x: e.clientX, on: false };
-              setReach(null);
-              setNear(where(e));
-              e.currentTarget.setPointerCapture(e.pointerId);
-            }}
-            onPointerMove={(e) => {
-              if (held) return;
-              const at = where(e);
-              const d = drawn.current;
-              if (d && (d.on || Math.abs(e.clientX - d.x) > 6)) {
-                d.on = true;
-                setReach([Math.min(d.at, at), Math.max(d.at, at)]);
-              } else if (e.pointerType === "mouse" || d) setNear((e.target as Element).closest(".moon-nights-bed") ? null : at);
-            }}
-            onPointerUp={() => (drawn.current = null)}
-            onPointerCancel={() => ((drawn.current = null), setNear(null), setReach(null))}
-            onPointerLeave={(e) => e.pointerType === "mouse" && !drawn.current && setNear(null)}
           >
-            {Array.from({ length: Math.ceil(hi - lo) }, (_, i) => Math.ceil(lo) + i)
-              .filter((h) => h < hi && !(h % 2))
-              .map((h) => (
-                <span key={h} aria-hidden className="moon-nights-hour" style={{ "--y": y(h) } as React.CSSProperties} />
-              ))}
-            {reach && <span aria-hidden className="moon-nights-reach" style={{ left: `${(reach[0] / all.length) * 100}%`, width: `${((reach[1] - reach[0] + 1) / all.length) * 100}%` }} />}
-            {would.map((n, i) => {
-              const style = { "--x": ((i + 0.5) / all.length).toFixed(5), "--a": y(n.from).toFixed(4), "--b": y(n.to).toFixed(4), "--c": y(n.bed).toFixed(4), "--late": play ? `${Math.round(i * (620 / all.length))}ms` : "0ms" } as React.CSSProperties;
-              const lit = a !== null && b !== null && i >= a && i <= b ? "" : undefined;
-              return (
-                <span key={n.evening} aria-hidden className="contents">
-                  <i className="moon-nights-more" data-none={n.bed === n.from ? "" : undefined} data-lit={lit} style={style} />
-                  <i className="moon-nights-night" data-enough={enough(n.slept) ? "" : undefined} data-lit={lit} style={style} />
-                </span>
-              );
-            })}
-            <Slider.Root
-              orientation="vertical"
-              value={-bed}
-              min={-last}
-              max={-(lo + 0.5)}
-              step={0.25}
-              onValueChange={(v) => {
-                setHeld(true);
-                setNear(null);
-                setReach(null);
-                move(-(v as number));
-              }}
-              onValueCommitted={() => setHeld(false)}
-              className="pointer-events-none absolute inset-x-0"
-              style={{ top: `${y(lo + 0.5) * 100}%`, height: `${(y(last) - y(lo + 0.5)) * 100}%` }}
-            >
-              <Slider.Control className="size-full">
-                <Slider.Track className="relative size-full">
-                  <Slider.Thumb className="moon-nights-bed pointer-events-auto" data-rest={changed ? undefined : ""} aria-label="In bed by" getAriaValueText={(_, v) => clock(-v)}>
-                    <span aria-hidden>In bed by {clock(bed)}</span>
-                  </Slider.Thumb>
-                </Slider.Track>
-              </Slider.Control>
-            </Slider.Root>
-            {say && a !== null && b !== null && (
-              <span aria-hidden className="moon-say moon-nights-say" style={{ "--x": ((a + b) / 2 + 0.5) / all.length, "--y": Math.min(0.78, reach ? 0.62 : y(picked[0].to)) } as React.CSSProperties}>
-                <span className="block font-[560] text-foreground">{say.title}</span>
-                <span className="block text-muted-foreground tabular-nums">{say.text}</span>
-              </span>
-            )}
-          </div>
-          <div aria-hidden className="relative col-start-2 mt-2 h-4 text-[12px]/[16px] text-(--moon-subtle-foreground)">
-            {all.map((n, i) => (i === 0 || n.day.getMonth() !== all[i - 1].day.getMonth()) && i < all.length - 6 && (
-              <span key={n.evening} className="absolute" style={{ left: `${(i / all.length) * 100}%` }}>
-                {n.day.toLocaleDateString(locale, { month: "long" })}
-              </span>
-            ))}
-          </div>
-        </div>
-        <p className="sr-only" aria-live="polite">
-          {say ? `${say.title}. ${say.text}` : ""}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px]/[16px] text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <span aria-hidden className="h-3 w-[4px] rounded-full bg-(--moon-brand)" /> {NUMBERS[need] ? NUMBERS[need].charAt(0).toUpperCase() + NUMBERS[need].slice(1) : need} hours or more
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span aria-hidden className="h-3 w-[4px] rounded-full bg-[color-mix(in_oklab,var(--muted-foreground)_46%,var(--card))]" /> Less
-          </span>
-          {Math.abs(lie) > 0.4 && (
-            <span className="@[560px]:ms-auto">
-              At weekends you get up {long(Math.abs(lie))} {lie > 0 ? "later" : "earlier"}.
-            </span>
+            {changed ? "Put it back" : `In bed by ${named(early)}`}
+          </Button>
+        }
+      >
+        {short === 1 ? "night" : "nights"} {under}
+        <span className="block">
+          {changed ? (
+            <>
+              In bed by {clock(bed)} you’d have slept <span className="font-[560] text-foreground tabular-nums">{Math.round(gained)} hours more</span>.
+            </>
+          ) : (
+            second
           )}
-        </div>
+        </span>
+      </Told>
+      <div className="mx-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t pt-2.5 pb-2 text-[12px]/[16px] text-muted-foreground @[560px]:mx-4">
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden className="moon-nights-lamp" /> Less than {NUMBERS[need] ?? need} hours
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden className="moon-nights-lamp" data-low="" /> {NUMBERS[need] ? NUMBERS[need].charAt(0).toUpperCase() + NUMBERS[need].slice(1) : need} or more
+        </span>
+        {Math.abs(lie) > 0.4 && (
+          <span className="@[560px]:ms-auto">
+            At weekends you get up {long(Math.abs(lie))} {lie > 0 ? "later" : "earlier"}.
+          </span>
+        )}
       </div>
     </section>
   );

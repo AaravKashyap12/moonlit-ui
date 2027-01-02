@@ -1,11 +1,14 @@
 "use client";
 
 import { Bus, Car, Footprints, Plane, Ship, TrainFront } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { Told } from "./count";
+import { Count } from "./count";
+import { moonTonight } from "./engrave";
 import { Slider } from "./slider";
+import { sunOn } from "./sun";
+import { TripView } from "./trip-view";
 import "./moonlit.css";
 import "./block.css";
 import "./trip.css";
@@ -13,9 +16,10 @@ import "./trip.css";
 /*
  * A journey, and how late it can be.
  *
- * An itinerary is written for a day on which nothing goes wrong. This one can be made late. Choose which part of it,
- * and slide: the rest is pushed along, the room for changing closes up, and at some minute a boat goes without you
- * and everything after it is another evening. That minute is the thing to know before you book.
+ * An itinerary is written for a day on which nothing goes wrong. This one can be made late. The day is the picture,
+ * from the morning on the left to the night on the right, and every train and boat stands at the minute it gets in.
+ * Take hold of one and pull it along: the platform closes up, and at some minute the next one goes without you and
+ * everything after it slides on into the dark. That minute is the thing to know before you book.
  */
 
 export type TripTime = { leaves: Date; arrives: Date };
@@ -38,12 +42,16 @@ export type TripProps = Omit<React.ComponentProps<"section">, "children"> & {
   defaultLate?: number;
   /** The most it can be made late by, in minutes. */
   most?: number;
+  /** When the sun rises and sets that day. Left out, it’s worked out from the date, for about as far north as London. */
+  sun?: { rises: Date; sets: Date };
   locale?: string;
 };
 
 const MIN = 6e4;
 const ICONS = { train: TrainFront, boat: Ship, bus: Bus, plane: Plane, car: Car, walk: Footprints };
 const NUMBERS = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
+/** Hours since the midnight before it all began. */
+const hour = (t: Date | number, day: Date) => (Number(t) - day.getTime()) / 36e5;
 const lasting = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ""}`);
 
 type Ride = { leaves: number; arrives: number; missed: boolean; stuck: boolean; room: number; late: number };
@@ -67,11 +75,16 @@ function run(legs: TripLeg[], which: number, late: number, first?: TripTime): Ri
 }
 
 /** Every part of a journey, the room between them, and the minute at which it falls to pieces. */
-export function Trip({ legs = SAMPLE_LEGS, earlier = EARLIER, defaultLate = 0, most = 90, locale = "en-GB", className, ...props }: TripProps) {
+export function Trip({ legs: given, earlier: sooner, defaultLate = 0, most = 90, sun, locale = "en-GB", className, ...props }: TripProps) {
+  const legs = given ?? SAMPLE_LEGS;
+  // the sample has an earlier train; a journey of your own has one if you say so
+  const earlier = sooner ?? (given ? undefined : EARLIER);
   const [which, setWhich] = useState(0);
   const [late, setLate] = useState(defaultLate);
   const [early, setEarly] = useState(false);
   const [held, setHeld] = useState(false);
+  const view = useRef<HTMLDivElement>(null);
+  const pull = useRef<{ x: number; late: number } | null>(null);
 
   const first = early ? earlier : undefined;
   const now = run(legs, which, late, first);
@@ -82,95 +95,139 @@ export function Trip({ legs = SAMPLE_LEGS, earlier = EARLIER, defaultLate = 0, m
   const lost = now.findIndex((r) => r.missed);
   const last = now[now.length - 1];
   const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
-  const minutes = (t: number) => Math.round((t - new Date(legs[0].leaves.getFullYear(), legs[0].leaves.getMonth(), legs[0].leaves.getDate()).getTime()) / MIN);
+  const day = new Date(legs[0].leaves.getFullYear(), legs[0].leaves.getMonth(), legs[0].leaves.getDate());
+  const minutes = (t: number) => Math.round((t - day.getTime()) / MIN);
   const clock = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(Math.round(m) % 60).padStart(2, "0")}`;
   const the = legs[which].name.replace(/^./, (c) => c.toUpperCase());
   const after = limit === undefined ? null : run(legs, which, limit, first);
   const gone = after ? after.findIndex((r) => r.missed) : -1;
 
   const headline = last.stuck ? "tomorrow, and a night somewhere on the way." : `at ${legs[legs.length - 1].to}.`;
-  const second =
+  const [short, rest] =
     lost >= 0
-      ? `You’d have missed ${legs[lost].name} by ${lasting(Math.max(1, Math.round((now[lost - 1].arrives + (legs[lost].change ?? 0) * MIN - plan[lost].leaves) / MIN)))}, and waited ${lasting(now[lost].room)} at ${legs[lost].from} for the next.`
+      ? [`You’d have missed ${legs[lost].name} by ${lasting(Math.max(1, Math.round((now[lost - 1].arrives + (legs[lost].change ?? 0) * MIN - plan[lost].leaves) / MIN)))},`, `and waited ${lasting(now[lost].room)} at ${legs[lost].from} for the next.`]
       : limit === undefined
-        ? `${the} can be as late as it likes.`
-        : `${the} can be ${lasting(Math.max(0, limit - 1))} late. After that you miss ${legs[gone].name}, and it’s ${after![after!.length - 1].stuck ? "tomorrow" : time.format(after![after!.length - 1].arrives)}.`;
+        ? [`${the} can be as late as it likes.`, ""]
+        : [`${the} can be ${lasting(Math.max(0, limit - 1))} late.`, `After that you miss ${legs[gone].name}, and it’s ${after![after!.length - 1].stuck ? "tomorrow" : time.format(after![after!.length - 1].arrives)}.`];
 
   /* long enough for the worst of it, so that nothing moves off the end */
-  const start = Math.min(legs[0].leaves.getTime(), earlier?.leaves.getTime() ?? Infinity) - 10 * MIN;
-  const end = Math.max(...legs.flatMap((l) => [l.arrives, ...(l.later ?? []).map((o) => o.arrives)].map((d) => d.getTime()))) + 25 * MIN;
-  const x = (t: number) => ((Math.min(end, t) - start) / (end - start)).toFixed(5);
-  const hours = Array.from({ length: 24 }, (_, i) => new Date(legs[0].leaves.getFullYear(), legs[0].leaves.getMonth(), legs[0].leaves.getDate(), i).getTime()).filter((t) => t > start && t < end);
+  const all = legs.flatMap((l) => [l.arrives, ...(l.later ?? []).map((o) => o.arrives)].map((d) => hour(d, day)));
+  const [start, end] = [hour(legs[0].leaves, day), Math.max(...all)];
+  const from = Math.min(start - (end - start) * 0.075, earlier ? hour(earlier.leaves, day) - 0.2 : Infinity);
+  const to = end + (end - from) * 0.104;
+  const light = sun ? { rises: hour(sun.rises, day), sets: hour(sun.sets, day) } : sunOn(day);
+  const step = to - from > 30 ? 6 : 3;
+  const hours = Array.from({ length: Math.floor(to / step) - Math.ceil(from / step) + 1 }, (_, i) => (Math.ceil(from / step) + i) * step).map((at) => ({ at, text: time.format(new Date(day.getFullYear(), day.getMonth(), day.getDate(), at)) }));
+
+  /** Which part of the journey is under a pointer, if any is. */
+  const under = (e: React.PointerEvent) => {
+    const r = view.current!.getBoundingClientRect();
+    const at = from + ((e.clientX - r.left) / r.width) * (to - from);
+    const near = (10 / r.width) * (to - from);
+    return e.clientY < r.top + r.height * 0.42 ? -1 : now.findIndex((l) => !l.stuck && at > hour(l.leaves, day) - near && at < hour(l.arrives, day) + near);
+  };
 
   return (
     <section data-slot="moon-trip" aria-label="Your journey" className={cn("moon-tray @container min-w-0 [overflow-wrap:anywhere] text-[13px]/[19px] tracking-[-0.006em] text-foreground", className)} {...props}>
-      <div className="moon-panel px-4 pt-3.5 pb-4 @[560px]:px-5 @[560px]:pt-4">
-        <Told
-          to={minutes(last.arrives)}
-          ms={held ? 160 : 800}
-          format={clock}
-          said={`${time.format(last.arrives)} ${headline} ${second}`}
-          action={
-            earlier && (
-              <Button size="sm" variant={early ? "secondary" : "primary"} register={false} className="h-auto min-h-9 max-w-full shrink [&>span]:py-1.5" onClick={() => setEarly(!early)}>
-                {early ? "Take the later one" : `Leave at ${time.format(earlier.leaves)} instead`}
-              </Button>
-            )
-          }
-        >
-          {headline}
-          <span className={cn("block", lost >= 0 && "text-(--moon-warning)")}>{second}</span>
-        </Told>
+      <div
+        ref={view}
+        className="moon-trip-view"
+        data-held={held ? "" : undefined}
+        onPointerDown={(e) => {
+          const i = e.button ? -1 : under(e);
+          if (i < 0) return;
+          if (i !== which) setWhich(i);
+          pull.current = { x: e.clientX, late };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          const p = pull.current;
+          if (!p) return void (e.currentTarget.style.cursor = under(e) < 0 ? "" : "grab");
+          if (!held && Math.abs(e.clientX - p.x) < 4) return;
+          setHeld(true);
+          setLate(Math.min(most, Math.max(0, Math.round(p.late + ((e.clientX - p.x) / view.current!.clientWidth) * (to - from) * 60))));
+        }}
+        onPointerUp={() => ((pull.current = null), setHeld(false))}
+        onPointerCancel={() => ((pull.current = null), setHeld(false))}
+      >
+        <TripView
+          key={legs.length}
+          className="absolute inset-0 rounded-[inherit]"
+          rides={legs.map((l, i) => ({
+            by: l.by,
+            from: l.from,
+            to: l.to,
+            leaves: hour(now[i].leaves, day),
+            arrives: hour(now[i].arrives, day),
+            plan: [hour(plan[i].leaves, day), hour(plan[i].arrives, day)],
+            missed: now[i].missed,
+            late: now[i].late / 36e5,
+            tight: i > 0 && now[i].room < (l.change ?? 0) + 6,
+            wait: now[i].stuck && !now[i - 1]?.stuck ? "until tomorrow" : undefined,
+          }))}
+          from={from}
+          to={to}
+          sun={light}
+          moon={moonTonight(legs[0].leaves)}
+          hours={hours}
+          lasting={lasting}
+          words={[186, 110]}
+          duration={held ? 260 : 1250}
+        />
+        <div role="status" aria-label={`${time.format(last.arrives)} ${headline} ${short} ${rest}`.trim()} className="moon-trip-told">
+          <span aria-hidden className="block text-[40px]/[42px] font-[540] tracking-[-0.045em] tabular-nums">
+            <Count to={minutes(last.arrives)} ms={held ? 160 : 1100} format={clock} />
+          </span>
+          <span aria-hidden className="mt-0.5 block max-w-[21ch] text-[13px]/[18px] font-[480] text-pretty">
+            {headline}
+          </span>
+        </div>
+      </div>
 
-        <ol className="moon-trip mt-5" data-held={held ? "" : undefined}>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 px-3 pt-2.5 pb-2 @[560px]:px-4">
+        <p aria-hidden className="min-w-0 flex-1 basis-[230px] text-pretty text-muted-foreground">
+          <span className={cn("font-[560] transition-colors duration-(--moon-tempo-swap)", lost >= 0 ? "text-(--moon-warning)" : "text-foreground")}>{short}</span> {rest}
+        </p>
+        {earlier && (
+          <Button size="sm" variant="secondary" register={false} className="h-auto min-h-9 max-w-full shrink [&>span]:py-1.5" onClick={() => setEarly(!early)}>
+            {early ? "Take the later one" : `Leave at ${time.format(earlier.leaves)} instead`}
+          </Button>
+        )}
+      </div>
+
+      <div className="moon-panel px-2 pt-2 pb-4 @[560px]:px-2.5">
+        <ol className="moon-trip-legs" style={{ "--n": legs.length } as React.CSSProperties}>
           {legs.map((l, i) => {
             const r = now[i];
             const Icon = ICONS[l.by];
-            const planned = plan[i];
             return (
-              <li key={l.id} className="moon-trip-leg" style={{ "--late": `${i * 70}ms` } as React.CSSProperties}>
-                <button type="button" aria-pressed={which === i} className="moon-trip-pick moon-target @[680px]:flex @[680px]:h-full @[680px]:w-[210px] @[680px]:items-center" onClick={() => setWhich(i)}>
-                  <span className="flex items-center gap-2.5">
-                    <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-[8px] transition-colors duration-200", which === i ? "bg-foreground text-background" : "bg-(--moon-well) text-muted-foreground")}>
-                      <Icon className="size-4" />
+              <li key={l.id} className="min-w-0">
+                <button type="button" aria-pressed={which === i} className="moon-trip-pick" onClick={() => setWhich(i)}>
+                  <span className="block truncate text-[14px]/[19px] font-[550]">{l.from}</span>
+                  <span className={cn("mt-px block text-[13px]/[18px] tabular-nums", r.missed ? "font-[540] text-(--moon-warning)" : "text-muted-foreground")}>
+                    <span className="whitespace-nowrap">
+                      {time.format(r.leaves)} to {time.format(r.arrives)}
                     </span>
-                    <span className="min-w-0">
-                      <span className="block text-[14px]/[19px] font-[550]">{l.from}</span>
-                      <span className={cn("block text-[13px]/[18px] tabular-nums", r.missed ? "font-[540] text-(--moon-warning)" : "text-muted-foreground")}>
-                        {time.format(r.leaves)} to {time.format(r.arrives)}
-                        {r.stuck ? ", tomorrow" : r.missed ? ", the next one" : ""}
-                        {i > 0 && !r.stuck && <span className="font-[450] text-muted-foreground @[680px]:sr-only">, with {lasting(r.room)} to change</span>}
+                    {r.missed && (
+                      <span className="ms-1.5 whitespace-nowrap">
+                        <span className="sr-only">, </span>
+                        {r.stuck ? "tomorrow" : `+${lasting(Math.round((r.leaves - plan[i].leaves) / MIN))}`}
                       </span>
-                    </span>
+                    )}
+                    {i > 0 && !r.stuck && <span className="sr-only">, with {lasting(r.room)} to change</span>}
                   </span>
+                  <Icon aria-hidden className="moon-trip-by" />
                 </button>
-                <span aria-hidden className="moon-trip-line">
-                  {i > 0 && !r.stuck && (
-                    <span className="moon-trip-room" data-tight={r.room < (l.change ?? 0) + 6 ? "" : undefined} data-flip={(now[i].leaves - start) / (end - start) > 0.86 ? "" : undefined} style={{ "--a": x(now[i - 1].arrives), "--b": x(r.leaves) } as React.CSSProperties}>
-                      <span>{lasting(r.room)}</span>
-                    </span>
-                  )}
-                  <span className="moon-trip-gone" style={{ "--a": x(planned.leaves), "--b": x(planned.arrives), opacity: r.missed ? 1 : 0 } as React.CSSProperties} />
-                  <span className="moon-trip-ride" data-is={r.missed ? "later" : undefined} style={{ "--a": x(r.leaves), "--b": x(r.arrives - r.late) } as React.CSSProperties} />
-                  <span className="moon-trip-over" style={{ "--a": x(r.arrives - r.late), "--b": x(r.arrives) } as React.CSSProperties} />
-                </span>
               </li>
             );
           })}
-          <li aria-hidden className="moon-trip-axis">
-            {hours.map((t, i) => (
-              <span key={t} className={cn(i % 3 !== 1 && "hidden", i % 6 !== 1 && "@max-[480px]:hidden")} style={{ left: `${Number(x(t)) * 100}%` }}>
-                {time.format(t)}
-              </span>
-            ))}
-          </li>
         </ol>
-      </div>
-      <div className="moon-panel mt-[5px] px-4 pt-3.5 pb-4 @[560px]:px-5">
-        <Slider className="[overflow-wrap:break-word]" label={`${the} is late by, in minutes`} min={0} max={most} value={late} ticks={{ minor: 5, major: 15 }} onValueChange={(v) => (setHeld(true), setLate(v))} onValueCommitted={() => setHeld(false)} />
-        <p className="mt-2 text-[13px]/[18px] text-muted-foreground">
-          {NUMBERS[legs.length - 1] ?? legs.length - 1} {legs.length === 2 ? "change" : "changes"}. Press any part of it to make that one late instead.
-        </p>
+        <div className="mt-3.5 px-2 @[560px]:px-2.5">
+          <Slider className="[overflow-wrap:break-word]" label={`${the} is late by, in minutes`} min={0} max={most} value={late} ticks={{ minor: 5, major: 15 }} onValueChange={(v) => (setHeld(true), setLate(v))} onValueCommitted={() => setHeld(false)} />
+          <p className="mt-2 text-[13px]/[18px] text-muted-foreground">
+            {NUMBERS[legs.length - 1] ?? legs.length - 1} {legs.length === 2 ? "change" : "changes"}. Press any part of it, or pull it along in the picture, to make that one late instead.
+          </p>
+        </div>
       </div>
     </section>
   );

@@ -1,165 +1,94 @@
-/* stamp
- *
- * The die is one drawing on a 200-unit square; a size only says how wide it is
- * struck. Its ink is an SVG filter written by the component and seeded from the
- * words, so nothing here crawls.
- */
+/* stamp: holes, and nothing on the paper at all */
 
 [data-slot="moon-stamp"] {
-  --stamp-size: 132px;
+  /* what lies under the sheet is the ink at its strongest, because it is a whole sheet of it */
+  --moon-stamp-under: oklch(from currentColor 0.54 calc(c * 2.1) h);
+  --moon-stamp-deep: oklch(from currentColor 0.27 calc(c * 1.3) h);
+  --moon-stamp-edge: rgb(255 255 255 / 0.9);
+  --moon-stamp-shade: rgb(12 13 30 / 0.24);
 }
-[data-slot="moon-stamp"][data-size="sm"] {
-  --stamp-size: 96px;
+.dark [data-slot="moon-stamp"] {
+  --moon-stamp-under: oklch(from currentColor 0.72 calc(c * 1.5) h);
+  --moon-stamp-deep: oklch(from currentColor 0.16 calc(c * 0.5) h);
+  --moon-stamp-edge: rgb(255 255 255 / 0.2);
+  --moon-stamp-shade: rgb(0 0 0 / 0.5);
 }
-[data-slot="moon-stamp"][data-size="lg"] {
-  --stamp-size: 188px;
+[data-slot="moon-stamp"][data-ink="graphite"] {
+  --moon-stamp-under: color-mix(in oklab, var(--foreground) 64%, var(--card));
 }
 
 [data-slot="moon-stamp-face"] {
   display: block;
-  width: var(--stamp-size);
-  height: var(--stamp-size);
+  max-width: 100%;
+  height: auto;
   overflow: visible;
-  mix-blend-mode: var(--moon-ink-blend);
-  transform: rotate(var(--stamp-rotate));
+  rotate: var(--stamp-rotate);
 }
-[data-slot="moon-stamp-face"] text {
-  fill: currentColor;
-  stroke: none;
+[data-slot="moon-stamp-face"] > [data-layer="edge"] {
+  fill: var(--moon-stamp-edge);
 }
-[data-slot="moon-stamp-word"] {
-  font-family: var(--moon-font-editorial);
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+[data-slot="moon-stamp-face"] > [data-layer="shade"] {
+  fill: var(--moon-stamp-deep);
 }
-[data-slot="moon-stamp-ring"],
-[data-slot="moon-stamp-date"] {
-  font-family: var(--moon-font-stamp);
-  font-weight: 700;
-  text-transform: uppercase;
+[data-slot="moon-stamp-face"] > [data-layer="under"] {
+  fill: var(--moon-stamp-under);
 }
-[data-slot="moon-stamp-ring"] {
-  letter-spacing: 0.12em;
+[data-slot="moon-stamp-by"] {
+  display: block;
+  margin-top: 9px;
+  font-size: 11.5px;
+  line-height: 15px;
+  letter-spacing: -0.002em;
+  color: var(--muted-foreground);
 }
-[data-slot="moon-stamp-date"] {
-  font-size: 14px;
-  letter-spacing: 0.09em;
-}
-
-/* dark ink draws the night and leaves the light; pale ink draws the light, and only hints at the night */
-[data-slot="moon-stamp-light"] {
-  display: none;
-}
-.dark [data-slot="moon-stamp-light"] {
-  display: inline;
-}
-.dark [data-slot="moon-stamp-sky"] {
-  opacity: 0.42;
+[data-slot="moon-stamp-bits"] {
+  position: absolute;
+  top: -24px;
+  left: -60px;
+  max-width: none;
+  color: var(--moon-stamp-paper, var(--card));
+  pointer-events: none;
 }
 
-/* the small one, for tables: a dot off the same pad, and the word */
+/* the small one, for tables: one hole, and the word */
 [data-slot="moon-stamp"][data-size="badge"] {
-  font-size: 15.5px;
-  line-height: 20px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 540;
 }
 [data-slot="moon-stamp-dot"] {
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 0 1.5px var(--moon-stamp-paper, var(--card)), 0 0 0 2.25px currentColor;
+  background: var(--moon-stamp-under);
+  box-shadow:
+    inset 0 1.6px 0 -0.4px var(--moon-stamp-deep),
+    0 0.8px 0 var(--moon-stamp-edge);
 }
 
-/* The press is never drawn, only its shadow: a round patch of shade that gathers
-   and sharpens as the die comes down, then lifts away with it. */
-[data-slot="moon-stamp-shadow"] {
-  position: relative;
-  pointer-events: none;
-  visibility: hidden;
-}
-[data-slot="moon-stamp-shadow"]::before {
-  content: "";
-  position: absolute;
-  inset: -4%;
-  border-radius: 50%;
-  background: var(--moon-scrim);
-}
-
-/* Landing, 640 ms: the shade gathers (0–190), the ink is there at contact and the
-   rubber settles on a short spring while the shade lifts away. The ink is wet
-   when it lands and takes another second to dry. */
-[data-slot="moon-stamp"][data-playing] [data-slot="moon-stamp-shadow"] {
-  animation: moon-stamp-shadow 640ms linear var(--stamp-delay, 0ms) both;
-}
+/* the pins go through it from left to right, and it is there as soon as they have */
 [data-slot="moon-stamp"][data-playing] [data-slot="moon-stamp-face"] {
-  animation:
-    moon-stamp-ink 1700ms linear var(--stamp-delay, 0ms) both,
-    moon-stamp-press 640ms linear var(--stamp-delay, 0ms) both;
+  animation: moon-stamp-through 420ms linear var(--stamp-delay, 0ms) backwards;
 }
-
-@keyframes moon-stamp-shadow {
-  0% {
-    visibility: visible;
-    opacity: 0;
-    filter: blur(14px);
-    transform: translateY(16px) scale(1.16);
-    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+[data-slot="moon-stamp"][data-playing] [data-slot="moon-stamp-by"] {
+  animation: moon-stamp-by 520ms var(--moon-ease-quiet) calc(var(--stamp-delay, 0ms) + 420ms) backwards;
+}
+@keyframes moon-stamp-through {
+  from {
+    clip-path: inset(-10px 100% -10px 0);
   }
-  30% {
-    opacity: 0.55;
-    filter: blur(3px);
-    transform: translateY(1px) scale(1.01);
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  to {
+    clip-path: inset(-10px -140px -10px 0);
   }
-  /* lifted as the ink appears, so the impression is never seen through shade */
-  62% {
-    opacity: 0;
-    filter: blur(12px);
-    transform: translateY(10px) scale(1.1);
-  }
-  99.9% {
-    visibility: visible;
-  }
-  100% {
-    visibility: hidden;
+}
+@keyframes moon-stamp-by {
+  from {
     opacity: 0;
   }
 }
-/* 11.4% of 1700 ms is the moment of contact */
-@keyframes moon-stamp-ink {
-  0%,
-  11.3% {
-    opacity: 0;
-    filter: none;
-  }
-  11.4% {
-    opacity: 1;
-    filter: brightness(0.55) saturate(1.2);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
-  }
-  100% {
-    opacity: 1;
-    filter: brightness(1) saturate(1);
-  }
-}
-/* …and the rubber gives a little under the press, then springs back flat. */
-@keyframes moon-stamp-press {
-  0%,
-  30% {
-    scale: 1.03;
-    animation-timing-function: var(--moon-ease-thud);
-  }
-  100% {
-    scale: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="moon-stamp-shadow"] {
-    display: none;
-  }
-  [data-slot="moon-stamp"][data-playing] [data-slot="moon-stamp-face"] {
+  [data-slot="moon-stamp"][data-playing] [data-slot="moon-stamp-face"],
+  [data-slot="moon-stamp"][data-playing] [data-slot="moon-stamp-by"] {
     animation: none;
   }
 }
