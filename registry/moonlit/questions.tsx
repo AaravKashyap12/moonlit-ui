@@ -4,6 +4,7 @@ import { Tabs } from "@base-ui/react/tabs";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { isThing, Thing, type ThingName } from "./things";
 import "./moonlit.css";
 import "./block.css";
 import "./questions.css";
@@ -13,9 +14,15 @@ import "./questions.css";
  *
  * Someone reading a page of questions wants a word: yes, no, eight pounds. Everywhere else that word is the first
  * thing in a paragraph, inside a box, behind a plus sign. Here it is as big as there is room for. Run down the list
- * and it changes with you: yes, never, two minutes, no. The why of it is one short paragraph underneath, for whoever
- * wants it. It has a way of making you answer honestly, because “It depends” looks terrible at this size.
+ * and it changes with you: yes, never, two minutes, no. Each is a poster of its own, in its own colour, with a thing
+ * on it that says the same: a door standing open, eight coins, a diary with a lock on it. The why of it is one short
+ * paragraph at the foot, for whoever wants it. It has a way of making you answer honestly, because “It depends” looks
+ * terrible at this size.
  */
+
+/** The colours a poster can have, in the order they are given out when none is chosen. */
+const TONES = ["yellow", "mint", "red", "sky", "pink", "green", "cream"] as const;
+export type QuestionTone = (typeof TONES)[number];
 
 export type Question = {
   /** The question, as somebody would ask it. */
@@ -25,6 +32,10 @@ export type Question = {
   /** The why of it, in a sentence or three. */
   why: React.ReactNode;
   link?: { label: string; href: string };
+  /** What stands beside the answer: one of the things there are, or a picture of your own, about as wide as it is tall. */
+  picture?: ThingName | React.ReactElement;
+  /** The colour of its poster. Left out, they go round. */
+  tone?: QuestionTone;
 };
 export type QuestionsProps = Omit<React.ComponentProps<"section">, "children" | "title"> & {
   questions?: Question[];
@@ -83,26 +94,55 @@ function Word({ children, leaving, still }: { children: string; leaving?: boolea
   );
 }
 
+/** Twelve rays, from behind whatever stands there. */
+const RAYS = Array.from({ length: 12 }, (_, i) => [i / 12, (i + 0.5) / 12].map((t) => `${Math.round(Math.cos(t * 2 * Math.PI + 0.06) * 900)} ${Math.round(Math.sin(t * 2 * Math.PI + 0.06) * 900)}`).join("L")).map((d) => `M0 0L${d}Z`).join("");
+
+export type QuestionPosterProps = {
+  word: string;
+  picture?: Question["picture"];
+  tone?: QuestionTone;
+  /** It was there when the page opened, and nothing in it moves. */
+  still?: boolean;
+  /** Another is being put over it. */
+  leaving?: boolean;
+  className?: string;
+};
+/** An answer in a word, as big as there’s room for, with a thing beside it. */
+export function QuestionPoster({ word, picture, tone = "yellow", still, leaving, className }: QuestionPosterProps) {
+  return (
+    <div aria-hidden className={cn("moon-questions-poster", className)} data-tone={tone} data-arriving={still || leaving ? undefined : ""}>
+      <svg className="moon-questions-rays" viewBox="-60 -60 100 100" preserveAspectRatio="xMaxYMax slice">
+        <path d={RAYS} />
+      </svg>
+      {picture && <div className="moon-questions-thing">{isThing(picture) ? <Thing name={picture} /> : picture}</div>}
+      <Word still={still} leaving={leaving}>
+        {word}
+      </Word>
+    </div>
+  );
+}
+
 /** A list of questions, and the answer to the one in hand, as large as it will go. */
 export function Questions({ questions = SAMPLE, title = "Asked, and answered", other = { text: "Something else?", label: "Ask us", href: "#" }, defaultOpen = 0, className, ...props }: QuestionsProps) {
   const [open, setOpen] = useState(defaultOpen);
   const [near, setNear] = useState<number | null>(null);
-  const [gone, setGone] = useState<{ word: string; key: number } | null>(null);
+  const [gone, setGone] = useState<{ i: number; key: number } | null>(null);
   /** The answer on show, and how many there have been. */
   const [last, setLast] = useState({ i: defaultOpen, n: 0 });
   const wait = useRef(0);
   const at = near ?? open;
   const now = questions[at];
+  const toneOf = (i: number) => questions[i]?.tone ?? TONES[i % TONES.length];
 
-  // the word that is leaving goes on above while the next comes up under it
+  // the poster that was there stays up until the next one is over it
   if (last.i !== at) {
     setLast({ i: at, n: last.n + 1 });
     const was = questions[last.i];
-    if (was) setGone({ word: was.word, key: last.n + 1 });
+    if (was) setGone({ i: last.i, key: last.n });
   }
   useEffect(() => {
     if (!gone) return;
-    const t = setTimeout(() => setGone(null), 460);
+    const t = setTimeout(() => setGone(null), 560);
     return () => clearTimeout(t);
   }, [gone]);
   useEffect(() => () => clearTimeout(wait.current), []);
@@ -131,7 +171,7 @@ export function Questions({ questions = SAMPLE, title = "Asked, and answered", o
                 )}
               >
                 <span className="flex-1">{q.ask}</span>
-                <span aria-hidden className={cn("shrink-0 text-[13px] font-[480] text-(--moon-subtle-foreground) transition-opacity duration-(--moon-tempo-hover)", i === at && "opacity-0")}>
+                <span aria-hidden data-tone={toneOf(i)} className="moon-questions-label">
                   {q.word}
                 </span>
               </Tabs.Tab>
@@ -148,29 +188,23 @@ export function Questions({ questions = SAMPLE, title = "Asked, and answered", o
         </div>
 
         {/* on a narrow screen the answer stands over the list, and stays there as the list goes by */}
-        <div className="sticky top-0 z-10 order-2 -mx-1 border-b bg-(--moon-questions-ground,var(--background)) px-1 pt-1 pb-3 [--tallest:150px] @[860px]:static @[860px]:order-none @[860px]:mx-0 @[860px]:bg-transparent @[860px]:border-b-0 @[860px]:px-0 @[860px]:pt-0 @[860px]:pb-0 @[860px]:flex @[860px]:flex-col @[860px]:justify-between @[860px]:[--tallest:290px]">
-          <div className="relative">
-            <Word key={last.n} still={last.n === 0}>
-              {now.word}
-            </Word>
-            {gone && (
-              <Word key={`gone-${gone.key}`} leaving>
-                {gone.word}
-              </Word>
-            )}
+        <div className="sticky top-0 z-10 order-2 -mx-1 bg-(--moon-questions-ground,var(--background)) px-1 py-3 @[860px]:static @[860px]:order-none @[860px]:mx-0 @[860px]:bg-transparent @[860px]:p-0">
+          <div className="moon-questions-wall" data-tone={toneOf(at)}>
+            {gone && questions[gone.i] && <QuestionPoster key={gone.key} leaving word={questions[gone.i]!.word} picture={questions[gone.i]!.picture} tone={toneOf(gone.i)} />}
+            <QuestionPoster key={last.n} still={last.n === 0} word={now.word} picture={now.picture} tone={toneOf(at)} />
+            {questions.map((q, i) => (
+              <Tabs.Panel key={q.ask} value={i} keepMounted hidden={i !== at} className={cn("moon-questions-why", last.n > 0 && "moon-arrive")}>
+                <p className="sr-only">{q.word}</p>
+                <p>{q.why}</p>
+                {q.link && (
+                  <a href={q.link.href} className="mt-2.5 inline-flex items-center gap-1.5 rounded-sm font-[580] underline decoration-1 underline-offset-4 outline-none hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">
+                    {q.link.label}
+                    <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
+                  </a>
+                )}
+              </Tabs.Panel>
+            ))}
           </div>
-          {questions.map((q, i) => (
-            <Tabs.Panel key={q.ask} value={i} keepMounted hidden={i !== at} className={cn("min-h-[92px] max-w-[46ch] text-[15px]/[23px] tracking-[-0.011em] text-pretty outline-none focus-visible:rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring @[860px]:min-h-[132px] @[860px]:text-[17px]/[27px]", last.n > 0 && "moon-arrive")}>
-              <p className="sr-only">{q.word}</p>
-              <p className="text-muted-foreground">{q.why}</p>
-              {q.link && (
-                <a href={q.link.href} className="mt-3 inline-flex items-center gap-1.5 rounded-sm font-[540] underline-offset-4 outline-none hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
-                  {q.link.label}
-                  <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
-                </a>
-              )}
-            </Tabs.Panel>
-          ))}
         </div>
       </Tabs.Root>
     </section>
@@ -178,11 +212,11 @@ export function Questions({ questions = SAMPLE, title = "Asked, and answered", o
 }
 
 const SAMPLE: Question[] = [
-  { ask: "Can I leave whenever I like?", word: "Yes", why: "Press one button and it stops at the end of the month. Nobody rings you up to talk you out of it." },
-  { ask: "What does it cost?", word: "£8", why: "A month, for each person. Paid by the year it comes to £6. Up to three people is free, and stays free.", link: { label: "See the plans", href: "#" } },
-  { ask: "Do you read what we write?", word: "Never", why: "Your notes are locked with a key that only your team holds. We couldn’t read them if we wanted to." },
-  { ask: "How long does it take to set up?", word: "2 minutes", why: "Paste a list of your people and you’re in. Bringing your old notes over takes a little longer, and happens while you work." },
-  { ask: "Does it work without the internet?", word: "Partly", why: "You can read and write everything you’ve opened this week. It is all sent when you’re back. Search needs a connection." },
-  { ask: "Is there an app for my phone?", word: "Not yet", why: "The website works well on a phone and can be kept on your home screen. An app is on the list for spring, and we’d sooner say so than call the website one." },
-  { ask: "Can I take my work with me?", word: "All of it", why: "As plain text and pictures, in folders named the way you named them. You don’t have to ask us first." },
+  { ask: "Can I leave whenever I like?", word: "Yes", picture: "door", why: "Press one button and it stops at the end of the month. Nobody rings you up to talk you out of it." },
+  { ask: "What does it cost?", word: "£8", picture: "coins", why: "A month, for each person. Paid by the year it comes to £6. Up to three people is free, and stays free.", link: { label: "See the plans", href: "#" } },
+  { ask: "Do you read what we write?", word: "Never", picture: "diary", why: "Your notes are locked with a key that only your team holds. We couldn’t read them if we wanted to." },
+  { ask: "How long does it take to set up?", word: "2 minutes", picture: "kettle", why: "Paste a list of your people and you’re in. Bringing your old notes over takes a little longer, and happens while you work." },
+  { ask: "Does it work without the internet?", word: "Partly", picture: "glass", why: "You can read and write everything you’ve opened this week. It is all sent when you’re back. Search needs a connection." },
+  { ask: "Is there an app for my phone?", word: "Not yet", picture: "sprout", why: "The website works well on a phone and can be kept on your home screen. An app is on the list for spring, and we’d sooner say so than call the website one." },
+  { ask: "Can I take my work with me?", word: "All of it", picture: "suitcase", why: "As plain text and pictures, in folders named the way you named them. You don’t have to ask us first." },
 ];

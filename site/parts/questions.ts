@@ -5,9 +5,9 @@ export const part: PartMeta = {
   name: "Questions",
   kind: "Section",
   wide: true,
-  purpose: "Frequent questions, each answered in one word as big as there is room for.",
+  purpose: "Frequent questions, each answered by a poster with one big word on it.",
   behaviour:
-    "Run down the list and the answer changes with you: Yes, £8, Never, Not yet. The word is as large as will fit, its letters coming up as the last ones go, and the why of it is one short paragraph underneath. Every answer can also be read in the list itself, in small, without touching anything.",
+    "Run down the list and the answer changes with you: Yes, £8, Never, Not yet. Each is a poster in its own colour, pasted over the last one, with a thing on it that says the same: a door that opens, eight coins, a diary that locks. The why of it is one short paragraph at the foot. Every answer can also be read in the list itself, on a small label, without touching anything.",
   file: "registry/moonlit/questions.tsx",
   deps: ["@base-ui/react", "lucide-react"],
   states: [
@@ -20,22 +20,27 @@ export const part: PartMeta = {
     "Every answer is on the page, so a search engine and the browser’s own search find it",
     "On a phone the answer stays at the top while the list goes by",
     "An answer fits itself to its room: one word as large as it will go, a longer one on two or three lines",
+    "Ten things are drawn for it, and it takes a picture of your own. Without one the word has the poster to itself",
   ],
   keys: [
     ["↑ ↓", "The question before, the next one"],
     ["Home · End", "The first, the last"],
   ],
   props: [
-    ["questions", "{ ask, word, why, link? }[]", "word is the answer in a word or two; why is the rest of it"],
+    ["questions", "{ ask, word, why, link?, picture?, tone? }[]", "word is the answer in a word or two; why is the rest of it"],
+    ["picture", "\"door\" | \"coins\" | \"diary\" | \"kettle\" | \"glass\" | \"sprout\" | \"suitcase\" | \"chairs\" | \"calendar\" | \"pencil\" | ReactElement", "What stands beside the word"],
+    ["tone", "\"yellow\" | \"mint\" | \"red\" | \"sky\" | \"pink\" | \"green\" | \"cream\"", "The colour of its poster. They go round if it’s left out"],
+    ["QuestionPoster", "{ word, picture, tone }", "One poster, without the list"],
     ["title", "ReactNode", "The heading"],
     ["other", "{ text, label, href } | null", "The last line, for a question that isn’t there"],
     ["defaultOpen", "number = 0", "The question answered at first"],
     ["--moon-questions-ground", "CSS colour = var(--background)", "What the page behind it is. On a phone the answer stays in sight, and the questions go by under it"],
   ],
   motion: [
-    ["Letters in", "from below · 620 ms · cubic-bezier(.2,.8,.12,1) · 26 ms apart"],
-    ["Letters out", "upwards · 300 ms · 14 ms apart"],
-    ["Reduced motion", "one word fades into the next"],
+    ["A poster", "is pasted over the last one from the foot up · 520 ms · cubic-bezier(.2,.8,.12,1)"],
+    ["The word", "its letters come up · 560 ms, 24 ms apart"],
+    ["The thing", "does what the answer says, once: the door opens, the coins drop, the lock shuts · up to 1.1 s"],
+    ["Reduced motion", "one poster fades in over the other, and nothing on it moves"],
   ],
   rules: [
     "Say no when it is no. A list of yeses isn’t believed.",
@@ -46,9 +51,9 @@ export const part: PartMeta = {
     imports: `import { Questions } from "@/components/moonlit/questions";`,
     code: `<Questions
   questions={[
-    { ask: "Can I leave whenever I like?", word: "Yes", why: "Press one button and it stops at the end of the month." },
-    { ask: "What does it cost?", word: "£8", why: "A month, for each person." },
-    { ask: "Is there an app for my phone?", word: "Not yet", why: "It is on the list for spring." },
+    { ask: "Can I leave whenever I like?", word: "Yes", picture: "door", why: "Press one button and it stops at the end of the month." },
+    { ask: "What does it cost?", word: "£8", picture: "coins", why: "A month, for each person." },
+    { ask: "Is there an app for my phone?", word: "Not yet", picture: "sprout", why: "It is on the list for spring." },
   ]}
 />`,
   },

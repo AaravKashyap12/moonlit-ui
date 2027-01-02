@@ -57,7 +57,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
     ["pricing","Pricing","Plans, what each would really cost at your size, and where one overtakes another.","people","pricing page"],
     ["team-members","Team members","Who is in a workspace, and what each of them can open.","team","team permissions page"],
     ["calendar-app","Calendar","A working week, Monday to Friday, drawn by the time you have left in it.","week","week calendar"],
-    ["questions","Questions","Frequent questions, each answered in one word as big as there is room for.","list","FAQ section"],
+    ["questions","Questions","Frequent questions, each answered by a poster with one big word on it.","list","FAQ section"],
     ["call-to-action","Call to action","The end of a page: what somebody could have by a certain minute today.","now","call to action section"],
     ["onboarding","Onboarding","A first screen with one box in it: paste anything, and it becomes a workspace.","mess","onboarding page"],
     ["features","Features you can take away","What a product does, as switches on one working thing.","play","features section"],
