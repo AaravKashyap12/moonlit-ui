@@ -42,7 +42,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
     ["correction","Correction","Lets someone say exactly what was wrong in an answer, and what’s right.","answer","AI answer correction"],
     ["what-it-read","What it read","Shows which pages of your files it opened, and which it never looked at.","contract","map of the files an AI read"],
     ["usage-line","Usage line","Says when your allowance will run out, and what would make it last.","short","AI usage limit chart"],
-    ["model-picker","Model picker","Chooses a model by what it’ll cost and how long you’ll wait, for the question you’re asking.","choices","AI model selector"],
+    ["model-picker","Model picker","Chooses a model by how long you’d wait and what it would cost, for the question you’re asking.","choices","AI model selector"],
     ["data-answer","Data answer","Answers a question about your figures, and lets you change what it took for granted.","owed","AI answer with a chart"],
     ["thread","Thread","Lets someone find their way back in a long conversation.","reading","long AI chat thread"],
   ]],

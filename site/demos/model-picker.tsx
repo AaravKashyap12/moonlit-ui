@@ -1,8 +1,9 @@
 "use client";
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ModelChoices, ModelPicker, type ModelChoice } from "@/registry/moonlit/model-picker";
+import { pour, SandTimer } from "@/registry/moonlit/sand-timer";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/model-picker";
 
@@ -19,11 +20,7 @@ const bare = MODELS.map(({ record: _, ...m }) => m);
 
 function Choices(props: Partial<React.ComponentProps<typeof ModelChoices>>) {
   const [value, setValue] = useState("everyday");
-  return (
-    <div className="rounded-2xl bg-card p-2 py-3 shadow-[0_0_0_1px_var(--moon-border-strong)]">
-      <ModelChoices models={MODELS} ask={ASK} month={MONTH} value={value} onChange={setValue} {...props} />
-    </div>
-  );
+  return <ModelChoices models={MODELS} ask={ASK} month={MONTH} value={value} onChange={setValue} {...props} />;
 }
 function FromButton() {
   const [value, setValue] = useState("everyday");
@@ -61,46 +58,49 @@ function State({ state }: { state: string }) {
 }
 function Proof({ state }: { state: string }) {
   return (
-    <div className="mx-auto w-full max-w-[360px]">
+    <div className="mx-auto w-full max-w-[440px]">
       <State key={state} state={state} />
     </div>
   );
 }
 
-/** Tile: three waits set off together, three times as fast as they really are. */
+const SHELF = [
+  { name: "Quick", price: "0.4p", wait: 3.9, first: 0.1, coins: 0.4 },
+  { name: "Everyday", price: "3.5p", wait: 8.4, first: 0.11, coins: 3.5 },
+  { name: "Thorough", price: "21p", wait: 23.5, first: 0.38, coins: 21.1 },
+];
+/** Tile: three of them turned over together, and run four times as fast as they really do. */
 function Tile({ run }: { run: number }) {
-  const rows = [
-    ["Quick", "0.4p", 3.9],
-    ["Everyday", "3.5p", 8.4],
-    ["Thorough", "21p", 23.5],
-  ] as const;
-  const [s, setS] = useState(24);
+  const shelf = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!run || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const glasses = [...shelf.current!.querySelectorAll("svg")];
     const start = performance.now();
     let raf = requestAnimationFrame(function step(t) {
-      const now = Math.max(0, ((t - start) / 1000) * 3);
-      setS(now);
-      if (now < 24) raf = requestAnimationFrame(step);
+      const ms = Math.max(0, t - start);
+      const turned = ms < 420 ? (1 - (1 - ms / 420) ** 3) * 180 : 0;
+      glasses.forEach((svg, i) => pour(svg, turned ? 1 : Math.min(1, ((ms - 420) / 1000) * (4 / SHELF[i]!.wait)), SHELF[i]!.first, turned));
+      if (ms < 6500) raf = requestAnimationFrame(step);
     });
-    return () => (cancelAnimationFrame(raf), setS(24));
+    return () => (cancelAnimationFrame(raf), glasses.forEach((svg, i) => pour(svg, 1, SHELF[i]!.first)));
   }, [run]);
   return (
-    <div className="moon-model grid w-[232px] gap-3.5">
-      {rows.map(([name, price, wait]) => (
-        <div key={name}>
-          <div className="flex justify-between">
-            <strong className="font-[560]">{name}</strong>
-            <span className="moon-model-price">{price}</span>
-          </div>
-          <span className="moon-model-wait !mt-1 !grid-cols-[minmax(0,1fr)_34px]">
-            <span style={{ width: `${(wait / 23.5) * 100}%`, "--model-first": name === "Thorough" ? "38%" : "10%", "--model-run": Math.min(1, s / wait) } as React.CSSProperties}>
-              <i />
-            </span>
-            <span>{Math.round(Math.min(s, wait))} s</span>
-          </span>
+    <div className="moon-tray w-[248px] !rounded-[17px] !p-1">
+      <div ref={shelf} className="moon-model flex h-[166px] flex-col justify-end !rounded-[13px] pb-2.5">
+        <div className="moon-model-list !px-1.5" style={{ "--model-across": "58fr 80fr 90fr" } as React.CSSProperties}>
+          {SHELF.map((m, i) => (
+            <div key={m.name} className="moon-model-row !cursor-[inherit]" data-chosen={i === 1 || undefined} data-sand-colour={i}>
+              <span className="moon-model-picture">
+                <SandTimer id={`tile-sand-${i}`} size={Math.cbrt(m.wait / 23.5)} first={m.first} coins={m.coins} />
+              </span>
+              <span className="moon-model-ticket">
+                <strong className="!pe-0">{m.name}</strong>
+                <span className="moon-model-price">{m.price}</span>
+              </span>
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   );
 }

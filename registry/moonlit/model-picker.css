@@ -1,147 +1,290 @@
-/* model picker: a price for this question, and a lane where each wait runs at its real speed */
+/* model picker: a shelf of sand timers on a pistachio wall, each with its coins beside it and a ticket on the edge of the shelf */
 
 @layer components {
   .moon-model {
+    --model-wall: #bfe0b6;
+    --model-light: #d6edcf;
+    --model-ink: #1a3526;
+    --model-quiet: #3d5a49;
+    --model-shelf: #fbf8ea;
+    --model-edge: #e3decb;
+    --model-ticket: #fff;
+    --model-ticket-ink: #16271d;
+    --model-ticket-quiet: #55645a;
+    --model-wood: #1f5440;
+    --model-wood-light: #2d6d53;
+    --model-wood-dark: #173f2f;
+    container-type: inline-size;
     width: 100%;
-    color: var(--foreground);
+    overflow: hidden;
+    border-radius: 14px;
+    background: linear-gradient(100deg, var(--model-light), var(--model-wall) 62%);
+    color: var(--model-ink);
     font-family: var(--moon-font-sans);
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 13px;
+    line-height: 17px;
     text-align: start;
     font-variant-numeric: tabular-nums;
   }
+  .dark .moon-model {
+    --model-wall: #2a4e3d;
+    --model-light: #325b47;
+    --model-ink: #e9f4e6;
+    --model-quiet: #b5cdbb;
+    --model-shelf: #cfcbb6;
+    --model-edge: #a9a690;
+    --model-ticket: #1a3428;
+    --model-ticket-ink: #eef6ec;
+    --model-ticket-quiet: #b3c8b8;
+    --model-wood: #143a2b;
+    --model-wood-light: #1e5140;
+    --model-wood-dark: #0d281e;
+  }
   .moon-model-title {
-    padding: 0 10px 6px;
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--muted-foreground);
+    padding: 13px 16px 0;
+    font-weight: 500;
   }
   .moon-model-list {
     display: grid;
-    gap: 2px;
+    grid-template-columns: var(--model-across);
+    isolation: isolate;
+    padding: 0 8px;
   }
+  /* as many of them on a phone as there's room to press */
+  @container (width < 372px) {
+    .moon-model-list[data-many] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* what stands on the shelf, and what hangs from its edge: both in line with the ones beside it */
   .moon-model-row {
+    position: relative;
     display: grid;
-    grid-template-columns: 16px minmax(0, 1fr) auto;
-    column-gap: 11px;
-    align-items: baseline;
-    padding: 9px 10px 10px;
-    border-radius: 11px;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    min-width: 0;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
-  }
-  .moon-model-row[data-chosen] {
-    background: var(--muted);
-  }
-  @media (hover: hover) {
-    .moon-model-row:not([data-chosen], [data-short]):hover {
-      background: rgb(from var(--foreground) r g b / 0.035);
-      transition-duration: 60ms;
-    }
   }
   .moon-model-row[data-short] {
     cursor: default;
   }
+  .moon-model-wait {
+    display: contents;
+  }
+  /* its own piece of the shelf, which goes on behind whatever stands next to it */
+  .moon-model-picture {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-top: 12px;
+    padding-bottom: 7px;
+  }
+  .moon-model-picture::before {
+    content: "";
+    position: absolute;
+    inset-inline: -9px;
+    bottom: -12px;
+    z-index: -1;
+    height: 27px;
+    background: linear-gradient(var(--model-shelf) 15px, var(--model-edge) 15px);
+    box-shadow: 0 7px 0 rgb(from var(--model-wood-dark) r g b / 0.14);
+  }
+  .moon-model-row:last-child .moon-model-picture::before {
+    inset-inline-end: -999px;
+  }
+  .moon-model-ticket {
+    position: relative;
+    display: block;
+    margin: 0 3px;
+    padding: 6px 8px 7px;
+    border-radius: 4px;
+    background: var(--model-ticket);
+    color: var(--model-ticket-ink);
+    font-size: 12.5px;
+    line-height: 16px;
+    box-shadow: 0 1px 2px rgb(from var(--model-wood-dark) r g b / 0.28);
+    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-model-row[data-chosen] .moon-model-ticket {
+    --model-ticket: #16271d;
+    --model-ticket-ink: #fff;
+    --model-ticket-quiet: #c4d3c8;
+    transition-duration: 60ms;
+  }
+  .dark .moon-model-row[data-chosen] .moon-model-ticket {
+    --model-ticket: #f6f4e8;
+    --model-ticket-ink: #12241a;
+    --model-ticket-quiet: #4d5d52;
+  }
+  @media (hover: hover) {
+    .moon-model-row:not([data-chosen], [data-short]):hover .moon-model-ticket {
+      background: color-mix(in oklab, var(--model-ticket) 84%, var(--model-wall));
+      transition-duration: 60ms;
+    }
+  }
+  .moon-model-ticket > strong {
+    display: block;
+    padding-inline-end: 14px;
+    font-weight: 580;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .moon-model-row[data-short] .moon-model-ticket {
+    align-self: start;
+    color: var(--model-ticket-quiet);
+  }
+  .moon-model-price,
+  .moon-model-time {
+    display: block;
+  }
+  .moon-model-time {
+    color: var(--model-ticket-quiet);
+    white-space: nowrap;
+  }
+  .moon-model-wait[data-running] .moon-model-time {
+    color: var(--model-ticket-ink);
+  }
   .moon-model-dot {
-    align-self: center;
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 7px;
+    display: block;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1.5px rgb(from var(--foreground) r g b / 0.42);
+    box-shadow: inset 0 0 0 1.5px var(--model-ticket-quiet);
     outline: none;
   }
   .moon-model-dot[data-checked] {
-    box-shadow: inset 0 0 0 5px var(--foreground);
+    box-shadow: inset 0 0 0 3.5px var(--model-ticket-ink);
   }
+  /* still there for a screen reader, which has to hear why it can't be had */
   .moon-model-dot[data-disabled] {
-    box-shadow: inset 0 0 0 1.5px var(--border);
+    box-shadow: none;
   }
-  .moon-model-row:has(.moon-model-dot:focus-visible) {
-    outline: 2px solid var(--ring);
-    outline-offset: -1px;
-  }
-  .moon-model-row > strong {
-    font-weight: 560;
-    overflow-wrap: anywhere;
-  }
-  .moon-model-row[data-short] > strong {
-    font-weight: 500;
-    color: var(--muted-foreground);
-  }
-  .moon-model-price {
-    font-weight: 560;
-  }
-  .moon-model-note {
-    grid-column: 2 / -1;
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--muted-foreground);
-    text-wrap: pretty;
-  }
-  .moon-model-row[data-short] > .moon-model-note {
-    color: var(--moon-warning);
-  }
-  .moon-model-wait {
-    grid-column: 2 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 82px;
-    align-items: center;
-    margin-top: 5px;
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--muted-foreground);
-  }
-  .moon-model-wait > span:last-child {
-    text-align: end;
-  }
-  /* its whole length is there from the start; the run fills it */
-  .moon-model-wait > span:first-child {
-    --model-run: 1;
-    position: relative;
-    display: block;
-    min-width: 5px;
-    height: 5px;
-    overflow: hidden;
-    border-radius: 2.5px;
-    background: rgb(from var(--foreground) r g b / 0.1);
-  }
-  .moon-model-wait i {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to right, rgb(from var(--moon-brand) r g b / 0.36) var(--model-first), var(--moon-brand) var(--model-first));
-    clip-path: inset(0 calc(100% - var(--model-run) * 100%) 0 0);
-  }
-  [dir="rtl"] .moon-model-wait i {
-    transform: scaleX(-1);
-  }
-  .moon-model-wait > [data-running] + span {
-    color: var(--foreground);
+  .moon-model-row:has(.moon-model-dot:focus-visible) .moon-model-ticket {
+    outline: 2px solid var(--model-ink);
+    outline-offset: 2px;
   }
   .moon-model-foot {
-    margin-top: 8px;
-    padding: 10px 10px 0;
-    border-top: 1px solid var(--border);
-    font-size: 13px;
-    line-height: 19px;
+    display: grid;
+    gap: 3px;
+    padding: 14px 16px 15px;
+    color: var(--model-quiet);
+    text-wrap: pretty;
   }
-  .moon-model-foot > p + p {
-    color: var(--muted-foreground);
+  .moon-model-foot strong {
+    font-weight: 560;
+    color: var(--model-ink);
   }
-  .moon-model-foot > p > span {
+  .moon-model-foot > p > :not(:first-child),
+  .moon-model-foot > p > strong:only-child:not(:first-child) {
     margin-inline-start: 7px;
-    font-weight: 500;
-    color: var(--foreground);
+  }
+  .moon-model-foot > p > strong + span {
+    margin-inline-start: 7px;
   }
   .moon-model-panel {
-    width: min(340px, var(--available-width, 340px));
-    padding: 12px 8px 12px;
+    /* its arrow is cut from the same wall */
+    --popover: #c4e3bb;
+    width: min(412px, var(--available-width, 412px));
+    max-width: none;
+    padding: 0;
   }
-  @media (pointer: coarse) {
-    .moon-model-row {
-      padding-block: 12px;
-    }
+  .dark .moon-model-panel {
+    --popover: #2a4e3d;
+  }
+
+  /* ---- the timers */
+  .moon-sand {
+    position: relative;
+    display: block;
+    flex: none;
+    max-width: none;
+    overflow: visible;
+  }
+  .moon-model-row {
+    --sand: #f2bd27;
+  }
+  .moon-model-row[data-sand-colour="1"] {
+    --sand: #e2503d;
+  }
+  .moon-model-row[data-sand-colour="2"] {
+    --sand: #3a70d8;
+  }
+  .moon-model-row[data-sand-colour="3"] {
+    --sand: #ef8fac;
+  }
+  .moon-model-row[data-sand-colour="4"] {
+    --sand: #17908b;
+  }
+  .moon-model-row[data-sand-colour="5"] {
+    --sand: #6a4a3a;
+  }
+  .moon-model-row[data-short] {
+    --sand: #cbb98a;
+  }
+  .moon-sand-grain,
+  .moon-sand-heap {
+    fill: var(--sand);
+  }
+  .moon-sand-falls {
+    fill: none;
+    stroke: var(--sand);
+    stroke-width: 1.5;
+  }
+  /* the time before the first word */
+  .moon-sand-grain[data-first] {
+    fill: color-mix(in oklab, var(--sand) 38%, #fff);
+  }
+  .moon-sand-falls[data-first=""] {
+    stroke: color-mix(in oklab, var(--sand) 38%, #fff);
+  }
+  .moon-sand-wood {
+    fill: var(--model-wood);
+  }
+  .moon-sand-wood[data-side="light"] {
+    fill: var(--model-wood-light);
+  }
+  .moon-sand-wood[data-side="dark"] {
+    fill: var(--model-wood-dark);
+  }
+  .moon-sand-rod {
+    fill: none;
+    stroke: var(--model-wood-dark);
+    stroke-width: 2.2;
+  }
+  .moon-sand-glass {
+    fill: #fff;
+    fill-opacity: 0.5;
+  }
+  .dark .moon-sand-glass {
+    fill-opacity: 0.16;
+  }
+  .moon-sand-edge,
+  .moon-sand-shine {
+    fill: none;
+    stroke: #fff;
+    stroke-opacity: 0.85;
+    stroke-width: 1.1;
+  }
+  .moon-sand-shine {
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .dark :is(.moon-sand-edge, .moon-sand-shine) {
+    stroke-opacity: 0.6;
+  }
+  .moon-sand-shade {
+    fill: var(--model-wood-dark);
+    fill-opacity: 0.15;
+  }
+  .moon-model-row[data-short] .moon-sand-timer {
+    opacity: 0.72;
   }
 }

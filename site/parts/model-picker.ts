@@ -4,9 +4,9 @@ export const part: PartMeta = {
   id: "model-picker",
   name: "Model picker",
   kind: "Component",
-  purpose: "Chooses a model by what it’ll cost and how long you’ll wait, for the question you’re asking.",
+  purpose: "Chooses a model by how long you’d wait and what it would cost, for the question you’re asking.",
   behaviour:
-    "Each price is for the question as it’s written now, and each wait is run for you at its real speed: they all set off as it opens, and the quick one is home while the slow one is still thinking. Point at one to run it again. Under them is how it has done at questions like this, and what a month of it would come to.",
+    "Each model is a sand timer with as much sand in it as the seconds it would take over this question, and beside it are the coins it would cost. They’re all turned over as it opens and run at their real speed, so the quick one is done while the slow one is still on the pale sand, which is the time before its first word. Point at one to turn it over again. Under the shelf is how it has done at questions like this, and what a month of it would come to.",
   file: "registry/moonlit/model-picker.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react"],
   states: [
@@ -17,15 +17,16 @@ export const part: PartMeta = {
     { id: "rtl", label: "Right to left" },
   ],
   checklist: [
-    "Prices change as the question does, since they’re for it and not for a million of anything",
-    "The pale part of a wait is before the first word, and the rest is writing",
-    "A model that can’t hold the question can’t be chosen, and says how much it could",
+    "The timers and the coins change as the question does, since they’re for it and not for a million of anything",
+    "A timer holds as much sand as it has seconds, and the pale sand is the time before the first word",
+    "Pennies while a stack of them fits. After that, coins worth ten of them, and then a hundred",
+    "A model that can’t hold the question can’t be chosen. It’s full to the top, and what it can’t hold lies beside it",
     "A screen reader hears each price and wait with the name, and none of the running",
-    "With reduced motion the waits stand still, with their seconds",
+    "With reduced motion the timers stand still, with their seconds",
   ],
   keys: [
     ["Tab", "To the one that’s chosen"],
-    ["↑ ↓", "Choose, and run its wait"],
+    ["↑ ↓", "Choose, and turn its timer over"],
     ["Escape", "Close, from a button"],
   ],
   props: [
@@ -36,9 +37,12 @@ export const part: PartMeta = {
     ["ModelChoices", "", "The same, without the button"],
     ["costOf, waitOf, holdsOf", "(model, ask) => number", "From model-cost, without React"],
     ["words", "Partial<Words>", "Every word in it, and how money is written"],
+    ["--model-wall, --model-shelf, --model-wood", "CSS colours", "The wall, the shelf and the timers. Pistachio, cream and green"],
+    ["--sand", "CSS colour", "The sand in one of them, on .moon-model-row"],
   ],
   motion: [
-    ["The waits", "at their real speed, in a straight line, once as it opens and again when pointed at"],
+    ["Turned over", "340 ms, picked up and put down, as it opens and again when one is pointed at"],
+    ["The sand", "at its real speed, in a straight line"],
     ["Reduced motion", "none"],
   ],
   rules: ["Use speeds you’ve measured lately, and not the ones in the brochure.", "Leave record out until you have one. “Enough for 8 of your last 10” has to be true."],
