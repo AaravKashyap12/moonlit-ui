@@ -93,7 +93,7 @@ function Tile({ run }: { run: number }) {
             <span className="flex justify-center">
               <SandTimer grains={Math.round(m.wait * 10)} first={m.first} gone={Math.min(1, REST / m.wait)} />
             </span>
-            <strong className={`mt-1.5 block text-[12.5px]/[16px] font-[560] tracking-[-0.01em] ${i === 1 ? "text-(--moon-brand-text)" : ""}`}>{m.name}</strong>
+            <strong className="mt-1.5 block text-[12.5px]/[16px] font-[560] tracking-[-0.01em]">{m.name}</strong>
             <span className="block text-[12.5px]/[16px] text-muted-foreground">{m.price}</span>
           </div>
         ))}

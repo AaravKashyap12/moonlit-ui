@@ -2,9 +2,9 @@
 @layer components {
   .moon-reword {
     /* the thread, and the label when it’s woven, in the colour your theme has for what is live */
-    --moon-reword-ink: var(--moon-brand);
+    --moon-reword-ink: var(--moon-live, var(--moon-brand));
     /* in a plain one, the line, and what the lines are drawn in while they are on the move */
-    --moon-reword-line: var(--moon-brand);
+    --moon-reword-line: var(--moon-live, var(--moon-brand));
     /* what it is sewn on, which the needle hides as it goes over */
     --moon-reword-paper: var(--card);
     position: relative;

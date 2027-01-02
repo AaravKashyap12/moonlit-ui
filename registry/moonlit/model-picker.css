@@ -40,7 +40,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   .moon-model-row[data-chosen] {
-    --moon-sand-ink: var(--moon-brand);
+    --moon-sand-ink: var(--moon-live, var(--moon-brand));
   }
   .moon-model-row[data-short] {
     cursor: default;
@@ -62,7 +62,7 @@
     position: absolute;
     inset: auto 3px -1.5px;
     height: 2px;
-    background: var(--moon-brand);
+    background: var(--moon-live, var(--moon-brand));
     scale: 0 1;
     transition: scale var(--moon-tempo-mark) var(--moon-ease-quiet);
   }
@@ -94,8 +94,8 @@
     font-weight: 580;
     overflow-wrap: anywhere;
   }
-  .moon-model-row[data-chosen] .moon-model-ticket > strong {
-    color: var(--moon-brand-text);
+  .moon-model-row[data-chosen] strong {
+    color: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 90%, var(--foreground));
   }
   .moon-model-row[data-short] .moon-model-ticket {
     align-self: start;
@@ -124,7 +124,7 @@
     outline: none;
   }
   .moon-model-dot[data-checked] {
-    box-shadow: inset 0 0 0 3.5px var(--moon-brand);
+    box-shadow: inset 0 0 0 3.5px var(--moon-live, var(--moon-brand));
   }
   /* still there for a screen reader, which has to hear why it can't be had */
   .moon-model-dot[data-disabled] {

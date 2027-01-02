@@ -20,9 +20,9 @@
   }
   /* the word that is keeping most from you */
   .moon-search-word[data-blame] {
-    color: var(--moon-brand-text);
+    color: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 90%, var(--foreground));
     background: transparent;
-    box-shadow: inset 0 0 0 1.5px var(--moon-brand);
+    box-shadow: inset 0 0 0 1.5px var(--moon-live, var(--moon-brand));
   }
   .moon-search-word[data-off] {
     box-shadow: inset 0 0 0 1px var(--border);
@@ -106,7 +106,7 @@
   }
   /* the word that found it is underlined, as somebody would with a pen */
   .moon-search-item mark {
-    background: linear-gradient(var(--moon-brand), var(--moon-brand)) 0 100% / 100% 1.5px no-repeat;
+    background: linear-gradient(var(--moon-live, var(--moon-brand)), var(--moon-live, var(--moon-brand))) 0 100% / 100% 1.5px no-repeat;
     color: inherit;
   }
   .moon-search-item[data-is="kept"] mark {

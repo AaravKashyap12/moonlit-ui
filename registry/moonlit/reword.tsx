@@ -9,9 +9,10 @@ import "./reword.css";
 /*
  * Reword: one word in a sentence, changing.
  *
- * The word is sewn into the sentence with a single blue thread, and the needle is still in it: you can see that this is
- * the one that isn’t finished with, even while it stands still. To change it the thread is pulled out, from the end
- * back to the beginning, and the same thread sews the next one. The rest of the sentence moves up to make room.
+ * The word is sewn into the sentence with a single thread, in the colour your theme has for what is live, and the needle
+ * is still in it: you can see that this is the one that isn’t finished with, even while it stands still. To change it
+ * the thread is pulled out, from the end back to the beginning, and the same thread sews the next one. The rest of the
+ * sentence moves up to make room.
  *
  * The thread has an alphabet of its own (sewing.ts). A word it can’t spell, from any other writing, is woven on a
  * label instead, in your own typeface: there the threads lie level, and slide along into the next word. Or the word can

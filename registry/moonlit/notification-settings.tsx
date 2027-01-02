@@ -310,7 +310,7 @@ export function NotificationSettings({ kinds = KINDS, week = WEEK, days = ["Mon"
                         <Radio value={w.id} aria-label={w.label} />
                         <span aria-hidden>
                           {w.label}
-                          {w.id === "daily" && when === "daily" && !quiet && <span className="text-(--moon-brand-text) tabular-nums">, {clock(Math.max(until, Math.min(from, dailyAt)))}</span>}
+                          {w.id === "daily" && when === "daily" && !quiet && <span className="moon-bells-at tabular-nums">, {clock(Math.max(until, Math.min(from, dailyAt)))}</span>}
                         </span>
                       </label>
                     ))}
