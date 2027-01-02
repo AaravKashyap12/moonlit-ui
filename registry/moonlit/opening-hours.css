@@ -1,21 +1,8 @@
-/* opening hours: a shop front with a window for each day, and shutters for the hours it's shut */
+/* opening hours: a window for each day, with a shutter down for the hours it's shut, and a slat in it for each half of one */
 
 @layer components {
   .moon-opening {
-    --sky: #cfe9ee;
-    --wall: #fff4e2;
-    --rim: #e8d2b6;
-    --board: #c43e5c;
-    --board-light: #df637d;
-    --board-dark: #8f2841;
-    --paint: #fff4e2;
-    --slat: #f0a3b0;
-    --slat-light: #fbd0d6;
-    --slat-dark: #d37f92;
-    --street: #e0d0bb;
-    --kerb: #f1e5d3;
-    --ink: #3d0f1c;
-    --quiet: #6b4640;
+    --slat: 6px;
     container: moon-opening / inline-size;
     width: 100%;
     max-width: 520px;
@@ -30,55 +17,24 @@
     text-align: start;
     box-shadow: 0 0 0 1px var(--border);
   }
-  .dark .moon-opening {
-    --sky: #4b3c50;
-    --wall: #6b4a50;
-    --rim: #7e5a5c;
-    --board: #a5324d;
-    --board-light: #bb4c66;
-    --board-dark: #6d1c31;
-    --slat: #b06a79;
-    --slat-light: #c68590;
-    --slat-dark: #8f4f5f;
-    --street: #40323c;
-    --kerb: #54424c;
-    --ink: #ffeede;
-    --quiet: #dcc3b9;
-  }
   .moon-opening-street {
     overflow: hidden;
     border-radius: 13px;
-    padding: 15px 10px 0;
-    color: var(--ink);
-    background:
-      radial-gradient(52px 5px at 19% 6px, rgb(255 255 255 / 0.85) 97%, transparent),
-      radial-gradient(36px 4px at 82% 5px, rgb(255 255 255 / 0.75) 97%, transparent),
-      var(--sky);
+    padding: 14px 16px 15px;
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--border);
   }
-  .dark .moon-opening-street {
-    background: var(--sky);
-  }
-  .moon-opening-shop {
-    position: relative;
-    background: var(--wall);
-    box-shadow: 0 -5px 0 var(--rim);
-  }
-  /* the board over the windows, with the hours painted on it */
+  /* what it says on the door */
   .moon-opening-sign {
-    position: relative;
-    height: 74px;
-    padding: 9px 16px 0;
-    overflow: hidden;
-    background: linear-gradient(var(--board-light) 4px, var(--board) 4px);
-    color: var(--paint);
+    height: 66px;
   }
   .moon-opening-sign > b {
     display: block;
     overflow: hidden;
     font-size: 20px;
     line-height: 25px;
-    font-weight: 640;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    letter-spacing: -0.026em;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -95,41 +51,17 @@
     gap: 6px;
   }
   .moon-opening-sign dt {
-    color: #ffe0e2;
+    color: var(--muted-foreground);
     white-space: nowrap;
   }
   .moon-opening-sign dd {
-    font-weight: 600;
-  }
-  .moon-opening-awning {
-    position: relative;
-    z-index: 2;
-    height: 25px;
-    margin-inline: -4px;
-    /* a whole number of stripes, whatever the width */
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 25' preserveAspectRatio='none'%3E%3Cpath fill='%23c43e5c' d='M0 0h22v16a11 9 0 0 1-22 0z'/%3E%3Cpath fill='%23fff4e2' d='M22 0h22v16a11 9 0 0 1-22 0z'/%3E%3Cpath opacity='.13' d='M0 13h22v3a11 9 0 0 1-22 0zM22 13h22v3a11 9 0 0 1-22 0z'/%3E%3C/svg%3E") 0 0 / 44px 25px round;
-  }
-  .dark .moon-opening-awning {
-    filter: brightness(0.82);
+    font-weight: 560;
   }
   .moon-opening-week {
-    position: relative;
     display: grid;
-    grid-template-columns: 26px 1fr;
-    margin-top: -12px;
-    padding-inline-end: 11px;
+    grid-template-columns: 24px 1fr;
     user-select: none;
     -webkit-user-select: none;
-  }
-  /* the shade under the awning */
-  .moon-opening-week::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 1;
-    height: 21px;
-    background: rgb(60 15 20 / 0.17);
-    pointer-events: none;
   }
   .moon-opening-hours {
     position: relative;
@@ -137,18 +69,19 @@
     font-size: 11px;
     line-height: 14px;
     font-variant-numeric: tabular-nums;
-    color: var(--quiet);
+    color: var(--muted-foreground);
   }
   .moon-opening-hours span {
     position: absolute;
-    inset-inline-end: 6px;
+    inset-inline-end: 8px;
     translate: 0 -50%;
   }
 
   /* ---- the windows */
   .moon-opening-grid {
     position: relative;
-    height: var(--tall, 250px);
+    /* a whole number of pixels for every slat */
+    height: var(--tall, calc(var(--slats) * var(--slat) + 30px));
     cursor: crosshair;
     touch-action: none;
   }
@@ -161,26 +94,24 @@
   }
   .moon-opening-lane {
     position: relative;
-    margin-inline: 2.5px;
+    margin-inline: 3px;
   }
   .moon-opening-lane::before {
     content: "";
     position: absolute;
     inset: -15px 0;
-    background: var(--glass);
-    background-size: 300% 100%;
-    background-position: calc(var(--day) * 50%) 0;
-    box-shadow: inset 5px 0 0 -2px rgb(70 30 10 / 0.16);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 24%, var(--card));
   }
+  /* what is open is what is seen first: the slats are only hairs */
   .moon-opening-lane > b {
+    --line: color-mix(in oklab, var(--foreground) 30%, var(--card));
     position: absolute;
-    inset-inline: 0;
-    background: repeating-linear-gradient(var(--slat-light) 0 2px, var(--slat) 2px 7px, var(--slat-dark) 7px 9px);
+    inset-inline: 1px;
+    background: repeating-linear-gradient(transparent 0 calc(var(--slat) - 1px), var(--line) calc(var(--slat) - 1px) var(--slat));
   }
   .moon-opening-lane > b[data-down="down"] {
-    background: repeating-linear-gradient(0deg, var(--slat-dark) 0 2px, var(--slat) 2px 7px, var(--slat-light) 7px 9px);
+    background: repeating-linear-gradient(0deg, transparent 0 calc(var(--slat) - 1px), var(--line) calc(var(--slat) - 1px) var(--slat));
   }
-  /* they go on up behind the awning, and down to the sill */
   .moon-opening-lane > b:first-child {
     margin-top: -15px;
     padding-top: 15px;
@@ -190,34 +121,46 @@
     padding-bottom: 15px;
     box-sizing: content-box;
   }
-  .moon-opening-lane > span {
+  /* on a day that's shut it goes on to the sill without a break */
+  .moon-opening-lane:not(:has([data-bar])) > b:last-of-type {
+    background-position: 0 calc(1px - var(--slat));
+  }
+  /* what is between two of them, with the edge of each to take hold of */
+  .moon-opening-lane > span[data-bar] {
     position: absolute;
     inset-inline: 0;
+    background: var(--card);
+    box-shadow:
+      inset 1px 0 var(--foreground),
+      inset -1px 0 var(--foreground);
     cursor: grab;
   }
   .moon-opening-lane i {
     position: absolute;
     inset-inline: -1px;
-    top: -15px;
+    top: -14px;
     display: grid;
-    height: 15px;
+    height: 14px;
     place-items: center;
-    border-radius: 2px;
-    background: linear-gradient(var(--board-dark) 11px, rgb(from var(--board-dark) r g b / 0.72) 11px);
-    color: var(--paint);
+    border: 0 solid var(--foreground);
+    border-bottom-width: 2px;
+    color: var(--foreground);
     cursor: ns-resize;
     outline: none;
   }
   .moon-opening-lane i[data-end="1"] {
     top: auto;
-    bottom: -15px;
+    bottom: -14px;
+    border-width: 2px 0 0;
   }
   .moon-opening-lane i[data-in] {
     top: 0;
+    border-width: 2px 0 0;
   }
   .moon-opening-lane i[data-end="1"][data-in] {
     top: auto;
     bottom: 0;
+    border-width: 0 0 2px;
   }
   /* more to take hold of than there is to see */
   .moon-opening-lane i::before {
@@ -229,100 +172,114 @@
     inset: -6px 0 -8px;
   }
   .moon-opening-lane em {
+    padding-inline: 2px;
+    background: var(--card);
     font-style: normal;
     font-size: clamp(9px, 2.5cqw, 11px);
-    line-height: 1;
-    font-weight: 600;
+    line-height: 12px;
+    font-weight: 560;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
   }
-  .moon-opening-lane i:hover {
-    background: linear-gradient(var(--board) 11px, rgb(from var(--board) r g b / 0.72) 11px);
+  .moon-opening-lane i:is(:hover, :focus-visible),
+  .moon-opening-grid[data-held] .moon-opening-lane > span[data-bar]:hover i {
+    border-color: var(--moon-live, var(--moon-brand));
+    color: color-mix(in oklab, var(--moon-live, var(--moon-brand)) 90%, var(--foreground));
   }
   .moon-opening-lane i:focus-visible {
     z-index: 3;
     box-shadow:
-      0 0 0 2px var(--wall),
-      0 0 0 4px var(--ink);
+      0 0 0 2px var(--card),
+      0 0 0 4px var(--ring);
   }
-  /* somebody who is free then: behind the glass, or in front of a shutter */
+  /* somebody who is free then: they'd get in, or they'd be looking at a shutter */
+  .moon-opening-caller,
+  .moon-opening-who {
+    display: grid;
+    place-items: center;
+    width: clamp(13px, 3.4cqw, 16px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--moon-live, var(--moon-brand));
+    color: var(--moon-brand-foreground);
+    font-size: 10px;
+    line-height: 1;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+  }
   .moon-opening-caller {
     position: absolute;
-    width: clamp(13px, 3.8cqw, 18px);
+    z-index: 1;
     translate: -50% -50%;
-    border-radius: 50%;
-    box-shadow: 0 1px 2px rgb(60 20 10 / 0.34);
     pointer-events: none;
   }
-  .moon-opening-caller[data-out] {
-    opacity: 0.62;
-    box-shadow: 0 0 0 1.5px var(--board-dark);
+  .moon-opening-caller[data-out],
+  .moon-opening-who[data-out] {
+    background: var(--card);
+    color: var(--muted-foreground);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--muted-foreground) 62%, var(--card));
   }
-  .moon-opening-grid:not([data-held]) :is(.moon-opening-lane > b, .moon-opening-lane > span, .moon-opening-caller) {
+  .moon-opening-grid:not([data-held]) :is(.moon-opening-lane > b, .moon-opening-lane > span) {
     transition:
       top 420ms var(--moon-ease-quiet),
       height 420ms var(--moon-ease-quiet),
-      opacity 200ms linear;
+      background-color 200ms linear;
   }
   .moon-opening-days {
     grid-column: 2;
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    padding-block: 3px 7px;
+    padding-block: 4px 2px;
   }
   .moon-opening-days button {
     height: 30px;
-    border-radius: 7px;
-    font-weight: 500;
-    color: var(--quiet);
+    border-radius: 8px;
+    color: var(--muted-foreground);
     cursor: pointer;
   }
   .moon-opening-days [aria-pressed="true"] {
-    font-weight: 620;
-    color: var(--ink);
+    font-weight: 560;
+    color: var(--foreground);
   }
   .moon-opening-days button:hover {
-    background: rgb(from var(--board) r g b / 0.12);
+    background: var(--moon-well, var(--muted));
   }
 
-  /* ---- the pavement, and who is on it */
+  /* ---- who might come */
   .moon-opening-street > ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
-    gap: 4px 8px;
-    margin-inline: -10px;
-    padding: 15px 10px 12px 12px;
-    background: linear-gradient(var(--kerb) 7px, var(--street) 7px);
+    gap: 8px 12px;
+    margin-top: 10px;
+    padding-top: 13px;
+    border-top: 1px solid var(--border);
   }
   .moon-opening-street li {
     display: flex;
-    align-items: center;
-    gap: 7px;
+    align-items: flex-start;
+    gap: 8px;
   }
-  .moon-opening-street li > svg {
+  .moon-opening-who {
     flex: none;
-    width: 32px;
-    height: 77px;
+    width: 16px;
+    margin-top: 1px;
   }
   .moon-opening-street li b,
-  .moon-opening-street li span {
+  .moon-opening-street li div > span {
     display: block;
     text-wrap: pretty;
     line-height: 17px;
   }
   .moon-opening-street li b {
-    font-weight: 580;
+    font-weight: 560;
   }
-  .moon-opening-street li span {
-    color: var(--quiet);
+  .moon-opening-street li div > span {
+    color: var(--muted-foreground);
     font-variant-numeric: tabular-nums;
   }
-  .moon-opening-street [data-never] span {
-    color: #a31934;
-    font-weight: 600;
-  }
-  .dark .moon-opening-street [data-never] span {
-    color: #ff9dab;
+  .moon-opening-street [data-never] div > span {
+    color: var(--foreground);
+    font-weight: 560;
   }
 
   .moon-opening-foot {
@@ -347,9 +304,9 @@
     height: 32px;
     padding-inline: 12px;
     border-radius: 9px;
-    font-weight: 560;
-    color: #fff;
-    background: #b5324f;
+    font-weight: 540;
+    color: var(--primary-foreground);
+    background: var(--primary);
     cursor: pointer;
   }
   .moon-opening :is(.moon-opening-foot, .moon-opening-days) button:focus-visible {
@@ -357,8 +314,8 @@
     outline-offset: 1px;
   }
   @media (pointer: coarse) {
-    .moon-opening-grid {
-      height: var(--tall, 290px);
+    .moon-opening {
+      --slat: 7px;
     }
     .moon-opening-days button {
       height: 40px;
@@ -370,7 +327,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .moon-opening-grid:not([data-held]) :is(.moon-opening-lane > b, .moon-opening-lane > span, .moon-opening-caller) {
+  .moon-opening-grid:not([data-held]) :is(.moon-opening-lane > b, .moon-opening-lane > span) {
     transition: none;
   }
 }

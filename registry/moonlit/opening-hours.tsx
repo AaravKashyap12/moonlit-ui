@@ -3,21 +3,20 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { weekdayName } from "./day-sums";
-import { Caller, Passer, shelves } from "./shop-window";
 import "./moonlit.css";
 import "./opening-hours.css";
 
 /*
- * Opening hours, as the front of the shop.
+ * Opening hours, as the shutters of a shop.
  *
- * The shop has seven windows, one for each day, and the day runs down the glass from morning to night. What's open is
- * lit, with things on the shelves, and the rest has its shutters down. Pull a shutter and those are the hours, and the
- * name over the windows has them painted beside it, as they'd be written on the door.
+ * There is a window for each day, and the day runs down the glass from morning to night. What is shut has its shutter
+ * down, with a slat for every half an hour, so the light between two shutters is when it's open. Pull a shutter and
+ * those are the hours, and they're written over the windows as they'd be on the door.
  *
  * A shop that is open nine to five is open when everybody else is at work. Whoever sets the hours is in the shop, and
- * is the last to know. So three people are on the pavement, and their faces are on the windows at the hour when each
- * of them is free: behind the glass if they'd find it open, and on the shutter if they wouldn't. If somebody can never
- * come it says so, and what would let them.
+ * is the last to know. So three people who might come are under the windows, with a number each, and their numbers are
+ * on the windows at the hour when each of them is free: filled in if they'd find it open, and only a ring if they
+ * wouldn't. If somebody can never come it says so, and what would let them.
  */
 
 /** For each day from Monday, when it opens and closes: [["09:00", "17:30"]]. An empty day is closed. */
@@ -43,9 +42,11 @@ export type OpeningHoursProps = {
 };
 
 type Bar = [number, number];
+/** Two shutters nearer to each other than this have no room between them for their times. */
+const CLOSE = 165;
 const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
-/** As it would be painted: "9", "5.30", "noon". */
+/** As it would be on the door: "9", "5.30", "noon". */
 const painted = (m: number) => (m === 720 ? "noon" : m === 1440 || m === 0 ? "midnight" : `${Math.floor(m / 60) % 12 || 12}${m % 60 ? `.${String(m % 60).padStart(2, "0")}` : ""}`);
 const week = (weekday: [string, string][], sat: [string, string][], sun = sat): Hours => [...Array.from({ length: 5 }, () => weekday), sat, sun];
 const ALL: [string, string][] = [["00:00", "24:00"]];
@@ -137,7 +138,7 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
   const pct = (m: number) => `${(((Math.min(hi, Math.max(lo, m)) - lo) / (hi - lo)) * 100).toFixed(3)}%`;
 
   const sign = signFor(value, locale);
-  // a week that says more is painted smaller: the board stays as large as it is, and the windows under it where they are
+  // a week that says more is written smaller, and the windows under it stay where they are
   const words = useRef<HTMLDListElement>(null);
   const says = sign.map((l) => l.days + l.says).join();
   useLayoutEffect(() => {
@@ -155,7 +156,6 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
     eye.observe(el.parentElement!);
     return () => eye.disconnect();
   }, [says]);
-  const glass = useMemo(() => `url("data:image/svg+xml,${encodeURIComponent(shelves())}")`, []);
   const people = visitors.map((v) => {
     const days = couldCome(value, v);
     const sum = days.reduce((a, b) => a + b, 0);
@@ -185,7 +185,7 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
   return (
     <div role="group" aria-label={label} className={cn("moon-opening", className)} data-slot="moon-opening">
       <div className="moon-opening-street">
-        <div className="moon-opening-shop">
+        <div>
           <div aria-hidden className="moon-opening-sign">
             <b>{name}</b>
             <dl ref={words}>
@@ -197,7 +197,6 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
               ))}
             </dl>
           </div>
-          <div aria-hidden className="moon-opening-awning" />
           <div className="moon-opening-week" dir="ltr">
             <div className="moon-opening-hours" aria-hidden>
               {Array.from({ length: Math.ceil((to - from) / 3) - 1 }, (_, i) => from + (i + 1) * 3).map((h) => (
@@ -209,7 +208,7 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
             <div
               className="moon-opening-grid"
               data-held={held ? "" : undefined}
-              style={{ "--glass": glass } as React.CSSProperties}
+              style={{ "--slats": (to - from) * 2 } as React.CSSProperties}
               onPointerDown={(e) => {
                 if (e.button !== 0) return;
                 const { m, day } = place(e);
@@ -249,13 +248,21 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
             >
               <div ref={grid} className="moon-opening-track">
                 {bars.map((d, day) => (
-                  <div key={day} className="moon-opening-lane" style={{ "--day": day % 3 } as React.CSSProperties}>
+                  <div key={day} className="moon-opening-lane">
                     {shutters(d, lo, hi).map(([a, b], i, all) => (
                       <b key={i === all.length - 1 ? "last" : i} aria-hidden data-down={i ? "up" : "down"} style={{ top: pct(a), height: `calc(${pct(b)} - ${pct(a)})` }} />
                     ))}
                     {visitors.map((v, who) => {
-                      const call = calls(v.free[day] ?? [], d, lo, hi);
-                      return call && <Caller key={v.name} who={who} className="moon-opening-caller" data-out={call.gets ? undefined : ""} style={{ top: pct(call.at), left: `${((who % 3) * 30 + 20).toFixed(0)}%` }} />;
+                      // where a time is written on the glass, nobody stands in front of it
+                      const glass = d.map(([a, b], i) => [a + (i && a - d[i - 1]![1] < CLOSE ? 70 : 0), b - (d[i + 1] && d[i + 1]![0] - b < CLOSE ? 70 : 0)] as Bar);
+                      const call = calls(v.free[day] ?? [], glass.every(([a, b]) => b - a > 60) ? glass : d, lo, hi);
+                      return (
+                        call && (
+                          <span key={v.name} aria-hidden className="moon-opening-caller" data-out={call.gets ? undefined : ""} style={{ top: pct(call.at), left: `${(who % 3) * 34 + 16}%` }}>
+                            {who + 1}
+                          </span>
+                        )
+                      );
                     })}
                     {d.map(([a, b], i) => (
                       <span key={i} data-bar={`${day}:${i}`} style={{ top: pct(a), height: `calc(${pct(b)} - ${pct(a)})` }}>
@@ -266,7 +273,7 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
                             tabIndex={0}
                             data-end={end}
                             // two shutters that nearly meet have no room for their times, which go on the glass instead
-                            data-in={(end ? (d[i + 1]?.[0] ?? Infinity) - m : m - (d[i - 1]?.[1] ?? -Infinity)) < 165 ? "" : undefined}
+                            data-in={(end ? (d[i + 1]?.[0] ?? Infinity) - m : m - (d[i - 1]?.[1] ?? -Infinity)) < CLOSE ? "" : undefined}
                             aria-orientation="vertical"
                             aria-label={`${weekdayName(day, locale)} ${end ? "closes" : "opens"}${d.length > 1 ? `, ${i ? "second" : "first"} time` : ""}`}
                             aria-valuemin={lo}
@@ -318,7 +325,9 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
         <ul aria-label="Who could come" role="list">
           {people.map((p, i) => (
             <li key={p.v.name} data-never={p.sum ? undefined : ""}>
-              <Passer who={i} bag={p.sum > 0} />
+              <span aria-hidden className="moon-opening-who" data-out={p.sum ? undefined : ""}>
+                {i + 1}
+              </span>
               <div>
                 <b>{p.v.name}</b>
                 <span>{p.says}</span>

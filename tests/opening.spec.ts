@@ -3,7 +3,7 @@ import { expect, open, sound, test } from "./look";
 test("somebody can never come, and one late evening lets them", async ({ page }) => {
   await open(page, "/preview/opening?state=never");
   const who = page.getByRole("list", { name: "Who could come" });
-  await expect(who.getByRole("listitem").first()).toHaveText("At work nine to sixcan never come");
+  await expect(who.getByRole("listitem").first()).toHaveText("1At work nine to sixcan never come");
   await expect(page.getByRole("status")).toContainText("Thursday until 20:00 would let in those at work nine to six");
   await page.getByRole("button", { name: "Stay open" }).click();
   await expect(who.getByRole("listitem").first()).toContainText("1.5 h, only on Thursday");
@@ -56,7 +56,7 @@ test("a day whose hours are taken away keeps the keyboard, and Enter brings them
   await expect(page.getByRole("slider", { name: "Tuesday opens" })).toHaveAttribute("aria-valuetext", "09:00");
 });
 
-test("a face is behind the glass if they'd find it open, and on the shutter if they wouldn't", async ({ page }) => {
+test("somebody's number is filled in if they'd find it open, and a ring on the shutter if they wouldn't", async ({ page }) => {
   await open(page, "/preview/opening?state=never");
   const lane = (day: number) => page.locator(".moon-opening-lane").nth(day);
   // on Thursday two of them get in, and the one who is at work until six doesn't
