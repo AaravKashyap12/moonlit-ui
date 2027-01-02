@@ -6,9 +6,8 @@ import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { Count } from "./count";
-import { INKS, inksOf, watch } from "./engraved";
+import { INKS, printFor, type Picture } from "./engraved";
 import { harbour } from "./harbour";
-import type { Inks } from "./levels";
 import "./moonlit.css";
 import "./block.css";
 import "./article.css";
@@ -52,10 +51,8 @@ const say = (m: number) => {
   return half < 1 ? "half a minute" : half === 1 ? "a minute" : `${Math.floor(half)}${half % 1 ? "½" : ""} minutes`;
 };
 
-/** A picture that is drawn for the paper, in the inks of your theme: the text of an SVG, for so tall and so wide in pixels. */
-export type ArticlePicture = (inks: Inks, tall: number, wide: number) => string;
 /** The piece in small, in ten columns: what always stays is strongest, and the first to leave is palest. */
-function inSmall(blocks: ArticleBlock[]): ArticlePicture {
+function inSmall(blocks: ArticleBlock[]): Picture {
   /** Set in this size of type, the lines it makes: how wide each run of ink is, and how soon it can go. */
   const set = (size: number) => {
     const rows: [width: number, keep: number][][] = [];
@@ -92,29 +89,19 @@ function inSmall(blocks: ArticleBlock[]): ArticlePicture {
 }
 
 /** The harbour, for the sample. */
-const SEA: ArticlePicture = (inks, tall, wide) => harbour(inks, tall, wide / tall < 3.6 ? 600 : 1320);
+const SEA: Picture = (inks, tall, wide) => harbour(inks, tall, wide / tall < 3.6 ? 600 : 1320);
 
 /** How many leaves it folds into, and how much of its width is left when it’s folded up, and when it’s out. */
 const LEAVES = 10;
 const SHUT = 0.26;
 const OUT = 0.97;
 /** The paper: `open` goes from 0, folded up, to 1. What it looks like in between is worked out in the stylesheet. */
-export function ArticlePaper({ picture, open, className, style, children, ...props }: React.ComponentProps<"div"> & { /** The address of a picture, or one that is drawn for it. */ picture: string | ArticlePicture; open: number }) {
+export function ArticlePaper({ picture, open, className, style, children, ...props }: React.ComponentProps<"div"> & { /** The address of a picture, or one that is drawn for it. */ picture: string | Picture; open: number }) {
   const inks = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (typeof picture === "string") return;
-    const [at, paper] = [inks.current!, inks.current!.parentElement!];
-    let made = "";
-    const print = () => {
-      const leaf = paper.querySelector<HTMLElement>(".moon-article-leaf")!;
-      const of = inksOf(at);
-      const key = [leaf.offsetHeight, paper.offsetWidth, window.devicePixelRatio, ...Object.values(of)].join();
-      if (key === made || !leaf.offsetHeight) return;
-      made = key;
-      paper.style.setProperty("--picture", `url("data:image/svg+xml,${encodeURIComponent(picture(of, leaf.offsetHeight, paper.offsetWidth))}")`);
-    };
-    print();
-    return watch(paper, print);
+    const paper = inks.current!.parentElement!;
+    return printFor(paper, inks.current!, (of, tall, wide) => picture(of, tall * 0.84, wide), (address) => paper.style.setProperty("--picture", address));
   }, [picture]);
   return (
     <div className={cn("moon-article-paper", className)} style={{ "--moon-fold": open.toFixed(4), "--leaves": LEAVES, "--shut": SHUT, ...(typeof picture === "string" ? { "--picture": `url("${picture}")` } : {}), ...style } as React.CSSProperties} {...props}>

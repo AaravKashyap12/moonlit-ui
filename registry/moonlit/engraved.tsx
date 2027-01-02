@@ -185,6 +185,32 @@ export function Engraved({ view: [w, h], draw, className, style, ...props }: Omi
   );
 }
 
+/** A picture that is made for the place it's in, such as levels() makes: the text of an SVG, in these inks, for so tall and so wide in pixels. */
+export type Picture = (inks: ReturnType<typeof inksOf>, tall: number, wide: number) => string;
+/** Makes one for `place`, and again whenever its size, the screen or the theme changes. `inks` is an element that has INKS on it. Gives back how to stop. */
+export function printFor(place: HTMLElement, inks: Element, picture: Picture, put: (address: string) => void) {
+  let made = "";
+  const print = () => {
+    const of = inksOf(inks);
+    const [tall, wide] = [place.offsetHeight, place.offsetWidth];
+    const key = [tall, wide, window.devicePixelRatio, ...Object.values(of)].join();
+    if (key === made || !tall) return;
+    made = key;
+    put(`url("data:image/svg+xml,${encodeURIComponent(picture(of, tall, wide))}")`);
+  };
+  print();
+  return watch(place, print);
+}
+/** One of them, as large as it's made by its class or its style. */
+export function Print({ picture, label, className, style }: { picture: Picture; /** What is on it, for somebody who can't see it. */ label?: string; className?: string; style?: React.CSSProperties }) {
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = box.current!;
+    return printFor(el, el, picture, (address) => (el.style.backgroundImage = address));
+  }, [picture]);
+  return <span ref={box} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={cn("block bg-[size:100%_100%] bg-no-repeat", className)} style={{ ...INKS, ...style }} />;
+}
+
 /* ------------------------------------------------------------------ lines */
 
 /** The room from one line to the next: about as much as you want, in pixels of the page. */

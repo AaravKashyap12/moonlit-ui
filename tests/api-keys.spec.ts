@@ -40,14 +40,17 @@ test("api keys: each is cut by its own use, and one that is off leaves its place
   await open(page, "/preview/api-keys?state=five");
   const main = page.locator("main");
   const one = (ends: string) => main.getByRole("listitem").filter({ hasText: ends });
-  const cut = (ends: string) => one(ends).locator(".moon-cutkey-steel").first().getAttribute("d");
+  const cut = (ends: string) => one(ends).locator(".moon-cutkey-place path").first().getAttribute("d");
   const all = await Promise.all(["4kq7", "9mzt", "c2hd", "w8ra", "j5vn"].map(cut));
   expect(new Set(all).size).toBe(5);
   await expect(main.locator(".moon-cutkey[data-idle]")).toHaveCount(2);
+  // its place is only seen once it has gone
+  await expect(one("j5vn").locator(".moon-cutkey-place")).toHaveCSS("opacity", "0");
   const key = one("j5vn").locator(".moon-cutkey-itself");
   const place = (await one("j5vn").locator(".moon-cutkey-place").boundingBox())!;
   await one("j5vn").getByRole("switch").click();
   await expect(key).toHaveCSS("opacity", "0");
+  await expect(one("j5vn").locator(".moon-cutkey-place")).toHaveCSS("opacity", "1");
   // and its place stays where it was
   const then = (await one("j5vn").locator(".moon-cutkey-place").boundingBox())!;
   expect(Math.abs(then.x - place.x) + Math.abs(then.width - place.width)).toBeLessThan(1);

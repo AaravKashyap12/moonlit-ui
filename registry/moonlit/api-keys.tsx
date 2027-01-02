@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, Undo2 } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 import { CheckboxItem } from "./checkbox";
@@ -19,8 +19,8 @@ import "./api-keys.css";
  * API keys, and what would stop.
  *
  * Nobody ever takes an old key away, because nobody knows what it is holding up. So each is a key that is cut by its
- * own use, a tooth for every week, and lies in a place of its own with what has been using it by name. One that nobody
- * has used for months has gone to rust. Switch one off and it says first what would stop, and offers to try it for
+ * own use, a tooth for every week, and lies in a place of its own with what has been using it by name. One that is in
+ * use has its bow in colour, and one that nobody has used for months has gone pale. Switch one off and it says first what would stop, and offers to try it for
  * five minutes: if somebody shouts, it comes back by itself. What is switched off leaves its place empty, and the ones
  * that nothing has used since the summer can all go at once. They are kept for a week in case.
  */
@@ -54,6 +54,7 @@ export type ApiKeysProps = Omit<React.ComponentProps<"section">, "children"> & {
   locale?: string;
 };
 
+const NONE: number[] = [];
 const NUMBERS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 
 /** Every key, what has used it, and a way to find out if anybody would miss it. */
@@ -69,12 +70,6 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
   const [busy, setBusy] = useState(false);
   const [secret, setSecret] = useState<{ name: string; text: string } | null>(null);
   const [clock, setClock] = useState(0);
-  const uid = useId();
-  /** A cap keeps its colour when a new key is put before it. */
-  const capOf = (id: string) => {
-    const at = given.findIndex((k) => k.id === id);
-    return at >= 0 ? at : given.length + keys.length - 1 - keys.findIndex((k) => k.id === id);
-  };
   const input = useRef<HTMLInputElement>(null);
 
   const count = new Intl.NumberFormat(locale);
@@ -195,7 +190,7 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
         )}
       </div>
 
-      <div className="moon-keycase mt-[5px]">
+      <div className="moon-keycase moon-panel mt-[5px]">
         <ul>
         {keys.map((k) => {
           const is = off[k.id];
@@ -225,7 +220,7 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
                   </p>
                 </div>
                 <div className="order-last col-span-2 @[660px]:order-none @[660px]:col-span-1">
-                  <CutKey id={`${uid}-${k.id}`} days={k.calls} ends={k.ends} cap={capOf(k.id)} idle={k.calls.length >= idle && days >= idle} out={is !== undefined} />
+                  <CutKey days={k.calls} ends={k.ends} idle={k.calls.length >= idle && days >= idle} out={is !== undefined} />
                 </div>
                 {is === undefined ? (
                   <Switch size="sm" checked className="justify-self-end" aria-label={`${k.name} on`} onCheckedChange={() => (live ? setAsking(asking === k.id ? null : k.id) : turn([k.id], "off"))} />
@@ -259,7 +254,7 @@ export function ApiKeys({ keys: given = KEYS, scopes = SCOPES, now = new Date(20
         {!keys.length && (
           <li className="moon-keycase-one grid items-center gap-x-6 gap-y-2 text-muted-foreground @[660px]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_106px]">
             <p className="text-pretty">There are none yet. Make one when something needs to get in.</p>
-            <CutKey id={`${uid}-none`} days={[]} out />
+            <CutKey days={NONE} out />
           </li>
         )}
         </ul>

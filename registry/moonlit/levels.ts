@@ -27,6 +27,24 @@ export const chance = (n: number) => {
 };
 export const box = (x: number, y: number, w: number, h: number): Pts => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 export const disc = (x: number, y: number, r: number): Pts => Array.from({ length: 28 }, (_, i) => [x + r * Math.cos((i / 28) * Math.PI * 2), y + r * Math.sin((i / 28) * Math.PI * 2)] as const);
+/** The outline a path makes, if it's only M, C, L and Z. */
+export const outline = (d: string): Pts => {
+  const at: [number, number][] = [];
+  for (const [, c, list] of d.matchAll(/([MCL])([^MCLZ]*)/g)) {
+    const n = (list!.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+    if (c !== "C") for (let i = 0; i + 1 < n.length; i += 2) at.push([n[i]!, n[i + 1]!]);
+    else
+      for (let i = 0; i + 5 < n.length; i += 6) {
+        const [a, b] = at[at.length - 1]!;
+        const [x1, y1, x2, y2, x3, y3] = n.slice(i, i + 6) as [number, number, number, number, number, number];
+        for (let k = 1; k <= 12; k++) {
+          const [t, u] = [k / 12, 1 - k / 12];
+          at.push([u ** 3 * a + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t ** 3 * x3, u ** 3 * b + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t ** 3 * y3]);
+        }
+      }
+  }
+  return at;
+};
 /** Everything between a line across and its foot. */
 export const under = (f: (x: number) => number, from: number, to: number, foot: number, step = 8): Pts => {
   const top: [number, number][] = [];
@@ -43,7 +61,7 @@ export const rowsFor = (tall: number) => {
   const real = typeof window === "undefined" ? 2 : window.devicePixelRatio || 1;
   return Math.max(12, Math.round((tall * real) / (real > 1.5 ? 4 : 3)));
 };
-export function levels(things: Thing[], w: number, h: number, rows: number, inks: Inks, { line = 0.8, step = 5 } = {}) {
+export function levels(things: Thing[], w: number, h: number, rows: number, inks: Inks, { line = 0.8, step = 5, over = "", crop }: { line?: number; step?: number; /** What is drawn over it all, as the text of an SVG. */ over?: string; /** In a place of another shape it's cut off at the sides, and not stretched. */ crop?: boolean } = {}) {
   const gap = h / rows;
   const lines: Record<string, string[]> = {};
   const tall = things.map(({ of }) => [Math.min(...of.map((p) => p[1])), Math.max(...of.map((p) => p[1]))] as const);
@@ -89,5 +107,5 @@ export function levels(things: Thing[], w: number, h: number, rows: number, inks
     const [ink, n] = k.split(" ") as [keyof Inks, string];
     return `<path stroke="${inks[ink]}" stroke-width="${(gap * (0.15 + 0.69 * (Number(n) / STEPS) ** 1.1)).toFixed(2)}" d="${d.join("")}"/>`;
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${shapes.join("")}${drawn.join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${crop ? 'preserveAspectRatio="xMidYMid slice"' : `width="${w}" height="${h}" preserveAspectRatio="none"`}>${shapes.join("")}${drawn.join("")}${over}</svg>`;
 }

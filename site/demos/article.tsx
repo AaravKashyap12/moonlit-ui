@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Article, ArticlePaper, type ArticlePicture } from "@/registry/moonlit/article";
+import { Article, ArticlePaper } from "@/registry/moonlit/article";
+import type { Picture } from "@/registry/moonlit/engraved";
 import { harbour } from "@/registry/moonlit/harbour";
 import type { Demo } from "./types";
 
@@ -17,7 +18,7 @@ function Proof({ state }: { state: string }) {
   return <Article key={state} defaultMinutes={state === "short" ? 0 : undefined} className={look} />;
 }
 
-const HARBOUR: ArticlePicture = (inks, tall) => harbour(inks, tall, 600);
+const HARBOUR: Picture = (inks, tall) => harbour(inks, tall, 600);
 /** Tile: the paper is folded up, pulled out, and left at two minutes. */
 function Tile({ run }: { run: number }) {
   const [open, setOpen] = useState(0.8);
