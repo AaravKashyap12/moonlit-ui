@@ -1,6 +1,6 @@
 /*
- * The moon with the hare in front of it, from our mark, cut in one line for each part: public/art/moon-day.svg and
- * moon-night.svg, and site/hero/moon-lines.ts, which says which line is which.
+ * The moon with the hare in front of it, from our mark, cut in one line for each part: public/art/moon-day.avif and
+ * moon-night.avif, and site/hero/moon-lines.ts, which says which line is which.
  *
  *   node tools/art/moon-lines.mjs
  *
@@ -14,7 +14,9 @@ import path from "node:path";
 import { createRequire } from "node:module";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const { chromium } = createRequire(path.join(root, "package.json"))("@playwright/test");
+const require = createRequire(path.join(root, "package.json"));
+const { chromium } = require("@playwright/test");
+const sharp = require("sharp");
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 
 const ids = [...read("site/light.ts").matchAll(/\["([\w-]+)","/g)].map((m) => m[1]);
@@ -97,13 +99,14 @@ const page = await browser.newPage();
 const [day, night] = [await page.evaluate(cut, { parts, mark, night: false }), await page.evaluate(cut, { parts, mark, night: true })];
 await browser.close();
 if (day.length !== parts.length) throw new Error(`${day.length} lines for ${parts.length} parts`);
-for (const [name, lines, ink] of [["day", day, "#0c0d10"], ["night", night, "#dfe5f4"]])
-  fs.writeFileSync(path.join(root, `public/art/moon-${name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-350 -350 700 700" fill="${ink}"><path d="${lines.map((l) => l[5]).join("")}"/></svg>`);
-fs.writeFileSync(path.join(root, "site/hero/moon-lines.ts"), `// Made by tools/art/moon-lines.mjs, with public/art/moon-day.svg and moon-night.svg. Don't change it by hand.
+// filed as ink on nothing, like the other drawings: the page gives it its colour
+for (const [name, lines] of [["day", day], ["night", night]])
+  await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1680" viewBox="-350 -350 700 700"><path d="${lines.map((l) => l[5]).join("")}"/></svg>`)).avif({ quality: 46, effort: 7 }).toFile(path.join(root, `public/art/moon-${name}.avif`));
+fs.writeFileSync(path.join(root, "site/hero/moon-lines.ts"), `// Made by tools/art/moon-lines.mjs, with public/art/moon-day.avif and moon-night.avif. Don't change it by hand.
 /** One line of the moon: the part it stands for, which rule it is on, where it begins and ends, and how many KB of code the part is. The middle of the moon is 0, 0. */
 export type MoonLine = [id: string, row: number, from: number, to: number, kb: number];
 export const MOON = { radius: 336, pitch: 6.72, first: ${(-336 + 6.72 * 0.6).toFixed(3)} };
 export const lines: MoonLine[] = ${JSON.stringify(day.map((l) => l.slice(0, 5)))};
 `);
 const kb = (f) => (fs.statSync(path.join(root, f)).size / 1024).toFixed(0);
-console.log(parts.length, "parts,", day.length, "lines,", kb("public/art/moon-day.svg"), "and", kb("public/art/moon-night.svg"), "KB");
+console.log(parts.length, "parts,", day.length, "lines,", kb("public/art/moon-day.avif"), "and", kb("public/art/moon-night.avif"), "KB");

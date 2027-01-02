@@ -127,6 +127,11 @@
   .word { transition: none; }
 }
 
+.still { display: inline-flex; height: 32px; align-items: center; gap: 6px; border-radius: 9px; padding: 0 10px; color: var(--subtle-foreground); font-size: 12.5px; outline-offset: 0; transition: color 240ms; }
+.still svg { width: 10px; height: 10px; fill: currentColor; stroke-width: 0; }
+.still:hover { color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .still { display: none; } }
+
 @media (max-width: 760px) {
   .top { padding: 12px 20px; }
   .links a:nth-child(2), .links a:nth-child(3) { display: none; }

@@ -25,11 +25,14 @@
 .part :global(.moon-trip-told) { inset-inline-start: var(--gut); }
 .part :global(.moon-trip-view ~ *) { width: calc(100% - var(--gut) * 2); margin-inline: auto; }
 .part :global(.moon-trip-view + *) { min-height: var(--foot); padding-inline: 0 !important; font-size: 14.5px; line-height: 21px; }
+/* its words begin where the others do */
+.stop { margin-inline-start: -10px; }
 .hand { position: absolute; z-index: 8; top: -2px; left: -2px; width: 21px; height: 21px; pointer-events: none; filter: drop-shadow(0 2px 3px rgb(12 13 16 / 0.28)); transform-origin: 2px 2px; opacity: 0; transition: opacity 260ms; }
 .hand[data-here] { opacity: 1; }
 .one[data-theirs] .hand[data-here] { opacity: 0; }
 
 @media (max-width: 760px) {
+  .stop { display: none; }
   .one { --pic: clamp(280px, 40svh, 380px); --foot: 0px; --all: 100svh; }
   .words { height: auto; min-height: var(--sky); justify-content: flex-end; padding: 72px var(--gut) 58px; }
   .words :global(h1) { font-size: clamp(40px, 12.4vw, 56px); }

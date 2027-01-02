@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Pause, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dial } from "@/registry/moonlit/dial";
 import { Globe, type GlobePlace } from "@/registry/moonlit/globe";
+import { Loupe } from "@/registry/moonlit/loupe";
 import { SOURCE_URL } from "@/site/config";
 import { demos } from "@/site/demos";
 import { lightById } from "@/site/light";
@@ -12,7 +13,7 @@ import { Mark } from "@/site/logo";
 import { ACTS } from "@/site/table/things";
 import type { Act } from "@/site/table/cell";
 import { Hand, Stopped } from "@/site/table/hand";
-import { Command } from "./command";
+import { Command, Still } from "./command";
 import { Opening } from "./opening";
 import { Links } from "./top";
 import h from "./hero.module.css";
@@ -32,20 +33,23 @@ const LINKS = [[0, 1], [0, 4], [1, 2], [2, 3], [4, 5], [0, 5]] as const;
 /** On a phone it hangs over the top of the page, where there is no room for the slider under it. */
 const World = ({ small }: { small: boolean }) => <Globe label="Where our team is" places={TEAM} links={LINKS} time={!small} defaultView={{ lat: 20, lon: 14 }} locale="en-GB" />;
 
+/** The quay as its example has it, without the larger picture for the glass: a phone has no room for 35 MB of it. */
+const Quay = () => <Loupe src={new URL("../art/quay.avif", import.meta.url).href} alt="A row of tall coloured houses with lit windows above small shops, and their reflections in a harbour at dusk" width={1800} height={1200} realWidth={600} defaultAt={{ x: 0.452, y: 0.508 }} caption={<><b className="font-[540] text-foreground">Quay, evening.</b> 600 × 400 mm. Find the hare.</>} />;
+
 /** What lies on it. `w` and `t` are how wide and tall the part is; `at` is where the drawing lies on it, in hundredths of its width: across, down, how wide, and its own proportions. */
-type Lying = { id: string; art: string; w: number; t: number; z: number; at: [x: number, y: number, w: number, r: number]; state?: string; part?: (small: boolean) => React.ReactNode; act?: Act; name?: string };
+type Lying = { id: string; art: string; w: number; t: number; z: number; at: [x: number, y: number, w: number, r: number]; state?: string; part?: (small: boolean) => React.ReactNode; small?: () => React.ReactNode; act?: Act; name?: string };
 const TABLE: Lying[] = [
   { id: "weather", art: "weather", w: 560, t: 522, z: 0.74, at: [0.89, 0.89, 98.2, 1.6], act: async (h) => {
     // the afternoon goes, the lamp comes on in the house, and it snows
-    await h.drag(h.find(".moon-weather-knob")?.parentElement, [0.03, 0.4], [0.6, 0.4], 2300);
-    await h.wait(500);
+    await h.drag(h.find(".moon-weather-knob")?.parentElement, [0.03, 0.4], [0.58, 0.4], 1750);
+    await h.wait(450);
   } },
   { id: "globe", art: "globe", w: 520, t: 568, z: 1.16, at: [5.01, 5.01, 89.98, 1], part: (small) => <World small={small} />, act: async (h) => {
     await h.drag(h.find(".moon-globe-view"), [0.3, 0.62], [0.52, 0.56], 1300);
     await h.wait(900);
   } },
   { id: "seats", art: "seats", w: 440, t: 670, z: 0.88, at: [0, 7.9, 100, 440 / 552] },
-  { id: "loupe", art: "quay", w: 640, t: 480, z: 0.76, at: [0.78, 0.78, 98.4, 1.5] },
+  { id: "loupe", art: "quay", w: 640, t: 480, z: 0.76, at: [0.78, 0.78, 98.4, 1.5], small: () => <Quay /> },
   { id: "turntable", art: "turntable", w: 560, t: 632, z: 1.08, at: [0.89, 0.89, 98.22, 450 / 350], act: async (h) => {
     // turned by the hand, as you would to see what is on it. Nothing sounds
     await h.to(h.find(".moon-turntable-record"), 0.86, 0.3);
@@ -101,6 +105,8 @@ function Thing({ of, alive, up, small, onReach, className }: { of: Lying; alive:
   const { name } = lightById[of.id];
   return (
     <div
+      role="group"
+      aria-label={name}
       data-plate={of.id}
       data-alive={on || undefined}
       data-open={open || undefined}
@@ -111,10 +117,10 @@ function Thing({ of, alive, up, small, onReach, className }: { of: Lying; alive:
       onPointerLeave={(e) => e.nativeEvent.isTrusted && onReach(of.id, false)}
       onFocus={(e) => e.target.matches(":focus-visible") && onReach(of.id, true, true)}
     >
-      <a href={`/components/${of.id}`} className={s.name}>{name}</a>
+      <a href={`/components/${of.id}`} className={s.name}>{name}<span className="sr-only">: its page. What follows is the part itself</span></a>
       <div className={s.thing} style={{ "--w": `${of.w}px`, "--t": `${of.t}px`, "--z": of.z } as React.CSSProperties}>
         <i aria-hidden className={s.plate} style={{ "--day": `url(/art/plate-${of.art}.avif)`, "--night": `url(/art/plate-${of.art}-night.avif)`, left: `${x}%`, marginTop: `${y}%`, width: `${w}%`, aspectRatio: r } as React.CSSProperties} />
-        <div ref={part} className={s.part} inert={!alive || undefined}>{up && (of.part ? of.part(small) : <Proof state={of.state ?? lightById[of.id].first} />)}</div>
+        <div ref={part} className={s.part} inert={!alive || undefined}>{up && (small && of.small ? of.small() : of.part ? of.part(small) : <Proof state={of.state ?? lightById[of.id].first} />)}</div>
       </div>
     </div>
   );
@@ -141,24 +147,25 @@ export function Plates() {
   useEffect(() => {
     if (!small) return;
     const el = table.current!, all = [...el.querySelectorAll<HTMLElement>("[data-plate]")];
-    let frame = 0, was = "";
+    let frame = 0, was = "", tidy = 0;
     const look = () => {
       frame = 0;
       const mid = innerHeight * (scrollY < 60 ? 0.12 : 0.5);
       let best = "", least = innerHeight * 0.5;
       for (const c of all) { const b = c.querySelector(`.${s.plate}`)!.getBoundingClientRect(), d = Math.abs(Math.min(Math.max(mid, b.top), b.bottom) - mid) + Math.abs((b.top + b.bottom) / 2 - mid) * 0.2; if (b.height && d < least) [best, least] = [c.dataset.plate!, d]; }
       if (!best || best === was) return;
-      was = best;
       const b = all.find((c) => c.dataset.plate === best)!.getBoundingClientRect();
       Object.assign(touch, { x: b.left + b.width / 2, y: Math.max(b.top + 40, Math.min(mid, b.bottom)) });
-      // a phone keeps the two it was last shown, and lets the others go
-      setUp((had) => [...had.filter((id) => id !== best).slice(-1), best]);
-      setAlive(best); setLast(best);
+      // a phone keeps only what it is showing: the last one is gone before the next is made
+      setAlive(null); setLast(best);
+      clearTimeout(tidy);
+      tidy = window.setTimeout(() => { setUp([best]); setAlive(best); }, was ? 380 : 0);
+      was = best;
     };
     const ask = () => { frame ||= requestAnimationFrame(look); };
     const t = setTimeout(look, 700);
     addEventListener("scroll", ask, { passive: true });
-    return () => { clearTimeout(t); cancelAnimationFrame(frame); removeEventListener("scroll", ask); };
+    return () => { clearTimeout(t); clearTimeout(tidy); cancelAnimationFrame(frame); removeEventListener("scroll", ask); };
   }, [small]);
 
   // each is made ready in a quiet moment, so that it answers at once when it is reached for
@@ -168,6 +175,11 @@ export function Plates() {
     void (async () => { for (const { id } of TABLE) { await quiet(); if (!here) return; setUp((was) => (was.includes(id) ? was : [...was, id])); await new Promise((ok) => setTimeout(ok, 90)); } })();
     return () => void (here = false);
   }, [small]);
+
+  // where nothing may move by itself, one thing is there from the start, so that it is plain what the rest are
+  useEffect(() => {
+    if (!small && matchMedia("(prefers-reduced-motion: reduce)").matches) wake(TABLE[0].id);
+  }, [small, wake]);
 
   const back = useRef(0), meant = useRef(0);
   /** A hand that only crosses a thing on its way to another hasn't reached for it: it has to stay a moment, or press. */
@@ -196,18 +208,18 @@ export function Plates() {
         from.current++;
         if (!cell || !cell.offsetParent) continue;
         // the first time it comes from beside the words
-        if (pointer.current && !pointer.current.dataset.x) Object.assign(pointer.current.dataset, { x: el.clientWidth * 0.36, y: el.clientHeight * 0.34 });
+        if (pointer.current && !pointer.current.dataset.x) Object.assign(pointer.current.dataset, { x: el.clientWidth * 0.34, y: 320 });
         hand = new Hand(el, cell.querySelector(`.${s.part}`)!, pointer.current);
         el.dataset.byHand = "";
         try {
           const box = cell.querySelector(`.${s.plate}`)!;
-          await hand.to(box, ...(SPOT[of.id] ?? [0.5, 0.5]), from.current === 1 ? 560 : 900);
+          await hand.to(box, ...(SPOT[of.id] ?? [0.5, 0.5]), from.current === 1 ? 560 : 850);
           const at = pointer.current!.getBoundingClientRect();
           Object.assign(touch, { x: at.left, y: at.top });
           wake(of.id);
-          await hand.wait(820);
+          await hand.wait(620);
           await act?.(hand);
-          await hand.wait(320);
+          await hand.wait(250);
         } catch (e) { if (!(e instanceof Stopped)) throw e; } finally { hand.stop(); delete el.dataset.byHand; }
       }
     })();
@@ -226,7 +238,7 @@ export function Plates() {
             <a href="/components" className={h.button}>Browse components<ArrowRight aria-hidden /></a>
             <Command id={last} name={lightById[last].name} room={9} />
           </div>
-          <button type="button" aria-pressed={still} onClick={() => setStill(!still)} className={s.still}>{still ? <Play aria-hidden /> : <Pause aria-hidden />}{still ? "Start the hand" : "Stop the hand"}</button>
+          <Still still={still} onStill={setStill} what="the hand" className={s.stop} />
         </div>
         {TABLE.map((of) => <Thing key={of.id} of={of} alive={alive === of.id} up={up.includes(of.id)} small={small} onReach={reach} className={s[of.id]} />)}
         <svg ref={pointer} aria-hidden viewBox="0 0 20 20" className={s.hand}><path d="M2.2 1.6l14 6.5-5.9 1.8-2.6 5.6z" fill="#0c0d10" stroke="#fff" strokeWidth="1.4" strokeLinejoin="round" /></svg>

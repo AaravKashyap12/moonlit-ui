@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { CopyMark } from "@/registry/moonlit/copy-button";
 import { cn } from "@/lib/utils";
 import { shadcn } from "@/site/prompt";
@@ -54,5 +55,15 @@ export function Command({ id, name, room, className }: { id: string; name: strin
       </button>
       <span role="status" className="sr-only">{state === "copied" ? "Copied" : state === "failed" ? "The browser wouldn’t let it be copied. Select it and copy it by hand." : ""}</span>
     </div>
+  );
+}
+
+/** Stops whatever goes on by itself up here, and starts it again. `what`: "the hand". */
+export function Still({ still, onStill, what, className }: { still: boolean; onStill: (still: boolean) => void; what: string; className?: string }) {
+  return (
+    <button type="button" aria-pressed={still} onClick={() => onStill(!still)} className={cn(h.still, className)}>
+      {still ? <Play aria-hidden /> : <Pause aria-hidden />}
+      {still ? `Start ${what}` : `Stop ${what}`}
+    </button>
   );
 }

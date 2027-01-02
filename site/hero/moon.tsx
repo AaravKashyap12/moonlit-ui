@@ -7,7 +7,7 @@ import { SOURCE_URL } from "@/site/config";
 import { demos } from "@/site/demos";
 import { lightById } from "@/site/light";
 import { tileFit } from "@/site/tile-fit";
-import { Command } from "./command";
+import { Command, Still } from "./command";
 import { lines, MOON, type MoonLine } from "./moon-lines";
 import { Opening } from "./opening";
 import { Top } from "./top";
@@ -22,7 +22,7 @@ import s from "./moon.module.css";
  */
 
 /** What is shown while nobody is touching it: some of the best, each somewhere else on the moon. */
-const TOUR = ["seats", "globe", "swatches", "turntable", "nights", "stamp", "clock", "weather", "score", "loupe", "music-box", "trip"];
+const TOUR = ["stamp", "globe", "seats", "nights", "clock", "trip", "weather", "turntable", "score", "loupe", "swatches", "music-box"];
 const where = new Map(lines.map((l) => [l[0], l]));
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const n1 = (v: number) => v.toFixed(1);
@@ -32,8 +32,8 @@ const stroke = (a: number, b: number, y: number, half: number, full = 14) => {
   const t = Math.min(full, (b - a) / 2);
   return `M${n1(a)} ${n1(y)}C${n1(a + t * 0.5)} ${n1(y - half)} ${n1(a + t)} ${n1(y - half)} ${n1(a + t * 1.2)} ${n1(y - half)}H${n1(b - t * 1.2)}C${n1(b - t)} ${n1(y - half)} ${n1(b - t * 0.5)} ${n1(y - half)} ${n1(b)} ${n1(y)}C${n1(b - t * 0.5)} ${n1(y + half)} ${n1(b - t)} ${n1(y + half)} ${n1(b - t * 1.2)} ${n1(y + half)}H${n1(a + t * 1.2)}C${n1(a + t)} ${n1(y + half)} ${n1(a + t * 0.5)} ${n1(y + half)} ${n1(a)} ${n1(y)}Z`;
 };
-/** The lines round a hand, swollen: most beside it, and less and less further off. */
-function swell(x: number, y: number) {
+/** The lines round a place, swollen: most beside it, and less and less further off. `k`: how much, 0 to 1. */
+function swell(x: number, y: number, k = 1) {
   let d = "";
   const row = Math.round((y - MOON.first) / MOON.pitch);
   for (let r = row - 5; r <= row + 5; r++) {
@@ -42,7 +42,7 @@ function swell(x: number, y: number) {
     const near = 1 - Math.abs(at - y) / (MOON.pitch * 5.6);
     if (near <= 0) continue;
     const wide = 74 * Math.sqrt(near), a = Math.max(-half, x - wide), b = Math.min(half, x + wide);
-    if (b - a > 12) d += stroke(a, b, at, 3.1 * near, wide);
+    if (b - a > 12) d += stroke(a, b, at, 3.1 * near * k, wide);
   }
   return d;
 }
@@ -73,7 +73,7 @@ export function Moon() {
   const [pile, setPile] = useState([{ id: TOUR[0], n: 0 }]);
   /** The one that can be seen, whose name is under it. */
   const [seen, setSeen] = useState(TOUR[0]);
-  const [theirs, setTheirs] = useState(false);
+  const [theirs, setTheirs] = useState(false), [still, setStill] = useState(false);
   const root = useRef<HTMLElement>(null), card = useRef<HTMLAnchorElement>(null), lit = useRef<SVGPathElement>(null), soft = useRef<SVGPathElement>(null), line = useRef<SVGPathElement>(null), dot = useRef<SVGCircleElement>(null);
   const at = useRef<{ x: number; y: number } | null>(null), frame = useRef(0), count = useRef(0);
 
@@ -85,13 +85,15 @@ export function Moon() {
     // where it ends: just under the near corner of the card
     const m = lit.current?.ownerSVGElement?.getScreenCTM(), c = card.current?.getBoundingClientRect(), beside = !!m && !!c && c.top < m.f + MOON.radius * m.d * 0.7;
     const end = m && c ? { x: ((beside ? c.right - 14 : c.left + c.width * 0.62) - m.e) / m.a, y: ((beside ? c.top + 40 : c.top + 8) - m.f) / m.d } : { x: -190, y: 150 };
-    const from = at.current ?? { x, y }, t0 = performance.now(), time = slow && at.current && !calm() ? 700 : 0;
+    const from = at.current ?? { x, y }, t0 = performance.now(), time = slow && at.current && !calm() ? 950 : 0;
     cancelAnimationFrame(frame.current);
     const step = (now: number) => {
       const k = time ? Math.min(1, (now - t0) / time) : 1, q = 1 - (1 - k) ** 3, p = { x: from.x + (x - from.x) * q, y: from.y + (y - from.y) * q };
       at.current = p;
       line.current?.setAttribute("d", `M${n1(p.x)} ${n1(p.y)}L${n1(end.x)} ${n1(end.y)}`);
       dot.current?.setAttribute("transform", `translate(${n1(p.x)} ${n1(p.y)})`);
+      // on its own way it stirs the lines it passes under, and they lie down again behind it
+      if (time) soft.current?.setAttribute("d", k < 1 ? swell(p.x, p.y, Math.sin(Math.PI * Math.min(1, k * 1.15)) * 0.95) : "");
       if (k < 1) frame.current = requestAnimationFrame(step);
     };
     step(t0);
@@ -105,15 +107,15 @@ export function Moon() {
   useEffect(() => {
     if (!at.current) show(TOUR[0]);
     const el = root.current;
-    if (!el || theirs || calm()) return;
+    if (!el || theirs || still || calm()) return;
     let i = TOUR.indexOf(on), near = true;
     const io = new IntersectionObserver(([e]) => void (near = e.intersectionRatio > 0.3), { threshold: [0, 0.3] });
     io.observe(el);
-    const t = setInterval(() => { if (near && !document.hidden) show(TOUR[++i % TOUR.length]); }, 3400);
+    const t = setInterval(() => { if (near && !document.hidden) show(TOUR[++i % TOUR.length]); }, 3000);
     return () => { clearInterval(t); io.disconnect(); };
     // it starts again from wherever it was left
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [theirs, show]);
+  }, [theirs, still, show]);
 
   /* under a hand there is always a line, once it is on the moon: the nearest */
   const gone = useRef(0);
@@ -152,6 +154,7 @@ export function Moon() {
         <div className={s.go}>
           <a href="/components" className={h.button}>Browse components<ArrowRight aria-hidden /></a>
           <Command id={on} name={lightById[on].name} />
+          <Still still={still} onStill={setStill} what="the tour" className={s.stop} />
         </div>
       </div>
       <div className={s.sky}>
@@ -165,7 +168,7 @@ export function Moon() {
           </svg>
         </div>
         <a ref={card} href={`/components/${seen}`} className={s.card}>
-          <span className={s.view}>{pile.map(({ id, n }) => <Out key={n} id={id} first={!n} onThere={setSeen} />)}</span>
+          <span aria-hidden inert className={s.view}>{pile.map(({ id, n }) => <Out key={n} id={id} first={!n} onThere={setSeen} />)}</span>
           <span className={s.about}><b>{lightById[seen].name}</b><span>{where.get(seen)![4]} KB</span></span>
         </a>
       </div>

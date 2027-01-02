@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { SOURCE_URL } from "@/site/config";
 import { Hand, Stopped } from "@/site/table/hand";
 import { Air } from "./air";
-import { Command } from "./command";
+import { Command, Still } from "./command";
 import { Top } from "./top";
 import h from "./hero.module.css";
 import s from "./one.module.css";
@@ -31,16 +31,17 @@ const SKY = (() => {
 
 export function One() {
   const box = useRef<HTMLDivElement>(null), pointer = useRef<SVGSVGElement>(null);
-  const [theirs, setTheirs] = useState(false);
+  const [theirs, setTheirs] = useState(false), [still, setStill] = useState(false);
   useEffect(() => {
     const el = box.current;
-    if (!el || theirs || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || theirs || still || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let over = false, hand: Hand | null = null, near = true;
     const io = new IntersectionObserver(([e]) => { near = e.intersectionRatio > 0.2; if (!near) hand?.stop(); }, { threshold: [0, 0.2] });
     io.observe(el);
     void (async () => {
       await new Promise((ok) => setTimeout(ok, 900));
-      for (let late = 0; !over; ) {
+      // on a phone it does it once, and then it is the reader's
+      for (let late = 0, times = innerWidth < 760 ? 1 : Infinity; !over && times > 0; times--) {
         if (!near || document.hidden) { await new Promise((ok) => setTimeout(ok, 400)); continue; }
         el.dataset.byHand = "";
         if (pointer.current && !pointer.current.dataset.x) Object.assign(pointer.current.dataset, { x: el.clientWidth * 0.24, y: 20 });
@@ -63,11 +64,11 @@ export function One() {
       }
     })();
     return () => { over = true; hand?.stop(); io.disconnect(); };
-  }, [theirs]);
+  }, [theirs, still]);
 
   const reach = (e: { nativeEvent: Event }) => e.nativeEvent.isTrusted && setTheirs(true);
   return (
-    <section aria-labelledby="first-title" className={s.one} data-theirs={theirs || undefined}>
+    <section aria-labelledby="first-title" className={s.one} data-theirs={theirs || still || undefined}>
       <Top className={s.top} />
       <div className={s.over}>
       <Air {...SKY} className={s.air} />
@@ -77,6 +78,7 @@ export function One() {
         <div className={s.go}>
           <a href="/components" className={h.button}>Browse components<ArrowRight aria-hidden /></a>
           <Command id="trip" name="Journey" />
+          {!theirs && <Still still={still} onStill={setStill} what="the hand" className={s.stop} />}
         </div>
       </div>
       </div>

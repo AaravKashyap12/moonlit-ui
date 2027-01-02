@@ -22,11 +22,8 @@
 .words { position: relative; z-index: 4; width: 100%; max-width: 560px; margin: 0 auto; text-align: center; }
 .brand { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 20px; font-size: 15px; font-weight: 600; letter-spacing: -0.028em; }
 .sub { max-width: 400px; margin: 18px auto 0; }
+.stop { margin-top: 10px; }
 .go { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 24px; }
-.still { display: inline-flex; height: 32px; align-items: center; gap: 6px; margin-top: 10px; border-radius: 9px; padding: 0 10px; color: var(--subtle-foreground); font-size: 12.5px; outline-offset: 0; transition: color 240ms; }
-.still svg { width: 10px; height: 10px; fill: currentColor; stroke-width: 0; }
-.still:hover { color: var(--foreground); }
-
 @media (min-width: 1101px) {
   .first { --h: max(100svh, 720px); --s: min(0px, var(--h) - 900px); --x: max(0px, (1440px - 100vw) / 2); --k: 1; position: relative; height: calc(var(--h) + 400px * var(--k)); }
   .thing { zoom: calc(var(--z) * var(--k, 1)); }
@@ -58,15 +55,17 @@
   .words { order: -1; max-width: 520px; margin-top: 14px; }
   .links { display: none; }
   .dial { display: none; }
-  .hand, .still { display: none; }
+  .hand, .stop { display: none; }
   .weather { --small: calc(min(560px, 100vw - 32px) * 0.625 + 148px); }
   .loupe { --small: calc(min(560px, 100vw - 32px) * 0.667 + 56px); }
   .turntable { --small: calc(min(560px, 100vw - 32px) * 0.778 + 190px); }
   .seats { --small: calc(min(440px, 100vw - 32px) * 1.25 + 120px); }
 }
 @media (max-width: 760px) {
+  /* four are enough to scroll past; the theatre is the heaviest of them */
+  .seats { display: none; }
   .table :global(h1) { font-size: clamp(40px, 13.2vw, 56px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hand, .still { display: none; }
+  .hand { display: none; }
 }

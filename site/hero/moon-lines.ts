@@ -1,4 +1,4 @@
-// Made by tools/art/moon-lines.mjs, with public/art/moon-day.svg and moon-night.svg. Don't change it by hand.
+// Made by tools/art/moon-lines.mjs, with public/art/moon-day.avif and moon-night.avif. Don't change it by hand.
 /** One line of the moon: the part it stands for, which rule it is on, where it begins and ends, and how many KB of code the part is. The middle of the moon is 0, 0. */
 export type MoonLine = [id: string, row: number, from: number, to: number, kb: number];
 export const MOON = { radius: 336, pitch: 6.72, first: -331.968 };
