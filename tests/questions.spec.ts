@@ -57,7 +57,8 @@ test("each answer has a thing beside it, in ink, and the one part in colour is t
         for (const c of el.querySelectorAll("canvas")) {
           const { data } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height);
           for (let i = 0; i < data.length; i += 4) {
-            if (data[i + 3] < 250) continue;
+            // a hair along an edge is never a whole pixel of ink
+            if (data[i + 3] < 90) continue;
             const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
             if (Math.max(r, g, b) - Math.min(r, g, b) < 40) n.ink++;
             else if (b > r + 30) n.blue++;

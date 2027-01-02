@@ -317,11 +317,11 @@ const suitcase: Draw = (c, pen) => {
   // the handle
   rod(c, pen, along(`M90 ${y + 2}V${y - 7}Q90 ${y - 17} 100 ${y - 17}H130Q140 ${y - 17} 140 ${y - 7}V${y + 2}`, 60), 6);
   // and what would not quite go in
-  const sheet = corners([[48, y + 3], [55, y - 13], [84, y - 5], [80, y + 3]]);
+  const sheet = corners([[40, y + 3], [49, y - 21], [86, y - 9], [81, y + 3]]);
   clear(c, sheet);
   edge(c, sheet, pen.live, pen.unit);
   c.fillStyle = pen.live;
-  for (const i of [0, 1, 2]) swell(c, [58, y - 8 + i * 4, 1.1 * pen.unit, 77, y - 3.2 + i * 4, 1.1 * pen.unit]);
+  for (const i of [0, 1, 2, 3]) swell(c, [52.500 - i * 1.5, y - 14.500 + i * 4.4, 1.5 * pen.unit, (i % 2 ? 72 : 79) - i, y - (i % 2 ? 8.2 : 6) + i * 4.4, 1.5 * pen.unit]);
   const body = shape(`M${x + 9} ${y}H${x + w - 9}Q${x + w} ${y} ${x + w} ${y + 9}V${y + h - 9}Q${x + w} ${y + h} ${x + w - 9} ${y + h}H${x + 9}Q${x} ${y + h} ${x} ${y + h - 9}V${y + 9}Q${x} ${y} ${x + 9} ${y}Z`);
   clear(c, body);
   const straps = [x + 38, x + w - 54];
