@@ -50,6 +50,7 @@ export const part: Part = {
     "Up to eight places have room for their names.",
     "Give each place its timeZone, or nothing can be said about who is awake.",
     "To plan a meeting across time zones use Hours; to compare numbers by country use a map.",
+    "The sea stays blue in any theme. The lines are --moon-globe-link over it, and --moon-globe-link-clear where they rise past its edge: set either in className.",
   ],
   usage: {
     imports: `import { Globe } from "@/components/moonlit/globe";`,
