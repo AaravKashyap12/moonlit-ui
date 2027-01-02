@@ -37,11 +37,18 @@ export const alive = (page: Page, what: string) =>
     return !!el && Object.keys(el).some((k) => k.startsWith("__react"));
   }, what);
 
-/** Waits until a thing has stopped moving, however long that takes here. */
-export async function still(what: Locator) {
-  let was = "";
-  await expect.poll(async () => was === (was = JSON.stringify(await what.boundingBox())), { intervals: [250] }).toBe(true);
-}
+/** Waits until a thing has stopped moving, however long that takes here: it is in one place for five frames running. */
+export const still = (what: Locator) =>
+  what.evaluate(async (el) => {
+    let was = "";
+    for (let n = 0; n < 5; ) {
+      await new Promise(requestAnimationFrame);
+      const { x, y, width, height } = el.getBoundingClientRect();
+      const now = [x, y, width, height].join();
+      n = now === was ? n + 1 : 0;
+      was = now;
+    }
+  });
 
 /** Some parts open once by themselves, to be seen: that must never take the keyboard, and what does so on the way gives it straight back. */
 export const keyboardIsFree = (page: Page) => expect.poll(() => page.evaluate(() => document.activeElement === document.body), "the keyboard is free").toBe(true);

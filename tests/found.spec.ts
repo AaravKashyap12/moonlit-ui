@@ -79,6 +79,7 @@ test("a part is found by its everyday name, in the catalogue and in the menu", a
   await page.getByRole("searchbox", { name: "Search components" }).fill("bar progress");
   await expect(page.locator("[data-part-link=progress]")).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.getByRole("dialog").getByRole("combobox")).toBeFocused();
   await page.keyboard.type("login page");
   await expect(page.getByRole("option", { name: /^Sign in/ })).toBeVisible();
 });

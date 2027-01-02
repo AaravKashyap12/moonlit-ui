@@ -1,4 +1,4 @@
-import { expect, open, test } from "./watch";
+import { expect, open, still, test } from "./watch";
 
 test.use({ actionTimeout: 5000 });
 
@@ -43,8 +43,11 @@ test("a finger slides to the one it wants, and off the list does nothing", async
     await more.click();
     const sheet = page.getByRole("dialog");
     await expect(sheet).toBeVisible();
-    await page.waitForTimeout(650);
-    const from = (await sheet.getByRole("button", { name: "Send to the group" }).boundingBox())!;
+    // it comes up from below, and until it is there and lies still a finger would miss
+    const first = sheet.getByRole("button", { name: "Send to the group" });
+    await expect(first).toBeInViewport({ ratio: 1 });
+    await still(first);
+    const from = (await first.boundingBox())!;
     const end = to ? (await sheet.getByRole("button", { name: to }).boundingBox())! : { x: from.x, y: from.y - 200, width: from.width, height: 20 };
     await page.evaluate(
       ([x, y0, y1]) => {
@@ -59,10 +62,10 @@ test("a finger slides to the one it wants, and off the list does nothing", async
     );
     return sheet;
   };
-  const still = await slide(null);
-  await expect(still).toBeVisible();
-  await still.getByRole("button", { name: "Cancel" }).click();
-  await expect(still).toBeHidden();
+  const sheet = await slide(null);
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "Cancel" }).click();
+  await expect(sheet).toBeHidden();
   await slide("Make a copy");
   await expect(page.getByRole("status").filter({ hasText: "Copied" })).toBeVisible();
 });

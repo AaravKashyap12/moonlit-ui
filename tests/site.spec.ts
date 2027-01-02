@@ -146,6 +146,8 @@ for (const width of [320, 390, 760, 1100])
 test("search finds a part by another name", async ({ page }) => {
   await open(page, "/components");
   await page.getByRole("button", { name: "Search components and pages" }).click();
+  // whatever is typed before its field has the keyboard goes nowhere
+  await expect(page.getByRole("dialog").getByRole("combobox")).toBeFocused();
   await page.keyboard.type("autocomplete");
   await expect(page.getByRole("option").first()).toContainText("Combobox");
   await page.keyboard.press("Enter");
