@@ -182,6 +182,17 @@ test("the sand is turned over when somebody comes, and not before", async ({ pag
   await expect(thing(page, "model-picker").locator("[data-running]")).not.toHaveCount(0);
 });
 
+test("no rule listens to the whole page: every frame of the running sand would restyle all of it", async ({ page }) => {
+  await open(page, "/");
+  const rules = await page.evaluate(() => {
+    const all: string[] = [], go = (list: CSSRuleList) => { for (const r of list) { if ("selectorText" in r) all.push((r as CSSStyleRule).selectorText); if ("cssRules" in r) go((r as CSSGroupingRule).cssRules); } };
+    for (const s of document.styleSheets) go(s.cssRules);
+    return { many: all.length, whole: all.filter((t) => t.split(",").some((one) => /^\s*(html|body|:root|\*)?(\[[^\]]*\]|\.[\w-]+)*:has\(/.test(one) && /^\s*(html|body|:root|\*|:has)/.test(one))) };
+  });
+  expect(rules.many).toBeGreaterThan(500);
+  expect(rules.whole).toEqual([]);
+});
+
 test("the command is for whichever was last, and is left alone by somebody who is at it", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text: string) => void Object.assign(window, { copied: text }) } }));
   await open(page, "/");

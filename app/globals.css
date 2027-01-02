@@ -334,8 +334,8 @@
   padding: 15px 12px 0;
   pointer-events: none;
 }
-/* a modal (menu, lightbox, drawer, confirm) owns the screen: the bar steps under its scrim */
-html:has([aria-modal="true"]) .site-nav,
+/* a modal (menu, lightbox, drawer, confirm) owns the screen: the bar steps under its scrim. Base UI marks everything that
+   lies outside one. Never ask that of html:has(...): then a browser goes over the whole page again for every change in it */
 .site-nav[data-base-ui-inert] {
   z-index: 40;
 }
