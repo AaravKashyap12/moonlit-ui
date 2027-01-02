@@ -32,7 +32,7 @@ SOFTWARE.
 
 ## Typefaces
 
-The site loads these from Google Fonts. All are under the SIL Open Font License 1.1: Inter by Rasmus Andersson, Newsreader by Production Type, and Geist Mono by Vercel.
+The site loads these from Google Fonts. All are under the SIL Open Font License 1.1: Inter by Rasmus Andersson, Host Grotesk by Element Type, Newsreader by Production Type, and Geist Mono by Vercel.
 
 ## Logos
 
