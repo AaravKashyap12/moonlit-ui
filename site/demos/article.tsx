@@ -1,42 +1,36 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Article } from "@/registry/moonlit/article";
+import { Article, ArticlePaper } from "@/registry/moonlit/article";
+import { harbour } from "@/registry/moonlit/harbour";
 import type { Demo } from "./types";
 import { part } from "@/site/parts/article";
 
+const PLAIN = [
+  { p: ["The kiln goes on at six in the morning.", [3, "Nobody is allowed to talk to it."] as [3, string], "By noon it is at eleven hundred degrees, and it stays there until dark."] },
+  { p: [[2, "Everything in it was made by nine people in the last month."] as [2, string], "About one pot in twelve will not come out again.", [3, "Which one is never the one you would have guessed."] as [3, string]] },
+  { h: "What we do with the broken ones" },
+  { p: ["They go under the path to the gate.", [2, "It has been laid that way for forty years, and it is the best drained path in the county."] as [2, string]] },
+];
 function Proof({ state }: { state: string }) {
-  return <Article key={state} defaultMinutes={state === "short" ? 0 : undefined} className="mx-auto max-w-[660px]" />;
+  const look = "mx-auto max-w-[660px] [--moon-article-ground:var(--card)]";
+  if (state === "plain") return <Article key={state} title="One pot in twelve" opening="A day at the kiln, for anybody who has ever asked why a mug costs what it does." blocks={PLAIN} className={look} />;
+  return <Article key={state} defaultMinutes={state === "short" ? 0 : undefined} className={look} />;
 }
 
-/** Tile: lines leave, and the rest close up. */
-const LINES = [
-  [94, 0], [88, 2], [97, 3], [62, 0], [91, 3], [96, 0], [84, 2], [70, 3], [93, 0], [58, 2],
-] as const;
+const HARBOUR = `data:image/svg+xml,${encodeURIComponent(harbour())}`;
+/** Tile: the paper is folded up, pulled out, and left at two minutes. */
 function Tile({ run }: { run: number }) {
-  const [keep, setKeep] = useState(3);
+  const [open, setOpen] = useState(0.8);
   useEffect(() => {
     if (!run) return;
-    const ts = [2, 1, 2, 3].map((k, i) => setTimeout(() => setKeep(k), 120 + i * 640));
+    const ts = [0, 1, 0.8].map((q, i) => setTimeout(() => setOpen(q), 60 + i * 980));
     return () => ts.forEach(clearTimeout);
   }, [run]);
-  let y = 0;
   return (
-    <div className="w-[232px]">
-      <p className="flex items-baseline justify-between text-[13.5px] font-[570]">
-        I have {keep === 3 ? "3 minutes" : keep === 2 ? "2 minutes" : "a minute"}
-      </p>
-      <div className="moon-article-track mt-2.5">
-        <i style={{ width: `${[0, 6, 52, 100][keep]}%`, transition: "width 420ms cubic-bezier(.2,.8,.12,1)" }} />
-      </div>
-      <div className="relative mt-5 h-[112px]">
-        {LINES.map(([w, k], i) => {
-          const on = k <= keep;
-          const top = y;
-          if (on) y += 11.5;
-          return <span key={i} className="absolute start-0 h-[5px] rounded-full" style={{ width: `${w}%`, translate: `0 ${top}px`, opacity: on ? 1 : 0, background: k ? "color-mix(in oklab, var(--muted-foreground) 45%, var(--card))" : "color-mix(in oklab, var(--foreground) 78%, var(--card))", transition: "translate 480ms cubic-bezier(.2,.8,.12,1), opacity 260ms" }} />;
-        })}
-      </div>
+    <div className="@container w-[240px]">
+      <p className="ps-0.5 text-[15px]/[20px] font-[580] tracking-[-0.018em]">I have {open === 1 ? "2½ minutes" : open === 0 ? "a minute" : "2 minutes"}</p>
+      <ArticlePaper picture={HARBOUR} open={open} className="mt-1 [--tall:140px]" />
     </div>
   );
 }

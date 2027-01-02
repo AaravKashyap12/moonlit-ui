@@ -1,101 +1,183 @@
-/* article: the same piece at whatever length you have time for */
+/* article: a piece of writing on a paper you pull out as far as you have time */
+@property --moon-fold {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
 @layer components {
   .moon-article-bar {
+    --tall: clamp(104px, 25cqw, 168px);
     position: sticky;
-    top: 8px;
+    /* all of it goes up with the page except the foot of the paper and the line under it */
+    top: calc(34px - var(--tall));
     z-index: 5;
-    border-radius: 14px;
-    background: var(--card);
-    box-shadow:
-      0 0 0 1px var(--border),
-      0 1px 2px var(--moon-panel-shade);
+    background: var(--moon-article-ground, var(--background));
   }
-  .moon-article-track {
-    position: relative;
-    height: 6px;
-    border-radius: 99px;
-    background: var(--moon-well);
-  }
-  .moon-article-track > i {
+  .moon-article-bar::after {
+    content: "";
     position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    border-radius: 99px;
-    background: var(--moon-brand);
+    inset: 100% 0 auto;
+    height: 14px;
+    background: linear-gradient(var(--moon-article-ground, var(--background)), transparent);
+    pointer-events: none;
+  }
+
+  /* ---- the paper. All of it follows from how far it’s out: how wide a leaf looks (--k), and how far it leans back (--s) */
+  .moon-article-paper {
+    --k: calc(var(--shut) + (0.97 - var(--shut)) * var(--moon-fold));
+    --s: sqrt(1 - pow(var(--k), 2));
+    --flat: calc(100cqw / var(--leaves));
+    --wide: calc(var(--flat) * var(--k));
+    --rise: calc(var(--flat) * var(--s) * 0.26);
+    --lean: atan(var(--s) * 0.26 / var(--k));
+    position: relative;
+    height: var(--tall);
+    direction: ltr;
+    transition: --moon-fold 620ms var(--moon-ease-quiet);
+  }
+  .moon-article-paper[data-held] {
+    transition: none;
+  }
+  .moon-article-leaf {
+    position: absolute;
+    top: 9%;
+    bottom: 12px;
+    left: 0;
+    width: calc(var(--wide) + 0.6px);
+    background: var(--picture);
+    background-size: calc(100% * var(--leaves)) 100%;
+    background-position: calc(var(--i) / (var(--leaves) - 1) * 100%) 0;
+    transform: translateX(calc(var(--i) * var(--wide))) skewY(calc(-1 * var(--lean)));
+    transform-origin: 0 100%;
+  }
+  .moon-article-leaf[data-side="away"] {
+    transform: translate(calc(var(--i) * var(--wide)), calc(-1 * var(--rise))) skewY(var(--lean));
+  }
+  /* the light comes from the left: one side of a fold catches it, and the other is in the shade. The edge isn’t printed */
+  .moon-article-leaf::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: calc(0.17 * var(--s));
+  }
+  .moon-article-leaf[data-side="away"]::after {
+    background: #2b1a10;
+    opacity: calc(0.42 * var(--s));
+  }
+  .moon-article-leaf::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-block: clamp(3px, 0.7cqw, 5px) solid #fffdf4;
+  }
+  .moon-article-shade {
+    position: absolute;
+    bottom: 1px;
+    left: -1%;
+    width: calc(var(--leaves) * var(--wide) + 3%);
+    height: 20px;
+    background: radial-gradient(closest-side, rgb(43 26 16 / 0.36), transparent);
+  }
+
+  /* ---- its edge, to take hold of */
+  .moon-article-pull {
+    position: absolute;
+    top: 0;
+    height: var(--tall);
+    direction: ltr;
   }
   .moon-article-thumb {
+    /* more of it is on the paper than beside it, so it never makes a page wider */
     width: 44px;
-    height: 44px;
+    height: 100%;
+    margin-left: -10px;
     outline: none;
-    cursor: grab;
+    cursor: ew-resize;
+    touch-action: none;
   }
   .moon-article-thumb::after {
     content: "";
     position: absolute;
-    inset: 12px;
-    border-radius: 99px;
-    background: var(--card);
+    inset: auto 4px 22px auto;
+    width: 17px;
+    height: 40px;
+    border-radius: 6px;
+    background:
+      linear-gradient(90deg, transparent 5px, #b9a98a 5px 6.5px, transparent 6.5px 10px, #b9a98a 10px 11.5px, transparent 11.5px) center / 100% 16px no-repeat,
+      #fffdf4;
     box-shadow:
-      0 0 0 1px var(--moon-border-strong),
-      0 1px 3px rgb(12 13 16 / 0.18);
+      0 0 0 1px rgb(43 26 16 / 0.16),
+      0 2px 6px rgb(43 26 16 / 0.28);
+    transition: transform var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
-  .moon-article-thumb[data-dragging] {
-    cursor: grabbing;
+  .moon-article-thumb:is(:hover, [data-dragging])::after {
+    transform: scale(1.1);
   }
   .moon-article-thumb:has(:focus-visible)::after {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+
   /* what has just come back is marked, as with a pen, and the mark dries */
   .moon-article-new {
-    animation: moon-article-new 1500ms var(--moon-ease-quiet);
+    --pen: #ffe173;
     border-radius: 2px;
+    animation: moon-article-new 1700ms var(--moon-ease-quiet);
   }
+  .dark .moon-article-new {
+    --pen: #6b5510;
+  }
+  /* what was left out is folded in here */
   .moon-article-cut {
     position: relative;
-    display: inline-grid;
-    width: 22px;
-    height: 15px;
-    margin-inline: 1px 5px;
-    place-items: center;
+    display: inline-block;
+    width: 21px;
+    height: 13px;
+    margin-inline: 1px 6px;
     vertical-align: -1px;
-    border-radius: 5px;
-    background: var(--moon-well);
+    border-radius: 3px;
     outline: none;
-    transition: background-color var(--moon-tempo-leave) var(--moon-ease-quiet);
+    cursor: pointer;
   }
-  .moon-article-cut::before {
-    content: "";
-    width: 11px;
-    height: 2.5px;
-    background: radial-gradient(circle at 1.25px 50%, var(--muted-foreground) 1.25px, transparent 1.4px) 0 0 / 4.25px 2.5px;
+  .moon-article-cut > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: #ffdb69;
+    overflow: visible;
+    transition: scale var(--moon-tempo-leave) var(--moon-ease-quiet);
   }
-  .moon-article-cut:hover {
-    background: color-mix(in oklab, var(--moon-brand) 18%, var(--card));
+  .moon-article-cut [data-side="away"] {
+    fill: #d6a234;
+  }
+  .moon-article-cut:hover > svg {
+    scale: 1.18 1;
+    transition-duration: 60ms;
   }
   .moon-article-cut:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
+    .moon-article-paper {
+      transition: none;
+    }
     .moon-article-new {
       animation-name: moon-article-new-still;
     }
   }
 }
 @keyframes moon-article-new {
-  from {
-    background: color-mix(in oklab, var(--moon-brand) 22%, transparent);
-    box-shadow: 0 0 0 2px color-mix(in oklab, var(--moon-brand) 22%, transparent);
-  }
+  from,
   35% {
-    background: color-mix(in oklab, var(--moon-brand) 16%, transparent);
-    box-shadow: 0 0 0 2px color-mix(in oklab, var(--moon-brand) 16%, transparent);
+    background: var(--pen);
+    box-shadow: 0 0 0 2px var(--pen);
   }
 }
 @keyframes moon-article-new-still {
   0%,
   60% {
-    background: color-mix(in oklab, var(--moon-brand) 14%, transparent);
+    background: var(--pen);
   }
 }
