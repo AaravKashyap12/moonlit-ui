@@ -204,7 +204,7 @@
   /* nobody can hover here, so the names are there to be seen */
   .name { color: var(--muted-foreground); opacity: 1; translate: -50% 0; pointer-events: auto; }
   .words { order: -1; max-width: 520px; margin-top: 14px; }
-  .globe { --w: 430px; order: -2; margin-top: -232px; }
+  .globe { --w: 430px; order: -2; margin-top: calc(-1 * min(232px, (100vw - 32px) * 0.62)); }
   .globe .drawn { mask-image: url(/art/drawn-globe-small.avif); }
   :global(.dark) .globe .drawn { mask-image: url(/art/drawn-globe-small-night.avif); }
   /* it hangs over the top of the page, and there is no room under it for the hours, or for its name */

@@ -329,7 +329,7 @@ export function First({ still, onStill }: { still: boolean; onStill: (still: boo
         const id = c.dataset.thing!, { top, bottom } = c.getBoundingClientRect();
         if (bottom <= 0 || top >= innerHeight) {
           if (near.delete(id)) clear(id);
-        } else if (!near.get(id) && top < innerHeight * 0.56 && bottom > 90) {
+        } else if (!near.get(id) && top < innerHeight * 0.56 && bottom > 60) {
           const box = c.querySelector(`.${s.drawn}`)!.getBoundingClientRect();
           come(id, finger, Math.max(innerHeight * 0.1, (box.top + box.bottom) / 2));
         } else if (touched && !near.has(id)) {

@@ -319,20 +319,21 @@ test.describe("under a finger", () => {
   });
 });
 
-test("on a phone each comes alive as you get to it, and is let go of once it is out of sight", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 700 });
-  await open(page, "/");
-  await expect(part(page, "globe")).toHaveAttribute("data-live", "", { timeout: 10_000 });
-  await expect(part(page, "weather")).not.toHaveAttribute("data-live", "");
-  await expect(page.getByRole("button", { name: /^Copy the command that adds Globe/ })).toBeVisible();
-  const tall = () => page.locator("[data-thing]").first().evaluate((t) => t.parentElement!.offsetHeight);
-  const before = await tall();
-  for (const id of ["weather", "trip"] as const) {
-    await thing(page, id).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
-    await expect(part(page, id)).toHaveCSS("clip-path", "none", { timeout: 15_000 });
-    expect(Math.abs((await tall()) - before), "nothing under it has moved").toBeLessThan(2);
-  }
-  expect(await part(page, "globe").evaluate((p) => p.childElementCount)).toBe(0);
-  await page.evaluate(() => scrollTo({ top: 3200, behavior: "instant" }));
-  await expect.poll(() => page.locator("[data-part]").evaluateAll((all) => all.filter((p) => p.firstElementChild).length)).toBe(0);
-});
+for (const [width, height] of [[390, 700], [320, 568]])
+  test(`on a phone ${width} px wide each comes alive as you get to it, and is let go of once it is out of sight`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, "/");
+    await expect(part(page, "globe")).toHaveAttribute("data-live", "", { timeout: 10_000 });
+    await expect(part(page, "weather")).not.toHaveAttribute("data-live", "");
+    await expect(page.getByRole("button", { name: /^Copy the command that adds Globe/ })).toBeVisible();
+    const tall = () => page.locator("[data-thing]").first().evaluate((t) => t.parentElement!.offsetHeight);
+    const before = await tall();
+    for (const id of ["weather", "trip"] as const) {
+      await thing(page, id).evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+      await expect(part(page, id)).toHaveCSS("clip-path", "none", { timeout: 15_000 });
+      expect(Math.abs((await tall()) - before), "nothing under it has moved").toBeLessThan(2);
+    }
+    expect(await part(page, "globe").evaluate((p) => p.childElementCount)).toBe(0);
+    await page.evaluate(() => scrollTo({ top: 3200, behavior: "instant" }));
+    await expect.poll(() => page.locator("[data-part]").evaluateAll((all) => all.filter((p) => p.firstElementChild).length)).toBe(0);
+  });
