@@ -33,7 +33,8 @@ export type Letter = {
 export type NewsletterProps = Omit<React.ComponentProps<"section">, "children" | "title"> & {
   title?: string;
   letters?: Letter[];
-  topics?: { id: string; label: string }[];
+  /** What they are about. `color` is what its stamp is printed in; each has one of ours if it’s left out. */
+  topics?: { id: string; label: string; color?: string }[];
   /** When the next one goes. */
   next?: Date;
   /** Where all of them are. */
@@ -58,6 +59,7 @@ export function Newsletter({ title = "Letters from the workshop", letters = LETT
 
   const from = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate()).getTime();
   const list = useMemo(() => [...letters].sort((a, b) => a.sent.getTime() - b.sent.getTime()), [letters]);
+  const stampOf = (k: number) => ({ at: k, color: topics[k]?.color });
   const mine = list.filter((l) => l.topics.some((t) => want.includes(t)));
   const minutes = mine.reduce((n, l) => n + l.minutes, 0);
   const all = want.length === topics.length;
@@ -117,7 +119,7 @@ export function Newsletter({ title = "Letters from the workshop", letters = LETT
               style={{ "--x": x(l.sent).toFixed(4), "--up": up[i] ? 25 : 0, "--lean": `${(((i * 7) % 5) - 2) * 1.5}deg`, "--late": `${i * 14}ms` } as React.CSSProperties}
               onClick={() => setOpen((o) => (o === l.id ? null : l.id))}
             >
-              <Envelope at={Math.max(0, topics.findIndex((t) => l.topics.includes(t.id) && (off || want.includes(t.id))))} />
+              <Envelope {...stampOf(Math.max(0, topics.findIndex((t) => l.topics.includes(t.id) && (off || want.includes(t.id)))))} />
             </button>
           );
         })}
@@ -153,7 +155,7 @@ export function Newsletter({ title = "Letters from the workshop", letters = LETT
             const n = list.filter((l) => l.topics.includes(t.id)).length;
             return (
               <button key={t.id} type="button" aria-pressed={on} disabled={state !== "open"} className="moon-post-topic moon-target relative" onClick={() => setWant((w) => (on ? w.filter((i) => i !== t.id) : [...w, t.id]))}>
-                <Stamp at={k} off={!on} />
+                <Stamp {...stampOf(k)} off={!on} />
                 {t.label} <span className="font-[450] text-muted-foreground tabular-nums">{n}</span>
               </button>
             );
@@ -211,7 +213,7 @@ const STAMPS = [
   ["#26282e", "M6 3v6.4M2.8 6.2h6.4"],
 ];
 /** One stamp, twelve across. Not wanted, it is only where one would go. */
-const Stamp = ({ at, off = false }: { at: number; off?: boolean }) => {
+const Stamp = ({ at, color, off = false }: { at: number; color?: string; off?: boolean }) => {
   const [ink, mark] = STAMPS[at % STAMPS.length];
   return (
     <svg aria-hidden viewBox="0 0 12 12.4" className="h-[18px] w-[17px] shrink-0 transition-opacity duration-300">
@@ -219,7 +221,7 @@ const Stamp = ({ at, off = false }: { at: number; off?: boolean }) => {
         <rect x=".6" y=".6" width="10.8" height="11.2" rx=".8" fill="none" stroke="var(--muted-foreground)" strokeWidth="1" strokeDasharray="1.6 1.3" />
       ) : (
         <>
-          <rect width="12" height="12.4" rx="1" fill={ink} />
+          <rect width="12" height="12.4" rx="1" fill={color ?? ink} />
           <path d={mark} fill={at % STAMPS.length > 3 ? "none" : "#fff"} stroke={at % STAMPS.length > 3 ? "#fff" : "none"} strokeWidth="1.4" />
         </>
       )}
@@ -227,7 +229,7 @@ const Stamp = ({ at, off = false }: { at: number; off?: boolean }) => {
   );
 };
 /** An envelope. It is paper in the light and in the dark. */
-export const Envelope = ({ at }: { at: number }) => {
+export const Envelope = ({ at, color }: { at: number; color?: string }) => {
   const [ink, mark] = STAMPS[at % STAMPS.length];
   return (
     <svg aria-hidden viewBox="0 0 46 34">
@@ -236,7 +238,7 @@ export const Envelope = ({ at }: { at: number }) => {
       <path d="M1 1.2L21.6 19.6a2.1 2.1 0 0 0 2.8 0L45 1.2" stroke="rgb(12 13 16 / .32)" fill="#f8f6ee" />
       <g transform="translate(31 3.4)">
         <rect x="-.9" y="-.9" width="13.8" height="14.2" fill="#fdfcf8" />
-        <rect width="12" height="12.4" rx=".6" fill={ink} />
+        <rect width="12" height="12.4" rx=".6" fill={color ?? ink} />
         <path d={mark} fill={at % STAMPS.length > 3 ? "none" : "#fff"} stroke={at % STAMPS.length > 3 ? "#fff" : "none"} strokeWidth="1.4" />
       </g>
     </svg>

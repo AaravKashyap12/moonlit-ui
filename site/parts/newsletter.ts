@@ -25,7 +25,7 @@ export const part: Part = {
   ],
   props: [
     ["letters", "Letter[]", "id, sent, subject, topics, minutes, and how it began"],
-    ["topics", "{ id, label }[]", "Leave it at one, and there is nothing to choose"],
+    ["topics", "{ id, label, color? }[]", "color is what its stamp is printed in. Leave it at one topic, and there is nothing to choose"],
     ["next", "Date", "When the next one goes"],
     ["onSubscribe", "({ email, topics }) => Promise", "Throw an Error, and what it says is shown"],
     ["archive", "{ label, href }", ""],
