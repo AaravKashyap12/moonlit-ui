@@ -68,7 +68,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--plot-ink) 9%, transparent) 0 1px, transparent 1px 6px);
+  background: repeating-linear-gradient(in srgb -45deg, color-mix(in oklab, var(--plot-ink) 9%, transparent) 0 1px, transparent 1px 6px);
 }
 .moon-treemap-tile:focus-visible {
   z-index: 2;

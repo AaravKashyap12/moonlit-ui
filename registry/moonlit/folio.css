@@ -180,7 +180,7 @@
     opacity: 0;
     transition: opacity 260ms var(--moon-ease-quiet);
     /* only the fore-edges are drawn, so a window in the last leaf shows the table */
-    background: repeating-linear-gradient(to right, var(--folio-stock-back) 0 0.5px, rgb(var(--folio-shade) / 0.32) 0.5px 1px) right / calc(var(--n) * 1px) 100% no-repeat;
+    background: repeating-linear-gradient(in srgb to right, var(--folio-stock-back) 0 0.5px, rgb(var(--folio-shade) / 0.32) 0.5px 1px) right / calc(var(--n) * 1px) 100% no-repeat;
     box-shadow:
       0 0 0 0.5px rgb(var(--folio-shade) / 0.16),
       1px 1.5px 2px rgb(var(--folio-shade) / calc(0.08 * var(--folio-depth))),

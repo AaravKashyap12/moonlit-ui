@@ -11,7 +11,7 @@
   .moon-mess-place {
     height: 30px;
     border-radius: 8px;
-    background: repeating-linear-gradient(to right, var(--moon-border-strong) 0 4px, transparent 4px 8px) 0 100% / 100% 1px no-repeat;
+    background: repeating-linear-gradient(in srgb to right, var(--moon-border-strong) 0 4px, transparent 4px 8px) 0 100% / 100% 1px no-repeat;
   }
   .moon-mess-row > button {
     opacity: 0;

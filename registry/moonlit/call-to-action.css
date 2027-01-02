@@ -19,7 +19,7 @@
     top: 0;
     height: 14px;
     border-top: 1px solid var(--moon-border-strong);
-    background: repeating-linear-gradient(to right, var(--moon-border-strong) 0 1px, transparent 1px calc((100% - 1px) / var(--minutes))) 0 0 / 100% 6px no-repeat;
+    background: repeating-linear-gradient(in srgb to right, var(--moon-border-strong) 0 1px, transparent 1px calc((100% - 1px) / var(--minutes))) 0 0 / 100% 6px no-repeat;
   }
   [dir="rtl"] .moon-cta-ticks {
     scale: -1 1;
