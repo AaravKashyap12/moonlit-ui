@@ -212,7 +212,7 @@ const rows: [id: string, title: string, parts: Row[]][] = [
     ["resizable","Resizable","Lets people share space between two or three panels.","editor","resizable panels"],
     ["carousel","Carousel","Pages through a short, finite set of frames: images, specimens, pages.","peek","carousel"],
     ["sortable","Sortable list","Puts a short list in the order you choose.","run","sortable list"],
-    ["window","Window","Things side by side in one room, moved and sized by hand.","loose","draggable windows"],
+    ["window","Window","Several things open in one room, moved by hand, where nothing ever covers anything.","loose","draggable windows"],
     ["canvas","Canvas","A sheet larger than the screen, to move about on and look at closely or from far off.","start","zoomable canvas"],
     ["scroll-area","Scroll area","A list in a box of its own, that scrolls.","list","scroll area"],
     ["side-by-side","Side by side","Two versions of a text beside each other: a contract before and after, or two languages.","terms","text diff viewer"],

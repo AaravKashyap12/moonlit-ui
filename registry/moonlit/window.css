@@ -1,4 +1,4 @@
-/* window: something to move about a room, and the place it will land drawn ahead of it. */
+/* window: something to move about a room, where nothing covers anything, and the place it will land drawn ahead of it. */
 @layer components {
   .moon-room {
     position: relative;
@@ -22,9 +22,12 @@
   .moon-window[data-front] {
     box-shadow: var(--moon-elevation-float);
   }
-  /* on the move it thins, and what is under it can be seen */
-  .moon-window[data-held] {
+  /* where they may cover each other it thins on the move, and what is under it can be seen */
+  .moon-room[data-overlap] .moon-window[data-held] {
     background: rgb(from var(--card) r g b / 0.6);
+  }
+  .moon-window[data-held] {
+    z-index: 850 !important;
   }
   .moon-window-bar {
     display: flex;
@@ -117,7 +120,7 @@
     outline: 2px solid var(--ring);
     outline-offset: -2px;
   }
-  .moon-window[data-held] .moon-window-body {
+  .moon-room[data-overlap] .moon-window[data-held] .moon-window-body {
     opacity: 0.5;
   }
   .moon-window-corner {
@@ -207,6 +210,10 @@
       width var(--moon-tempo-open) var(--moon-ease-quiet),
       height var(--moon-tempo-open) var(--moon-ease-quiet);
   }
+  /* where nothing is covered it's drawn on the table, under what is in your hand */
+  .moon-room:not([data-overlap]) > .moon-room-landing {
+    z-index: 840;
+  }
   .moon-room-landing[data-on] {
     opacity: 1;
   }
@@ -221,6 +228,70 @@
   }
   .moon-room-landing > span:empty {
     display: none;
+  }
+
+  /* ---- an oak table, and papers */
+  .moon-room[data-table] {
+    --card: #fffdf6;
+    --card-foreground: #33261a;
+    --foreground: #33261a;
+    --muted-foreground: #6b5540;
+    --moon-brand: #17777a;
+    --moon-brand-foreground: #fff;
+    background: #cb9b65;
+    color: var(--foreground);
+  }
+  .dark .moon-room[data-table] {
+    --card: #2f2921;
+    --card-foreground: #f5ecda;
+    --foreground: #f5ecda;
+    --muted-foreground: #c9b799;
+    --moon-brand: #6fbdae;
+    --moon-brand-foreground: #10302c;
+    background: #5d452d;
+  }
+  .moon-room[data-table]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--moon-room-table) center / cover;
+  }
+  .dark .moon-room[data-table]::before {
+    filter: brightness(0.46) saturate(0.86);
+  }
+  .moon-room[data-table] .moon-window {
+    border-radius: 4px;
+    box-shadow:
+      0 0 0 0.5px rgb(60 34 8 / 0.24),
+      0 1px 2px rgb(60 34 8 / 0.36),
+      0 9px 20px -9px rgb(60 34 8 / 0.62);
+    transition: box-shadow var(--moon-tempo-leave) var(--moon-ease-quiet);
+  }
+  .moon-room[data-table] .moon-window-body {
+    border-radius: 0 0 4px 4px;
+  }
+  /* picked up, its shadow is further off */
+  .moon-room[data-table] .moon-window[data-held] {
+    box-shadow:
+      0 0 0 0.5px rgb(60 34 8 / 0.2),
+      0 4px 6px rgb(60 34 8 / 0.2),
+      0 26px 38px -14px rgb(60 34 8 / 0.62);
+  }
+  .moon-room[data-table] .moon-room-landing {
+    border-radius: 5px;
+    background: rgb(255 248 224 / 0.3);
+    box-shadow: none;
+    outline: 2px dashed #fff8e0;
+    outline-offset: -1px;
+  }
+  .moon-room[data-table] .moon-room-landing > span {
+    background: #33261a;
+    color: #fff8e0;
+  }
+  .moon-room[data-table] .moon-room-edge::after {
+    background: rgb(255 248 224 / 0.86);
+    box-shadow: 0 1px 2px rgb(60 34 8 / 0.5);
   }
 }
 

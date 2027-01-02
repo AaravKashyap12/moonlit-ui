@@ -4,20 +4,20 @@ import { Maximize2, Minimize2, X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useKeepFocus } from "./keep-focus";
+import { makeRoom, stack } from "./make-room";
+import { tableTop } from "./table-top";
 import "./moonlit.css";
 import "./window.css";
 
 /*
- * Window: it draws where it will land, before you let go.
+ * Window: put one down, and the others make room.
  *
- * Take a window by its title and throw it. The place it is going to is drawn
- * ahead of it, from how fast and which way your hand is moving: a half, a
- * quarter, the whole of the room, or just here. Let go when the drawing is
- * right. It can't end up half out of sight, and beside a window that already
- * has one side it takes exactly what is left. Take the edge between two of them
- * and both change at once.
- *
- * While it moves it thins, so you can see what it is about to cover.
+ * Everywhere else windows lie on top of one another, and the one you need is under the one you have. Here nothing ever
+ * covers anything. Take a window by its title and throw it. The place it is going to is drawn ahead of it, from how
+ * fast and which way your hand is moving: a half, a quarter, the whole of the room, or just here. What lies there has
+ * moved over before it arrives, by as little as will do, and goes back if you change your mind. Let go when the drawing
+ * is right. It can't end up half out of sight, and beside a window that already has one side it takes exactly what is
+ * left. Take the edge between two of them and both change at once.
  */
 
 export type WindowPlace = { x: number; y: number; width: number; height: number };
@@ -31,7 +31,15 @@ const LEAST = { width: 200, height: 130 };
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clamp = (v: number, a: number, b: number) => (a > b ? a : Math.min(b, Math.max(a, v)));
 
-type Held = { zone: Zone | null; place: () => WindowPlace; settle: () => void };
+type Held = {
+  zone: Zone | null;
+  place: () => WindowPlace;
+  settle: () => void;
+  /** Where it lies when nobody needs the room, and as large as it wants to be. */
+  home: () => WindowPlace;
+  /** Moves over. To stay there, or only for as long as something is held over its place. */
+  go: (to: WindowPlace, how: { stay?: boolean; now?: boolean }) => void;
+};
 /** Where the room is divided, from 0 to 1: left from right, and top from bottom on each side. */
 type Split = { x: number; left: number; right: number };
 type Room = {
@@ -44,11 +52,23 @@ type Room = {
   raise: (id: string) => void;
   /** Draws the landing place, or takes the drawing away. */
   draw: (place: WindowPlace | null, says?: string) => void;
+  /** Everything else makes room for one window at a place, or goes back to where it was. Gives back where that one goes itself: in a narrow room that is its turn in the pile. */
+  spread: (id: string, place: WindowPlace | null, how?: { stay?: boolean; now?: boolean }) => WindowPlace | null;
+  /** The same sum, without anything moving. */
+  fits: (id: string, place: WindowPlace) => boolean;
+  /** They have all been put down once. */
+  ready: React.RefObject<boolean>;
 };
 const RoomContext = createContext<Room | null>(null);
 
+export type WindowRoomProps = React.ComponentProps<"div"> & {
+  /** They lie on an oak table in the light of a window, and are papers. */
+  table?: boolean;
+  /** They may cover each other, as windows do elsewhere. */
+  overlap?: boolean;
+};
 /** The room the windows are in. Give it a size. */
-export function WindowRoom({ className, children, ...props }: React.ComponentProps<"div">) {
+export function WindowRoom({ table, overlap, className, children, style, ...props }: WindowRoomProps) {
   const el = useRef<HTMLDivElement>(null);
   const ghost = useRef<HTMLDivElement>(null);
   const all = useRef(new Map<string, Held>());
@@ -73,12 +93,53 @@ export function WindowRoom({ className, children, ...props }: React.ComponentPro
     g.dataset.on = "";
     setSays(words);
   }, []);
-  const room = useMemo(() => ({ el, all, split, mark, top, raise, draw }), [mark, top, raise, draw]);
+  const sum = useCallback(
+    (id: string, place: WindowPlace | null) => {
+      const r = el.current;
+      const others = [...all.current].filter(([k]) => k !== id);
+      if (!r || overlap || !others.length) return { places: null, others, fits: true };
+      const size = { width: r.clientWidth, height: r.clientHeight, gap: GAP, least: LEAST };
+      // one that fills the room has all of it
+      if (place && place.width >= size.width - 2 * GAP - 1 && place.height >= size.height - 2 * GAP - 1) return { places: null, others, fits: true };
+      // in a room too narrow for two abreast nobody has a side, and they stand one under another in the order they were in
+      const narrow = size.width < 520;
+      const held = narrow ? [] : others.filter(([, h]) => h.zone).map(([, h]) => h.place());
+      const loose = others.filter(([, h]) => narrow || !h.zone).map(([k, h]) => [k, h.zone ? h.place() : h.home(), h.place()] as [string, WindowPlace, WindowPlace]);
+      let places = makeRoom(size, place ? [place, ...held] : held, loose);
+      if (!places && narrow) places = stack(size, place ? [[id, place], ...loose] : loose);
+      return { places, others: loose.map(([k]) => [k, all.current.get(k)!] as const), fits: !!places };
+    },
+    [overlap],
+  );
+  const fits = useCallback((id: string, place: WindowPlace) => sum(id, place).fits, [sum]);
+  const spread = useCallback(
+    (id: string, place: WindowPlace | null, how: { stay?: boolean; now?: boolean } = {}) => {
+      const { places, others } = sum(id, place);
+      // if they can't all have a place, each is left where it was
+      if (!overlap) others.forEach(([k, h]) => h.go(places?.get(k) ?? (h.zone ? h.place() : h.home()), { ...how, stay: how.stay && !!places }));
+      return places?.get(id) ?? place;
+    },
+    [sum, overlap],
+  );
+  const ready = useRef(false);
+  const room = useMemo(() => ({ el, all, split, mark, top, raise, draw, spread, fits, ready }), [mark, top, raise, draw, spread, fits]);
+  // when they're first put down, and whenever the room changes size
+  useLayoutEffect(() => {
+    const r = el.current;
+    if (!r || overlap) return;
+    const lay = () => void spread("", null, { now: true });
+    lay();
+    ready.current = true;
+    const o = new ResizeObserver(lay);
+    o.observe(r);
+    return () => o.disconnect();
+  }, [spread, overlap]);
+  const wood = useMemo(() => (table ? `url("data:image/svg+xml,${encodeURIComponent(tableTop())}")` : undefined), [table]);
   // a window that is shut hands the keyboard to the one now in front
   const keep = useKeepFocus<HTMLDivElement>((r) => r.querySelector<HTMLElement>("[data-front] .moon-window-title"), el);
   return (
     <RoomContext value={room}>
-      <div ref={keep} data-slot="moon-room" className={cn("moon-room", className)} {...props}>
+      <div ref={keep} data-slot="moon-room" data-table={table ? "" : undefined} data-overlap={overlap ? "" : undefined} className={cn("moon-room", className)} style={wood ? ({ "--moon-room-table": wood, ...style } as React.CSSProperties) : style} {...props}>
         {children}
         <Edges />
         <div ref={ghost} aria-hidden className="moon-room-landing">
@@ -91,7 +152,7 @@ export function WindowRoom({ className, children, ...props }: React.ComponentPro
 
 /** The edges between windows that share the room. There when there is something on both sides. */
 function Edges() {
-  const { el, all, split, mark } = useContext(RoomContext)!;
+  const { el, all, split, mark, spread } = useContext(RoomContext)!;
   const held = [...all.current.values()].map((h) => h.zone);
   const has = (...z: Zone[]) => held.some((h) => h && z.includes(h));
   const W = (el.current?.clientWidth ?? 0) - 2 * GAP;
@@ -110,6 +171,7 @@ function Edges() {
     const least = (part === "x" ? LEAST.width : LEAST.height) / room;
     split.current = { ...split.current, [part]: clamp(to, least, 1 - least) };
     all.current.forEach((h) => h.settle());
+    spread("", null, { stay: true });
     mark();
   };
   return edges.map((e) => (
@@ -174,7 +236,7 @@ export type WindowProps = Omit<React.ComponentProps<"section">, "title"> & {
 export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, onClose, className, children, ...props }: WindowProps) {
   const room = useContext(RoomContext);
   if (!room) throw new Error("Put Window inside WindowRoom.");
-  const { el: roomEl, all, split, mark, top, raise, draw } = room;
+  const { el: roomEl, all, split, mark, top, raise, draw, spread, fits, ready } = room;
   const id = useId();
   const box = useRef<HTMLElement>(null);
   const [zone, setZone] = useState<Zone | null>(defaultZone ?? null);
@@ -182,6 +244,8 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
   /** The size it had before it took a side, to go back to. */
   const free = useRef<WindowPlace>({ ...defaultPlace });
   const goal = useRef<WindowPlace>({ ...defaultPlace });
+  /** Where it lies when nobody needs the room. */
+  const home = useRef<WindowPlace>({ ...defaultPlace });
   const v = useRef([0, 0, 0, 0]);
   const loop = useRef(0);
   const side = useRef(zone);
@@ -225,21 +289,28 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
     [size],
   );
 
+  const halt = useCallback(() => {
+    cancelAnimationFrame(loop.current);
+    loop.current = 0;
+    v.current = [0, 0, 0, 0];
+  }, []);
   const glide = useCallback(
-    (to: WindowPlace, speed: [number, number] = [0, 0]) => {
-      goal.current = to;
-      cancelAnimationFrame(loop.current);
+    (place: WindowPlace, speed?: [number, number]) => {
+      goal.current = place;
       const end = () => {
-        put({ ...to });
-        v.current = [0, 0, 0, 0];
-        told.current?.(to);
+        halt();
+        put({ ...goal.current });
+        told.current?.(goal.current);
       };
       if (calm()) return end();
-      v.current = [speed[0], speed[1], 0, 0];
+      if (speed) v.current = [speed[0], speed[1], 0, 0];
+      // one that is on its way already goes on at the speed it has, to its new end
+      if (loop.current) return;
       let last = performance.now();
       const keys = ["x", "y", "width", "height"] as const;
       const step = (t: number) => {
         const p = { ...at.current };
+        const to = goal.current;
         let far = 0;
         for (let left = Math.min(0.032, (t - last) / 1000); left > 0; left -= 0.004) {
           const h = Math.min(left, 0.004);
@@ -256,22 +327,39 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
       };
       loop.current = requestAnimationFrame(step);
     },
-    [put],
+    [put, halt],
   );
-  useEffect(() => () => cancelAnimationFrame(loop.current), []);
+  useEffect(() => halt, [halt]);
 
   useLayoutEffect(() => {
     const known = all.current;
-    known.set(id, { get zone() { return side.current; }, place: () => goal.current, settle: () => {
-      if (!side.current) return;
-      cancelAnimationFrame(loop.current);
-      goal.current = placeOf(side.current);
-      put({ ...goal.current });
-    } } as Held);
+    known.set(id, {
+      get zone() {
+        return side.current;
+      },
+      place: () => goal.current,
+      settle: () => {
+        if (!side.current) return;
+        halt();
+        goal.current = placeOf(side.current);
+        put({ ...goal.current });
+      },
+      home: () => within(home.current),
+      go: (to, { stay, now }) => {
+        // what it was pushed to is its place from now on. How large it wants to be is not forgotten
+        if (stay) home.current = { ...home.current, x: to.x, y: to.y };
+        const g = goal.current;
+        if (Math.abs(g.x - to.x) + Math.abs(g.y - to.y) + Math.abs(g.width - to.width) + Math.abs(g.height - to.height) < 0.5) return;
+        if (!now) return glide(to);
+        halt();
+        goal.current = to;
+        put({ ...to });
+      },
+    });
     mark();
     raise(id);
     const look = () => {
-      cancelAnimationFrame(loop.current);
+      halt();
       const p = side.current ? placeOf(side.current) : within(goal.current);
       goal.current = p;
       put({ ...p });
@@ -279,12 +367,15 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
     look();
     const o = new ResizeObserver(look);
     if (roomEl.current) o.observe(roomEl.current);
+    // one that comes later is made room for, and when it's gone the rest may have it back
+    if (ready.current) spread(id, goal.current, { stay: true });
     return () => {
       known.delete(id);
       o.disconnect();
       mark();
+      if (roomEl.current) spread("", null);
     };
-  }, [all, id, raise, placeOf, within, put, roomEl, mark]);
+  }, [all, id, raise, placeOf, within, put, roomEl, mark, glide, halt, spread, ready]);
   useEffect(mark, [zone, mark]);
   // the room may be found only after the first window in it
   useEffect(() => {
@@ -293,11 +384,25 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
     put({ ...p });
   }, [placeOf, within, put]);
 
-  const take = (z: Zone | null, speed?: [number, number]) => {
+  /** A side is shared, top and bottom, if that is the only way for the rest to have a place as well. */
+  const share = (z: Zone): Zone => {
+    const half = ({ left: "top-left", right: "top-right", top: "top-left", bottom: "bottom-left" } as Partial<Record<Zone, Zone>>)[z];
+    return half && size().w >= 520 && !fits(id, placeOf(z)) && fits(id, placeOf(half)) ? half : z;
+  };
+  const rest = (p: WindowPlace, speed?: [number, number]) => {
+    const mine = spread(id, p, { stay: true }) ?? p;
+    home.current = { ...p, x: mine.x, y: mine.y };
+    glide(mine, speed);
+  };
+  const take = (asked: Zone | null, speed?: [number, number]) => {
+    const z = asked && share(asked);
     if (z && !side.current) free.current = { ...at.current, width: goal.current.width, height: goal.current.height };
     side.current = z;
     setZone(z);
-    glide(z ? placeOf(z) : within(free.current), speed);
+    if (!z) return rest(within(free.current), speed);
+    const to = placeOf(z);
+    glide(to, speed);
+    spread(id, to, { stay: true });
   };
 
   /** Where this point is heading for: a side, a corner, the whole room, or nowhere special. */
@@ -335,11 +440,14 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
       const px = last.x - o.left;
       const py = last.y - o.top;
       const [fx, fy] = [px + clamp(speed.x * 0.2, -420, 420), py + clamp(speed.y * 0.2, -300, 300)];
-      landing = zoneAt(px, py) ?? (Math.hypot(speed.x, speed.y) > 560 ? zoneAt(fx, fy) : null);
+      const asked = zoneAt(px, py) ?? (Math.hypot(speed.x, speed.y) > 560 ? zoneAt(fx, fy) : null);
+      landing = asked && share(asked);
       const rest = landing ? placeOf(landing) : within({ ...at.current, x: at.current.x + speed.x * 0.09, y: at.current.y + speed.y * 0.09 });
-      const away = Math.hypot(rest.x - at.current.x, rest.y - at.current.y);
+      // what lies there moves over before it arrives
+      const mine = spread(id, rest) ?? rest;
+      const away = Math.hypot(mine.x - at.current.x, mine.y - at.current.y);
       if (landing) draw(rest, NAMES[landing]);
-      else if (away > 14) draw(rest);
+      else if (away > 14) draw(mine);
       else draw(null);
     };
     const move = (m: PointerEvent) => {
@@ -347,7 +455,7 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
       if (!moved) {
         if (Math.hypot(m.clientX - start.x, m.clientY - start.y) < 4) return;
         moved = true;
-        cancelAnimationFrame(loop.current);
+        halt();
         if (m.isTrusted) el.setPointerCapture(e.pointerId);
         win.toggleAttribute("data-held", true);
         if (side.current) {
@@ -358,6 +466,12 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
           goal.current = p;
           side.current = null;
           setZone(null);
+          put(p);
+        } else if (goal.current.width < home.current.width || goal.current.height < home.current.height) {
+          // one that was made smaller to let the others in is its own size again once it's picked up
+          const p = { ...at.current, width: home.current.width, height: home.current.height };
+          hold = { x: clamp((hold.x / at.current.width) * p.width, 40, p.width - 60), y: Math.min(hold.y, 30) };
+          goal.current = p;
           put(p);
         }
       }
@@ -386,11 +500,13 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
         free.current = { ...within({ ...at.current }), width: goal.current.width, height: goal.current.height };
         side.current = landing;
         setZone(landing);
-        glide(placeOf(landing), v0);
+        const to = placeOf(landing);
+        glide(to, v0);
+        spread(id, to, { stay: true });
       } else {
-        const rest = within({ ...at.current, x: at.current.x + v0[0] * 0.09, y: at.current.y + v0[1] * 0.09 });
-        free.current = rest;
-        glide(rest, v0);
+        const to = within({ ...at.current, x: at.current.x + v0[0] * 0.09, y: at.current.y + v0[1] * 0.09 });
+        free.current = to;
+        rest(to, v0);
       }
     };
     window.addEventListener("pointermove", move);
@@ -400,7 +516,7 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
   const pull = (e: React.PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    cancelAnimationFrame(loop.current);
+    halt();
     const el = e.currentTarget;
     el.setPointerCapture(e.pointerId);
     const from = { ...at.current };
@@ -409,7 +525,9 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
       const p = { ...from, width: clamp(from.width + m.clientX - e.clientX, LEAST.width, w - GAP - from.x), height: clamp(from.height + m.clientY - e.clientY, LEAST.height, h - GAP - from.y) };
       goal.current = p;
       free.current = p;
+      home.current = p;
       put(p);
+      spread(id, p);
     };
     const drop = () => {
       el.removeEventListener("pointermove", move);
@@ -417,6 +535,7 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
       el.removeEventListener("pointercancel", drop);
       side.current = null;
       setZone(null);
+      spread(id, goal.current, { stay: true });
       told.current?.(at.current);
     };
     el.addEventListener("pointermove", move);
@@ -439,7 +558,7 @@ export function Window({ title, icon, defaultPlace, defaultZone, onPlaceChange, 
       side.current = null;
       setZone(null);
       free.current = within(p);
-      glide(free.current);
+      rest(free.current);
     } else if (e.key === "Enter") take(zone === "full" ? null : "full");
     else return;
     e.preventDefault();
