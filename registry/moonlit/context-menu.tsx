@@ -4,6 +4,7 @@ import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { Check, ChevronRight, Ellipsis } from "lucide-react";
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { KbdShortcut } from "./kbd";
+import { MenuGuide, menuItem } from "./menu-guide";
 import { MenuFaces, MenuVoice, useMenuAnswer, wordsIn, type MenuAnswerProps } from "./menu-row";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
@@ -188,66 +189,7 @@ export const ContextMenuGroup = BaseContextMenu.Group;
 export const ContextMenuRadioGroup = BaseContextMenu.RadioGroup;
 export const ContextMenuSub = BaseContextMenu.SubmenuRoot;
 
-/** The margin guide: one 2 px ink rule beside the highlighted row. First child of a positioned popup. */
-function MarginGuide() {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const guide = ref.current;
-    const popup = guide?.parentElement;
-    if (!guide || !popup) return;
-    let viaKeys = false;
-    const onKey = () => (viaKeys = true);
-    const onPointer = () => (viaKeys = false);
-    popup.addEventListener("keydown", onKey, true);
-    popup.addEventListener("pointermove", onPointer, true);
-
-    const place = () => {
-      const row = popup.querySelector<HTMLElement>("[data-highlighted]");
-      if (!row) {
-        guide.style.opacity = "0";
-        return;
-      }
-      guide.dataset.tone = row.dataset.variant === "destructive" ? "destructive" : "default";
-      const y = `0 ${row.offsetTop + 7}px`;
-      const h = `${Math.max(row.offsetHeight - 14, 8)}px`;
-      // snap for keys and arrive in place; a guide still inked from the last row glides from there
-      const snap = viaKeys || Number(getComputedStyle(guide).opacity) < 0.02;
-      if (snap) {
-        guide.style.transition = "none";
-        guide.style.opacity = viaKeys ? "1" : "0";
-      }
-      guide.style.translate = y;
-      guide.style.height = h;
-      if (snap) {
-        void guide.offsetHeight;
-        guide.style.transition = "";
-      }
-      guide.style.opacity = "1";
-    };
-
-    const observer = new MutationObserver(place);
-    observer.observe(popup, { subtree: true, attributes: true, attributeFilter: ["data-highlighted"] });
-    place();
-    return () => {
-      observer.disconnect();
-      popup.removeEventListener("keydown", onKey, true);
-      popup.removeEventListener("pointermove", onPointer, true);
-    };
-  }, []);
-
-  return <span ref={ref} aria-hidden data-slot="moon-context-menu-guide" className="moon-ctx-guide" />;
-}
-
 const popupClass = "moon-ctx-popup relative max-h-(--available-height) max-w-[min(20rem,var(--available-width))] min-w-52 overflow-y-auto rounded-[10px] bg-popover py-1 pr-1 pl-1.5 text-popover-foreground shadow-(--moon-elevation-float) outline-none";
-
-const itemClass = cn(
-  // a long label wraps and its row grows with it
-  "relative flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none pointer-coarse:min-h-11",
-  "data-highlighted:bg-foreground/[0.045] data-popup-open:bg-foreground/[0.045]",
-  "data-disabled:pointer-events-none data-disabled:opacity-50",
-  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
-);
 
 export type ContextMenuContentProps = React.ComponentProps<typeof BaseContextMenu.Popup> & {
   /** Where the menu is put, if not at the end of the page. */
@@ -302,7 +244,7 @@ export function ContextMenuContent({ className, children, finalFocus, container,
         className="z-50 outline-none"
       >
         <BaseContextMenu.Popup ref={ctx?.popup} data-slot="moon-context-menu-content" finalFocus={finalFocus ?? (anchor ? () => anchor : undefined)} className={cn(popupClass, className)} {...props}>
-          <MarginGuide />
+          <MenuGuide data-slot="moon-context-menu-guide" className="moon-ctx-guide" />
           <Memory onFound={setMemory} />
           <MenuVoice>{children as React.ReactNode}</MenuVoice>
         </BaseContextMenu.Popup>
@@ -382,7 +324,7 @@ export function ContextMenuItem({ className, destructive, closeOnClick, onClick,
         // stays down through the close; released once the menu has gone, in case it is kept mounted
         timers.current.push(window.setTimeout(() => setChosen(false), HOLD_MS + 400));
       }}
-      className={cn(itemClass, destructive && "text-(--moon-destructive-text) data-highlighted:bg-(--moon-destructive-soft) [&_svg]:text-(--moon-destructive-text)!", className)}
+      className={cn(menuItem, destructive && "text-(--moon-destructive-text) data-highlighted:bg-(--moon-destructive-soft) [&_svg]:text-(--moon-destructive-text)!", className)}
       {...props}
     >
       <ItemContext.Provider value={pressing || chosen}>{answer.answers ? <MenuFaces answer={answer}>{children as React.ReactNode}</MenuFaces> : children}</ItemContext.Provider>
@@ -393,7 +335,7 @@ export function ContextMenuItem({ className, destructive, closeOnClick, onClick,
 /** A persistent on/off choice; its check is separate from the guide and the tint. */
 export function ContextMenuCheckboxItem({ className, children, ...props }: React.ComponentProps<typeof BaseContextMenu.CheckboxItem>) {
   return (
-    <BaseContextMenu.CheckboxItem data-slot="moon-context-menu-checkbox-item" className={cn(itemClass, "pr-8", className)} {...props}>
+    <BaseContextMenu.CheckboxItem data-slot="moon-context-menu-checkbox-item" className={cn(menuItem, "pr-8", className)} {...props}>
       {children}
       <BaseContextMenu.CheckboxItemIndicator className="moon-ctx-mark absolute right-2 flex">
         <Check className="size-3.5 text-foreground" strokeWidth={2.25} />
@@ -405,7 +347,7 @@ export function ContextMenuCheckboxItem({ className, children, ...props }: React
 /** One of a set; the chosen one keeps a small ink dot. */
 export function ContextMenuRadioItem({ className, children, ...props }: React.ComponentProps<typeof BaseContextMenu.RadioItem>) {
   return (
-    <BaseContextMenu.RadioItem data-slot="moon-context-menu-radio-item" className={cn(itemClass, "pr-8", className)} {...props}>
+    <BaseContextMenu.RadioItem data-slot="moon-context-menu-radio-item" className={cn(menuItem, "pr-8", className)} {...props}>
       {children}
       <BaseContextMenu.RadioItemIndicator className="moon-ctx-mark absolute right-3 flex">
         <span className="size-1.5 rounded-full bg-foreground" />
@@ -439,7 +381,7 @@ export function ContextMenuShortcut({ keys, className }: ContextMenuShortcutProp
 /** Opens a submenu from its row. */
 export function ContextMenuSubTrigger({ className, children, ...props }: React.ComponentProps<typeof BaseContextMenu.SubmenuTrigger>) {
   return (
-    <BaseContextMenu.SubmenuTrigger data-slot="moon-context-menu-sub-trigger" className={cn(itemClass, className)} {...props}>
+    <BaseContextMenu.SubmenuTrigger data-slot="moon-context-menu-sub-trigger" className={cn(menuItem, className)} {...props}>
       {children}
       <ChevronRight className="ml-auto size-3.5" />
     </BaseContextMenu.SubmenuTrigger>
@@ -452,7 +394,7 @@ export function ContextMenuSubContent({ className, children, ...props }: React.C
     <BaseContextMenu.Portal>
       <BaseContextMenu.Positioner sideOffset={4} alignOffset={-5} className="z-50 outline-none">
         <BaseContextMenu.Popup data-slot="moon-context-menu-content" className={cn(popupClass, className)} {...props}>
-          <MarginGuide />
+          <MenuGuide data-slot="moon-context-menu-guide" className="moon-ctx-guide" />
           {children as React.ReactNode}
         </BaseContextMenu.Popup>
       </BaseContextMenu.Positioner>

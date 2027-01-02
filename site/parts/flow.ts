@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "flow",
   name: "Flow",
-  kind: "Component",
   purpose: "Shows where something comes from and where it goes, and what happens if some of it stops.",
   behaviour:
     "The sources are taps. Pull one down and less runs through everything it feeds, and each place empties from the top, so what is missing can be seen. Every ribbon keeps the colours of where it came from, to the very end.",

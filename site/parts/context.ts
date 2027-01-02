@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "context",
   name: "Context meter",
-  kind: "Component",
   purpose: "Shows what a model still has in mind, and what it’s about to forget.",
   behaviour:
     "The strip is as long as the model’s memory, with everything in it to scale. What you’re writing lands at the end and pushes: whatever would fall off the front turns amber before it’s lost. Keep a piece and it moves to the front, where nothing can push it.",

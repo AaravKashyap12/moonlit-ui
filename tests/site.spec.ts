@@ -102,7 +102,11 @@ for (const part of [0, 1, 2, 3])
 
 test("an agent's desk: find a part, read its prompt, see it land", async ({ page }) => {
   await open(page, "/agents");
-  await page.getByRole("searchbox", { name: "Find a part" }).fill("restaurant");
+  const find = page.getByRole("searchbox", { name: "Find a part" });
+  // by a name it has nowhere on the page, as in the catalogue and the menu
+  await find.fill("autocomplete");
+  await expect(page.getByRole("button", { name: "Combobox", exact: true })).toBeVisible();
+  await find.fill("restaurant");
   await page.getByRole("button", { name: "Table picker" }).click();
   await expect(page.getByLabel("The Table picker prompt")).toContainText("Add the Table picker from");
   await page.getByRole("tab", { name: "What lands" }).click();
@@ -138,3 +142,28 @@ for (const width of [320, 390, 760, 1100])
     await expect(page.getByRole("link", { name: "Sponsor on GitHub" })).toHaveAttribute("href", /github\.com\/sponsors/);
     await expect(page.getByText("of 480 stitches")).toBeVisible();
   });
+
+test("search finds a part by another name", async ({ page }) => {
+  await open(page, "/components");
+  await page.getByRole("button", { name: "Search components and pages" }).click();
+  await page.keyboard.type("autocomplete");
+  await expect(page.getByRole("option").first()).toContainText("Combobox");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/components\/combobox/);
+});
+
+test("the guides: every link inside them leads somewhere, and a theme changes the parts", async ({ page, request }) => {
+  for (const guide of ["/installation", "/theming"]) {
+    await open(page, guide);
+    const links = await page.locator("article a[href^='/'], nav[aria-label='On this page'] a").evaluateAll((l) => l.map((a) => a.getAttribute("href")!));
+    for (const href of new Set(links)) {
+      if (href.startsWith("#")) await expect(page.locator(href)).toHaveCount(1);
+      else expect((await request.get(href)).status(), href).toBe(200);
+    }
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${guide} on a phone`).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole("radio", { name: "Moss" }).click();
+  await expect(page.locator("[data-tryout]")).toHaveCSS("background-color", "rgb(245, 247, 242)");
+  await expect(page.getByRole("region", { name: "Moss" })).toContainText("--primary: #2f5d3f;");
+});

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { TimeField, TimePicker, type TimeEvent } from "@/registry/moonlit/time-picker";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/time";
+import { useNext } from "./tile";
+import type { Demo } from "./types";
 
 const day: TimeEvent[] = [
   { from: "09:00", to: "09:20", label: "Standup" },
@@ -50,13 +50,7 @@ const times = ["09:40", "13:15", "19:20", "07:30"];
 
 /** Tile: the tape runs on to the next time, from day into dusk. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  const last = useRef(0);
-  useEffect(() => {
-    if (run === last.current) return;
-    last.current = run;
-    setI((n) => (n + 1) % times.length);
-  }, [run]);
+  const i = useNext(run, times.length);
   return (
     <div className="w-[300px]" style={{ zoom: 0.84 }}>
       <TimePicker aria-label="Time" now={null} events={day} value={times[i]} />
@@ -64,4 +58,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

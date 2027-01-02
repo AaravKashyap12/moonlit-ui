@@ -12,7 +12,6 @@
     --primary: #10333c;
     --primary-foreground: #fff;
     --secondary: #fffdf6;
-    --secondary-foreground: #10333c;
     position: relative;
     overflow: hidden;
     border-radius: 13px;
@@ -30,7 +29,6 @@
     --primary: #f3efe0;
     --primary-foreground: #10333c;
     --secondary: #173a43;
-    --secondary-foreground: #eaf5f5;
   }
   .moon-bells-rail {
     --gap: 7px;

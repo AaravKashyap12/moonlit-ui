@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "comparison",
   name: "Comparison",
-  kind: "Section",
-  wide: true,
   purpose: "A table of you and the others that can end by sending somebody to them.",
   behaviour:
     "It begins with what you are worse at. Press the things that matter, and each goes on the pile of whoever does it best, so that the tallest pile is who to buy from. The heading says who that is, and the button goes there, even when it isn’t you.",

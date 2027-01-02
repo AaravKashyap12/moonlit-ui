@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "composer",
   name: "Composer",
-  kind: "Component",
   purpose: "Writes and sends a message, with attachments, from the foot of a thread.",
   behaviour:
     "A ruled sheet that grows a line at a time as you write, then scrolls. Enter sends and Shift+Enter breaks the line; a failed send keeps the draft with Retry beside it, and a sent draft lifts off the sheet.",

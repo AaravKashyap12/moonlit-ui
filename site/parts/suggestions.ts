@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "suggestions",
   name: "Suggestions",
-  kind: "Component",
   purpose: "Offers what to ask for next, and how much of it.",
   behaviour:
     "Press one and it’s asked. One with notches can be pulled: it stretches under the finger and what it asks for grows with it, from “A little shorter” to “One sentence”. What it’s about can answer while you pull. Let go to ask, or move away to change your mind.",

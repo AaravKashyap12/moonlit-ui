@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Reword } from "@/registry/moonlit/reword";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/reword";
 
 /** The threads of a cloth, going one way: a noise drawn out long. */
 const threads = (x: number, y: number, seed: number) =>
@@ -89,10 +89,7 @@ function Proof({ state }: { state: string }) {
 const TILE = ["letters", "recipes", "plans"];
 /** Tile: the next word. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (run) setI(run % TILE.length);
-  }, [run]);
+  const i = useNext(run, TILE.length);
   return (
     <Linen className="h-[170px] w-[240px]">
       <p inert className="px-4 pt-4 text-[23px]/[26px] font-[620] tracking-[-0.04em]">
@@ -103,4 +100,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

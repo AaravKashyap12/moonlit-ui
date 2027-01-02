@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "radial-menu",
   name: "Radial menu",
-  kind: "Component",
   purpose: "Puts up to eight tools round the pointer, where the hand can learn them.",
   behaviour:
     "Hold and a ring opens; move towards a tool and let go. Once you know the way, press and flick, and the ring never opens. Either way a stroke of ink says what it did.",
   file: "registry/moonlit/radial-menu.tsx",
   deps: [],
-  wide: true,
   states: [
     { id: "board", label: "On a drawing" },
     { id: "open", label: "Open" },

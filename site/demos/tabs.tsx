@@ -5,9 +5,7 @@ import { Badge } from "@/registry/moonlit/badge";
 import { Field, FieldDescription, FieldLabel } from "@/registry/moonlit/field";
 import { Input } from "@/registry/moonlit/input";
 import { Tabs, TabsList, TabsPages, TabsPanel, TabsTab } from "@/registry/moonlit/tabs";
-import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/tabs";
 
 const panels: [value: string, label: string, body: React.ReactNode][] = [
   [
@@ -186,34 +184,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const pill = state !== "underline";
-  return (
-    <div className="mx-auto w-full max-w-[440px] rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
-      <h3 className="mb-4 text-lg font-semibold">Northfield Studio</h3>
-      <div className={cn("flex", pill ? "w-fit gap-1 rounded-lg bg-gray-100 p-1 dark:bg-gray-800" : "gap-6 border-b border-gray-200 dark:border-gray-800")}>
-        {["Overview", "Invoices", "Activity", "Settings"].map((t, i) => (
-          <button
-            key={t}
-            className={cn(
-              "text-sm",
-              pill
-                ? cn("rounded-md px-3 py-1.5", i === 0 ? "bg-white font-medium shadow-sm dark:bg-gray-700" : "text-gray-500")
-                : cn("pb-2", i === 0 ? "border-b-2 border-blue-600 font-medium text-blue-600" : "text-gray-500"),
-            )}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      <p className="mt-4 text-sm text-gray-500">Northfield has paid 11 of 12 invoices on time this year.</p>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

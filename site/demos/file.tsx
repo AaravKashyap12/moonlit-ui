@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { FileDrop } from "@/registry/moonlit/file-drop";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/file";
-import "./demos.css";
 
 /** A placeholder file of a given size, for the specimen. */
 function sample(name: string, type: string, size: number) {
@@ -98,18 +96,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto flex w-full max-w-[380px] flex-col items-center gap-2 rounded-lg border-2 border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
-      <p className="text-sm text-gray-600 dark:text-gray-400">Drag and drop files here, or click to upload</p>
-      <input type="file" multiple className="text-sm text-gray-600 dark:text-gray-400" />
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

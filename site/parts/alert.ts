@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "alert",
   name: "Alert",
-  kind: "Component",
   purpose: "Keeps an important message in the page until it is dealt with.",
   behaviour:
     "The message is set against a short printed rule, its mark hanging in the margin with the kind named beside it; dismissed, it folds its height away so the text below closes up.",

@@ -33,7 +33,7 @@ export function Screens() {
             return (
               <TabsPanel key={v} value={v} className="mt-7">
                 <div className={s.screen} tabIndex={-1}>
-                  <div className="m-auto w-full"><Proof state={partById[v].states[0].id} /></div>
+                  <div className="m-auto w-full"><Proof state={partById[v].first} /></div>
                 </div>
               </TabsPanel>
             );

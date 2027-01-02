@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "usage-line",
   name: "Usage line",
-  kind: "Component",
   purpose: "Says when your allowance will run out, and what would make it last.",
   behaviour:
     "The line so far is carried on at the pace it’s going, so where it meets the limit is a day and an hour, and the days without are there to see. Take hold of that end and pull it to when it has to last, and it switches on the fewest changes that would do it. Or switch one on yourself, and see the end move.",

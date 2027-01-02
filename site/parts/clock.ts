@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "clock",
   name: "Clock",
-  kind: "Component",
   purpose: "The time somewhere, on an engraved face whose lines swell where the hands are.",
   behaviour:
     "No hands are drawn. The face is ruled with level lines, and they are thicker where a hand is, so the hand moves and the lines stay. Each face has the light of its own place: blue by day, dark by night, with tonight’s moon in the middle.",

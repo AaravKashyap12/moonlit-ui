@@ -1,10 +1,9 @@
 "use client";
 
 import NumberFlow from "@number-flow/react";
-import { useEffect, useState } from "react";
 import { CallToAction } from "@/registry/moonlit/call-to-action";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/call-to-action";
 
 const TWENTY_PAST_TWO = new Date(2026, 11, 17, 14, 20);
 function Proof({ state }: { state: string }) {
@@ -13,13 +12,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the time turns over, and the line runs on to it. */
 function Tile({ run }: { run: number }) {
-  const [later, setLater] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setLater(true);
-    const t = setTimeout(() => setLater(false), 1700);
-    return () => clearTimeout(t);
-  }, [run]);
+  const later = usePressed(run, 1700);
   return (
     <div className="moon-panel w-[256px] px-4 pt-4 pb-5">
       <p className="text-[23px]/[27px] font-[580] tracking-[-0.042em]">
@@ -41,4 +34,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

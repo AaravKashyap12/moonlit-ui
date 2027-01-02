@@ -2,7 +2,7 @@
 // preview, live from the site, three times as sharp. Build and start the site on 4342 first.
 // node tools/link-pictures.mjs [id ...]
 import fs from "node:fs";
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 const want = process.argv.slice(2), OUT = "public/link", mark = fs.readFileSync("app/icon2.svg", "utf8");
 fs.mkdirSync(OUT, { recursive: true });
 const b = await chromium.launch({ args: ["--use-angle=metal"] });

@@ -2,7 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RunProps, RunStep } from "@/registry/moonlit/run";
-import { wait, type Plan } from "./agent";
+import { wait } from "./wait";
+
+/** What an agent in an example is going to do, a step at a time. */
+export type Plan = Omit<RunStep, "state" | "spans" | "error" | "reason"> & {
+  ms: number;
+  /** Starts with the one before it. */
+  beside?: boolean;
+  /** Goes wrong this many times. With `rest` it tries again by itself. */
+  fails?: number;
+  rest?: number;
+  error?: string;
+  reason?: string;
+  /** Needs a yes first. */
+  asks?: boolean;
+};
 
 const NONE: RunStep[] = [];
 

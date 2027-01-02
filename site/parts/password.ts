@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "password",
   name: "Password field",
-  kind: "Component",
   purpose: "Takes a password, and shows what it is really worth to someone guessing it.",
   behaviour:
     "Each character lands on the strip as wide as it is worth. When eight of them turn out to be a word, they squeeze together into the sliver a word is worth, and a sentence says why. The padlock is where there is enough.",

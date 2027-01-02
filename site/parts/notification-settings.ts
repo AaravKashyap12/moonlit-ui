@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "notification-settings",
   name: "Notification settings",
-  kind: "Section",
-  wide: true,
   purpose: "What may call you, and when: a row of bells, each as big as it was loud last week.",
   behaviour:
     "Each kind of notification is a bell. It’s as big as it was loud last week, and it has gone dull if you never answered it. It can ring when something happens, ring once a day with the others, or be tied up in a cloth. One press makes it all quieter, and the number says how much of last week would have been left, and how many of the ones you opened would still have come. Under the bells is the week, a mark for each time it called you: pull midnight in from either end for quiet hours, or point at a mark to read what it was.",

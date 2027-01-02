@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "calendar-app",
   name: "Calendar",
-  kind: "Section",
-  wide: true,
   purpose: "A working week, Monday to Friday, drawn by the time you have left in it.",
   behaviour:
     "The meetings are plain and the longest clear stretch of each day is in colour. Lift a meeting and the stretch grows and shrinks as you carry it, with what it would cost or save at the top of the day. “Make room” does it for the week: whatever is yours to move is put against something that isn’t, and all of it can be put back.",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "bottom-bar",
   name: "Bottom bar",
-  kind: "Component",
   purpose: "The main places of an app, under the thumb.",
   behaviour:
     "Each tab has a dot for every page you are past its first, so you know where it will put you. Hold it, and the way back is above your thumb: slide to a page to see it, and let go to be there.",

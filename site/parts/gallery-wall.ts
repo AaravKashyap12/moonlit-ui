@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "gallery-wall",
   name: "Gallery wall",
-  kind: "Component",
   purpose: "Hangs pictures of any shape together without cropping them. Brush past and they swing on their nails.",
   behaviour:
     "The first picture goes in the middle, and each of the rest in the place that keeps the group closest, with the same gap all round. Take a frame by its edge and it turns under your hand. One of them hangs a little crooked, until somebody straightens it.",

@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Pivot, type PivotField, type PivotRecord } from "@/registry/moonlit/pivot";
-import { part } from "@/site/parts/pivot";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -65,4 +64,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

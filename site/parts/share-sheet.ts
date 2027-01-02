@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "share-sheet",
   name: "Share sheet",
-  kind: "Component",
   purpose: "Sends something to somebody, and shows what else would go with it.",
   behaviour:
     "The place, the time, the camera and your name are tied to the picture. Press one and the thread lets go of it. A line says what the person you chose will see, and for a link that anyone can open the private ones come off by themselves.",

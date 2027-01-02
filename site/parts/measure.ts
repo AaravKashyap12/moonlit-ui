@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "measure",
   name: "Measure",
-  kind: "Component",
   purpose: "Sets the line length and leading of real text by its corner, for reading settings, newsletter editors and design tools.",
   behaviour:
     "A page ruled by hand. Take the corner: sideways sets the line, up and down the leading, and the words reflow on the pencil lines. A loop rings what’s easy to read; outside it the pencil goes faint.",
@@ -69,7 +68,7 @@ export const part: PartMeta = {
     "Use real paragraphs of the real text, in the language it will be read in.",
     "Give your house style through comfort if you have one. It is a guide: every setting in the range can still be chosen.",
     "It wants 720 px or more to put the small page beside the text. Narrower, the page moves underneath.",
-    "Needs --font-editorial (Newsreader italic here) for the small page’s heading and the notes; it falls back to your serif.",
+    "Load Newsreader, with its italic, as --font-newsreader for the small page’s heading and the notes. Without it, a serif such as Georgia stands in.",
   ],
   usage: {
     imports: `import { useState } from "react";

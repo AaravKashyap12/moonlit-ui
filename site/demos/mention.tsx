@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MentionField, type Mentionable } from "@/registry/moonlit/mention-field";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/mention";
+import type { Demo } from "./types";
+import { wait } from "./wait";
 
 const people: Mentionable[] = [
   { id: "ines", name: "Ines Moreau", detail: "Design", zone: "Europe/Paris" },
@@ -27,7 +27,7 @@ const said: Record<string, string> = {
 function Proof({ state }: { state: string }) {
   return (
     <div className="mx-auto w-full max-w-[440px]">
-      <MentionField key={state} people={people} defaultValue={said[state] ?? ""} now={now} onSend={() => {}} onLetIn={() => new Promise((r) => setTimeout(r, 450))} />
+      <MentionField key={state} people={people} defaultValue={said[state] ?? ""} now={now} onSend={() => {}} onLetIn={() => wait(450)} />
     </div>
   );
 }
@@ -59,4 +59,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

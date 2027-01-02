@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "drawer",
   name: "Drawer",
-  kind: "Component",
   purpose: "Opens a record beside the page without leaving it.",
   behaviour:
     "A physical sheet: it follows the drag with its real speed, settles on a spring, and the page behind steps back with it. On a phone it rests half-open first.",
   file: "registry/moonlit/drawer.tsx",
   deps: ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
-  wide: true,
   states: [
     { id: "side", label: "Side sheet" },
     { id: "phone", label: "Phone, peek" },

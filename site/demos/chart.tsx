@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { LineChart, type LineChartDatum } from "@/registry/moonlit/line-chart";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/chart";
 
 /** Deterministic noise, so server and client draw the same lines. */
 function noise(seed: number) {
@@ -142,25 +141,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const data = state === "brush" ? daily : weekly;
-  const key = state === "brush" ? "signups" : "now";
-  const vals = data.map((d) => d.values[key] ?? 0);
-  const max = Math.max(...vals);
-  const pts = vals.map((v, i) => `${(i / (vals.length - 1)) * 560},${200 - (v / max) * 180}`).join(" ");
-  return (
-    <div className="mx-auto w-full max-w-[600px] rounded-lg border border-gray-200 p-4 dark:border-gray-800">
-      <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-300">{state === "brush" ? "Daily signups" : "Weekly revenue"}</p>
-      <svg viewBox="0 0 560 200" className="w-full text-blue-600">
-        <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2" />
-      </svg>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

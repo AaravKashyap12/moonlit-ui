@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "product",
   name: "Product page",
-  kind: "Section",
-  wide: true,
   purpose: "One thing in a shop, at any age, and what it will have cost by then.",
   behaviour:
     "Slide the years, and the thing in the picture gets older: it fades, it slumps, somebody mends a corner. Two lines under it are what it will have cost by then, mended and all, and what buying a cheap one every other year would have. The price is given by the year as well, and says from which year it is the cheaper of the two.",

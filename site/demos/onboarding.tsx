@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Avatar } from "@/registry/moonlit/avatar";
 import { Onboarding } from "@/registry/moonlit/onboarding";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/onboarding";
 
 function Proof({ state }: { state: string }) {
   return <Onboarding key={state} defaultText={state === "blank" ? "" : undefined} className="mx-auto max-w-[1080px]" />;
@@ -50,4 +49,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

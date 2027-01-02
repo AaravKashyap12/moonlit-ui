@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "colour",
   name: "Colour picker",
-  kind: "Component",
   purpose: "Picks any colour, and takes instructions in plain words: a bit warmer, too dark, readable.",
   behaviour:
     "Each hue is a page of paint chips, spaced evenly to the eye. Type what is wrong with the colour and a dashed marker shows where that would be; Enter walks there. If words would be hard to read on it, press the number and it moves to the nearest colour that works.",

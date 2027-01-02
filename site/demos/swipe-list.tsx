@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { SwipeList, SwipeRow } from "@/registry/moonlit/swipe-list";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/swipe-list";
 
 const mail = [
   { id: "priya", who: "Priya", tone: "#c92c6c", when: "09:12", about: "The rough paper, or the smooth?", new: true },
@@ -97,4 +96,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

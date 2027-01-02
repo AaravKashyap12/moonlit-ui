@@ -6,10 +6,14 @@ const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_MOON: version() },
   serverExternalPackages: ["lightningcss"],
   turbopack: { rules: { "./registry/moonlit/*.css": { loaders: ["./tools/no-css.cjs"], as: "*.js" } } },
-  // each part also comes as plain text, at its own address with .md on the end
-  // the address the host gave it, and capitals somebody typed: one page has one address
-  redirects: async () => [{ source: "/:path*", has: [{ type: "host", value: "moonlit-ui.vercel.app" }], destination: "https://moonlit-ui.me/:path*", permanent: true }],
+  redirects: async () => [
+    // one page has one address, and it isn't the one the host gave it
+    { source: "/:path*", has: [{ type: "host", value: "moonlit-ui.vercel.app" }], destination: "https://moonlit-ui.me/:path*", permanent: true },
+    // the home page before this one, and the pictures that went with it
+    ...["/winter", "/art/:old(boughs|moon-disc|moonlight|moonlight-small|snowfield|snowfield-bare|snowfield-small).avif"].map((source) => ({ source, destination: "/", permanent: true })),
+  ],
   rewrites: async () => ({ beforeFiles: [
+    // each part also comes as plain text, at its own address with .md on the end
     { source: "/components/:id.md", destination: "/part-doc/:id" },
     { source: "/preview/:id", has: [{ type: "query" as const, key: "state", value: "(?<state>[\\w-]+)" }], destination: "/preview/:id/:state" },
     // the catalogue is made ahead of time, unless its address has a question in it

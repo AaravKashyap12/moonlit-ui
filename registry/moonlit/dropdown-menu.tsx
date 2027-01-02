@@ -2,8 +2,9 @@
 
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronRight } from "lucide-react";
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useContext, useRef } from "react";
 import { KbdShortcut } from "./kbd";
+import { MenuGuide, menuItem } from "./menu-guide";
 import { MenuFaces, MenuVoice, useMenuAnswer, wordsIn, type MenuAnswerProps } from "./menu-row";
 import { cn } from "@/lib/utils";
 import "./moonlit.css";
@@ -57,71 +58,8 @@ export const DropdownMenuGroup = Menu.Group;
 export const DropdownMenuRadioGroup = Menu.RadioGroup;
 export const DropdownMenuSub = Menu.SubmenuRoot;
 
-/**
- * The margin guide. Place it as the first child of a `position: relative`
- * popup whose items get `data-highlighted`.
- */
-function MarginGuide() {
-  const ref = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const guide = ref.current;
-    const popup = guide?.parentElement;
-    if (!guide || !popup) return;
-    let viaKeys = false;
-
-    const onKey = () => (viaKeys = true);
-    const onPointer = () => (viaKeys = false);
-    popup.addEventListener("keydown", onKey, true);
-    popup.addEventListener("pointermove", onPointer, true);
-
-    const place = () => {
-      const row = popup.querySelector<HTMLElement>("[data-highlighted]");
-      if (!row) {
-        guide.style.opacity = "0";
-        return;
-      }
-      guide.dataset.tone = row.dataset.variant === "destructive" ? "destructive" : "default";
-      const y = `0 ${row.offsetTop + 7}px`;
-      const h = `${Math.max(row.offsetHeight - 14, 8)}px`;
-      // snap for keys and arrive in place; a guide still inked from the last row glides from there
-      const snap = viaKeys || Number(getComputedStyle(guide).opacity) < 0.02;
-      if (snap) {
-        guide.style.transition = "none";
-        guide.style.opacity = viaKeys ? "1" : "0";
-      }
-      guide.style.translate = y;
-      guide.style.height = h;
-      if (snap) {
-        void guide.offsetHeight;
-        guide.style.transition = "";
-      }
-      guide.style.opacity = "1";
-    };
-
-    const observer = new MutationObserver(place);
-    observer.observe(popup, { subtree: true, attributes: true, attributeFilter: ["data-highlighted"] });
-    place();
-    return () => {
-      observer.disconnect();
-      popup.removeEventListener("keydown", onKey, true);
-      popup.removeEventListener("pointermove", onPointer, true);
-    };
-  }, []);
-
-  return <span ref={ref} aria-hidden data-slot="moon-dropdown-menu-guide" className="moon-dropdown-guide" />;
-}
-
 const popupClass = cn(
   "moon-dropdown-popup relative max-h-(--available-height) max-w-[min(20rem,var(--available-width))] min-w-48 overflow-y-auto rounded-[10px] bg-popover py-1 pr-1 pl-1.5 text-popover-foreground shadow-(--moon-elevation-float) outline-none",
-);
-
-const itemClass = cn(
-  // a long label wraps and its row grows with it
-  "relative flex min-h-8 cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-none select-none pointer-coarse:min-h-11",
-  "data-highlighted:bg-foreground/[0.045] data-popup-open:bg-foreground/[0.045]",
-  "data-disabled:pointer-events-none data-disabled:opacity-50",
-  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
 );
 
 export type DropdownMenuContentProps = React.ComponentProps<typeof Menu.Popup> &
@@ -147,7 +85,7 @@ export function DropdownMenuContent({
     <Menu.Portal container={container}>
       <Menu.Positioner align={align} sideOffset={sideOffset} alignOffset={alignOffset} side={side} anchor={anchor} collisionAvoidance={collisionAvoidance} className="z-50 outline-none">
         <Menu.Popup data-slot="moon-dropdown-menu-content" className={cn(popupClass, className)} {...props}>
-          <MarginGuide />
+          <MenuGuide data-slot="moon-dropdown-menu-guide" className="moon-dropdown-guide" />
           <MenuVoice>{children as React.ReactNode}</MenuVoice>
         </Menu.Popup>
       </Menu.Positioner>
@@ -227,7 +165,7 @@ export function DropdownMenuItem({ className, destructive, closeOnClick, onClick
         onChosen(e.currentTarget);
       }}
       className={cn(
-        itemClass,
+        menuItem,
         destructive && "text-(--moon-destructive-text) data-highlighted:bg-(--moon-destructive-soft) [&_svg]:text-(--moon-destructive-text)!",
         className,
       )}
@@ -241,7 +179,7 @@ export function DropdownMenuItem({ className, destructive, closeOnClick, onClick
 /** A persistent on/off choice; its check is separate from the guide and the tint. */
 export function DropdownMenuCheckboxItem({ className, children, ...props }: React.ComponentProps<typeof Menu.CheckboxItem>) {
   return (
-    <Menu.CheckboxItem data-slot="moon-dropdown-menu-checkbox-item" className={cn(itemClass, "pr-8", className)} {...props}>
+    <Menu.CheckboxItem data-slot="moon-dropdown-menu-checkbox-item" className={cn(menuItem, "pr-8", className)} {...props}>
       {children}
       <Menu.CheckboxItemIndicator className="moon-dropdown-mark absolute right-2 flex">
         <Check className="size-3.5 text-foreground" strokeWidth={2.25} />
@@ -253,7 +191,7 @@ export function DropdownMenuCheckboxItem({ className, children, ...props }: Reac
 /** One of a set; the chosen one keeps a small ink dot. */
 export function DropdownMenuRadioItem({ className, children, ...props }: React.ComponentProps<typeof Menu.RadioItem>) {
   return (
-    <Menu.RadioItem data-slot="moon-dropdown-menu-radio-item" className={cn(itemClass, "pr-8", className)} {...props}>
+    <Menu.RadioItem data-slot="moon-dropdown-menu-radio-item" className={cn(menuItem, "pr-8", className)} {...props}>
       {children}
       <Menu.RadioItemIndicator className="moon-dropdown-mark absolute right-3 flex">
         <span className="size-1.5 rounded-full bg-foreground" />
@@ -283,7 +221,7 @@ export function DropdownMenuShortcut({ keys, className }: { keys: string[]; clas
 /** Opens a submenu from its row. */
 export function DropdownMenuSubTrigger({ className, children, ...props }: React.ComponentProps<typeof Menu.SubmenuTrigger>) {
   return (
-    <Menu.SubmenuTrigger data-slot="moon-dropdown-menu-sub-trigger" className={cn(itemClass, className)} {...props}>
+    <Menu.SubmenuTrigger data-slot="moon-dropdown-menu-sub-trigger" className={cn(menuItem, className)} {...props}>
       {children}
       <ChevronRight className="ml-auto size-3.5" />
     </Menu.SubmenuTrigger>
@@ -296,7 +234,7 @@ export function DropdownMenuSubContent({ className, children, ...props }: React.
     <Menu.Portal>
       <Menu.Positioner sideOffset={4} alignOffset={-5} className="z-50 outline-none">
         <Menu.Popup data-slot="moon-dropdown-menu-content" className={cn(popupClass, className)} {...props}>
-          <MarginGuide />
+          <MenuGuide data-slot="moon-dropdown-menu-guide" className="moon-dropdown-guide" />
           <MenuVoice>{children as React.ReactNode}</MenuVoice>
         </Menu.Popup>
       </Menu.Positioner>

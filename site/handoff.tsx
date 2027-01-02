@@ -1,17 +1,16 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Search } from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowUpRight, Search } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { Tabs, TabsList, TabsTab } from "@/registry/moonlit/tabs";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { cn } from "@/lib/utils";
 import { demos } from "@/site/demos";
 import { lightById, lightGroups } from "@/site/light";
-import { installCommand, sourceHref } from "@/site/prompt";
-import { LIBRARY_NAME, REGISTRY_LIVE } from "@/site/config";
-import { NudgeArrow, WELL } from "@/site/surface";
+import { installCommand } from "@/site/prompt";
+import { finds, wordsOf } from "@/site/search";
 import { CopyLine } from "@/site/copy-line";
 import { isLocalOrigin, useSiteOrigin } from "@/site/origin";
 
@@ -23,6 +22,32 @@ const panel = cn(
   "transition-opacity duration-(--tempo-swap) ease-(--ease-quiet)",
   "data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 data-[ending-style]:pointer-events-none",
 );
+
+/**
+ * The well the part lands in. In light it is paper a shade under the card; in dark it is cut back to the page's own
+ * ink and the sheets inside it lift a step (a scoped --card), so a sheet never melts into its frame.
+ */
+const well = cn(
+  "relative rounded-[16px]",
+  "bg-[color-mix(in_oklab,var(--background),var(--foreground)_3%)] shadow-[inset_0_0_0_0.5px_rgb(from_var(--foreground)_r_g_b/0.07)]",
+  "dark:bg-background dark:shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.06)]",
+  "dark:[--card:color-mix(in_oklab,var(--popover),var(--foreground)_4%)]",
+);
+
+/** An arrow that leans 1.5 px toward where its link goes when a mouse is on it. Still under reduced motion. */
+function NudgeArrow() {
+  const reduce = useReducedMotion();
+  return (
+    <motion.span
+      aria-hidden
+      className="inline-flex"
+      variants={{ off: { x: 0, y: 0 }, on: reduce ? { x: 0, y: 0 } : { x: 1.5, y: -1.5 } }}
+      transition={{ type: "spring", bounce: 0, visualDuration: 0.6 }}
+    >
+      <ArrowUpRight className="size-3.5" />
+    </motion.span>
+  );
+}
 
 type Brief = { id: string; prompt: string; lands: string };
 
@@ -48,7 +73,7 @@ export function HandoffDesk({ first }: { first: Brief }) {
   }, [id]);
   const needle = q.trim().toLowerCase();
   const groups = lightGroups
-    .map((g) => ({ ...g, parts: g.parts.filter((p) => !needle || `${p.name} ${p.purpose}`.toLowerCase().includes(needle)) }))
+    .map((g) => ({ ...g, parts: g.parts.filter((p) => !needle || finds(wordsOf(p), needle)) }))
     .filter((g) => g.parts.length);
   // up and down go through the list, from the search as well
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -93,7 +118,7 @@ export function HandoffDesk({ first }: { first: Brief }) {
 }
 
 /** One of them, in two stable states: the prompt, then the part as it lands. The command stays put above both. */
-function Handoff({ brief, className }: { brief: Brief; className?: string }) {
+function Handoff({ brief }: { brief: Brief }) {
   const [tab, setTab] = useState<"prompt" | "result">("prompt");
   const { prompt, lands } = brief;
   const part = lightById[brief.id];
@@ -101,36 +126,25 @@ function Handoff({ brief, className }: { brief: Brief; className?: string }) {
   const command = installCommand(part.id);
 
   return (
-    <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-card", hair, className)}>
-      {/* 1. the instruction: the command, steady in both states. With no registry yet, it says so instead. */}
+    <div className={cn("flex min-w-0 flex-col overflow-hidden rounded-[22px] bg-card", hair)}>
+      {/* 1. the instruction: the command, steady in both states */}
       <div className="flex flex-col gap-2 border-b-[0.5px] border-foreground/12 px-5 pt-4 pb-4">
         <p className="text-[14.5px] font-medium">{part.name}</p>
-        {REGISTRY_LIVE ? (
-          <div className="flex items-start gap-3">
-            <span aria-hidden className="pt-[7px] font-mono text-[12.5px] text-muted-foreground select-none">
-              $
-            </span>
-            <code className="min-w-0 flex-1 pt-[7px] font-mono text-[12.5px] leading-[19px] text-foreground select-all [overflow-wrap:anywhere]">
-              {/* wrap after a slash or a space, never mid-word unless it must */}
-              {command.split(/(?<=\/)/).map((piece, i) => (
-                <Fragment key={i}>
-                  {i > 0 && <wbr />}
-                  {piece}
-                </Fragment>
-              ))}
-            </code>
-            <CopyButton value={command} label={`Copy: ${command}`} />
-          </div>
-        ) : (
-          <p className="text-[13.5px] leading-[21px] text-muted-foreground text-pretty">
-            <span className="text-foreground">No install command yet.</span> The {LIBRARY_NAME} registry is not published, so the prompt
-            sends your agent to the{" "}
-            <a href={sourceHref(part.id)} className="link-ink">
-              {part.name} source
-            </a>{" "}
-            instead.
-          </p>
-        )}
+        <div className="flex items-start gap-3">
+          <span aria-hidden className="pt-[7px] font-mono text-[12.5px] text-muted-foreground select-none">
+            $
+          </span>
+          <code className="min-w-0 flex-1 pt-[7px] font-mono text-[12.5px] leading-[19px] text-foreground select-all [overflow-wrap:anywhere]">
+            {/* wrap after a slash or a space, never mid-word unless it must */}
+            {command.split(/(?<=\/)/).map((piece, i) => (
+              <Fragment key={i}>
+                {i > 0 && <wbr />}
+                {piece}
+              </Fragment>
+            ))}
+          </code>
+          <CopyButton value={command} label={`Copy: ${command}`} />
+        </div>
       </div>
 
       {/* 2. the action, 3. the result */}
@@ -156,9 +170,9 @@ function Handoff({ brief, className }: { brief: Brief; className?: string }) {
             </pre>
           </BaseTabs.Panel>
           <BaseTabs.Panel value="result" tabIndex={-1} className={cn(panel, "gap-3 p-1.5")}>
-            <div className={cn(WELL, "flex min-h-0 flex-1 overflow-auto px-4 py-5 [scrollbar-width:thin]")}>
+            <div className={cn(well, "flex min-h-0 flex-1 overflow-auto px-4 py-5 [scrollbar-width:thin]")}>
               <div className="relative m-auto w-full max-w-[640px]">
-                <demo.Proof key={part.id} state={part.states[0]?.id ?? "default"} />
+                <demo.Proof key={part.id} state={part.first} />
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3.5 pb-2.5">

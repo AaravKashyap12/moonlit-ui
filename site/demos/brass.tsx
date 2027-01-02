@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Brass, type BrassButton } from "@/registry/moonlit/brass";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/brass";
 
 const floors: BrassButton[] = [
   { id: "cafe", mark: "5", label: "Café", count: 18420 },
@@ -38,4 +37,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

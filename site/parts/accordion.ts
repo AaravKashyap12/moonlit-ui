@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "accordion",
   name: "Accordion",
-  kind: "Component",
   purpose: "Reveals answers on demand.",
   behaviour:
     "It answers before you open it. Each answer in one short sentence already stands beside its question. Open the sheet and that sentence moves down to lead the full answer; close it and it goes back.",

@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "article",
   name: "Article",
-  kind: "Section",
-  wide: true,
   purpose: "A piece of writing that is as long as the time somebody has for it.",
   behaviour:
     "It comes on a paper that is folded like a concertina, with its picture on it. Pull that out as far as you have time. Whoever writes it says of each sentence whether it could be done without: as the paper folds up those sentences leave, the least needed first, and they come back marked as with a pen. Where something was left out there is a small fold, and pressing it opens only that. The heading, the opening and the point of it are always there.",

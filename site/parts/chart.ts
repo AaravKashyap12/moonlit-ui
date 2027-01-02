@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "chart",
   name: "Line chart",
-  kind: "Component",
   purpose: "Shows change over a period, read point by point.",
   behaviour:
     "A hairline rule snaps to the nearest real point and its label in the margin rolls to the new values; at rest the same label is the lines’ end label.",

@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DurationField } from "@/registry/moonlit/duration-field";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/duration";
+import type { Demo } from "./types";
 
 const past = [40, 55, 70, 65, 90, 45, 75, 60, 110];
 
@@ -36,4 +35,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

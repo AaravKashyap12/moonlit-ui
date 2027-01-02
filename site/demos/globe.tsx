@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { Globe, type GlobeHandle, type GlobePlace } from "@/registry/moonlit/globe";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/globe";
 
 const team: GlobePlace[] = [
   { name: "Lisbon", lat: 38.7, lon: -9.1, timeZone: "Europe/Lisbon" },
@@ -36,4 +35,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

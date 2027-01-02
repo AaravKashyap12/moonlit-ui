@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "consent",
   name: "Consent",
-  kind: "Component",
   purpose: "Asks who may be told about a visit, in a way people can see and answer in one press.",
   behaviour:
     "Your visit is a dot, with a string to every company that would hear about it, by name. Say no and the strings are cut, and fall. Both answers are the same size and colour.",
   file: "registry/moonlit/consent.tsx",
   deps: ["@base-ui/react"],
-  wide: true,
   states: [
     { id: "first", label: "First visit" },
     { id: "again", label: "Opened again" },

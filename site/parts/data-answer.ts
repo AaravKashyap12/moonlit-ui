@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "data-answer",
   name: "Data answer",
-  kind: "Component",
   purpose: "Answers a question about your figures, and lets you change what it took for granted.",
   behaviour:
     "Each thing it took for granted is a switch, and what that left out stays on the bars as an outline, so you see how much hangs on it before you touch it. Switch it off and the sentence, the sums and the order all follow. Press a bar, and the rows it’s made of are there, adding up to it.",

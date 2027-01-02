@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "turntable",
   name: "Turntable",
-  kind: "Component",
   purpose: "Plays a few songs from a record you can read: put the needle where it looks loud.",
   behaviour:
     "The grooves are cut from the sound itself, so loud parts are wide and bright, quiet parts are dark, and songs have a smooth band between them. Lift the arm and put it down anywhere, hold the record and turn it by hand, or press Stop and hear it slow down. A second side can be turned over to.",

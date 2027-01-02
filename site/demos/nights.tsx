@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Nights } from "@/registry/moonlit/nights";
 import { Count } from "@/registry/moonlit/count";
 import { NightsView } from "@/registry/moonlit/nights-view";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/nights";
 
 function Proof({ state }: { state: string }) {
   const box = useRef<HTMLDivElement>(null);
@@ -26,13 +26,7 @@ const WEEKS = [
 ].map(([from, to], i) => ({ day: new Date(2026, 9, 5 + i, 12), from, to }));
 /** Tile: the bedtime is pulled up, and the lamps go out as it passes them. */
 function Tile({ run }: { run: number }) {
-  const [bed, setBed] = useState(26.3);
-  useEffect(() => {
-    if (!run) return;
-    setBed(23);
-    const t = setTimeout(() => setBed(26.3), 3000);
-    return () => clearTimeout(t);
-  }, [run]);
+  const bed = usePressed(run, 3000) ? 23 : 26.3;
   return (
     <div className="moon-tray w-[248px] !rounded-[17px] !p-1">
       <div className="relative h-[162px] overflow-hidden rounded-[13px]">
@@ -48,4 +42,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

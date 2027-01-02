@@ -1,5 +1,3 @@
-"use client";
-
 import { Nav } from "@/site/nav";
 
 /**
@@ -8,11 +6,11 @@ import { Nav } from "@/site/nav";
  * anchors, find-in-page and keyboard focus all land at least 80 px down, clear
  * of the capsule (which ends at 64). Headings add only their own small margin.
  */
-export function SiteHeader({ current }: { current?: "home" | "components" | "agents" }) {
+export function SiteHeader() {
   return (
     <>
       <style>{`html{scroll-padding-block-start:80px}`}</style>
-      <Nav current={current} />
+      <Nav />
       <div aria-hidden className="h-16" />
     </>
   );

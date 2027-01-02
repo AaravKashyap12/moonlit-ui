@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "task-queue",
   name: "Task queue",
-  kind: "Component",
   purpose: "Shows work that has been handed to an agent, by when each piece will be ready.",
   behaviour:
     "There are no positions, only times, and a line across the list at the moment you’ll be back. What’s above it will be waiting for you. Carry a task over the line and every time changes while it’s still in your hand, so you see what gives before it does.",

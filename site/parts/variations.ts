@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "variations",
   name: "Picture variations",
-  kind: "Component",
   purpose: "Shows four generated pictures, and asks for more in between them.",
   behaviour:
     "The cross where the four meet is the handle. Drag it and the one you like grows as the others give way, and the next four are made in just those proportions. It says what you can see but would find hard to put into words.",

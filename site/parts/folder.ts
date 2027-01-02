@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "folder",
   name: "Folder",
-  kind: "Component",
   purpose: "Holds a project’s papers: go through them, take one out to read, or drop another in.",
   behaviour:
     "The cover leans open as you come near and the papers rise behind it, one after another. Open, point at a heading and the papers in front of it tip forward. A paper dropped in falls behind the cover, which shuts on it before the tab counts it.",

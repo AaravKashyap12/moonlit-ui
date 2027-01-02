@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "booking",
   name: "Booking page",
-  kind: "Section",
-  wide: true,
   purpose: "Somewhere to choose a time, which shows what it will take out of your day.",
   behaviour:
     "Each free time is drawn from your own door and back to it: the way there, how late they usually run by that hour, the visit, and the way home. Say how long it takes you to get there and when you have to be back, and the times that won’t do step aside. If nothing is left, it finds the next day that has something.",

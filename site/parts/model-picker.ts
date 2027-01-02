@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "model-picker",
   name: "Model picker",
-  kind: "Component",
   purpose: "Chooses a model by how long you’d wait and what it would cost, for the question you’re asking.",
   behaviour:
     "Each model is a sand timer with as much sand in it as the seconds it would take over this question, and beside it are the coins it would cost. They’re all turned over as it opens and run at their real speed, so the quick one is done while the slow one is still on the pale sand, which is the time before its first word. Point at one to turn it over again. Under the shelf is how it has done at questions like this, and what a month of it would come to.",

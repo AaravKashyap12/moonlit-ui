@@ -1,6 +1,5 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
-import { LIBRARY_NAME } from "@/site/config";
 
 /*
  * The moon with the hare sitting in front of it: the last scene of the home page,
@@ -38,18 +37,5 @@ export function Mark({ className = "size-6", small = false }: { className?: stri
       </mask>
       <circle cx="12" cy="12" r={small ? 11.4 : 10.6} fill="currentColor" mask={`url(#${id})`} />
     </svg>
-  );
-}
-
-export function Logo({ href = "/" }: { href?: string }) {
-  return (
-    <a
-      href={href}
-      className="mark-host flex items-center gap-2 rounded-md text-foreground outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-      aria-label={`${LIBRARY_NAME} home`}
-    >
-      <Mark className="size-6" />
-      <span className="font-display text-[19px] font-semibold tracking-[-0.03em]">{LIBRARY_NAME}</span>
-    </a>
   );
 }

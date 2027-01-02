@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "phone",
   name: "Phone number field",
-  kind: "Component",
   purpose: "Takes a number from anywhere, shows what is missing, and what time it is there.",
   behaviour:
     "A dot stands in for each digit still to come, grouped as that country writes its numbers. Start with + and the country finds itself. Below is a small window onto the sky over there, so you see the moon before you ring.",

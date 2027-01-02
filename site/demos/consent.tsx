@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Consent, type ConsentChoice, type ConsentKind } from "@/registry/moonlit/consent";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/consent";
 
 /** Invented, every one of them. */
 const kinds: ConsentKind[] = [
@@ -72,4 +71,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

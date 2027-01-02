@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "json-viewer",
   name: "JSON viewer",
-  kind: "Component",
   purpose: "Opens up a piece of JSON, and finds the entries that aren’t like the rest.",
   behaviour:
     "A long list of like things is shown as one of them, each field with what it holds across them all. Whatever is different is named under the field where it differs: missing in 3, text in 2, a misspelt word that turns up once. Open that, and there they are.",

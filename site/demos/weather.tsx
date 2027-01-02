@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Weather, type WeatherHour } from "@/registry/moonlit/weather";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/weather";
 
 /** An hour of a made-up March, in a made-up place. [degrees, cloud, rain in mm, wind in km/h, snow] */
 type Row = [number, number, number, number, boolean?];
@@ -39,4 +38,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

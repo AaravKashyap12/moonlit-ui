@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "what-it-read",
   name: "What it read",
-  kind: "Component",
   purpose: "Shows which pages of your files it opened, and which it never looked at.",
   behaviour:
     "Every page of every file is a small sheet: inked where it read, blank where it never opened, and standing out of the row where the answer came from. Point at one and it says which page it is and from what part. Draw across blank ones and it reads those too.",

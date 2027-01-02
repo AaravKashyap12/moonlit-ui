@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Switch } from "@/registry/moonlit/switch";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/switch";
 
 const settings = [
   ["autocharge", "Auto-charge cards on file", "Clients with a saved card pay on the due date.", true],
@@ -78,27 +77,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const sw = (on: boolean) => (
-    <span className={`relative inline-flex h-6 w-11 items-center rounded-full ${on ? "bg-blue-600" : "bg-gray-200 dark:bg-gray-700"}`}>
-      <span className={`inline-block size-4 rounded-full bg-white shadow transition ${on ? "translate-x-6" : "translate-x-1"}`} />
-    </span>
-  );
-  return (
-    <div className="mx-auto flex w-full max-w-[320px] flex-col gap-4">
-      {settings.map(([id, label, , on]) => (
-        <div key={id} className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-300">
-          {label}
-          {sw(state === "states" ? !on : on)}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

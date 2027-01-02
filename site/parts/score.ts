@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "score",
   name: "Score",
-  kind: "Component",
   purpose: "Plays a recording you can read: a voice note, a podcast clip or a sample, with its passages named.",
   behaviour:
     "The sound is one pen line: dry pencil ahead, wet ink behind, laid stroke by stroke as it plays. Strokes lean toward your hand as you scrub, and the passage you’re in comes forward under its brace.",
@@ -65,7 +64,7 @@ export const part: PartMeta = {
     "Name passages in a word or three. Put descriptions beside the player, not in the name.",
     "Use size=\"sm\" in threads and lists, and give passages only at size=\"md\", where they are named.",
     "Give a transcript beside spoken recordings; the drawing shows loudness, not words.",
-    "Needs --font-editorial (Newsreader italic here) for passage names; it falls back to your serif.",
+    "Load Newsreader, with its italic, as --font-newsreader for passage names. Without it, a serif such as Georgia stands in.",
   ],
   usage: {
     imports: `import { Score } from "@/components/moonlit/score";`,

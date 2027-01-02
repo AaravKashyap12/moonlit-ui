@@ -5,9 +5,7 @@ import { Pencil } from "lucide-react";
 import { InlineEdit } from "@/registry/moonlit/inline-edit";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/inline-edit";
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+import { wait } from "./wait";
 
 function Proof({ state }: { state: string }) {
   const fails = state === "failed";
@@ -99,22 +97,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto flex w-full max-w-[320px] items-center gap-2">
-      <input
-        readOnly
-        value="Spring catalogue"
-        className="h-9 flex-1 rounded-md border border-gray-300 bg-white px-3 text-lg font-semibold text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-      />
-      <button className="h-9 rounded-md bg-gray-900 px-3 text-sm text-white dark:bg-gray-100 dark:text-gray-900">Save</button>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

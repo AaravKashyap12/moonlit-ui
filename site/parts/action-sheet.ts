@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "action-sheet",
   name: "Action sheet",
-  kind: "Component",
   purpose: "Asks what to do with one thing, from the bottom of the screen.",
   behaviour:
     "The thing itself is at the top. Slide a finger down the actions and it shows what each would do to it, who it would touch, and whether it can be undone. Let go on the one you want.",

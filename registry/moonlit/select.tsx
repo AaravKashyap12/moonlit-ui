@@ -109,7 +109,13 @@ export function Select({ onValueChange, onOpenChange, onPreview, children, ...pr
   // Enter and Space reach Base UI as a click, so the last input decides: a keyboard choice skips the flight.
   const keyed = useRef(false);
   useEffect(() => {
-    const onKey = () => (keyed.current = true);
+    const onKey = () => {
+      keyed.current = true;
+      // the chosen row is marked a frame before it has the keyboard; a key that comes in between would start from the top
+      const list = popup.current, on = document.activeElement;
+      if (!list?.hasAttribute("data-open") || !on || (on !== list && on !== value.current?.parentElement)) return;
+      list.querySelector<HTMLElement>("[data-slot=moon-select-item][data-highlighted]")?.focus({ preventScroll: true });
+    };
     const onPointer = () => (keyed.current = false);
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("pointerdown", onPointer, true);

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "donut",
   name: "Donut",
-  kind: "Component",
   purpose: "Shows the parts of a whole as a ring, and unrolls so they can be compared.",
   behaviour:
     "Press the ring, or pull it, and it uncurls into a strip whose pieces drop into the rows beside their names. There they start from the same edge, so the bigger one is plain. Press again and it rolls up.",

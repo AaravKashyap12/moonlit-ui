@@ -3,7 +3,6 @@
 @layer components {
   .moon-seats {
     --seat-live: #2f5bff;
-    --seat-lip: inset 0 1px 0 rgb(255 255 255 / 0.9);
     container-type: inline-size;
     width: 100%;
     max-width: 440px;
@@ -22,7 +21,6 @@
   }
   .dark .moon-seats {
     --seat-live: #7f9bff;
-    --seat-lip: none;
   }
   .moon-seats-panel {
     overflow: clip;

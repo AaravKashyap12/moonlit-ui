@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "album",
   name: "Album",
-  kind: "Component",
   purpose: "Photographs set like type: whole, in lines filled from edge to edge, with each day’s date as a word in the line.",
   behaviour:
     "A date stands in front of its first picture, so a day with one picture takes one picture’s room, not a row and a heading. The lines are broken by looking at all of them at once, so none is much taller than the next. Make them smaller or larger and the pictures run on into their new lines.",

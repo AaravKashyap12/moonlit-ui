@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "tabs",
   name: "Tabs",
-  kind: "Component",
   purpose: "Switches views in place.",
   behaviour:
     "The ink and the page are one piece. Swipe the page and the ink goes with it, the letters turning over exactly at its edge. Take hold of the ink and the page comes along. Every page stays as you left it.",

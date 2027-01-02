@@ -4,8 +4,8 @@
  * the parts mix everything they need from these.
  */
 type Colours = Record<(typeof NAMES)[number], string>;
-export const NAMES = ["background", "foreground", "card", "card-foreground", "popover", "popover-foreground", "primary", "primary-foreground", "secondary", "secondary-foreground", "muted", "muted-foreground", "accent", "accent-foreground", "destructive", "border", "input", "ring"] as const;
-export type Theme = { id: string; name: string; light: Colours; dark: Colours };
+const NAMES = ["background", "foreground", "card", "card-foreground", "popover", "popover-foreground", "primary", "primary-foreground", "secondary", "secondary-foreground", "muted", "muted-foreground", "accent", "accent-foreground", "destructive", "border", "input", "ring"] as const;
+type Theme = { id: string; name: string; light: Colours; dark: Colours };
 
 /** Paper, ink and what lies between. Text is the same on every surface, so it is given once. */
 const mixTheme = (paper: string, text: string, card: string, key: string, onKey: string, tint: string, quiet: string, red: string, line: string, field: string): Colours => ({

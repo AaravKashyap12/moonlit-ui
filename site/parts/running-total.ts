@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "running-total",
   name: "Running total",
-  kind: "Component",
   purpose: "A number that shows its working: what was added is written underneath, and the sum is done.",
   behaviour:
     "When the value changes, the difference is written under it, figure under figure, a line is ruled, and the columns are added from the right with a small one carried over where it is needed. Then the working is cleared away.",

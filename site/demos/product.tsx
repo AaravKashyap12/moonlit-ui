@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bag, Product } from "@/registry/moonlit/product";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/product";
 
 function Proof({ state }: { state: string }) {
   return <Product key={state} defaultAge={state === "ten" ? 10 : undefined} instead={state === "dear" ? { what: "a £30 one every four years", price: 30, lasts: 4 } : undefined} className="mx-auto max-w-[1000px]" />;
@@ -36,4 +35,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

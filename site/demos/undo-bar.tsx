@@ -7,7 +7,6 @@ import { UndoBar, useUndo } from "@/registry/moonlit/undo-bar";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/undo-bar";
 
 type Letter = { id: string; who: string; tone: string; what: string; when: string };
 const letters: Letter[] = [
@@ -29,7 +28,6 @@ function Box({ start, small, box }: { start?: boolean; small?: boolean; box?: Re
     if (!start) return;
     const t = window.setTimeout(away, 60);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [start]);
   return (
     <div ref={box} className={cn("relative overflow-clip bg-card text-foreground shadow-(--moon-elevation-float)", small ? "h-[300px] w-[384px] rounded-[20px]" : "h-[480px] rounded-[18px]")}>
@@ -89,4 +87,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

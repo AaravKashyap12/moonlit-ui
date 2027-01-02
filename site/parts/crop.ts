@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "crop",
   name: "Crop frame",
-  kind: "Component",
   purpose: "Crops a picture for every shape at once. Draw round what matters, and each is cut to keep it.",
   behaviour:
     "Mark the picture as a picture editor would, with a loop round what has to stay. The banner, the post, the story and the avatar all move to it together. A shape that can’t hold it all says how much is lost, and any one can be pulled into place by hand.",

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "pivot",
   name: "Pivot table",
-  kind: "Component",
   purpose: "Adds records up two ways at once, and says when the total misleads.",
   behaviour:
     "It tries every way of splitting the records, and tells you if one of them turns the answer round. Then give everybody the same mix: the strips under the rows slide level, the totals follow, and the rows change places.",

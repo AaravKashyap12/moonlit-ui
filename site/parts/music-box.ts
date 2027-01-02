@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "music-box",
   name: "Music box",
-  kind: "Component",
   purpose: "Punches what you write into a paper strip and plays it when you turn the crank.",
   behaviour:
     "The holes spell the letters, and every hole plucks the tooth above it. The comb has five notes over three octaves that never clash, so any word is a tune. Turn the crank as fast or as slowly as you like, or let it turn itself.",

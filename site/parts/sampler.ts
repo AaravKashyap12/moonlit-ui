@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "sampler",
   name: "Sampler",
-  kind: "Component",
   purpose: "Thanks everyone who helped with one picture in cross-stitch. Each stitch is a person.",
   behaviour:
     "What is still to be sewn is printed faintly on the cloth, so the picture is also how far there is to go. When somebody joins, the needle makes their stitch. Point at a stitch to see whose it is, or look for a name and find where it was sewn.",

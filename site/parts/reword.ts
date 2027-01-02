@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "reword",
   name: "Reword",
-  kind: "Component",
   purpose: "Changes one word in a headline: it’s sewn in with red thread, and the needle is still in it.",
   behaviour:
     "The word is one length of thread, and the needle lies under it, so you can see which word isn’t finished with even while it stands still. To change it the thread is pulled out from the end back to the beginning, and the same needle sews the next word, while the rest of the sentence makes room. Writing the thread has no letters for is woven on a label instead, in your own typeface.",

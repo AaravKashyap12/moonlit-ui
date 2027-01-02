@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "split-button",
   name: "Split button",
-  kind: "Component",
   purpose: "A default action with its alternatives one press away.",
   behaviour:
     "One pill parted by a hairline: each half presses on its own, both share one out-of-register plate, and the chevron’s menu grows from it as wide as the pill.",

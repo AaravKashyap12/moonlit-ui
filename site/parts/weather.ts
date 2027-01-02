@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "weather",
   name: "Weather",
-  kind: "Component",
   purpose: "A day’s forecast as a small landscape you can drag through, hour by hour.",
   behaviour:
     "The sun crosses the hill between the times it really rises and sets, and the moon is in tonight’s phase. Cloud thickens the lines of the sky, wind leans on the rain and the tree, snow settles. A hare sits on the hill, and goes under the tree when it rains.",

@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { FillIn, type FillField, type FillInProps } from "@/registry/moonlit/fill-in";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/fill-in";
 
 /* The trap: two dates and two sums. It has taken the date of issue for the date it's due. */
 const TEXT = `Northfield Studio
@@ -126,4 +125,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

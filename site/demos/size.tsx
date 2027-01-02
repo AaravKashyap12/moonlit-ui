@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { SizeField } from "@/registry/moonlit/size-field";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/size";
+import { useNext } from "./tile";
+import type { Demo } from "./types";
 
 function Proof({ state }: { state: string }) {
   return (
@@ -23,13 +22,7 @@ const sizes = [84, 9.5, 610, 23];
 
 /** Tile: another size, and the world is drawn in or out to fit. */
 function Tile({ run }: { run: number }) {
-  const [i, setI] = useState(0);
-  const last = useRef(0);
-  useEffect(() => {
-    if (run === last.current) return;
-    last.current = run;
-    setI((n) => (n + 1) % sizes.length);
-  }, [run]);
+  const i = useNext(run, sizes.length);
   return (
     <div className="w-[340px]" style={{ zoom: 0.72 }}>
       <SizeField label="Shelf" value={sizes[i]} />
@@ -37,4 +30,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

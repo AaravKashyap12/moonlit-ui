@@ -40,3 +40,12 @@ test("a group is opened up, and each counted once", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("listbox")).toHaveCount(0);
 });
+
+test("somebody’s name comes before what somebody else does", async ({ page }) => {
+  await open(page, "/preview/mention?state=empty");
+  const box = page.getByRole("combobox").or(page.locator("main textarea")).first();
+  await box.click();
+  await page.keyboard.type("For @pr");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main textarea")).toHaveValue(/^For @Priya Nair/);
+});

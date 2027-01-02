@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "curve",
   name: "Curve editor",
-  kind: "Component",
   purpose: "Sets how something moves. Show it with your hand, and it finds the curve.",
   behaviour:
     "The graph and the puck stand at the same height, so the line is simply where the puck is, moment by moment. Push the puck up the way it should go and your hand writes the line; let go, and two handles come out to the CSS curve that fits.",

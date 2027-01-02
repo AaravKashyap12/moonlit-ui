@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "search-results",
   name: "Search results",
-  kind: "Section",
-  wide: true,
   purpose: "What a search found, and which of the words is keeping the rest from you.",
   behaviour:
     "The whole shop stands on its shelves and stays there, and what was asked for is lit. Every word somebody typed is above it with the number there would be without it, and the one keeping most from them is marked: what it hides stands in the shade with its name on. Look at another word to see what that one hides. Press it and it is lifted out, and the lights come on.",

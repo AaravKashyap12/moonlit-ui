@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "undo-bar",
   name: "Undo bar",
-  kind: "Component",
   purpose: "Says what was just done, and takes it back.",
   behaviour:
     "Hold Before and the page is as it was, so you can see exactly what Undo would bring back. Let go and nothing has happened. The time waits while you look, while you point at the bar and while you are in another window.",

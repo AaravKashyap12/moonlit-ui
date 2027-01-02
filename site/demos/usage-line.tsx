@@ -4,7 +4,6 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { useEffect, useState } from "react";
 import { UsageLine, type UsageChange } from "@/registry/moonlit/usage-line";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/usage-line";
 
 /* A studio's week. It starts again on Monday at 9 in the morning. */
 const at = (day: number, hour = 9) => new Date(2026, 11, 28 + day, hour);
@@ -79,4 +78,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

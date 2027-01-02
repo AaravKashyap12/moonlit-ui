@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "answer",
   name: "Answer",
-  kind: "Component",
   purpose: "Shows a streamed reply that keeps still while it’s written, and checks its own sources.",
   behaviour:
     "Words land in colour and dry to ink, and none ever moves. As each sourced sentence is finished, the words it quotes are looked for in the source: the foot keeps a mark for each, and pressing one draws a line to the proof, or to a question mark where there isn’t any.",

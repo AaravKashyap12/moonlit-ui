@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "spending",
   name: "A month of spending",
-  kind: "Section",
-  wide: true,
   purpose: "Every pound of a month, in the order they went, and what was left.",
   behaviour:
     "There is a square for each pound there was on payday, laid out as writing is. The dark ones were spoken for, the blue were chosen, and the green at the end are what was left. Take out a kind of thing, or everything under ten pounds, and all the rest close up along the page, while the green grows. Point at any of them and it says what it was.",

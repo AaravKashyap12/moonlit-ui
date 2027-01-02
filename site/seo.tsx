@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import type { Metadata } from "next";
 import { CALLED } from "@/site/called";
-import type { Part } from "@/site/catalogue";
+import type { Part } from "@/site/parts/types";
 import { AUTHOR, LIBRARY_NAME, SITE_URL, SOURCE_URL } from "@/site/config";
 import { lightGroupOf } from "@/site/light";
 

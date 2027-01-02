@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "address",
   name: "Address field",
-  kind: "Component",
   purpose: "Takes a whole address in one go, and writes it on the envelope.",
   behaviour:
     "Type or paste it all, in any order. It is written on the envelope as that country’s post wants it, with a gap wherever something is missing. Any line can be put right by hand. Send it abroad and it goes by air.",

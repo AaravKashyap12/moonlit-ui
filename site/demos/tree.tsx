@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Tree, type TreeNode } from "@/registry/moonlit/tree";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/tree";
 
 const files: TreeNode[] = [
   {
@@ -153,49 +152,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-type Plain = { label: string; children?: Plain[] };
-const plain: Plain[] = [
-  { label: "Spreads", children: [{ label: "01 Cover.indd" }, { label: "02–03 Contents.indd" }, { label: "04–05 Linen.indd" }] },
-  { label: "Images", children: [{ label: "cover-final.tif" }] },
-  { label: "Brief.md" },
-];
-
-function PlainNode({ node }: { node: Plain }) {
-  const [open, setOpen] = useState(true);
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-1 rounded px-2 py-1 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-      >
-        <span className="w-3 text-gray-400">{node.children ? (open ? "▾" : "▸") : ""}</span>
-        {node.label}
-      </button>
-      {node.children && open && (
-        <ul className="ml-4">
-          {node.children.map((c) => (
-            <PlainNode key={c.label} node={c} />
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-}
-
-function Default() {
-  return (
-    <ul className="mx-auto w-full max-w-[300px] rounded-lg border border-gray-200 bg-white p-2 dark:border-gray-800 dark:bg-gray-900">
-      {plain.map((n) => (
-        <PlainNode key={n.label} node={n} />
-      ))}
-    </ul>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

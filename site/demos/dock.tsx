@@ -5,7 +5,6 @@ import { Dock, DockCarry, DockGap, DockItem, type DockFile } from "@/registry/mo
 import { BinArt, CalendarArt, HomeArt, MailArt, NotesArt, PhotosArt, PressArt, VoiceArt } from "./dock-icons";
 import { Tip } from "./tip";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/dock";
 
 type Thing = { name: string; kind: "page" | "picture" | "sound"; size: string };
 const things: Thing[] = [
@@ -197,4 +196,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

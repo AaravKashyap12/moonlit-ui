@@ -35,8 +35,8 @@ function reach(roots: string[], stop: (f: string) => boolean = () => false) {
   return seen;
 }
 
-/** Every part's stylesheet, in the one order they are always in: site/parts.css has it. */
-export const order = () => [...fs.readFileSync("site/parts.css", "utf8").matchAll(/@import "\.\.\/(registry\/moonlit\/[^"]+)";/g)].map((m) => m[1]);
+/** Every part's stylesheet, in the one order they are always in: site/sheets.css has it. */
+export const order = () => [...fs.readFileSync("site/sheets.css", "utf8").matchAll(/@import "\.\.\/(registry\/moonlit\/[^"]+)";/g)].map((m) => m[1]);
 const inOrder = (files: Set<string>) => order().filter((f) => files.has(f));
 
 /** An example is not the frame: it brings its own. */
@@ -55,7 +55,7 @@ export const ofPage = (page: string, ids: string[] = []) => beside(new Set([...r
 
 /** Changes when any of the styles do, so that a sheet can be kept for ever. */
 export const version = () => {
-  const h = crypto.createHash("sha1").update(fs.readFileSync("site/parts.css"));
+  const h = crypto.createHash("sha1").update(fs.readFileSync("site/sheets.css"));
   for (const f of fs.readdirSync(PARTS).filter((n) => n.endsWith(".css")).sort()) h.update(f).update(fs.readFileSync(PARTS + f));
   return h.digest("hex").slice(0, 10);
 };

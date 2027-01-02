@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "shop-week",
   name: "A week in the shop",
-  kind: "Section",
-  wide: true,
   purpose: "Every hour a shop was open, against what it cost to be open, and what closing earlier would do.",
   behaviour:
     "Each hour stands for what it took: the pale part went on wages and lights, the blue is what was made, and the hatched amber is what it fell short by. The hours it was shut are shutters. Pull one across a slow evening, or close all the slow ends at once, and the week’s figure follows.",

@@ -6,7 +6,6 @@ import { Steps } from "@/registry/moonlit/steps";
 import { Button } from "@/registry/moonlit/button";
 import { useKeepFocus } from "@/registry/moonlit/keep-focus";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/steps";
 
 const job = [
   { id: "art", label: "Upload artwork", body: "Two PDFs received: cover and inner pages, with 3 mm bleed." },
@@ -120,28 +119,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const items = state === "vertical" ? setup : job;
-  const at = state === "vertical" ? 2 : 1;
-  return (
-    <div className="mx-auto w-full max-w-[560px] rounded-lg border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-950">
-      <ol className={state === "vertical" ? "flex flex-col gap-4" : "flex items-center gap-2"}>
-        {items.map((s, i) => (
-          <li key={s.id} className="flex flex-1 items-center gap-2">
-            <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium ${i < at ? "bg-blue-600 text-white" : i === at ? "border-2 border-blue-600 text-blue-600" : "border border-gray-300 text-gray-500"}`}>
-              {i < at ? "✓" : i + 1}
-            </span>
-            <span className="truncate text-sm text-gray-700 dark:text-gray-300">{s.label}</span>
-            {state !== "vertical" && i < items.length - 1 && <span className={`h-px flex-1 ${i < at ? "bg-blue-600" : "bg-gray-300"}`} />}
-          </li>
-        ))}
-      </ol>
-      <div className="mt-6 flex justify-between">
-        <button className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 dark:border-gray-700 dark:text-gray-300">Back</button>
-        <button className="rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white">Next</button>
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = { part, Proof, Tile, Default };
+export const demo: Demo = { Proof, Tile };

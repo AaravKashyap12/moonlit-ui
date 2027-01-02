@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "transfer",
   name: "Transfer list",
-  kind: "Component",
   purpose: "Moves things between two lists, and shows what will change before you save.",
   behaviour:
     "Press a row and it flies across, leaving its outline in the old list. Press the outline to put it back. The tray says what you have done in a sentence, and saving closes up the gaps.",

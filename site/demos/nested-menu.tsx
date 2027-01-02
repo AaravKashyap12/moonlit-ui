@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { NestedMenu, type NestedItem } from "@/registry/moonlit/nested-menu";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/nested-menu";
 
 type Book = { size: "A5" | "A6" | "Square"; paper: "White" | "Cream" | "Grey"; ink: "Black" | "Blue" | "Green"; bind: "Thread" | "Staples" | "Glue"; thread: "Red" | "Blue" | "White"; trim: boolean };
 const first: Book = { size: "A5", paper: "Cream", ink: "Blue", bind: "Thread", thread: "Red", trim: false };
@@ -112,4 +111,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "range",
   name: "Range slider",
-  kind: "Component",
   purpose: "Narrows things down between two values, and says what a little more would bring.",
   behaviour:
     "Each dot is one real thing, standing at its value. Point at one and it says what it is. The few that are just out of reach are ringed, with a sentence you can press: £10 more brings 9 stays.",

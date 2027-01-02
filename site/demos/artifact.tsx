@@ -2,12 +2,12 @@
 
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { FileText } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ArtifactPane, mergeDraft, type ArtifactPaneProps, type DraftBlock } from "@/registry/moonlit/artifact-pane";
 import { Button } from "@/registry/moonlit/button";
-import { wait } from "./agent";
+import { useNext } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/artifact";
+import { wait } from "./wait";
 
 /* The same letter, written three ways. Whatever is asked for, the next one comes back. */
 const VERSIONS: DraftBlock[][] = [
@@ -126,10 +126,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: it's written again, and the paragraph with the line down its side stays as it was. */
 function Tile({ run }: { run: number }) {
-  const [at, setAt] = useState(0);
-  useEffect(() => {
-    if (run) setAt((n) => (n + 1) % 2);
-  }, [run]);
+  const at = useNext(run, 2);
   const line = (key: string, text: string, yours = false) => (
     <div key={key} className="moon-artifact-block !py-[5px]" data-yours={yours || undefined}>
       <span className={yours ? undefined : "animate-[moon-artifact-come_520ms_var(--moon-ease-quiet)] motion-reduce:animate-none"}>{text}</span>
@@ -146,4 +143,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

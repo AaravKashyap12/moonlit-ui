@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "confirm",
   name: "Confirm dialog",
-  kind: "Component",
   purpose: "Asks before something that can’t be undone.",
   behaviour: "A decision slip that names the item and its consequence; the destructive button carries a small bin that fills with paper sheets while you hold it, shuts its lid when full, and lets them back out if you let go early.",
   file: "registry/moonlit/confirm-dialog.tsx",

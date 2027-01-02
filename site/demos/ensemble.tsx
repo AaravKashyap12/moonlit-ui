@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { Ensemble, type EnsemblePart } from "@/registry/moonlit/ensemble";
 import type { Demo } from "./types";
 import { parts as made, TOGETHER_SECONDS } from "./ensemble-sound";
-import { part } from "@/site/parts/ensemble";
 
 /** Ten a second, 0 to z: how loud each part is, so it can be read before there is any sound. */
 const read = (s: string) => [...s].map((c) => "0123456789abcdefghijklmnopqrstuvwxyz".indexOf(c) / 35);
@@ -38,4 +37,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

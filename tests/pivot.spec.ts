@@ -24,3 +24,10 @@ test("another field, chosen from the list, by keyboard", async ({ page }) => {
   await expect(page.getByRole("columnheader")).toHaveText(["Carrier", "Spring", "Summer", "Autumn", "Winter", "Altogether"]);
   await expect(page.locator(".moon-pivot-words")).toHaveText(/^Corvid is ahead, 85\.8% to 84\.1%, and still is with the same mix by season\. But split it by distance, and it turns round\.$/);
 });
+
+test("two that are written the same are not said to be apart", async ({ page }) => {
+  await open(page, "/preview/pivot?state=split");
+  await page.getByRole("combobox", { name: "Down" }).click();
+  await page.getByRole("option", { name: "Season" }).click();
+  await expect(page.locator(".moon-pivot-words")).toHaveText(/^Spring is only just ahead of Summer, both at 85\.3%/);
+});

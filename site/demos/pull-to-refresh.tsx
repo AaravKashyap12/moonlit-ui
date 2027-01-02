@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { PullToRefresh } from "@/registry/moonlit/pull-to-refresh";
 import type { Demo } from "./types";
 import { Tip } from "./tip";
-import { part } from "@/site/parts/pull-to-refresh";
+import { wait } from "./wait";
 
 type Word = { id: number; who: string; tone: string; when: string; text: string };
 const tones = { Priya: "#c92c6c", Tom: "#12805a", Kofi: "#a35c00", Ada: "#2f5bff", Harbour: "#26407f" };
@@ -31,7 +31,6 @@ const Row = ({ of }: { of: Word }) => (
     <span className="min-w-0 flex-1 text-[13.5px]/[19px]"><span className="flex items-baseline justify-between"><b className="font-[560]">{of.who}</b><span className="text-[12px] text-muted-foreground tabular-nums">{of.when}</span></span><span className="text-pretty">{of.text}</span></span>
   </li>
 );
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 function Feed({ none, pulled }: { none?: boolean; pulled?: boolean }) {
   const [list, setList] = useState(pulled ? [...waves[0], ...seen] : seen);
@@ -98,4 +97,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -32,8 +32,8 @@ for (const [f, t] of code) {
 }
 // builders turn :dir(rtl) into a list of languages, so a page that only says dir="rtl" would get nothing
 for (const [f, t] of css) if (/:dir\(/.test(t)) problems.push(`${f}: write :is([dir="rtl"], [dir="rtl"] *) for :dir(rtl)`);
-const loaded = fs.readFileSync("site/parts.css", "utf8");
-for (const [f] of css) if (!loaded.includes(`/${f}"`)) problems.push(`${f}: not in site/parts.css, so the site would show it bare`);
+const loaded = fs.readFileSync("site/sheets.css", "utf8");
+for (const [f] of css) if (!loaded.includes(`/${f}"`)) problems.push(`${f}: not in site/sheets.css, so the site would show it bare`);
 // tokens: defined here, given by every shadcn theme, or set by the part itself or by Base UI
 const THEME = new Set("background foreground card card-foreground popover popover-foreground primary primary-foreground secondary secondary-foreground muted muted-foreground accent accent-foreground destructive border input ring".split(" ").map((n) => `--${n}`));
 const BASE = /^--(accordion-panel-height|active-tab-\w+|anchor-(width|height)|available-(width|height)|positioner-\w+|popup-\w+|transform-origin|toast-[\w-]+|drawer-[\w-]+|tw-[\w-]+)$/;
@@ -45,12 +45,31 @@ for (const [f, t] of [...css, ...code])
     if (THEME.has(n) || BASE.test(n) || defined.has(n) || m[2]) continue;
     problems.push(`${f}: ${n} is not defined`);
   }
+// and the other way round: what is set is read, by a part or by whoever its page or its own comments tell about it
+const told = [...fs.readdirSync("site/parts").map((f) => fs.readFileSync(`site/parts/${f}`, "utf8")), ...Object.values(files).flatMap((t) => t.match(/\/\*\*[\s\S]*?\*\//g) ?? [])].join("\n");
+const tally = (re) => { const n = new Map(); for (const [, a, b, c] of text.matchAll(re)) n.set(a ?? b ?? c, (n.get(a ?? b ?? c) ?? 0) + 1); return n; };
+const said = tally(/(--[\w-]+)/g), set = tally(/(--[\w-]+)["']?(?: as \w+)?\]?\s*:|setProperty\(\s*["'`](--[\w-]+)|@property\s+(--[\w-]+)/g);
+const readAs = [...text.matchAll(/`(--[\w-]+-)\$\{/g)].map((m) => m[1]);
+// moonlit.css comes with every part, and a new one may take the place of an old one: what the Stamp from before read stays in it
+const KEPT = new Set(["--moon-font-stamp", "--moon-ink-blend"]);
+for (const [n, times] of set)
+  if (said.get(n) === times && !KEPT.has(n) && !BASE.test(n) && !n.startsWith("--number-flow-") && !told.includes(n) && !readAs.some((r) => n.startsWith(r))) problems.push(`${[...css, ...code].find(([, t]) => t.includes(n))[0]}: sets ${n}, and nothing reads it`);
+// what people are told about a part has to hold where they install it: a variable something reads, and no class that only this site has
+const globals = fs.readFileSync("app/globals.css", "utf8");
+const ours = [...globals.matchAll(/@utility ([\w-]+)|^  \.([a-z][\w-]*) \{/gm)].map((m) => m[1] ?? m[2]);
+const themed = [...globals.matchAll(/^  --(color|font|text)-([a-z-]+?)(?:--[\w-]+)?:/gm)].filter(([, kind, n]) => !(kind === "color" ? THEME.has(`--${n}`) : /^(sans|mono|xs|sm|base|lg)$/.test(n))).map((m) => m[2]);
+const onlyHere = new RegExp(`(?:^|[\\s:])(?:${ours.join("|")}|(?:bg|text|border|font|fill|stroke)-(?:${themed.join("|")}))(?=$|[\\s/])`);
+for (const f of fs.readdirSync("site/parts")) {
+  const t = fs.readFileSync(`site/parts/${f}`, "utf8");
+  for (const [n] of t.matchAll(/--[a-z][\w-]+/g)) if (!THEME.has(n) && !BASE.test(n) && n !== "--radius" && !text.includes(n)) problems.push(`site/parts/${f}: tells people of ${n}, which no part reads`);
+  for (const [, c] of t.slice(t.indexOf("usage: {")).matchAll(/className=\{?["'`]([^"'`]*)/g)) if (onlyHere.test(c)) problems.push(`site/parts/${f}: its example has "${onlyHere.exec(c)[0].trim()}", which only this site has`);
+}
 // a page in the browser may know every part's name, but only its own part's documentation (site/light.ts)
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
 for (const f of [...walk("site"), ...walk("app")]) {
   if (!/\.tsx?$/.test(f)) continue;
   const t = fs.readFileSync(f, "utf8");
-  if (/^\s*["']use client["']/.test(t) && /^import (?!type)[^;]*from "@\/site\/(catalogue|parts)";/m.test(t)) problems.push(`${f}: brings the documentation of every part into the browser. Use site/light`);
+  if (/^\s*["']use client["']/.test(t) && /^import (?!type)[^;]*from "@\/site\/parts";/m.test(t)) problems.push(`${f}: brings the documentation of every part into the browser. Use site/light`);
 }
 // a group and a part share the addresses under /components, so none may be called the same (site/seo.tsx has each group's words)
 const index = fs.readFileSync("site/parts/index.ts", "utf8"), seo = fs.readFileSync("site/seo.tsx", "utf8");

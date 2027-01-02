@@ -7,7 +7,6 @@ import { DropdownMenuItem } from "@/registry/moonlit/dropdown-menu";
 import { SplitButton, SplitButtonAction, SplitButtonMenu } from "@/registry/moonlit/split-button";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/split-button";
 
 function Proof({ state }: { state: string }) {
   const [status, setStatus] = useState("");
@@ -116,24 +115,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const dark = state !== "secondary";
-  const half = dark
-    ? "bg-gray-900 text-white hover:bg-gray-800 dark:bg-white dark:text-gray-900"
-    : "border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200";
-  return (
-    <div className="flex justify-center">
-      <div className="inline-flex">
-        <button className={cn("rounded-l-md px-4 py-2 text-sm font-medium", half)}>Send invoice</button>
-        <button className={cn("rounded-r-md border-l border-gray-700 px-2 py-2 text-sm", half)}>▾</button>
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "scatter",
   name: "Scatter",
-  kind: "Component",
   purpose: "Shows things you could choose by two measures, and helps you choose.",
   behaviour:
     "A ruler is laid against the dots from the good corner, and the first one it touches is the best there is. Tilt it to say what matters more to you, and it rolls round to the next. Whatever is beaten both ways goes pale.",

@@ -1,4 +1,4 @@
-import { expect, open, test } from "./watch";
+import { busy, drag, expect, open, test } from "./watch";
 
 test("change the order and it goes another way, and says where it would turn", async ({ page }) => {
   await open(page, "/preview/workflow?state=order");
@@ -41,5 +41,16 @@ test("a step is moved, and one is joined by dragging", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(to.x + 60, to.y + 20, { steps: 8 });
   await page.mouse.up();
+  await expect(page.locator(".moon-workflow-words")).toHaveText(/^This order ends at “By air”/);
+});
+
+test("a second drag begun before the first is quite over is not lost", async ({ page }) => {
+  await busy(page);
+  await open(page, "/preview/workflow?state=order");
+  await page.waitForTimeout(700);
+  const at = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+  const [post, port, air] = [await at("[data-step=post]"), await at("[data-step=gift] [data-port=yes]"), await at("[data-step=air]")];
+  await drag(page, { x: post.x + 60, y: post.y + 20 }, { x: post.x + 70, y: post.y + 40 });
+  await drag(page, { x: port.x + 5, y: port.y + 5 }, { x: air.x + 60, y: air.y + 20 }, 50);
   await expect(page.locator(".moon-workflow-words")).toHaveText(/^This order ends at “By air”/);
 });

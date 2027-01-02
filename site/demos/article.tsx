@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Article, ArticlePaper } from "@/registry/moonlit/article";
 import { harbour } from "@/registry/moonlit/harbour";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/article";
 
 const PLAIN = [
   { p: ["The kiln goes on at six in the morning.", [3, "Nobody is allowed to talk to it."] as [3, string], "By noon it is at eleven hundred degrees, and it stays there until dark."] },
@@ -35,4 +34,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "uptime",
   name: "Uptime bars",
-  kind: "Component",
   purpose: "Shows how each service has been, a bar a day, and opens any day into its hours.",
   behaviour:
     "Press a day and it widens into its 24 hours in every service at once, while the days beside it draw in. The red bar closes down to the minutes it was about, and what failed together lines up.",

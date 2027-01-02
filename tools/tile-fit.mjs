@@ -1,7 +1,7 @@
 // Measures the preview of every part against the frame every tile has, and writes how much smaller each has to be
 // drawn (site/tile-fit.ts). Build and start the site on 4342 first. node tools/tile-fit.mjs, or --check.
 import fs from "node:fs";
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 const FRAME = [262, 200], check = process.argv.includes("--check"); // the narrowest tile there is on a wide screen
 const b = await chromium.launch(), found = {}, bad = [];
 await Promise.all([0, 1, 2, 3].map(async (k) => {

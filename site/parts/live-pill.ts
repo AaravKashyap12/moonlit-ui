@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "live-pill",
   name: "Live pill",
-  kind: "Component",
   purpose: "Follows one job from start to finish in one small place, while people get on with something else.",
   behaviour:
     "Its outline is the progress. The line goes once round the edge as the work is done, and when it gets back it runs in and becomes the tick. If the job needs an answer, the pill grows to ask.",

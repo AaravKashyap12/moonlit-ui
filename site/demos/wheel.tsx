@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WheelPicker, type WheelColumn } from "@/registry/moonlit/wheel-picker";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/wheel";
+import type { Demo } from "./types";
 
 const two = (n: number) => String(n).padStart(2, "0");
 const range = (n: number, f: (i: number) => string) => Array.from({ length: n }, (_, i) => f(i));
@@ -74,4 +73,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -2,9 +2,9 @@ import { cn } from "@/lib/utils";
 
 /* The pages that are mostly words: one measure, one size, and links that look like links. */
 
-export const letterLink = "rounded-[4px] text-foreground underline decoration-foreground/40 underline-offset-[3px] quiet outline-none hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
+const link = "rounded-[4px] text-foreground underline decoration-foreground/40 underline-offset-[3px] quiet outline-none hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring";
 export const A = ({ href, children }: { href: string; children: React.ReactNode }) => (
-  <a href={href} className={letterLink}>
+  <a href={href} className={link}>
     {children}
   </a>
 );

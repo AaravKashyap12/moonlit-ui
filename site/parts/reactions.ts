@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "reactions",
   name: "Reaction bar",
-  kind: "Component",
   purpose: "Reacts to a message, or to the very words you mean.",
   behaviour:
     "Press a reaction and it goes to the whole message. Pick it up and set it down on a phrase, and the phrase is underlined with the reaction at the end of it, so whoever wrote it knows which part landed.",

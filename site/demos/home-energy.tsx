@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Count, useGlide } from "@/registry/moonlit/count";
 import { HomeEnergy, SAMPLE_FLOOR } from "@/registry/moonlit/home-energy";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/home-energy";
 
 const LOST = SAMPLE_FLOOR.filter((a) => a.id !== "rail");
 function Proof({ state }: { state: string }) {
@@ -23,15 +23,9 @@ const PEAKS = [0, 0, 0, 34, 20, 0, 3, 0, 12, 0, 0, 44, 26, 10, 4, 0, 0, 0, 0, 30
 const FLOOR = [8, 5, 11, 14];
 /** Tile: the floor sinks, and everything on it comes down. */
 function Tile({ run }: { run: number }) {
-  const [off, setOff] = useState(false);
+  const off = usePressed(run, 2000);
   const layers = useRef<(HTMLElement | null)[]>([]);
   const used = useRef<SVGGElement>(null);
-  useEffect(() => {
-    if (!run) return;
-    setOff(true);
-    const t = setTimeout(() => setOff(false), 2000);
-    return () => clearTimeout(t);
-  }, [run]);
   useGlide(
     FLOOR.map((w, i) => (off && i ? 0 : w)),
     (now) => {
@@ -68,4 +62,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

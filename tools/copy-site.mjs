@@ -23,6 +23,8 @@ put("/404.html", await text("/nothing-is-here", 404));
 for (const f of ["favicon.ico", "apple-icon.png", "icon1.png", "icon2.svg", "opengraph-image.jpg"]) put(`/${f}`, fs.readFileSync(`.next/server/app/${f}.body`));
 fs.cpSync("public", OUT, { recursive: true });
 fs.cpSync(".next/static", `${OUT}/_next/static`, { recursive: true });
+// the home page before this one, as in next.config.ts
+put("/_redirects", "/winter / 308\n");
 put("/_headers", `/_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 /moon/*

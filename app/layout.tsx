@@ -1,30 +1,28 @@
 import type { Metadata } from "next";
-import { Big_Shoulders, Geist_Mono, Inter, Newsreader, Host_Grotesk } from "next/font/google";
+import { Geist_Mono, Host_Grotesk, Inter, Newsreader } from "next/font/google";
 import { themeScript } from "@/registry/moonlit/use-theme";
 import { Toaster } from "@/registry/moonlit/toast";
-import { LAUNCHED, LIBRARY_NAME, SITE_URL, TAGLINE } from "@/site/config";
+import { LIBRARY_NAME, SITE_URL, TAGLINE } from "@/site/config";
 import { CommandMenu } from "@/site/command-menu";
 import { SkipLink } from "@/site/skip-link";
 import "./globals.css";
 
 // Only Inter is fetched ahead: the others come when something on the page is set in them.
-// Inter with optical sizes: text cut at small sizes, display cut at headline sizes.
-// Host Grotesk by Element Type, SIL OFL 1.1: the headlines of the home page.
+// Host Grotesk by Element Type, SIL OFL 1.1: the headlines of the home page, and the name at the foot of every page.
 const host = Host_Grotesk({ subsets: ["latin"], variable: "--font-host", preload: false });
+// Inter with optical sizes: text cut at small sizes, display cut at headline sizes.
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", axes: ["opsz"], style: ["normal", "italic"] });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", preload: false });
-// Big Shoulders, SIL OFL 1.1: the face on rubber stamps, fetched where there is one.
-const bigShoulders = Big_Shoulders({ subsets: ["latin"], variable: "--font-big-shoulders", preload: false });
-// Newsreader by Production Type, SIL OFL 1.1: every headline, and anything written rather than operated.
-// Set from its display optical size where it is large.
+// Newsreader by Production Type, SIL OFL 1.1: what is written by hand or said aloud in some of the parts, in its italic.
 const newsreader = Newsreader({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--font-newsreader", preload: false });
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: `${LIBRARY_NAME} · ${TAGLINE}`,
   description: "Free, open-source React components, and whole screens made from them. Use one, then copy it into your shadcn and Tailwind project.",
   openGraph: { siteName: LIBRARY_NAME, type: "website", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
-  robots: LAUNCHED ? { googleBot: { "max-image-preview": "large" } } : { index: false, follow: false },
+  robots: { googleBot: { "max-image-preview": "large" } },
 };
 
 /**
@@ -41,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       data-default-theme="light"
       suppressHydrationWarning
-      className={`${inter.variable} ${host.variable} ${geistMono.variable} ${bigShoulders.variable} ${newsreader.variable}`}
+      className={`${inter.variable} ${host.variable} ${geistMono.variable} ${newsreader.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

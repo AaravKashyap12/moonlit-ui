@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "command",
   name: "Command menu",
-  kind: "Component",
   purpose: "Search and run anything from the keyboard.",
   behaviour: "A fixed ink marker tracks the active row, best matches come first, and the Enter keycap presses when a row runs.",
   file: "registry/moonlit/command-menu.tsx",
@@ -41,7 +40,6 @@ export const part: PartMeta = {
     ["Enter keycap", "1 px at once on Enter or pointerdown · 260 ms release"],
   ],
   rules: ["Name rows as verbs or destinations: “New invoice”, “Settings”.", "Keep a disabled row only when its hint says when it will work."],
-  wide: false,
   usage: {
     imports: `import { useState } from "react";
 import { useRouter } from "next/navigation";

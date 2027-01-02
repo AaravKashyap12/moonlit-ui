@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "notifications",
   name: "Notifications",
-  kind: "Component",
   purpose: "Lists what has happened, and lets people put each thing off until a time that suits them.",
   behaviour:
     "Pull one aside and there is a ruler of time under it: an hour, this evening, tomorrow, Monday. How far you pull is how long it waits. Pull it the other way to clear it.",

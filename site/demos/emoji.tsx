@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { EmojiPicker } from "@/registry/moonlit/emoji-picker";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/emoji";
+import type { Demo } from "./types";
 
 function Proof() {
   const [text, setText] = useState("The proofs are in ");
@@ -47,4 +46,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

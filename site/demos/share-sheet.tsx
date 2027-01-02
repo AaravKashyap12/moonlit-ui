@@ -4,7 +4,7 @@ import { Camera, Clock, Link2, MapPin, Share, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ShareSheet, ShareTags, type ShareExtra, type ShareTo } from "@/registry/moonlit/share-sheet";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/share-sheet";
+import { wait } from "./wait";
 
 const Moonrise = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 150 180" preserveAspectRatio="xMidYMid slice" aria-hidden className={className}>
@@ -30,7 +30,6 @@ const to: ShareTo[] = [
   { id: "kofi", label: "Kofi", picture: <Face of="KM" c="#a35c00" /> },
   { id: "link", label: "Anyone with the link", says: "anyone with the link", picture: <span className="bg-foreground text-background"><Link2 className="size-5" /></span>, without: ["place", "camera", "name"] },
 ];
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 function Phone({ start, fails }: { start?: boolean; fails?: boolean }) {
   const [screen, setScreen] = useState<HTMLDivElement | null>(null);
@@ -88,4 +87,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

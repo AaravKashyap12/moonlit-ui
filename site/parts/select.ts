@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "select",
   name: "Select",
-  kind: "Component",
   purpose: "Picks one option from a short list.",
   behaviour:
     "Pencil while you decide, ink when you choose. As you pass over an option, the page shows in pencil what it would mean; choose it and the pencil is inked. The list opens with the chosen row exactly over the field.",

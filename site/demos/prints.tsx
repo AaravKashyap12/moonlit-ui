@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Prints, type Print, type PrintPlace, type PrintsArrangement } from "@/registry/moonlit/prints";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/prints";
 
 /* Drawn in code by tools/art, and filed as pictures so they are on the page with it. */
 type View = "gate" | "pines" | "mere" | "house" | "fog" | "morning";
@@ -59,13 +58,8 @@ const setOf = (which: readonly Picture[]): Print[] => which.map((name) => ({ id:
 const NIGHT_SET = setOf(VIEWS);
 const TEAM_SET = setOf(HEADS);
 
-/** `width` is the widest a print gets on the table. */
-export function NightAtFerrow({ width, className }: { width?: number; className?: string }) {
-  return <Prints label="One night at Ferrow" prints={NIGHT_SET} printWidth={width} className={className} />;
-}
-
 function Night() {
-  return <NightAtFerrow className="mx-auto max-w-[760px]" />;
+  return <Prints label="One night at Ferrow" prints={NIGHT_SET} className="mx-auto max-w-[760px]" />;
 }
 
 function Team() {
@@ -118,4 +112,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

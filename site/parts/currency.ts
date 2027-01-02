@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "currency",
   name: "Currency field",
-  kind: "Component",
   purpose: "Says what a price abroad will cost you, by each way to pay.",
   behaviour:
     "Each way to pay is a note as long as what it costs, and the piece that isn’t the price of the thing is torn off and lies apart. Type either amount, theirs or yours, and the other follows.",

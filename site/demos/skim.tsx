@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Skim } from "@/registry/moonlit/skim";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/skim";
 
 const roof = `The roof of the village hall has let in water since the storm in October, and the buckets in the back room are no longer enough. Two builders have been up to look at it, one in November and one last week. **The whole north side has to come off; it can’t be patched.** Both of them said so without being asked, and neither would promise that a repair would last more than two winters.
 
@@ -37,4 +36,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Availability, SAMPLE_PEOPLE } from "@/registry/moonlit/availability";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/availability";
 
 const NEAR = [SAMPLE_PEOPLE[0], SAMPLE_PEOPLE[1], SAMPLE_PEOPLE[4]];
 function Proof({ state }: { state: string }) {
@@ -17,13 +16,7 @@ const DAYS = [
 ] as const;
 /** Tile: it is somebody else's turn. */
 function Tile({ run }: { run: number }) {
-  const [turn, setTurn] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setTurn(true);
-    const t = setTimeout(() => setTurn(false), 1800);
-    return () => clearTimeout(t);
-  }, [run]);
+  const turn = usePressed(run, 1800);
   const at = turn ? 12 : 14;
   return (
     <div className="w-[250px]">
@@ -46,4 +39,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

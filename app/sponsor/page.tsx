@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CopyButton } from "@/registry/moonlit/copy-button";
 import { AUTHOR } from "@/site/config";
-import { HomeFooter } from "@/site/home/footer";
+import { SiteFooter } from "@/site/footer";
 import { A, Title, Words } from "@/site/letter";
 import { pageMeta } from "@/site/seo";
 import { sheet } from "@/site/moon";
@@ -55,7 +55,7 @@ export default function Sponsor() {
           <Words className="mt-4 text-[14px] leading-[22px]">Everyone who helps gets a stitch in this picture, with their name on it if they like. The first one is waiting to be sewn.</Words>
         </div>
       </main>
-      <HomeFooter />
+      <SiteFooter />
     </>
   );
 }

@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { BottomSheet, SheetRoom, SheetStage } from "@/registry/moonlit/bottom-sheet";
 import { cn } from "@/lib/utils";
 import { Tip } from "./tip";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 import { Town, around, keep, spot, way } from "./town";
-import { part } from "@/site/parts/bottom-sheet";
 
 /** The walk, corner by corner, on the town's own grid. */
 const corners: [number, number][] = [[4, 11], [4, 8], [7, 8], [7, 10], [10, 10], [10, 6], [12, 6]];
@@ -128,13 +128,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: up a stop, and the walk moves into the room left; then down again. */
 function Tile({ run }: { run: number }) {
-  const [stop, setStop] = useState(0);
-  useEffect(() => {
-    if (!run) return;
-    setStop(1);
-    const t = window.setTimeout(() => setStop(0), 1700);
-    return () => clearTimeout(t);
-  }, [run]);
+  const stop = usePressed(run, 1700) ? 1 : 0;
   return (
     <div className="h-[218px] w-[250px] overflow-clip">
       <div className="mt-3 h-[330px] w-[310px] origin-top-left scale-[0.806] overflow-clip rounded-[22px] shadow-(--moon-elevation-sheet)">
@@ -144,4 +138,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

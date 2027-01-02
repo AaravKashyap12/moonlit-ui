@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "tab-strip",
   name: "Tab strip",
-  kind: "Component",
   purpose: "Open documents in a row, as in a browser, however many there are.",
   behaviour:
     "Tabs keep a width you can read. The ones that don’t fit pile up at the ends like cards, with one edge of each still showing, and a mark on the edge if it isn’t saved.",
   file: "registry/moonlit/tab-strip.tsx",
   deps: ["@base-ui/react", "lucide-react"],
-  wide: true,
   states: [
     { id: "many", label: "Too many to fit" },
     { id: "few", label: "Room for all" },

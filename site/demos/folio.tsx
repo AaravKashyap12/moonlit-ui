@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Checkbox } from "@/registry/moonlit/checkbox";
 import { Folio, FolioPage } from "@/registry/moonlit/folio";
 import { cn } from "@/lib/utils";
-import { part } from "@/site/parts/folio";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
 
 /* ------------------------------------------------------------- engravings */
@@ -16,7 +16,6 @@ type Plate = "cover" | "back" | "lantern" | "table-left" | "table-right" | "blan
 /** One plate in the ink that suits the stock. The stock not in use is never fetched: a lazy picture that isn't shown stays where it is. */
 function Impression({ name, night }: { name: Plate; night: boolean }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`/art/folio-${name}${night ? "-night" : ""}.avif`}
       loading="lazy"
@@ -72,7 +71,7 @@ const goods: [string, string, string][] = [
 // the window in the cover sits exactly over the lantern on page 3 (MOON in tools/art/folio-art.ts)
 const moon = { x: 0.37, y: 0.325, r: 0.165 };
 
-export function Catalogue(props: Partial<React.ComponentProps<typeof Folio>>) {
+function Catalogue(props: Partial<React.ComponentProps<typeof Folio>>) {
   return (
     <Folio label="Ferrow winter catalogue" {...props}>
       <FolioPage title="Cover" stock="cover" cut={moon}>
@@ -315,13 +314,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the shut catalogue. The cover opens, shows that the moon was a lantern, and falls shut. */
 function Tile({ run }: { run: number }) {
-  const [page, setPage] = useState(1);
-  useEffect(() => {
-    if (!run) return;
-    setPage(2);
-    const t = window.setTimeout(() => setPage(1), 1900);
-    return () => window.clearTimeout(t);
-  }, [run]);
+  const page = usePressed(run, 1900) ? 2 : 1;
   return (
     <div className="w-[260px]">
       <Catalogue page={page} controls={false} maxPageWidth={112} />
@@ -329,4 +322,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

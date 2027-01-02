@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { OrgChart, type OrgPerson } from "@/registry/moonlit/org-chart";
-import { part } from "@/site/parts/org-chart";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -54,4 +53,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

@@ -46,8 +46,7 @@ test("the hand sends the email and asks for one thing more, and never takes the 
   expect(await page.evaluate(() => [(window as unknown as { taken: string[] }).taken, scrollY])).toEqual([[], at]);
 });
 
-test("reach in, and the window is the reader's", async ({ page, isMobile }) => {
-  test.skip(!!isMobile);
+test("reach in, and the window is the reader's", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await open(page, front);
   await toNight(page);

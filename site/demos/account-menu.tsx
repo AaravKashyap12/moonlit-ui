@@ -4,7 +4,6 @@ import { Bell, CircleHelp, Settings, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AccountMenu, AccountPlaces, type AccountItem, type AccountPlace } from "@/registry/moonlit/account-menu";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/account-menu";
 
 const all: AccountPlace[] = [
   { id: "laptop", kind: "laptop", name: "This laptop", seen: "Now", where: "Leith", here: true },
@@ -88,4 +87,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

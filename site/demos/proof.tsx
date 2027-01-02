@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { Proof as Marked } from "@/registry/moonlit/proof";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/proof";
 
 const was = `The bakery opens at six in the morning every day, and by half past six there is always a queue going round the corner. People come for the rye, which takes a period of two days to make and is gone in an hour.
 
@@ -33,4 +32,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

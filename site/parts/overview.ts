@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "overview",
   name: "Overview",
-  kind: "Component",
   purpose: "A full-screen menu made of the pages themselves.",
   behaviour:
     "Step back, and the page you are on gets smaller until all the others are lying round it, just as you left them. You see where you are and what each of them is. Walk up to one, and that is the page you are on.",
   file: "registry/moonlit/overview.tsx",
   deps: [],
-  wide: true,
   states: [
     { id: "open", label: "Stepped back" },
     { id: "page", label: "On a page" },

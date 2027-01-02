@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { QuestionPoster, Questions, type Question } from "@/registry/moonlit/questions";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/questions";
 
 const LONG: Question[] = [
   { ask: "How many people can use it?", word: "As many as you like", picture: "chairs", tone: "sky", why: "You pay for each one, and there is no size at which we make you ring us." },
@@ -36,4 +35,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

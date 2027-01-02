@@ -1,4 +1,4 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 import { part as p_prints } from "./prints";
 import { part as p_witness } from "./witness";
 import { part as p_measure } from "./measure";
@@ -256,10 +256,7 @@ import { part as p_model_picker } from "./model-picker";
 import { part as p_data_answer } from "./data-answer";
 import { part as p_thread } from "./thread";
 
-/**
- * Catalogue metadata for every part, grouped by job and in order. Server-safe (no React),
- * so pages, metadata and agents.md read from here. Generated from one spec; keep the order.
- */
+/** Every part, in its group and in the order of the catalogue. For the server: a page in the browser reads site/light.ts, which is made from this. */
 export const partGroups = [
   { id: "showpieces", title: "Showpieces", parts: [p_seats, p_swatches, p_tables, p_gradient, p_address, p_pad, p_folio, p_prints, p_peel, p_score, p_folder, p_hours, p_witness, p_measure] },
   { id: "ai", title: "AI", parts: [p_approval, p_run, p_answer, p_prompt, p_thinking, p_tool_call, p_code_stream, p_context, p_branches, p_voice, p_suggestions, p_artifact, p_research, p_task_queue, p_rewind, p_memory, p_variations, p_answer_compare, p_steer, p_agent_screen, p_fill_in, p_correction, p_what_it_read, p_usage_line, p_model_picker, p_data_answer, p_thread] },
@@ -274,10 +271,8 @@ export const partGroups = [
   { id: "charts", title: "Charts", parts: [p_bar_chart, p_donut, p_flow, p_surface, p_network, p_scatter, p_waterfall, p_treemap, p_cohort, p_funnel, p_small_multiples, p_beeswarm, p_radar] },
   { id: "media", title: "Pictures, sound and objects", parts: [p_turntable, p_picture, p_weather, p_loupe, p_music_box, p_globe, p_clock, p_gift_card, p_woodblock, p_loop_disc, p_ensemble, p_gallery_wall, p_sampler, p_rubbing, p_countdown, p_brass, p_plate, p_album] },
   { id: "text", title: "Words", parts: [p_highlighter, p_fitted, p_reword, p_running_total, p_proof, p_skim] },
-] satisfies { id: string; title: string; parts: PartMeta[] }[];
+] satisfies { id: string; title: string; parts: Part[] }[];
 
-export const partList: PartMeta[] = partGroups.flatMap((g) => g.parts);
-
-export const groupOf: Record<string, string> = Object.fromEntries(
-  partGroups.flatMap((g) => g.parts.map((p) => [p.id, g.title])),
-);
+export const parts: Part[] = partGroups.flatMap((g) => g.parts);
+/** Asked with what stands in an address, so it has the parts' names and no others: every other object knows a "constructor". */
+export const partById: Record<string, Part> = Object.assign(Object.create(null), Object.fromEntries(parts.map((p) => [p.id, p])));

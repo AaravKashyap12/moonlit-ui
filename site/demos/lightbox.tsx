@@ -1,11 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Lightbox, type LightboxImage } from "@/registry/moonlit/lightbox";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/lightbox";
-import "./demos.css";
 
 /*
  * Prints from the winter list, drawn in code (see tools/art). A print looks
@@ -89,19 +87,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto grid w-full max-w-[640px] grid-cols-2 gap-2 sm:grid-cols-4">
-      {images.map((img, i) => (
-        <img key={i} src={img.src} alt={img.alt} className="aspect-square w-full cursor-pointer rounded border border-gray-200 object-cover hover:opacity-80 dark:border-gray-800" />
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "timeline",
   name: "Activity timeline",
-  kind: "Component",
   purpose: "Shows what happened to a record, and what is due next, in order.",
   behaviour:
     "A new event opens at the top, the spine grows up from the event before it, and its dot lands as the spine arrives; what is still to come stays dashed.",

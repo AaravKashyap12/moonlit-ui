@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "rubbing",
   name: "Rubbing",
-  kind: "Component",
   purpose: "Hides a few words under a sheet of paper. Rub it with the pencil and they come up, like a coin.",
   behaviour:
     "Lead catches on what stands up, and most of all on its edges, so one pass gives a grey hint and three give the words. When enough can be read the code is written out underneath, ready to copy.",

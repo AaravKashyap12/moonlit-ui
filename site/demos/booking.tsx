@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Booking } from "@/registry/moonlit/booking";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/booking";
+import { wait } from "./wait";
 
 const gone = async () => {
-  await new Promise((r) => setTimeout(r, 400));
+  await wait(400);
   throw new Error("");
 };
 function Proof({ state }: { state: string }) {
@@ -20,13 +20,7 @@ const ROWS = [
 ] as const;
 /** Tile: further away, and each of them grows at both ends. */
 function Tile({ run }: { run: number }) {
-  const [far, setFar] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setFar(true);
-    const t = setTimeout(() => setFar(false), 1500);
-    return () => clearTimeout(t);
-  }, [run]);
+  const far = usePressed(run, 1500);
   const w = far ? 0.15 : 0.08;
   return (
     <div className="w-[256px]">
@@ -48,4 +42,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

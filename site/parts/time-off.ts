@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "time-off",
   name: "Days off",
-  kind: "Section",
-  wide: true,
   purpose: "A team’s holidays for a year, and what to do about the days nobody has booked.",
   behaviour:
     "Every day somebody is owed is a square: on the week they took it, or in a pile at the end of their row if they haven’t. The number is how many will be lost when the year ends. Spread them out, and each pile goes to the weeks that are left, whole weeks first, with never more than two people away. Then put it to them.",

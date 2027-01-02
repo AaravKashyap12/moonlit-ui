@@ -15,7 +15,6 @@ import { Kbd } from "@/registry/moonlit/kbd";
 import { cn } from "@/lib/utils";
 import { useArrival, useShown } from "./room";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/context-menu";
 
 type Proofsheet = { id: number; name: string; meta: string };
 
@@ -174,25 +173,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  return (
-    <div className="mx-auto w-56 rounded-md border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-800 dark:bg-gray-900">
-      {["Open", "Rename", "Duplicate", "Copy link", "Move to Archive", "Move to bin"].map((l, i) => (
-        <div
-          key={l}
-          className={cn("flex justify-between px-4 py-2 text-sm text-gray-700 dark:text-gray-200", i === 2 && "bg-gray-100 dark:bg-gray-800", i === 5 && "text-red-600 dark:text-red-400")}
-        >
-          {l}
-          {i === 2 && <span className="text-xs text-gray-400">Ctrl+D</span>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

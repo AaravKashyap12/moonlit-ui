@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "gradient",
   name: "Gradient editor",
-  kind: "Component",
   purpose: "Draws a gradient on the picture, and shows where your words can be read on it.",
   behaviour:
     "The colours sit on a line in the picture itself. Your own words go on top, and wherever they would be too faint the picture is hatched and the very letters are marked. One press moves them to the nearest place that is clear.",

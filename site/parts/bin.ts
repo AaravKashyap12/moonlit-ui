@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "bin",
   name: "Delete to bin",
-  kind: "Component",
   purpose: "Deletes an item from a list, with Undo.",
   behaviour: "The row lifts as a paper slip and is tossed into its own bin: the lid tips open, the slip drops in behind the rim, the lid shuts, and Undo throws it back out.",
   file: "registry/moonlit/trash-button.tsx",

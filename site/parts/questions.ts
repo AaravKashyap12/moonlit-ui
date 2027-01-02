@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "questions",
   name: "Questions",
-  kind: "Section",
-  wide: true,
   purpose: "Frequent questions, each answered by a poster with one big word on it.",
   behaviour:
     "Run down the list and the answer changes with you: Yes, £8, Never, Not yet. Each is a poster in its own colour, pasted over the last one, with a thing on it that says the same: a door that opens, eight coins, a diary that locks. The why of it is one short paragraph at the foot. Every answer can also be read in the list itself, on a small label, without touching anything.",

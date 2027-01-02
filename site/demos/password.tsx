@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PasswordField } from "@/registry/moonlit/password-field";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/password";
+import type { Demo } from "./types";
 
 const you = ["Mara Quill", "mara@quill.example"];
 
@@ -54,4 +53,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

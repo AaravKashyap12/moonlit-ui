@@ -1,15 +1,13 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "side-form",
   name: "Side form",
-  kind: "Component",
   purpose: "A form that comes in beside the page, for changing one thing on it.",
   behaviour:
     "Close it half done and it doesn’t ask, and doesn’t lose anything: it folds to a tab at the edge with the number of changes on it, and waits. The page beside it stays in use. Each field you change says what it was, and puts it back in one press.",
   file: "registry/moonlit/side-form.tsx",
   deps: ["@base-ui/react", "lucide-react"],
-  wide: true,
   states: [
     { id: "changed", label: "Two things changed" },
     { id: "folded", label: "Folded to the edge" },

@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Moon } from "@/registry/moonlit/badge";
 import { Inbox } from "@/registry/moonlit/inbox";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/inbox";
 
 function Proof({ state }: { state: string }) {
   return <Inbox letters={state === "empty" ? [] : undefined} className="mx-auto max-w-[1240px]" />;
@@ -13,13 +12,7 @@ function Proof({ state }: { state: string }) {
 const LETTERS = [["Ines Moreau", "10:42", "Can we move the launch to Thursday?"], ["Mei Tanaka", "09:58", "Two words for the settings page"], ["Priya Nair", "09:15", "Monday’s interview"]] as const;
 /** Tile: what is asked in a letter stands out in the list, and is answered from there. */
 function Tile({ run }: { run: number }) {
-  const [done, setDone] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setDone(false);
-    const t = setTimeout(() => setDone(true), 900);
-    return () => clearTimeout(t);
-  }, [run]);
+  const done = !usePressed(run, 900);
   return (
     <div className="moon-tray w-[262px] text-[12px]/[17px] tracking-[-0.006em]">
       <ul className="moon-panel divide-y divide-border overflow-clip">
@@ -43,4 +36,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

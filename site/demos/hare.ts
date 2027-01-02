@@ -12,30 +12,6 @@ function blob(g: CanvasRenderingContext2D, [x, y]: P, rx: number, ry: number, a 
   g.ellipse(x, y, rx, ry, a, 0, TAU);
   g.fill();
 }
-/** A limb through some points, thick at one end and thin at the other. */
-function limb(g: CanvasRenderingContext2D, pts: P[], from: number, to: number) {
-  g.lineCap = "round";
-  g.lineJoin = "round";
-  const steps = 26;
-  const at = (t: number): P => {
-    // a smooth curve through three or four points
-    const n = pts.length - 1;
-    const i = Math.min(n - 1, Math.floor(t * n));
-    const f = t * n - i;
-    const [p0, p1, p2, p3] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(n, i + 2)]];
-    const c = (k: 0 | 1) => 0.5 * (2 * p1[k] + (p2[k] - p0[k]) * f + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * f * f + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * f * f * f);
-    return [c(0), c(1)];
-  };
-  for (let i = 0; i < steps; i++) {
-    const a = at(i / steps);
-    const b = at((i + 1) / steps);
-    g.lineWidth = from + (to - from) * (i / steps);
-    g.beginPath();
-    g.moveTo(...a);
-    g.lineTo(...b);
-    g.stroke();
-  }
-}
 
 /** Sitting up, ears raised. */
 export function sitting(g: CanvasRenderingContext2D) {

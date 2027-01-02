@@ -3,7 +3,6 @@
 import { ActivityHeatmap, type HeatmapDay } from "@/registry/moonlit/activity-heatmap";
 import { cn } from "@/lib/utils";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/heatmap";
 
 /* A small press's year: busy weekdays, quiet weekends, two seasons of catalogue work and a summer shutdown. */
 function rng(seed: number) {
@@ -106,32 +105,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  const weeks = 26;
-  const days = year.slice(-weeks * 7);
-  const max = Math.max(...days.map((d) => d.value));
-  const tone = (v: number) =>
-    v === 0 ? "bg-gray-100 dark:bg-gray-800" : v < max * 0.25 ? "bg-gray-300 dark:bg-gray-600" : v < max * 0.5 ? "bg-gray-400 dark:bg-gray-500" : v < max * 0.75 ? "bg-gray-600 dark:bg-gray-400" : "bg-gray-800 dark:bg-gray-200";
-  return (
-    <div className="mx-auto w-fit max-w-full overflow-x-auto rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-      <p className="mb-3 text-sm font-medium text-gray-900 dark:text-gray-100">Activity</p>
-      <div className="grid grid-flow-col grid-rows-7 gap-[3px]">
-        {days.map((d) => (
-          <div key={d.date} title={`${d.value} on ${d.date}`} className={cn("size-3 rounded-sm", tone(d.value))} />
-        ))}
-      </div>
-      <div className="mt-3 flex items-center justify-end gap-1 text-xs text-gray-500">
-        Less <div className="size-3 rounded-sm bg-gray-100 dark:bg-gray-800" />
-        <div className="size-3 rounded-sm bg-gray-400" />
-        <div className="size-3 rounded-sm bg-gray-800 dark:bg-gray-200" /> More
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

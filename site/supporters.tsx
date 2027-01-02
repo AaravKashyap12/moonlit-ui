@@ -41,8 +41,8 @@ const MARK = [
 ];
 
 /** The library's own Sampler, sewn by the people who keep it going. */
-export function Supporters({ className }: { className?: string }) {
-  return <Sampler className={className} pattern={MARK} inks={{ b: "#2f5bff" }} people={PEOPLE} find={PEOPLE.length > 12} unit={["stitch", "stitches"]} label="A hare in front of a full moon, in cross-stitch: one stitch for each person who has helped" />;
+export function Supporters() {
+  return <Sampler pattern={MARK} inks={{ b: "#2f5bff" }} people={PEOPLE} find={PEOPLE.length > 12} unit={["stitch", "stitches"]} label="A hare in front of a full moon, in cross-stitch: one stitch for each person who has helped" />;
 }
 
 export const SponsorLink = ({ className }: { className?: string }) => (

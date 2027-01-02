@@ -11,7 +11,7 @@ export const snaps = [
   { id: "cat", label: "Somebody’s cat" },
   { id: "tree", label: "The leaning tree" },
 ] as const;
-export type SnapId = (typeof snaps)[number]["id"];
+type SnapId = (typeof snaps)[number]["id"];
 
 const door = (
   <>

@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "features",
   name: "Features you can take away",
-  kind: "Section",
-  wide: true,
   purpose: "What a product does, as switches on one working thing.",
   behaviour:
     "Every feature is a switch, and they all work on the same badly typed table. It is put right one feature at a time as you arrive, and then the switches are yours: take away “Puts it in order” and the rows go back to where they were typed. You find out what a feature does by going without it.",

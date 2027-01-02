@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "globe",
   name: "Globe",
-  kind: "Component",
   purpose: "The Earth as the sun is lighting it now, with your places on it and who is awake.",
   behaviour:
     "The day is where it really is day, and on the dark side the cities are lit. Move the time and night crosses your places, with their own clocks. Turn it by hand and it runs on a little; press a place and it comes round to you.",

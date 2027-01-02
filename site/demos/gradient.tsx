@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GradientEditor, type Gradient } from "@/registry/moonlit/gradient-editor";
-import type { Demo } from "@/site/demos/types";
-import { part } from "@/site/parts/gradient";
+import type { Demo } from "./types";
 
 const field: Gradient = {
   shape: "linear",
@@ -55,4 +54,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

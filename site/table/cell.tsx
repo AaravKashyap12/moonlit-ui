@@ -27,13 +27,11 @@ const give = () => {
 
 export const Quiet = createContext(false);
 
-
 /** One thing on the table: the part itself, a hand that uses it, and its name and command for whoever reaches in. */
-export function Cell({ id, act, rest = 2600, name, className, children }: {
+export function Cell({ id, act, rest = 2600, className, children }: {
   id: string;
   act?: Act;
   rest?: number;
-  name?: string;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -108,7 +106,7 @@ export function Cell({ id, act, rest = 2600, name, className, children }: {
     back.current = window.setTimeout(() => !cell.current?.contains(document.activeElement) && setTheirs(false), 1800);
   };
   useEffect(() => () => clearTimeout(back.current), []);
-  const label = name ?? partById[id].name;
+  const label = partById[id].name;
   // the name itself says that its command was copied, for as long as the mark beside it does
   const [copied, setCopied] = useState(false);
   const dry = useRef(0);

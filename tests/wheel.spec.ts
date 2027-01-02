@@ -90,3 +90,13 @@ test("it opens by itself once, and Show all does the same", async ({ page }) => 
   await page.getByRole("button", { name: "Show all" }).click();
   await expect(drum).toHaveAttribute("data-flat", "");
 });
+
+test("the 31st comes back when the month has one", async ({ page }) => {
+  await open(page, "/preview/wheel?state=birthday");
+  await page.getByRole("listbox", { name: "Month" }).focus();
+  const day = () => page.getByRole("listbox", { name: "Day" }).evaluate((l) => document.getElementById(l.getAttribute("aria-activedescendant")!)?.textContent);
+  await page.keyboard.press("ArrowDown"); // April
+  await expect.poll(day).toBe("30");
+  await page.keyboard.press("ArrowDown"); // May
+  await expect.poll(day).toBe("31");
+});

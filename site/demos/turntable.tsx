@@ -5,7 +5,6 @@ import { Turntable, type TurntableTrack } from "@/registry/moonlit/turntable";
 import type { Demo } from "./types";
 import { HUM_SECONDS, hummedNote, pianoSketch, SKETCH_PEAKS, SKETCH_SECONDS } from "./score-sound";
 import { lanterns, LANTERNS_PEAKS, LANTERNS_SECONDS, lowWater, LOW_WATER_PEAKS, LOW_WATER_SECONDS, HUM_PEAKS, windowSeat, WINDOW_SEAT_PEAKS, WINDOW_SEAT_SECONDS } from "./turntable-sound";
-import { part } from "@/site/parts/turntable";
 
 const side: TurntableTrack[] = [
   { title: "Low water", src: lowWater, seconds: LOW_WATER_SECONDS, peaks: LOW_WATER_PEAKS },
@@ -72,4 +71,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

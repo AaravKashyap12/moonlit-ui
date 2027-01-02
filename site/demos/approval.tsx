@@ -4,9 +4,8 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { Database, GitBranch, Mail } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Approval, commandReaches, type ApprovalReach, type ApprovalValue } from "@/registry/moonlit/approval";
-import { wait } from "./agent";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/approval";
+import { wait } from "./wait";
 
 /* A studio's bookkeeping agent, on the morning it finds three late invoices. */
 const mail = <Mail />;
@@ -225,4 +224,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

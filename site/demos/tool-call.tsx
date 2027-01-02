@@ -4,8 +4,8 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { CloudSun, CreditCard, FileSearch } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ToolCall, type ToolCallProps } from "@/registry/moonlit/tool-call";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/tool-call";
 
 const day = (v: unknown) => new Date(`${String(v)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 const PAYMENTS: Record<string, { result: string; output: ToolCallProps["output"] }> = {
@@ -97,13 +97,7 @@ function Proof({ state }: { state: string }) {
 
 /** Tile: the call folds away under its sentence, and the values go from the one to their places in the other. */
 function Tile({ run }: { run: number }) {
-  const [open, setOpen] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setOpen(false);
-    const t = window.setTimeout(() => setOpen(true), 1000);
-    return () => clearTimeout(t);
-  }, [run]);
+  const open = !usePressed(run, 1000);
   return (
     <div className="h-[152px] w-[262px]">
       <div className="w-[328px] origin-top-left scale-[0.8]">
@@ -113,4 +107,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

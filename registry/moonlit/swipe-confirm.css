@@ -3,7 +3,6 @@
 @layer components {
   .moon-swipe {
     --swipe-live: #2f5bff;
-    --swipe-text: var(--moon-brand-text, #2449d8);
     container-type: inline-size;
     width: 100%;
     max-width: 420px;

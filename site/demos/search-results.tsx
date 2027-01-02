@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Lamp, type LampInk, type LampKind } from "@/registry/moonlit/lamps";
 import { type SearchItem, SearchResults } from "@/registry/moonlit/search-results";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/search-results";
 
 const ASKED: Record<string, string> = { few: "brass reading lamp under £60", none: "red brass lamp for the garden", many: "lamp" };
 const RECIPES: SearchItem[] = [
@@ -23,12 +22,7 @@ function Proof({ state }: { state: string }) {
 const SIX: [LampKind, LampInk, LampInk][] = [["desk", "brass", "brass"], ["desk", "green", "black"], ["bedside", "paper", "oak"], ["desk", "red", "black"], ["clip", "blue", "black"], ["desk", "black", "black"]];
 /** Tile: one word is lifted out, and the lights come on. */
 function Tile({ run }: { run: number }) {
-  const [off, setOff] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    const ts = [setTimeout(() => setOff(true), 250), setTimeout(() => setOff(false), 2900)];
-    return () => ts.forEach(clearTimeout);
-  }, [run]);
+  const off = usePressed(run, 2650);
   return (
     <div className="moon-tray w-[248px] !rounded-[17px] !p-1">
       <div className="flex gap-1.5 px-2 pt-1.5 pb-2">
@@ -53,4 +47,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

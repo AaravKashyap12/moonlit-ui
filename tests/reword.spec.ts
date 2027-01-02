@@ -1,6 +1,5 @@
 import { sews } from "../registry/moonlit/sewing";
-import { sound } from "./look";
-import { expect, open, test } from "./watch";
+import { expect, open, sound, test } from "./look";
 
 test("the word changes, and is ordinary text when it is still", async ({ page }) => {
   await open(page, "/preview/reword?state=yours");

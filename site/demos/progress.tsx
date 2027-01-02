@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/registry/moonlit/button";
 import { Progress, ProgressRing } from "@/registry/moonlit/progress";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/progress";
 
 /** Sheets arrive from the press in uneven batches, the way real work reports in. */
 const RUN = [0, 180, 420, 610, 960, 1240, 1500, 1720, 2110, 2380, 2600, 2980, 3260, 3540, 3800, 4000];
@@ -155,24 +154,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default({ state }: { state: string }) {
-  const waiting = state === "waiting";
-  return (
-    <div className="mx-auto w-full max-w-[400px] rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-      <div className="mb-2 flex justify-between text-sm text-gray-700 dark:text-gray-300">
-        <span>{waiting ? "Loading..." : "Uploading"}</span>
-        {!waiting && <span>62%</span>}
-      </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-        <div className={waiting ? "h-full w-1/3 animate-pulse rounded-full bg-blue-600" : "h-full w-[62%] rounded-full bg-blue-600 transition-[width]"} />
-      </div>
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

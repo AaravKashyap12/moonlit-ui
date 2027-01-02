@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "beeswarm",
   name: "Beeswarm",
-  kind: "Component",
   purpose: "Shows where you stand in a crowd, and lets you choose the crowd.",
   behaviour:
     "Everybody is a dot, and so are you. Move along and the others part to let you through. Then choose who you are held against: the rest drop out, the crowd closes up, and the answer changes.",

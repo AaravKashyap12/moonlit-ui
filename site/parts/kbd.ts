@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "kbd",
   name: "Shortcut keys",
-  kind: "Component",
   purpose: "Shows a keyboard shortcut beside the action it runs.",
   behaviour:
     "Keycaps cut like metal sorts. When the shortcut is really pressed anywhere on the page, the caps sink 1.5 px onto their base, their shadow collapses, and each rises as its key is let go.",

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { DataGrid, type DataGridColumn } from "@/registry/moonlit/data-grid";
-import { part } from "@/site/parts/data-grid";
 import { Tray } from "./data-tray";
 import type { Demo } from "./types";
 
@@ -78,4 +77,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

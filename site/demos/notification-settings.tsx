@@ -1,11 +1,10 @@
 "use client";
 
 import NumberFlow from "@number-flow/react";
-import { useEffect, useState } from "react";
 import { Bell } from "@/registry/moonlit/bell";
 import { NotificationSettings } from "@/registry/moonlit/notification-settings";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/notification-settings";
 
 const QUIET = { on: true, when: { mentions: "now", assigned: "now", replies: "daily", follows: "daily", status: "never", marks: "never" }, quiet: [8, 20] } as const;
 
@@ -20,13 +19,7 @@ const BELLS = [
 ];
 /** Tile: the loud one that nobody answers is tied up in a cloth. */
 function Tile({ run }: { run: number }) {
-  const [quiet, setQuiet] = useState(true);
-  useEffect(() => {
-    if (!run) return;
-    setQuiet(false);
-    const t = setTimeout(() => setQuiet(true), 1500);
-    return () => clearTimeout(t);
-  }, [run]);
+  const quiet = !usePressed(run, 1500);
   return (
     <div className="moon-tray w-[248px] !rounded-[17px] !p-1">
       <div className="moon-bells @container h-[166px]">
@@ -48,4 +41,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

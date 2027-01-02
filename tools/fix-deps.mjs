@@ -23,7 +23,8 @@ for (const f of fs.readdirSync("site/parts")) {
   const seen = new Set();
   const needs = new Set();
   walk(file, seen, needs);
-  for (const from of imports(text.match(/imports: `([^`]*)`/)?.[1] ?? "")) if (from.startsWith("@/components/moonlit/")) walk(from.slice(21), seen, needs);
+  // read as it is written in the file, where a new line may be spelled \n
+  for (const from of imports((text.match(/imports: `([^`]*)`/)?.[1] ?? "").replaceAll("\\n", "\n"))) if (from.startsWith("@/components/moonlit/")) walk(from.slice(21), seen, needs);
   const deps = [...needs].filter((n) => !GIVEN.has(n)).sort();
   const next = text.replace(/deps: \[[^\]]*\]/, `deps: [${deps.map((d) => `"${d}"`).join(", ")}]`);
   if (next !== text) {

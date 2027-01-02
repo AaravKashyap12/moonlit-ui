@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "search",
   name: "Search field",
-  kind: "Component",
   purpose: "Searches as you type, and shows which letters still lead somewhere.",
   behaviour:
     "An index stands under the field. Letters that lead somewhere are lit, each with a bar for how much lies behind it, and the rest are dim. Type on, or press one. If you leave the road, it marks the letter where you did.",

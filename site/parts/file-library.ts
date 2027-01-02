@@ -1,10 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "file-library",
   name: "File library",
-  kind: "Section",
-  wide: true,
   purpose: "A folder that knows which of the six posters is the real one.",
   behaviour:
     "Files whose names differ only by “final”, “v2”, “copy” and the like are put in one pile, with the newest on top. Press a pile and it is spread out in the order it was made. If the one called final isn’t the last, it says so. Say which is the real one, take out what doesn’t belong, or put the rest away.",

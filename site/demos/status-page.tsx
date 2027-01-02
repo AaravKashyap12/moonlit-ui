@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { SAMPLE_FAULTS, StatusPage, type StatusFault } from "@/registry/moonlit/status-page";
+import { usePressed } from "./tile";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/status-page";
 
 const at = (h: number, m: number) => new Date(2026, 11, 31, h, m);
 const NOW: StatusFault = { id: "0", what: "Letters are slow", from: at(9, 54), everybody: 12600, why: "We’ve found it, and it’s being mended.", yours: [{ at: at(9, 31), what: "a note" }, { at: at(9, 47), what: "an answer to Pia" }, { at: at(9, 58), what: "a letter to Ines" }, { at: at(10, 9), what: "the December bill" }] };
@@ -17,13 +16,7 @@ function Proof({ state }: { state: string }) {
 const MARKS = [[0.06, 0], [0.13, 0], [0.38, 0.2], [0.47, 0.13], [0.6, 0.05], [0.8, 0], [0.9, 0]] as const;
 /** Tile: yours, and then everybody's. */
 function Tile({ run }: { run: number }) {
-  const [all, setAll] = useState(false);
-  useEffect(() => {
-    if (!run) return;
-    setAll(true);
-    const t = setTimeout(() => setAll(false), 1700);
-    return () => clearTimeout(t);
-  }, [run]);
+  const all = usePressed(run, 1700);
   return (
     <div className="w-[248px]">
       <p className="text-[13px]/[18px]">
@@ -54,4 +47,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-export const demo: Demo = { part, Proof, Tile };
+export const demo: Demo = { Proof, Tile };

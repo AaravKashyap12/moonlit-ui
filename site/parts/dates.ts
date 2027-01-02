@@ -1,9 +1,8 @@
-import type { PartMeta } from "@/site/parts/types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "dates",
   name: "Date range",
-  kind: "Component",
   purpose: "Chooses a stretch of days, and says how much leave it really costs.",
   behaviour:
     "Solid days cost leave, and pale ones you had off anyway. It counts as you draw: ten days off, for four. If the days next to it are free as well it shows them, and one press adds them.",

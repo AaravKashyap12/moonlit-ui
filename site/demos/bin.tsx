@@ -6,7 +6,6 @@ import { Button } from "@/registry/moonlit/button";
 import { restoreFromBin, tossIntoBin, TrashButton, useBin } from "@/registry/moonlit/trash-button";
 import { useToast } from "@/registry/moonlit/toast";
 import type { Demo } from "./types";
-import { part } from "@/site/parts/bin";
 
 type File = { id: string; name: string; meta: string };
 
@@ -188,29 +187,4 @@ function Tile({ run }: { run: number }) {
   );
 }
 
-function Default() {
-  const [files, setFiles] = useState(FILES);
-  return (
-    <div className="mx-auto w-full max-w-sm rounded-lg border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-      <p className="border-b border-gray-200 px-4 py-3 text-sm font-semibold dark:border-gray-800">Files</p>
-      <ul className="divide-y divide-gray-200 dark:divide-gray-800">
-        {files.map((f) => (
-          <li key={f.id} className="flex items-center justify-between px-4 py-3">
-            <span className="truncate text-sm">{f.name}</span>
-            <button className="text-sm font-medium text-red-600 hover:text-red-700" onClick={() => setFiles(files.filter((x) => x !== f))}>
-              Delete
-            </button>
-          </li>
-        ))}
-      </ul>
-      {files.length === 0 && <p className="px-4 py-6 text-center text-sm text-gray-500">No files</p>}
-    </div>
-  );
-}
-
-export const demo: Demo = {
-  part,
-  Proof,
-  Tile,
-  Default,
-};
+export const demo: Demo = { Proof, Tile };

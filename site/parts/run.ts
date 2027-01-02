@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "run",
   name: "Run",
-  kind: "Component",
   purpose: "Shows what an agent is doing, and everything it did, on one line.",
   behaviour:
     "Every step is a piece of one strip, as long as the time it took. Open the line and each piece drops straight into its own row. Closed, run a pointer or a finger along it and it says what was being done at that moment.",

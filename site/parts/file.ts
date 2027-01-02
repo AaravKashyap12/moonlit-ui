@@ -1,9 +1,8 @@
-import type { PartMeta } from "./types";
+import type { Part } from "./types";
 
-export const part: PartMeta = {
+export const part: Part = {
   id: "file",
   name: "File drop",
-  kind: "Component",
   purpose: "Takes files by drag, paste or Browse, and lists what was added.",
   behaviour:
     "While a file it can take is held over it, a hairline draws itself around the edge and the surface inhales; a file it can’t take gets one small shake and a plain reason. Accepted files slip out underneath as thin cards.",
