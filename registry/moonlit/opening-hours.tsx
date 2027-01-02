@@ -258,7 +258,7 @@ export function OpeningHours({ value: valueProp, defaultValue = WEEK, onValueCha
                       const call = calls(v.free[day] ?? [], glass.every(([a, b]) => b - a > 60) ? glass : d, lo, hi);
                       return (
                         call && (
-                          <span key={v.name} aria-hidden className="moon-opening-caller" data-out={call.gets ? undefined : ""} style={{ top: pct(call.at), left: `${(who % 3) * 34 + 16}%` }}>
+                          <span key={v.name} aria-hidden className="moon-opening-caller" data-out={call.gets ? undefined : ""} style={{ top: pct(call.at), left: `calc(10px + (100% - 20px) * ${(who % 3) / 2})` }}>
                             {who + 1}
                           </span>
                         )
