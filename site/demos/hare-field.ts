@@ -1,4 +1,5 @@
-import { box, chance, disc, levels, outline, rowsFor, soft, under, type Inks, type Thing } from "@/registry/moonlit/levels";
+import { isLight } from "@/registry/moonlit/engraved";
+import { box, chance, disc, levels, outline, soft, under, type Inks, type Thing } from "@/registry/moonlit/levels";
 
 /* An engraving for the examples: a hare in a field of wheat, with the moon coming up behind it. 320 by 220. */
 
@@ -8,10 +9,10 @@ export function hare(inks: Inks, tall: number, wide: number) {
   const [X, Y] = [104, -6];
   const moved = outline(HARE).map(([x, y]) => [x + X, y * 0.94 + Y] as const);
   const [mx, my, r] = [74, 70, 25];
-  const night = inks.ink !== inks.paper && /^rgb\((2[0-4]\d|25[0-5])/.test(inks.ink);
+  const night = isLight(inks.ink);
   const things: Thing[] = [
-    { of: box(0, 0, 320, 150), in: "live", dark: (x, y) => { const far = Math.hypot(x - mx, y - my); return far < r + 1 ? 0 : night ? 0.72 - 0.6 * Math.min(1, (far - r) / 130) : 0.14 + 0.5 * Math.min(1, (far - r) / 200); } },
-    { of: disc(mx, my, r), dark: night ? 1 : 0, edge: night ? 1 : false },
+    { of: box(0, 0, 320, 150), in: "live", dark: (x, y) => { const far = Math.hypot(x - mx, y - my); return night ? 0.72 - 0.6 * Math.min(1, (far - r) / 130) : 0.14 + 0.5 * Math.min(1, (far - r) / 200); } },
+    { of: disc(mx, my, r), dark: night ? 1 : 0 },
     { of: under((x) => 138 - 20 * soft(x, 0, 250, 0, 90, 1) - 9 * soft(x, 0, 20, 0, 60, 1), 0, 320, 158, 6), dark: (x, y) => 0.4 + 0.3 * soft(x, y, 300, 130, 90, 30), in: "pale" },
     { of: under((x) => 150 + 2 * Math.sin(x * 0.03), 0, 320, 220, 8), dark: (_, y) => 0.06 + 0.16 * ((y - 150) / 70) },
     // light along its back, and dark under the chin and between the legs
@@ -30,6 +31,8 @@ export function hare(inks: Inks, tall: number, wide: number) {
       return `M${r1(x)} ${r1(y)}Q${r1(x + lean * 0.2)} ${r1(y - h * 0.6)} ${r1(x + lean)} ${r1(y - h)}${ear}`;
     }).join("");
   const over = [
+    // the edge of the moon, over the ends of the lines
+    `<circle cx="${mx}" cy="${my}" r="${r}" fill="none" stroke="${night ? inks.ink : inks.live}" stroke-width=".9"/>`,
     // the haunch, the cheek, inside the ears, and the whiskers
     line(`M${at(44, 168)}C${at(52, 146)} ${at(84, 146)} ${at(93, 176)}`, 1.6, inks.paper),
     line(`M${at(45, 170)}C${at(53, 149)} ${at(83, 149)} ${at(92, 178)}`, 1),
@@ -39,12 +42,12 @@ export function hare(inks: Inks, tall: number, wide: number) {
     line(wheat(40, 11, 212, 38, (x) => x > X + 16 && x < X + 142), 0.7),
     line(wheat(18, 71, 226, 28, () => false), 0.9),
   ].join("");
-  return levels(things, 320, 220, rowsFor(220 * Math.max(tall / 220, wide / 320)), inks, { line: 1, step: 2, over, crop: true });
+  return levels(things, [320, 220], [wide, tall], inks, { line: 1, over, crop: true });
 }
 
 /** High and low water through a day, under a line that is now. 300 by 112. */
 export const height = (h: number) => 58 - 30 * Math.cos(((h - 7.2) / 12.42) * 2 * Math.PI);
-export const tide = (inks: Inks, tall: number) =>
-  levels([{ of: under((x) => height((x / 300) * 24), 0, 300, 112, 4), in: "live", dark: (_, y) => 0.26 + 0.5 * ((y - 28) / 84) }], 300, 112, rowsFor(tall), inks, {
+export const tide = (inks: Inks, tall: number, wide: number) =>
+  levels([{ of: under((x) => height((x / 300) * 24), 0, 300, 112, 4), in: "live", dark: (_, y) => 0.26 + 0.5 * ((y - 28) / 84) }], [300, 112], [wide, tall], inks, {
     over: `<path fill="none" stroke="${inks.live}" stroke-width="1.6" vector-effect="non-scaling-stroke" d="M${Array.from({ length: 73 }, (_, i) => `${r1((i / 72) * 300)} ${r1(height(i / 3))}`).join("L")}"/><path stroke="${inks.ink}" stroke-width="1.2" vector-effect="non-scaling-stroke" d="M191 4V112"/>`,
   });

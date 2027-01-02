@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { along, clear, corners, edge, Engraved, gapOf, glow, mix, oval, profile, put, rod, shape, smooth, swell, turned, type Cut, type Made, type Pen } from "./engraved";
+import { along, clear, corners, edge, Engraved, gapOf, glow, mix, oval, profile, put, rod, shape, smooth, swells, turned, type Cut, type Made, type Pen } from "./engraved";
 
 /*
  * Lamps, as an old catalogue has them: engraved, in true proportion, and each of what it is made of.
@@ -40,13 +40,14 @@ function pleats(c: CanvasRenderingContext2D, pen: Pen, [x, y, tall, r0, r1]: [nu
     c.restore();
   }
   c.fillStyle = ink;
-  for (let i = 0; i < n; i++) {
+  const folds = Array.from({ length: n }, (_, i) => {
     const a = Math.cos(Math.PI * (1 - (i + 0.5) / n));
     const deep = Math.sqrt(1 - a * a);
     const dark = (lit ? 0.6 : 1) * (pen.dark ? mix(0.8, 0.26, smooth(-0.4, 1, a)) : mix(0.2, 0.86, smooth(-0.3, 0.9, a)));
     const wide = Math.min(((Math.PI * r1) / n) * deep * 0.72, 2.2 * pen.unit) * dark;
-    swell(c, Array.from({ length: 21 }, (_, j) => [x + mix(r0, r1, j / 20) * a, y + (tall * j) / 20 + (dip * j * deep) / 20, Math.max(pen.px * 0.7, wide * mix(0.66, 1, j / 20))]).flat());
-  }
+    return Array.from({ length: 21 }, (_, j) => [x + mix(r0, r1, j / 20) * a, y + (tall * j) / 20 + (dip * j * deep) / 20, Math.max(pen.px * 0.7, wide * mix(0.66, 1, j / 20))]).flat();
+  });
+  swells(c, folds);
   edge(c, body, ink, cut.outline! * pen.unit);
 }
 /** The mouth of a shade, and the light in it. */

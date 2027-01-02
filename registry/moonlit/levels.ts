@@ -1,3 +1,5 @@
+import { chance, evenly, isLight } from "./engraved";
+
 /*
  * A picture cut in level lines, as the text of an SVG: for whatever is made of things in front of other things, such as
  * the harbour in Article.
@@ -6,6 +8,9 @@
  * the nearest last. Then every line is followed from the left to the right, and where it crosses into something else it
  * goes on thicker or thinner. So nothing is ever drawn through anything else, and how dark it is is only ever how wide
  * a line is. The inks are handed to it, so that they can be your theme's.
+ *
+ * It's made for the size it will be seen at, and for that screen: every line starts on a real pixel, and where it covers
+ * only a part of one, that one is as strong as that part. So it's as clean on an ordinary screen as on a fine one.
  */
 
 export type Inks = { ink: string; pale: string; live: string; paper: string };
@@ -20,11 +25,7 @@ export type Thing = {
 };
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
-/** The same few accidents every time. */
-export const chance = (n: number) => {
-  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
+export { chance };
 export const box = (x: number, y: number, w: number, h: number): Pts => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 export const disc = (x: number, y: number, r: number): Pts => Array.from({ length: 28 }, (_, i) => [x + r * Math.cos((i / 28) * Math.PI * 2), y + r * Math.sin((i / 28) * Math.PI * 2)] as const);
 /** The outline a path makes, if it's only M, C, L and Z. */
@@ -54,23 +55,29 @@ export const under = (f: (x: number) => number, from: number, to: number, foot: 
 /** One where something is, and nothing far from it. */
 export const soft = (x: number, y: number, cx: number, cy: number, a: number, b: number) => Math.exp(-(((x - cx) / a) ** 2) - ((y - cy) / b) ** 2);
 
-/** From how dark to how wide goes in so many steps. */
-const STEPS = 12;
-/** How many lines there should be from the top to the foot of something this tall, in pixels, so that a screen can keep them apart. */
-export const rowsFor = (tall: number) => {
+/** A part of a pixel, as finely as is worth it here. */
+const PARTS = 16;
+/**
+ * The things, on a field `w` by `h`, as a picture that is `wide` by `tall` pixels of the page. It fills that, or with
+ * `crop` it keeps its shape and is cut off at the sides.
+ */
+export function levels(things: Thing[], [w, h]: readonly [w: number, h: number], [wide, tall]: readonly [wide: number, tall: number], inks: Inks, { line = 0.8, over = "", crop }: { /** How wide an edge is. */ line?: number; /** What is drawn over it all, as the text of an SVG. */ over?: string; crop?: boolean } = {}) {
   const real = typeof window === "undefined" ? 2 : window.devicePixelRatio || 1;
-  return Math.max(12, Math.round((tall * real) / (real > 1.5 ? 4 : 3)));
-};
-export function levels(things: Thing[], w: number, h: number, rows: number, inks: Inks, { line = 0.8, step = 5, over = "", crop }: { line?: number; step?: number; /** What is drawn over it all, as the text of an SVG. */ over?: string; /** In a place of another shape it's cut off at the sides, and not stretched. */ crop?: boolean } = {}) {
-  const gap = h / rows;
+  const [W, H] = [Math.round(wide * real), Math.round(tall * real)];
+  const [sx, sy] = crop ? [Math.max(W / w, H / h), Math.max(W / w, H / h)] : [W / w, H / h];
+  const [ox, oy] = [(W - w * sx) / 2, (H - h * sy) / 2];
+  // lines are so many real pixels apart that the screen can keep them from each other
+  const gap = real > 1.5 ? 4 : 3;
+  const every = 3 / sx;
+  const night = isLight(inks.ink);
   const lines: Record<string, string[]> = {};
-  const tall = things.map(({ of }) => [Math.min(...of.map((p) => p[1])), Math.max(...of.map((p) => p[1]))] as const);
-  for (let r = 0; r < rows; r++) {
-    const y = (r + 0.5) * gap;
+  const reach = things.map(({ of }) => [Math.min(...of.map((p) => p[1])), Math.max(...of.map((p) => p[1]))] as const);
+  for (let row = 0; row < H; row += gap) {
+    const y = (row + gap / 2 - oy) / sy;
     // what can be seen along this line, from one side to the other
     let seen: [from: number, to: number, of: Thing][] = [];
     things.forEach((t, k) => {
-      if (y < tall[k]![0] || y > tall[k]![1]) return;
+      if (y < reach[k]![0] || y > reach[k]![1]) return;
       const at = t.of
         .flatMap((a, i) => {
           const b = t.of[(i + 1) % t.of.length]!;
@@ -78,34 +85,46 @@ export function levels(things: Thing[], w: number, h: number, rows: number, inks
         })
         .sort((a, b) => a - b);
       for (let i = 0; i + 1 < at.length; i += 2) {
-        const [a, b] = [Math.max(0, at[i]!), Math.min(w, at[i + 1]!)];
+        const [a, b] = [Math.max(-ox / sx, at[i]!), Math.min((W - ox) / sx, at[i + 1]!)];
         if (b - a < 0.2) continue;
         seen = seen.flatMap(([p, q, was]): typeof seen => (q <= a || p >= b ? [[p, q, was]] : [...(p < a ? [[p, a, was] as [number, number, Thing]] : []), ...(q > b ? [[b, q, was] as [number, number, Thing]] : [])]));
         seen.push([a, b, t]);
       }
     });
     for (const [a, b, t] of seen) {
-      const put = (from: number, to: number, n: number) => n > 0 && to - from > 0.3 && (lines[`${t.in ?? "ink"} ${Math.min(STEPS, n)}`] ??= []).push(`M${r1(from)} ${r1(y)}H${r1(to)}`);
       const { dark } = t;
+      const ink = t.in ?? "ink";
+      /** From here to there it covers so many parts of a pixel: all of some of them, and of the next one a part. */
+      const put = (from: number, to: number, parts: number) => {
+        if (to - from < 0.3 || !parts) return;
+        const [whole, rest] = [Math.floor(parts / PARTS), parts % PARTS];
+        const way = `${r1(from)} `;
+        if (whole) (lines[`${ink} ${whole} ${PARTS}`] ??= []).push(`M${way}${row + whole / 2}H${r1(to)}`);
+        if (rest) (lines[`${ink} 1 ${rest}`] ??= []).push(`M${way}${row + whole + 0.5}H${r1(to)}`);
+      };
+      const partsOf = (v: number) => (v < 0.042 ? 0 : Math.round(gap * (0.15 + 0.69 * Math.min(1, v) ** 1.1) * PARTS));
       if (typeof dark === "number") {
-        put(a, b, Math.round(dark * STEPS));
+        put(a * sx + ox, b * sx + ox, partsOf(dark));
         continue;
       }
-      let [from, was] = [a, Math.round(dark(a + 0.1, y) * STEPS)];
-      for (let x = a + step; x < b; x += step) {
-        const n = Math.round(dark(x, y) * STEPS);
-        if (n === was) continue;
-        put(from, x, was);
-        [from, was] = [x, n];
+      let [from, was] = [a * sx + ox, partsOf(dark(a + 0.1, y))];
+      for (let x = a + every; x < b; x += every) {
+        const now = partsOf(dark(x, y));
+        if (now === was) continue;
+        // on the edge of a pixel, so that one piece goes on exactly where the last one stops
+        const at = Math.round(x * sx + ox);
+        put(from, at, was);
+        [from, was] = [at, now];
       }
-      put(from, b, was);
+      put(from, b * sx + ox, was);
     }
   }
   // what is nearer hides the edges of what is behind it. The lines were never drawn there
   const shapes = things.map((t) => `<path fill="${inks.paper}"${t.edge ? ` stroke="${inks[t.in ?? "ink"]}" stroke-width="${t.edge === true ? line : t.edge}" stroke-linejoin="round"` : ""} d="M${t.of.map((p) => p.map(r1).join(" ")).join("L")}Z"/>`);
   const drawn = Object.entries(lines).map(([k, d]) => {
-    const [ink, n] = k.split(" ") as [keyof Inks, string];
-    return `<path stroke="${inks[ink]}" stroke-width="${(gap * (0.15 + 0.69 * (Number(n) / STEPS) ** 1.1)).toFixed(2)}" d="${d.join("")}"/>`;
+    const [ink, thick, part] = k.split(" ") as [keyof Inks, string, string];
+    return `<path stroke="${inks[ink]}" stroke-width="${thick}"${Number(part) < PARTS ? ` stroke-opacity="${evenly(Number(part) / PARTS, night).toFixed(3)}"` : ""} d="${d.join("")}"/>`;
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${crop ? 'preserveAspectRatio="xMidYMid slice"' : `width="${w}" height="${h}" preserveAspectRatio="none"`}>${shapes.join("")}${drawn.join("")}${over}</svg>`;
+  const field = (what: string) => `<g transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${sx.toFixed(5)} ${sy.toFixed(5)})">${what}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${wide}" height="${tall}" preserveAspectRatio="none">${field(shapes.join(""))}${drawn.join("")}${over && field(over)}</svg>`;
 }

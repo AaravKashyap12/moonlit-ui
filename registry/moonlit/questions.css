@@ -135,7 +135,7 @@
     display: block;
   }
   .moon-thing > [data-moves="leaf"] {
-    transform-origin: 43.33% 0;
+    transform-origin: 49.17% 0;
   }
   .moon-thing > [data-moves="lean"] {
     transform-origin: 74% 78%;

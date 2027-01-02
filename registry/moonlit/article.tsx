@@ -89,7 +89,7 @@ function inSmall(blocks: ArticleBlock[]): Picture {
 }
 
 /** The harbour, for the sample. */
-const SEA: Picture = (inks, tall, wide) => harbour(inks, tall, wide / tall < 3.6 ? 600 : 1320);
+const SEA: Picture = harbour;
 
 /** How many leaves it folds into, and how much of its width is left when it’s folded up, and when it’s out. */
 const LEAVES = 10;

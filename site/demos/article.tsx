@@ -18,7 +18,6 @@ function Proof({ state }: { state: string }) {
   return <Article key={state} defaultMinutes={state === "short" ? 0 : undefined} className={look} />;
 }
 
-const HARBOUR: Picture = (inks, tall) => harbour(inks, tall, 600);
 /** Tile: the paper is folded up, pulled out, and left at two minutes. */
 function Tile({ run }: { run: number }) {
   const [open, setOpen] = useState(0.8);
@@ -30,7 +29,7 @@ function Tile({ run }: { run: number }) {
   return (
     <div className="@container w-[228px]">
       <p className="text-[15px]/[20px] font-[580] tracking-[-0.018em]">I have {open === 1 ? "2½ minutes" : open === 0 ? "a minute" : "2 minutes"}</p>
-      <ArticlePaper picture={HARBOUR} open={open} className="mt-1 [--tall:142px]" />
+      <ArticlePaper picture={harbour} open={open} className="mt-1 [--tall:142px]" />
     </div>
   );
 }

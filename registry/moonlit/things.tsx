@@ -1,6 +1,6 @@
 "use client";
 
-import { along, chance, clamp, clear, corners, cover, edge, Engraved, fall, gapOf, level, mix, oval, profile, put, rod, shape, smooth, swell, turned, type Draw, type Pen } from "./engraved";
+import { along, chance, clamp, clear, corners, cover, edge, Engraved, fall, gapOf, level, mix, oval, profile, put, rod, shape, smooth, swell, swells, turned, type Draw, type Pen } from "./engraved";
 import { cn } from "@/lib/utils";
 
 /*
@@ -38,13 +38,13 @@ function hatched(c: C, pen: Pen, [a, b, d, e]: readonly [readonly [number, numbe
   c.fillStyle = ink;
   const at = (u: number, v: number) => [mix(mix(a[0], b[0], u), mix(e[0], d[0], u), v), mix(mix(a[1], b[1], u), mix(e[1], d[1], u), v)] as const;
   const wide = Math.hypot(b[0] - a[0], b[1] - a[1]) / n;
-  for (let i = 0; i < n; i++) swell(c, Array.from({ length: 41 }, (_, j) => [...at((i + 0.5) / n, j / 40), pen.dark ? wide * (0.14 + 0.74 * clamp(1 - dark((i + 0.5) / n, j / 40))) : dark((i + 0.5) / n, j / 40) < 0.04 ? 0 : wide * (0.12 + 0.78 * clamp(dark((i + 0.5) / n, j / 40)))]).flat());
+  swells(c, Array.from({ length: n }, (_, i) => Array.from({ length: 41 }, (_, j) => [...at((i + 0.5) / n, j / 40), pen.dark ? wide * (0.14 + 0.74 * clamp(1 - dark((i + 0.5) / n, j / 40))) : dark((i + 0.5) / n, j / 40) < 0.04 ? 0 : wide * (0.12 + 0.78 * clamp(dark((i + 0.5) / n, j / 40)))]).flat()));
 }
 const metal = (v: number) => clamp(0.62 - 0.9 * Math.exp(-(((v + 0.5) / 0.3) ** 2)) + 0.42 * smooth(-0.2, 0.6, v) - 0.3 * smooth(0.82, 1, v));
 
 /* ------------------------------------------------------------------ the door */
 
-const DOOR = { x: 104, y: 30, w: 82, h: 194 };
+const DOOR = { x: 118, y: 30, w: 82, h: 194 };
 const outside: Draw = (c, pen) => {
   const { x, y, w, h } = DOOR;
   const out = corners([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);

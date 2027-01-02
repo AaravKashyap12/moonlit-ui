@@ -1,4 +1,4 @@
-import { box, chance, disc, levels, rowsFor, soft, under, type Inks, type Thing } from "./levels";
+import { box, chance, disc, levels, soft, under, type Inks, type Thing } from "./levels";
 
 /*
  * A harbour in the evening: the ferry is coming in, and a bus is waiting for it on the quay. It goes with the piece that
@@ -56,9 +56,10 @@ function bus(x: number, foot: number): Thing[] {
   ];
 }
 
-/** As the text of an SVG. `tall` is how tall it will be seen, in pixels. */
-export function harbour(inks: Inks, tall = 140, wide: 600 | 1320 = 1320) {
-  const less = wide === 600;
+/** As the text of an SVG, for a place so tall and so wide, in pixels. */
+export function harbour(inks: Inks, tall: number, across: number) {
+  const less = across / tall < 3.6;
+  const wide = less ? 600 : 1320;
   const [boat, light, quay, stop] = less ? [16, 348, 392, 418] : [118, 520, 640, 690];
   const hill = (x: number) => 214 - 124 * soft(x, 0, 1085, 0, 190, 1) - 52 * soft(x, 0, 1330, 0, 120, 1);
   const row = (up: number, from: number, to: number, n: number, seed: number, size: number) =>
@@ -100,5 +101,5 @@ export function harbour(inks: Inks, tall = 140, wide: 600 | 1320 = 1320) {
     { of: box(quay, QUAY, wide - quay, 26), dark: (_, y) => (y < QUAY + 5 ? 0.16 : 0.66), edge: true },
     ...bus(stop, QUAY - 5),
   ];
-  return levels(things, wide, TALL, rowsFor(tall), inks, { line: less ? 1.5 : 0.9 });
+  return levels(things, [wide, TALL], [across, tall], inks, { line: less ? 1.5 : 0.9 });
 }

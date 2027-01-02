@@ -51,12 +51,17 @@ export const chance = (n: number) => {
 
 const toLight = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const toScreen = (v: number) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
-/** For how much of a pixel is covered, how strong the ink has to be there for that share of the light. */
-const evenly = (ink: number, paper: number) => Uint8ClampedArray.from({ length: 256 }, (_, i) => (255 * (toScreen(mix(toLight(paper), toLight(ink), i / 255)) - paper)) / (ink - paper));
-const EVEN = { light: evenly(0.07, 1), dark: evenly(0.95, 0.09) };
+/** For how much of a pixel is covered, from 0 to 1, how strong the ink has to be there for that share of the light. `dark` is light ink on dark paper. */
+export const evenly = (part: number, dark: boolean) => {
+  const [ink, paper] = dark ? [0.95, 0.09] : [0.07, 1];
+  return (toScreen(mix(toLight(paper), toLight(ink), part)) - paper) / (ink - paper);
+};
+const table = (dark: boolean) => Uint8ClampedArray.from({ length: 256 }, (_, i) => 255 * evenly(i / 255, dark));
+const EVEN = { light: table(false), dark: table(true) };
 
 let probe: Ink | null = null;
-function isLight(colour: string) {
+/** Whether a colour is nearer to white than to black, however it's written. */
+export function isLight(colour: string) {
   probe ??= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
   if (!probe) return false;
   probe.clearRect(0, 0, 1, 1);
@@ -215,12 +220,12 @@ export function Print({ picture, label, className, style }: { picture: Picture; 
 
 /** The room from one line to the next: about as much as you want, in pixels of the page. */
 export const gapOf = (pen: Pen, want: number, least = 3) => Math.max(least, Math.round((want * pen.unit) / pen.px)) * pen.px;
-/** How wide a line is for how dark it should be. */
-const width = (pen: Pen, dark: number, gap: number) => (pen.dark ? gap * (0.16 + 0.72 * clamp(1 - dark)) : dark < 0.05 ? 0 : gap * (0.14 + 0.76 * clamp(dark)));
+/** How wide a line is for how dark it should be. Into the light it runs out to a point. */
+const width = (pen: Pen, dark: number, gap: number) => (pen.dark ? gap * (0.16 + 0.72 * clamp(1 - dark)) : gap * (0.14 + 0.76 * clamp(dark)) * smooth(0.01, 0.17, dark));
 /** The same for a level line, which never closes up with the next. */
 export const fall = (pen: Pen, dark: number, gap: number) => {
   const v = clamp(pen.dark ? 1 - dark : dark);
-  return !pen.dark && v < 0.045 ? 0 : mix(pen.px * 0.55, gap - pen.px * 0.8, v ** 1.15);
+  return mix(pen.px * 0.55, gap - pen.px * 0.8, v ** 1.15) * (pen.dark ? 1 : smooth(0, 0.12, v));
 };
 
 /** A line that swells: x, y and how wide it is there, one place after another. It stops where that is nothing. */
@@ -248,22 +253,116 @@ export function swell(c: Ink, pts: number[], none = 0.02) {
   }
   flush();
 }
-/** A level one. It hangs from y, which is the edge of a real pixel, so its upper side is as sharp as the screen. */
-export function level(c: Ink, pts: number[], none = 0.02) {
-  const n = pts.length / 3;
-  let from = -1;
-  for (let i = 0; i <= n; i++) {
-    const on = i < n && pts[i * 3 + 2]! > none;
-    if (on && from < 0) from = i;
-    if (on || from < 0) continue;
-    if (i - from > 1) {
-      c.beginPath();
-      for (let k = from; k < i; k++) c.lineTo(pts[k * 3]!, pts[k * 3 + 1]!);
-      for (let k = i - 1; k >= from; k--) c.lineTo(pts[k * 3]!, pts[k * 3 + 1]! + pts[k * 3 + 2]!);
-      c.fill();
+/** What fine lines are worked out on, before they are printed. */
+let plate: Ink | null = null;
+/**
+ * Many fine ones, as they lie next to each other on something round. How much of every pixel they cover is worked out
+ * here: for a long shape a browser has only a few degrees of that, and then a fine line goes up in steps.
+ */
+export function swells(c: Ink, all: number[][], none = 0.02) {
+  const m = c.getTransform();
+  const scale = Math.sqrt(Math.abs(m.a * m.d - m.b * m.c));
+  // in real pixels from here on
+  let [left, top, right, foot] = [Infinity, Infinity, -Infinity, -Infinity];
+  const lines = all.map((pts) => {
+    const real = new Float32Array(pts.length);
+    for (let i = 0; i < pts.length; i += 3) {
+      const [px, py] = [pts[i]!, pts[i + 1]!];
+      const wide = pts[i + 2]! > none ? pts[i + 2]! * scale : 0;
+      const [x, y] = [m.a * px + m.c * py + m.e, m.b * px + m.d * py + m.f];
+      [real[i], real[i + 1], real[i + 2]] = [x, y, wide];
+      if (!wide) continue;
+      [left, top] = [Math.min(left, x - wide), Math.min(top, y - wide)];
+      [right, foot] = [Math.max(right, x + wide), Math.max(foot, y + wide)];
     }
-    from = -1;
+    return real;
+  });
+  [left, top] = [Math.max(0, Math.floor(left)), Math.max(0, Math.floor(top))];
+  const [w, h] = [Math.min(c.canvas.width, Math.ceil(right) + 1) - left, Math.min(c.canvas.height, Math.ceil(foot) + 1) - top];
+  if (!(w > 0 && h > 0)) return;
+  const covered = new Float32Array(w * h);
+  for (const pts of lines)
+    for (let i = 0; i + 5 < pts.length; i += 3) {
+      let [x0, y0, w0, x1, y1, w1] = [pts[i]! - left, pts[i + 1]! - top, pts[i + 2]!, pts[i + 3]! - left, pts[i + 4]! - top, pts[i + 5]!];
+      if (!w0 || !w1) continue;
+      // a level piece column by column, and one that goes down row by row
+      const level = Math.abs(x1 - x0) >= Math.abs(y1 - y0);
+      if (!level) [x0, y0, x1, y1] = [y0, x0, y1, x1];
+      if (x1 < x0) [x0, y0, w0, x1, y1, w1] = [x1, y1, w1, x0, y0, w0];
+      const long = x1 - x0;
+      if (long < 1e-6) continue;
+      const half = Math.hypot(long, y1 - y0) / long / 2;
+      for (let u = Math.max(0, Math.floor(x0)), last = Math.min(level ? w : h, Math.ceil(x1)); u < last; u++) {
+        const [from, to] = [Math.max(u, x0), Math.min(u + 1, x1)];
+        const k = ((from + to) / 2 - x0) / long;
+        const [mid, off] = [mix(y0, y1, k), mix(w0, w1, k) * half];
+        for (let v = Math.max(0, Math.floor(mid - off)), end = Math.min(level ? h : w, Math.ceil(mid + off)); v < end; v++) {
+          const at = level ? v * w + u : u * w + v;
+          covered[at] = covered[at]! + (to - from) * (Math.min(v + 1, mid + off) - Math.max(v, mid - off));
+        }
+      }
+    }
+  plate ??= document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!plate) return;
+  const board = plate.canvas;
+  if (board.width < w || board.height < h) [board.width, board.height] = [Math.max(board.width, w), Math.max(board.height, h)];
+  const image = plate.createImageData(w, h);
+  for (let i = 0; i < covered.length; i++) image.data[i * 4 + 3] = 255 * Math.min(1, covered[i]!);
+  plate.globalCompositeOperation = "source-over";
+  plate.putImageData(image, 0, 0);
+  plate.globalCompositeOperation = "source-in";
+  plate.fillStyle = c.fillStyle;
+  plate.fillRect(0, 0, w, h);
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.drawImage(board, 0, 0, w, h, left, top, w, h);
+  c.restore();
+}
+/** A part of a pixel, as finely as anybody can see. */
+const PARTS = 32;
+/**
+ * A level one. It hangs from y, which is the edge of a real pixel, so its upper side is as sharp as the screen. It's laid
+ * down in pieces, each as strong as it covers its pixels: for a long shape a browser has only a few degrees of that, and a
+ * line that swells would go up in steps.
+ */
+export function level(c: Ink, pts: number[], none = 0.02) {
+  const { a: k, d, e, f } = c.getTransform();
+  const n = pts.length / 3;
+  const row = Math.round(pts[1]! * d + f);
+  const x = (i: number) => pts[i * 3]! * k + e;
+  const strong = c.globalAlpha;
+  const lay = (from: number, to: number, parts: number) => {
+    const [whole, rest] = [Math.floor(parts / PARTS), parts % PARTS];
+    if (whole) c.fillRect(from, row, to - from, whole);
+    if (!rest) return;
+    c.globalAlpha = (strong * rest) / PARTS;
+    c.fillRect(from, row + whole, to - from, 1);
+    c.globalAlpha = strong;
+  };
+  c.save();
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = 0; i < n; i++) {
+    if (!(pts[i * 3 + 2]! > none)) continue;
+    let at = i;
+    while (i + 1 < n && pts[i * 3 + 5]! > none) i++;
+    if (i === at) continue;
+    const [from, to] = [x(at), x(i)];
+    // one column of pixels after another, and those that are as strong as each other together
+    let [start, was] = [from, -1];
+    for (let col = Math.floor(from); col < to; col++) {
+      const mid = clamp(col + 0.5, from, to);
+      while (at < i - 1 && x(at + 1) < mid) at++;
+      const [a, b] = [x(at), x(at + 1)];
+      const now = Math.round(mix(pts[at * 3 + 2]!, pts[at * 3 + 5]!, clamp((mid - a) / (b - a || 1))) * d * PARTS);
+      if (was >= 0 && now !== was) {
+        lay(start, col, was);
+        start = col;
+      }
+      was = now;
+    }
+    if (was >= 0) lay(start, to, was);
   }
+  c.restore();
 }
 /** Takes away whatever is behind a shape. */
 export function clear(c: Ink, path: Path2D) {
@@ -402,23 +501,27 @@ export function turned(
   c.save();
   c.clip(body);
   const n = Math.max(2, Math.round(long / gap));
+  const lines: number[][] = [];
   for (let k = 0; k < n; k++) {
     const u = (k + 0.5) / n;
     if (reach(u) < 0.3) continue;
     const lean = (reach(Math.min(1, u + 0.01)) - reach(Math.max(0, u - 0.01))) / (0.02 * long);
     const flat = 1 / Math.hypot(1, lean);
+    // no two end at the same place
+    const hand = (chance(k * 5 + 1) - 0.5) * 0.07;
     const pts: number[] = [];
     for (let i = 0; i <= 44; i++) {
       const a = Math.PI * (1 - i / 44);
       const x = Math.cos(a);
-      pts.push(...at(u, a), width(pen, (MADE[made](x * mix(1, flat, 0.5)) + more - lean * flat * 0.16 * (1 - x * x * 0.4)) * strong, gap));
+      pts.push(...at(u, a), width(pen, (MADE[made](x * mix(1, flat, 0.5)) + more + hand - lean * flat * 0.16 * (1 - x * x * 0.4)) * strong, gap));
     }
-    swell(c, pts);
+    lines.push(pts);
   }
+  swells(c, lines);
   c.restore();
-  const lines = new Path2D();
-  for (const pts of [side(-1), side(1), front(1), ...rings.map((u) => front(u))]) pts.forEach(([x, y], i) => (i ? lines.lineTo(x, y) : lines.moveTo(x, y)));
-  edge(c, lines, ink, hair);
+  const edges = new Path2D();
+  for (const pts of [side(-1), side(1), front(1), ...rings.map((u) => front(u))]) pts.forEach(([x, y], i) => (i ? edges.lineTo(x, y) : edges.moveTo(x, y)));
+  edge(c, edges, ink, hair);
   if (tip > 0) edge(c, end(0), ink, hair);
   c.restore();
 }
@@ -435,6 +538,7 @@ export function rod(c: Ink, pen: Pen, pts: (readonly [number, number])[], wide: 
   const body = corners([...off(wide / 2), ...off(-wide / 2).reverse()].map(([x, y]) => [x, y] as const));
   clear(c, body);
   c.save();
+  c.clip(body);
   c.fillStyle = ink;
   for (const q of [1, -1])
     swell(
