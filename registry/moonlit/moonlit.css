@@ -9,6 +9,10 @@
 
 @layer theme, base, components, utilities;
 
+/* Said to be colours, so that the sums for them are done once, and not again wherever they are used. */
+@property --moon-live { syntax: "<color>"; inherits: true; initial-value: #2f5bff; }
+@property --moon-live-deep { syntax: "<color>"; inherits: true; initial-value: #2f5bff; }
+
 @layer theme {
   :root {
     /* Type. The serif and the stamp's face are optional: load them and they are used. */
@@ -73,9 +77,16 @@
   .dark {
     --moon-subtle-foreground: var(--muted-foreground); /* the quietest text there is; still dark enough to read */
     --moon-border-strong: rgb(from var(--foreground) r g b / 0.15);
-    --moon-brand: var(--primary);
-    --moon-brand-foreground: var(--primary-foreground);
-    --moon-brand-soft: rgb(from var(--primary) r g b / 0.06);
+    /*
+     * Whatever is in use, chosen or alive wears one colour in every part: --moon-live. It is your --primary, or our
+     * blue if that is black, white or grey and would say nothing: it's worked out further down. To have another, set
+     * it in your own stylesheet. var(--primary) is yours exactly as it is.
+     */
+    --moon-live: var(--primary);
+    --moon-live-foreground: var(--primary-foreground); /* what is written on it */
+    --moon-live-deep: #2f5bff; /* the same under white words, by night as well */
+    --moon-brand: var(--moon-live); /* the names most parts know the two by */
+    --moon-brand-foreground: var(--moon-live-foreground);
     --moon-destructive-foreground: var(--background);
     --moon-destructive-soft: rgb(from var(--destructive) r g b / 0.08);
     /* the same two colours as small words: a shade nearer the ink, so they can be read on their own pale ground */
@@ -87,6 +98,7 @@
 
   :root,
   .light {
+    --moon-brand-soft: rgb(from var(--moon-brand) r g b / 0.11);
     --moon-success: #11733f;
     --moon-success-foreground: #fdfcfa;
     --moon-success-soft: rgb(17 115 63 / 0.09);
@@ -115,6 +127,7 @@
   }
 
   .dark {
+    --moon-brand-soft: rgb(from var(--moon-brand) r g b / 0.14);
     --moon-success: #62cf93;
     --moon-success-foreground: #100f0e;
     --moon-success-soft: rgb(98 207 147 / 0.12);
@@ -138,6 +151,56 @@
     --moon-elevation-sheet: 0 0 0 1px rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.4);
     --moon-elevation-lift: 0 0 0 1px rgb(255 255 255 / 0.08), 0 20px 40px -20px rgb(0 0 0 / 0.7);
     --moon-highlight: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  /*
+   * --moon-live, worked out from your --primary. A browser too old for the sums keeps the plain ones above.
+   *
+   * Is it a colour at all? Black, white and the greys have next to no chroma, and get our blue instead. Then it is
+   * held to what any screen can show. Can it be read? By day it's made no paler than our blue, by night no darker than
+   * our blue is then; and by day no darker than can be told from ink. Most need nothing, or a shade.
+   */
+  @supports (color: oklch(from red l c calc(h * 1))) {
+    :root,
+    .light,
+    .dark {
+      --moon-is-colour: clamp(0, (c - 0.05) * 1000, 1); /* asked inside oklch(from ...): 1 if it is, 0 if it isn't */
+      --moon-is-deep: clamp(0, (0.179 - y) * 1000, 1); /* asked inside color(from ... xyz ...): 1 if white is read on it better than black */
+      --moon-live-foreground: color(from var(--moon-live) xyz calc(0.9505 * var(--moon-is-deep)) var(--moon-is-deep) calc(1.089 * var(--moon-is-deep)));
+      /* its white taken out, then in less light until white words can be read on it */
+      --moon-live-deep: color(
+        from hsl(from var(--moon-live) h s min(l, 59.2)) xyz
+        calc(x * min(1, 0.1535 / y)) calc(y * min(1, 0.1535 / y)) calc(z * min(1, 0.1535 / y))
+      );
+    }
+    :root,
+    .light {
+      --moon-live-from: rgb(
+        from oklch(
+          from var(--primary)
+          calc(0.55195 + (l - 0.55195) * var(--moon-is-colour))
+          calc(0.24685 + (c - 0.24685) * var(--moon-is-colour))
+          calc(266.158 + (h - 266.158) * var(--moon-is-colour))
+        )
+        clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)
+      );
+      --moon-live: color(
+        from hsl(from var(--moon-live-from) h s min(l, 59.2)) xyz
+        calc(x * clamp(0.1 / y, 1, 0.1535 / y)) calc(y * clamp(0.1 / y, 1, 0.1535 / y)) calc(z * clamp(0.1 / y, 1, 0.1535 / y))
+      );
+    }
+    .dark {
+      --moon-live-from: rgb(
+        from oklch(
+          from var(--primary)
+          calc(0.71201 + (l - 0.71201) * var(--moon-is-colour))
+          calc(0.14946 + (c - 0.14946) * var(--moon-is-colour))
+          calc(270.439 + (h - 270.439) * var(--moon-is-colour))
+        )
+        clamp(0, r, 255) clamp(0, g, 255) clamp(0, b, 255)
+      );
+      --moon-live: oklch(from var(--moon-live-from) max(l, 0.712) max(c * min(1, 0.288 / (1 - l)), min(c * 0.712 / l, 0.13)) h);
+    }
   }
 }
 

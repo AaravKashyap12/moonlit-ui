@@ -113,8 +113,9 @@
 .dark {
   --moon-subtle-foreground: var(--subtle-foreground);
   --moon-border-strong: var(--border-strong);
-  --moon-brand: var(--brand);
-  --moon-brand-foreground: var(--brand-foreground);
+  --moon-live: var(--brand);
+  --moon-live-foreground: var(--brand-foreground);
+  --moon-live-deep: #2f5bff;
   --moon-brand-soft: var(--brand-soft);
   --moon-destructive-foreground: var(--destructive-foreground);
   --moon-destructive-soft: var(--destructive-soft);
