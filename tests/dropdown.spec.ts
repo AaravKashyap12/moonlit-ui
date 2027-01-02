@@ -16,7 +16,7 @@ test("dropdown: a row says what happened, and asks before it voids", async ({ pa
   await open(page, "/preview/dropdown?state=default");
   await expect(page.getByRole("menu")).toBeVisible();
   await page.waitForTimeout(400);
-  expect(await keyboardIsFree(page)).toBe(true);
+  await keyboardIsFree(page);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
 

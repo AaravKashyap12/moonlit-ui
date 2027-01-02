@@ -1,11 +1,11 @@
-import { expect, keyboardIsFree, open, test } from "./watch";
+import { expect, keyboardIsFree, open, slowly, test } from "./watch";
 
 test("breadcrumb: the list opens round the crumb, and goes to a neighbour", async ({ page }) => {
   await open(page, "/preview/breadcrumb?state=record");
   const list = page.locator(".moon-breadcrumb-fold");
   await expect(list).toBeVisible();
   await page.waitForTimeout(700);
-  expect(await keyboardIsFree(page)).toBe(true);
+  await keyboardIsFree(page);
   const off = await page.evaluate(() => {
     const mid = (el: Element) => {
       const r = document.createRange();
@@ -27,6 +27,15 @@ test("breadcrumb: the list opens round the crumb, and goes to a neighbour", asyn
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page.getByText(/^Okafor Studio, London/)).toBeVisible();
+});
+
+test("breadcrumb: however late its list takes the keyboard, the page gives it back", async ({ page }) => {
+  // a phone that is busy just then: the list takes it two frames after it has opened
+  await slowly(page, 700);
+  await page.addInitScript(() => addEventListener("focusin", (e) => (e.target as Element).closest(".moon-breadcrumb-fold") && Object.assign(window, { took: true })));
+  await open(page, "/preview/breadcrumb?state=record");
+  await expect.poll(() => page.evaluate(() => "took" in window)).toBe(true);
+  await keyboardIsFree(page);
 });
 
 test.describe("under a finger", () => {

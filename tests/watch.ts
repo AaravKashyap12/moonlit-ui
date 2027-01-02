@@ -33,8 +33,8 @@ export async function open(page: Page, url: string) {
   });
 }
 
-/** Some parts open once by themselves, to be seen: that must never take the keyboard. */
-export const keyboardIsFree = (page: Page) => page.evaluate(() => document.activeElement === document.body);
+/** Some parts open once by themselves, to be seen: that must never take the keyboard, and what does so on the way gives it straight back. */
+export const keyboardIsFree = (page: Page) => expect.poll(() => page.evaluate(() => document.activeElement === document.body), "the keyboard is free").toBe(true);
 
 /** As on an old phone: a frame only every so many ms. Said before the page is opened, and window.drawn is how many there have been. */
 export const slowly = (page: Page, every: number) =>

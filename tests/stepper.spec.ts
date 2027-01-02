@@ -20,7 +20,7 @@ test("number stepper: a sum is worked out in pencil, and Enter takes it", async 
   await open(page, "/preview/stepper?state=default");
   const demo = page.getByRole("textbox", { name: "Sum for Copies" });
   await expect(demo).toHaveValue("400+10%");
-  expect(await keyboardIsFree(page)).toBe(true);
+  await keyboardIsFree(page);
   const sheets = page.getByRole("textbox", { name: "Sheets", exact: true });
   await sheets.click();
   await expect(demo, "the one typed to be seen is put back").toHaveCount(0);

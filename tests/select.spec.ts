@@ -44,7 +44,7 @@ test("select: an option is shown in pencil before it is chosen, and inked after"
   const total = page.locator("[data-slot=moon-pencil]").last();
   await expect(page.getByRole("option").first()).toBeVisible();
   await page.waitForTimeout(400);
-  expect(await keyboardIsFree(page)).toBe(true);
+  await keyboardIsFree(page);
   await page.getByRole("option", { name: /Cotton rag/ }).hover();
   await expect(total).toHaveText("£810.00");
   await expect(total).toHaveAttribute("data-on", "true");

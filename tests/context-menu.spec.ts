@@ -5,7 +5,7 @@ test("context menu: the last choice comes back under the pointer", async ({ page
   const rows = page.locator("[data-slot=moon-context-menu-trigger]");
   await expect(page.getByRole("menu")).toBeVisible();
   await page.waitForTimeout(700);
-  expect(await keyboardIsFree(page)).toBe(true);
+  await keyboardIsFree(page);
   await page.getByRole("menuitem", { name: /Duplicate/ }).click();
   await expect(rows).toHaveCount(5);
   await expect(page.getByRole("menu")).toHaveCount(0);
