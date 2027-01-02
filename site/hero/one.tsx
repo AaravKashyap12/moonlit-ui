@@ -78,7 +78,8 @@ export function One() {
         <div className={s.go}>
           <a href="/components" className={h.button}>Browse components<ArrowRight aria-hidden /></a>
           <Command id="trip" name="Journey" />
-          {!theirs && <Still still={still} onStill={setStill} what="the hand" className={s.stop} />}
+          {/* it keeps its place when there is nothing left to stop, or the words would move */}
+          <Still still={still} onStill={setStill} what="the hand" className={cn(s.stop, theirs && "invisible")} />
         </div>
       </div>
       </div>
